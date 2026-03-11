@@ -59,11 +59,11 @@ export default function HomePage() {
         </LazySection>
 
         <LazySection minHeight="200px">
-          <MemoizedCustomerReviews />
+          <CustomerReviews />
         </LazySection>
 
         <LazySection minHeight="200px">
-          <MemoizedNewsletter />
+          <Newsletter />
         </LazySection>
       </main>
     </>
