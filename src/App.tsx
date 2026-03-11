@@ -114,11 +114,12 @@ const App = () => (
                 </Routes>
               </Suspense>
             </BrowserRouter>
-          </TooltipProvider>
-        </MobileMenuProvider>
-      </CartProvider>
-    </QueryClientProvider>
-  </HelmetProvider>
+            </TooltipProvider>
+          </MobileMenuProvider>
+        </CartProvider>
+      </QueryClientProvider>
+    </HelmetProvider>
+  </ErrorBoundary>
 );
 
 export default App;
