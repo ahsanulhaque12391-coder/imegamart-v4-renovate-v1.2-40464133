@@ -7,6 +7,7 @@ import ProductSection from '@/components/home/ProductSection';
 import CustomerReviews from '@/components/home/CustomerReviews';
 import Newsletter from '@/components/home/Newsletter';
 import { products } from '@/data/mockData';
+import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
 
 export default function HomePage() {
   const featured = products.filter(p => p.isFeatured);
@@ -21,6 +22,8 @@ export default function HomePage() {
         <meta name="description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন, ক্যাশ অন ডেলিভারি, দ্রুত ডেলিভারি।" />
         <link rel="canonical" href="https://immbd.com" />
       </Helmet>
+      <WebsiteJsonLd name="I Mega Mart" url="https://immbd.com" description="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" />
+      <OrganizationJsonLd />
 
       <main>
         <HeroCarousel />
