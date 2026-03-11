@@ -38,6 +38,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     if (!open) trackedCheckout.current = false;
   }, [open, items.length, subtotal, itemCount]);
 
+  if (!open) return null;
+
   const delivery = form.district ? getDeliveryCharge(form.district) : 0;
   const orderTotal = total(form.district || 'ঢাকা');
 
