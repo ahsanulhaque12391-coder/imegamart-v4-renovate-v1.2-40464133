@@ -145,6 +145,41 @@ export default function AdminSettings() {
             </div>
           </div>
 
+          {/* Google Analytics 4 */}
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-heading font-bold">Google Analytics 4</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">Track user behavior, conversions, and e-commerce events</p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={tracking.ga4Enabled}
+                  onChange={e => setTracking({ ...tracking, ga4Enabled: e.target.checked })}
+                  className="sr-only peer"
+                />
+                <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
+              </label>
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">Measurement ID</label>
+              <input
+                value={tracking.ga4Id}
+                onChange={e => setTracking({ ...tracking, ga4Id: e.target.value })}
+                className="w-full px-3 py-2 text-sm border rounded-lg font-mono"
+                placeholder="e.g. G-XXXXXXXXXX"
+              />
+              <p className="text-[11px] text-muted-foreground mt-1">
+                Find your Measurement ID in{' '}
+                <a href="https://analytics.google.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  Google Analytics
+                </a>
+                {' → Admin → Data Streams
+              </p>
+            </div>
+          </div>
+
           <Button onClick={handleSaveTracking} className="w-full sm:w-auto">
             <Save className="w-4 h-4 mr-1" /> Save Tracking Settings
           </Button>
