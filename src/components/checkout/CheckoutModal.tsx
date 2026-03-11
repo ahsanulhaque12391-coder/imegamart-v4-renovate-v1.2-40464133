@@ -7,6 +7,8 @@ import { CheckCircle, X, AlertTriangle, ShieldAlert } from 'lucide-react';
 import { z } from 'zod';
 import { trackPurchase, trackInitiateCheckout } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
+import bkashIcon from '@/assets/bkash.png';
+import nagadIcon from '@/assets/nagad.png';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'নাম দিন').max(100),
@@ -107,9 +109,9 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const riskLevel = fraudRecord ? getRiskLevel(fraudRecord.riskScore) : null;
 
   const payments = [
-    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', desc: 'পণ্য হাতে পেয়ে পেমেন্ট করুন', disabled: codBlocked },
-    { id: 'bkash' as const, label: '📱 bKash', desc: 'bKash মোবাইল ব্যাংকিং', disabled: false },
-    { id: 'nagad' as const, label: '📱 Nagad', desc: 'Nagad মোবাইল ব্যাংকিং', disabled: false },
+    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', desc: 'পণ্য হাতে পেয়ে পেমেন্ট করুন', icon: null, disabled: codBlocked },
+    { id: 'bkash' as const, label: 'bKash', desc: 'bKash মোবাইল ব্যাংকিং', icon: bkashIcon, disabled: false },
+    { id: 'nagad' as const, label: 'Nagad', desc: 'Nagad মোবাইল ব্যাংকিং', icon: nagadIcon, disabled: false },
   ];
 
   return (
@@ -214,7 +216,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
                     <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${payment === p.id ? 'border-primary' : 'border-border'}`}>
                       {payment === p.id && <div className="w-2 h-2 rounded-full bg-primary" />}
                     </div>
-                    <div className="flex-1">
+                    <div className="flex-1 flex items-center gap-2">
+                      {p.icon && <img src={p.icon} alt={p.label} className="w-6 h-6 object-contain" />}
                       <p className="text-sm font-medium">{p.label}</p>
                       <p className="text-xs text-muted-foreground">{p.desc}</p>
                     </div>

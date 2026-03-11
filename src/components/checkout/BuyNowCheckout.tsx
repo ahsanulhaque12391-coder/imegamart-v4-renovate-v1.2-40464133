@@ -10,6 +10,8 @@ import { trackPurchase } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { toast } from 'sonner';
 import { getSiteSettings } from '@/lib/siteSettings';
+import bkashIcon from '@/assets/bkash.png';
+import nagadIcon from '@/assets/nagad.png';
 import type { Product } from '@/types';
 
 const schema = z.object({
@@ -122,9 +124,9 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   const riskLevel = fraudRecord ? getRiskLevel(fraudRecord.riskScore) : null;
 
   const payments = [
-    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', disabled: codBlocked },
-    { id: 'bkash' as const, label: '📱 bKash', disabled: false },
-    { id: 'nagad' as const, label: '📱 Nagad', disabled: false },
+    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', icon: null, disabled: codBlocked },
+    { id: 'bkash' as const, label: 'bKash', icon: bkashIcon, disabled: false },
+    { id: 'nagad' as const, label: 'Nagad', icon: nagadIcon, disabled: false },
   ];
 
   const handleClose = () => {
@@ -287,8 +289,9 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
             <div className="flex gap-2">
               {payments.map(p => (
                 <button key={p.id} onClick={() => !p.disabled && setPayment(p.id)} disabled={p.disabled}
-                  className={`flex-1 py-2 px-2 border rounded-lg text-xs font-medium text-center transition-colors ${p.disabled ? 'opacity-40 cursor-not-allowed' : ''} ${payment === p.id && !p.disabled ? 'border-primary bg-primary/5 text-primary' : 'hover:border-foreground/20'}`}>
-                  {p.label}
+                  className={`flex-1 py-2 px-2 border rounded-lg text-xs font-medium text-center transition-colors flex flex-col items-center gap-1 ${p.disabled ? 'opacity-40 cursor-not-allowed' : ''} ${payment === p.id && !p.disabled ? 'border-primary bg-primary/5 text-primary' : 'hover:border-foreground/20'}`}>
+                  {p.icon ? <img src={p.icon} alt={p.label} className="w-6 h-6 object-contain" /> : null}
+                  <span>{p.label}</span>
                   {p.disabled && <span className="block text-[10px] text-destructive">বন্ধ</span>}
                 </button>
               ))}
