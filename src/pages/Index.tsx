@@ -9,7 +9,6 @@ import Newsletter from '@/components/home/Newsletter';
 import { products } from '@/data/mockData';
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
 import LazySection from '@/components/ui/lazy-section';
-import LazySection from '@/components/ui/lazy-section';
 
 export default function HomePage() {
   const featured = products.filter(p => p.isFeatured);
