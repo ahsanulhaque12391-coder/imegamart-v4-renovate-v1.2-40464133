@@ -1,33 +1,70 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { categories } from '@/data/mockData';
-import { Plus, Edit2, Trash2, X, GripVertical } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, GripVertical, Image } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { getSiteSettings, saveSiteSettings } from '@/lib/siteSettings';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminCategories() {
   const [showForm, setShowForm] = useState(false);
   const [editCat, setEditCat] = useState<typeof categories[0] | null>(null);
+  const [catImages, setCatImages] = useState<Record<string, string>>({});
+  const { toast } = useToast();
+
+  useEffect(() => {
+    setCatImages(getSiteSettings().categoryImages);
+  }, []);
+
+  const handleImageChange = (catId: string, url: string) => {
+    setCatImages(prev => ({ ...prev, [catId]: url }));
+  };
+
+  const handleSaveImages = () => {
+    const settings = getSiteSettings();
+    settings.categoryImages = catImages;
+    saveSiteSettings(settings);
+    toast({ title: 'Category images saved', description: 'Reload the storefront to see changes.' });
+  };
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-heading font-bold">Categories ({categories.length})</h2>
-        <Button size="sm" onClick={() => { setEditCat(null); setShowForm(true); }}><Plus className="w-4 h-4 mr-1" /> Add Category</Button>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={handleSaveImages}><Image className="w-4 h-4 mr-1" /> Save Images</Button>
+          <Button size="sm" onClick={() => { setEditCat(null); setShowForm(true); }}><Plus className="w-4 h-4 mr-1" /> Add Category</Button>
+        </div>
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {categories.map(c => (
-          <div key={c.id} className="bg-background border rounded-lg p-4 flex items-center gap-3">
-            <GripVertical className="w-4 h-4 text-muted-foreground/40 cursor-grab shrink-0" />
-            <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0">
-              <span className="text-sm">📦</span>
+          <div key={c.id} className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center gap-3">
+              <GripVertical className="w-4 h-4 text-muted-foreground/40 cursor-grab shrink-0" />
+              <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0 overflow-hidden">
+                {catImages[c.id] ? (
+                  <img src={catImages[c.id]} alt={c.name} className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                ) : (
+                  <span className="text-sm">📦</span>
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">{c.name}</p>
+                <p className="text-xs text-muted-foreground">{c.productCount} products</p>
+              </div>
+              <div className="flex gap-1 shrink-0">
+                <button onClick={() => { setEditCat(c); setShowForm(true); }} className="p-1.5 rounded hover:bg-secondary"><Edit2 className="w-3.5 h-3.5" /></button>
+                <button className="p-1.5 rounded hover:bg-destructive/10 text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
+              </div>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{c.name}</p>
-              <p className="text-xs text-muted-foreground">{c.productCount} products</p>
-            </div>
-            <div className="flex gap-1 shrink-0">
-              <button onClick={() => { setEditCat(c); setShowForm(true); }} className="p-1.5 rounded hover:bg-secondary"><Edit2 className="w-3.5 h-3.5" /></button>
-              <button className="p-1.5 rounded hover:bg-destructive/10 text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
+            {/* Category Image URL */}
+            <div>
+              <input
+                value={catImages[c.id] || ''}
+                onChange={e => handleImageChange(c.id, e.target.value)}
+                className="w-full px-2.5 py-1.5 text-xs border rounded-md"
+                placeholder="Category image URL..."
+              />
             </div>
           </div>
         ))}
