@@ -27,9 +27,7 @@ interface BuyNowCheckoutProps {
   selectedVariant?: { size?: string; color?: string };
 }
 
-const PAYMENT_NUMBER = '01318736644';
-const BKASH_CHARGE_PERCENT = 1.49;
-const NAGAD_CHARGE_FLAT = 11.49;
+const getPaymentConfig = () => getSiteSettings().payment;
 
 export default function BuyNowCheckout({ open, onClose, product, quantity = 1, selectedVariant }: BuyNowCheckoutProps) {
   const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
