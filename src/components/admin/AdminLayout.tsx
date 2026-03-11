@@ -5,7 +5,7 @@ import { adminRoutes } from '@/lib/adminPath';
 import { adminLogout, getAdminSession } from '@/lib/adminAuth';
 import {
   LayoutDashboard, Package, ShoppingCart, FolderOpen, Ticket,
-  Truck, BarChart3, FileText, Settings, LogOut, Menu, X, ChevronRight,
+  Truck, ShieldAlert, FileText, Settings, LogOut, Menu, X, ChevronRight,
 } from 'lucide-react';
 
 const navItems = [
@@ -14,6 +14,8 @@ const navItems = [
   { label: 'Orders', icon: ShoppingCart, href: adminRoutes.orders },
   { label: 'Categories', icon: FolderOpen, href: adminRoutes.categories },
   { label: 'Coupons', icon: Ticket, href: adminRoutes.coupons },
+  { label: 'Courier', icon: Truck, href: adminRoutes.courier },
+  { label: 'Fraud Checker', icon: ShieldAlert, href: adminRoutes.fraud },
   { label: 'Content', icon: FileText, href: adminRoutes.content },
   { label: 'Settings', icon: Settings, href: adminRoutes.settings },
 ];

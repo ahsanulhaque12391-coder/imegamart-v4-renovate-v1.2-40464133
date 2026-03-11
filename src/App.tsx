@@ -97,6 +97,8 @@ const App = () => (
                   <Route path="orders" element={<AdminOrders />} />
                   <Route path="categories" element={<AdminCategories />} />
                   <Route path="coupons" element={<AdminCoupons />} />
+                  <Route path="courier" element={<AdminCourier />} />
+                  <Route path="fraud" element={<AdminFraudChecker />} />
                   <Route path="content" element={<AdminContent />} />
                   <Route path="settings" element={<AdminSettings />} />
                 </Route>
