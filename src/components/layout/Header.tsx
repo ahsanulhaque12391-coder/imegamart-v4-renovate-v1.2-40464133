@@ -4,6 +4,7 @@ import { Search, Heart, ShoppingCart, Menu, X } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { categories } from '@/data/mockData';
 import { Button } from '@/components/ui/button';
+import { getSiteSettings } from '@/lib/siteSettings';
 
 const navLinks = [
   { label: 'হোম', href: '/' },
@@ -18,6 +19,7 @@ export default function Header() {
   const [searchQuery, setSearchQuery] = useState('');
   const { itemCount } = useCart();
   const location = useLocation();
+  const settings = getSiteSettings();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
@@ -29,15 +31,23 @@ export default function Header() {
     setMobileMenuOpen(false);
   }, [location]);
 
+  const LogoContent = () => settings.logoUrl ? (
+    <img src={settings.logoUrl} alt="I Mega Mart" className="h-8 max-w-[140px] object-contain" />
+  ) : (
+    <>
+      <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+        <span className="text-primary-foreground font-heading font-extrabold text-sm">iM</span>
+      </div>
+      <span className="font-heading font-bold text-lg hidden sm:inline">I Mega Mart</span>
+    </>
+  );
+
   return (
     <header className={`sticky top-0 z-50 bg-background border-b transition-shadow duration-200 ${scrolled ? 'shadow-sm' : ''}`}>
       <div className="container flex items-center justify-between h-14 md:h-16 gap-3">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-            <span className="text-primary-foreground font-heading font-extrabold text-sm">iM</span>
-          </div>
-          <span className="font-heading font-bold text-lg hidden sm:inline">I Mega Mart</span>
+          <LogoContent />
         </Link>
 
         {/* Desktop Nav */}

@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Save, Eye, EyeOff, BarChart3, Globe } from 'lucide-react';
+import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, Upload } from 'lucide-react';
 import { getTrackingConfig, saveTrackingConfig, type TrackingConfig } from '@/lib/trackingConfig';
+import { getSiteSettings, saveSiteSettings, applyFavicon, type SiteSettings } from '@/lib/siteSettings';
 import { useToast } from '@/hooks/use-toast';
 
 export default function AdminSettings() {
   const [showPassword, setShowPassword] = useState(false);
-  const [activeTab, setActiveTab] = useState<'general' | 'tracking'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'branding' | 'tracking'>('general');
   const [tracking, setTracking] = useState<TrackingConfig>(getTrackingConfig);
+  const [branding, setBranding] = useState<SiteSettings>(getSiteSettings);
   const { toast } = useToast();
 
   const handleSaveTracking = () => {
@@ -15,8 +17,15 @@ export default function AdminSettings() {
     toast({ title: 'Tracking settings saved', description: 'Reload the site for changes to take effect.' });
   };
 
+  const handleSaveBranding = () => {
+    saveSiteSettings(branding);
+    applyFavicon(branding.faviconUrl);
+    toast({ title: 'Branding settings saved', description: 'Reload the site to see changes across all pages.' });
+  };
+
   const tabs = [
     { key: 'general' as const, label: 'General', icon: Globe },
+    { key: 'branding' as const, label: 'Branding', icon: Palette },
     { key: 'tracking' as const, label: 'Tracking & Analytics', icon: BarChart3 },
   ];
 
@@ -75,6 +84,67 @@ export default function AdminSettings() {
         </>
       )}
 
+      {activeTab === 'branding' && (
+        <>
+          {/* Logo */}
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Image className="w-4 h-4 text-primary" />
+              <h3 className="text-sm font-heading font-bold">Site Logo</h3>
+            </div>
+            <p className="text-xs text-muted-foreground">Enter an image URL for your site logo. It will appear in the header and footer.</p>
+            
+            {branding.logoUrl && (
+              <div className="border rounded-lg p-3 bg-secondary/30 flex items-center justify-center">
+                <img src={branding.logoUrl} alt="Logo preview" className="max-h-16 max-w-[200px] object-contain" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+              </div>
+            )}
+            
+            <div>
+              <label className="text-sm font-medium mb-1 block">Logo Image URL</label>
+              <input
+                value={branding.logoUrl}
+                onChange={e => setBranding({ ...branding, logoUrl: e.target.value })}
+                className="w-full px-3 py-2 text-sm border rounded-lg"
+                placeholder="https://example.com/logo.png"
+              />
+              <p className="text-[11px] text-muted-foreground mt-1">Recommended size: 200×50px. PNG with transparent background works best.</p>
+            </div>
+          </div>
+
+          {/* Favicon */}
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Globe className="w-4 h-4 text-primary" />
+              <h3 className="text-sm font-heading font-bold">Favicon</h3>
+            </div>
+            <p className="text-xs text-muted-foreground">The small icon shown in browser tabs. Enter an image URL.</p>
+            
+            {branding.faviconUrl && (
+              <div className="border rounded-lg p-3 bg-secondary/30 flex items-center gap-3">
+                <img src={branding.faviconUrl} alt="Favicon preview" className="w-8 h-8 object-contain" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                <span className="text-xs text-muted-foreground">Preview (actual size may vary)</span>
+              </div>
+            )}
+            
+            <div>
+              <label className="text-sm font-medium mb-1 block">Favicon URL</label>
+              <input
+                value={branding.faviconUrl}
+                onChange={e => setBranding({ ...branding, faviconUrl: e.target.value })}
+                className="w-full px-3 py-2 text-sm border rounded-lg"
+                placeholder="https://example.com/favicon.ico"
+              />
+              <p className="text-[11px] text-muted-foreground mt-1">Recommended: 32×32px or 64×64px ICO/PNG file.</p>
+            </div>
+          </div>
+
+          <Button onClick={handleSaveBranding} className="w-full sm:w-auto">
+            <Save className="w-4 h-4 mr-1" /> Save Branding Settings
+          </Button>
+        </>
+      )}
+
       {activeTab === 'tracking' && (
         <>
           {/* Facebook Pixel */}
@@ -85,29 +155,14 @@ export default function AdminSettings() {
                 <p className="text-xs text-muted-foreground mt-0.5">Track conversions, optimize ads, and build audiences</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={tracking.fbPixelEnabled}
-                  onChange={e => setTracking({ ...tracking, fbPixelEnabled: e.target.checked })}
-                  className="sr-only peer"
-                />
+                <input type="checkbox" checked={tracking.fbPixelEnabled} onChange={e => setTracking({ ...tracking, fbPixelEnabled: e.target.checked })} className="sr-only peer" />
                 <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
               </label>
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">Pixel ID</label>
-              <input
-                value={tracking.fbPixelId}
-                onChange={e => setTracking({ ...tracking, fbPixelId: e.target.value })}
-                className="w-full px-3 py-2 text-sm border rounded-lg font-mono"
-                placeholder="e.g. 123456789012345"
-              />
-              <p className="text-[11px] text-muted-foreground mt-1">
-                Find your Pixel ID in{' '}
-                <a href="https://business.facebook.com/events_manager" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                  Meta Events Manager
-                </a>
-              </p>
+              <input value={tracking.fbPixelId} onChange={e => setTracking({ ...tracking, fbPixelId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono" placeholder="e.g. 123456789012345" />
+              <p className="text-[11px] text-muted-foreground mt-1">Find your Pixel ID in <a href="https://business.facebook.com/events_manager" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Meta Events Manager</a></p>
             </div>
           </div>
 
@@ -119,29 +174,14 @@ export default function AdminSettings() {
                 <p className="text-xs text-muted-foreground mt-0.5">Manage all your tracking tags in one place</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={tracking.gtmEnabled}
-                  onChange={e => setTracking({ ...tracking, gtmEnabled: e.target.checked })}
-                  className="sr-only peer"
-                />
+                <input type="checkbox" checked={tracking.gtmEnabled} onChange={e => setTracking({ ...tracking, gtmEnabled: e.target.checked })} className="sr-only peer" />
                 <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
               </label>
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">Container ID</label>
-              <input
-                value={tracking.gtmId}
-                onChange={e => setTracking({ ...tracking, gtmId: e.target.value })}
-                className="w-full px-3 py-2 text-sm border rounded-lg font-mono"
-                placeholder="e.g. GTM-XXXXXXX"
-              />
-              <p className="text-[11px] text-muted-foreground mt-1">
-                Find your Container ID in{' '}
-                <a href="https://tagmanager.google.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                  Google Tag Manager
-                </a>
-              </p>
+              <input value={tracking.gtmId} onChange={e => setTracking({ ...tracking, gtmId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono" placeholder="e.g. GTM-XXXXXXX" />
+              <p className="text-[11px] text-muted-foreground mt-1">Find your Container ID in <a href="https://tagmanager.google.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Google Tag Manager</a></p>
             </div>
           </div>
 
@@ -153,30 +193,14 @@ export default function AdminSettings() {
                 <p className="text-xs text-muted-foreground mt-0.5">Track user behavior, conversions, and e-commerce events</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={tracking.ga4Enabled}
-                  onChange={e => setTracking({ ...tracking, ga4Enabled: e.target.checked })}
-                  className="sr-only peer"
-                />
+                <input type="checkbox" checked={tracking.ga4Enabled} onChange={e => setTracking({ ...tracking, ga4Enabled: e.target.checked })} className="sr-only peer" />
                 <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
               </label>
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">Measurement ID</label>
-              <input
-                value={tracking.ga4Id}
-                onChange={e => setTracking({ ...tracking, ga4Id: e.target.value })}
-                className="w-full px-3 py-2 text-sm border rounded-lg font-mono"
-                placeholder="e.g. G-XXXXXXXXXX"
-              />
-              <p className="text-[11px] text-muted-foreground mt-1">
-                Find your Measurement ID in{' '}
-                <a href="https://analytics.google.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                  Google Analytics
-                </a>
-                {' '}→ Admin → Data Streams
-              </p>
+              <input value={tracking.ga4Id} onChange={e => setTracking({ ...tracking, ga4Id: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono" placeholder="e.g. G-XXXXXXXXXX" />
+              <p className="text-[11px] text-muted-foreground mt-1">Find your Measurement ID in <a href="https://analytics.google.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Google Analytics</a> → Admin → Data Streams</p>
             </div>
           </div>
 
