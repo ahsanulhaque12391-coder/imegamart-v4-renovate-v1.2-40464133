@@ -92,3 +92,5 @@ function ProductCard({ product, compact }: ProductCardProps) {
     </>
   );
 }
+
+export default memo(ProductCard);
