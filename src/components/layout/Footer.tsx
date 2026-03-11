@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { Phone, Mail, MapPin } from 'lucide-react';
 import { siteContent } from '@/data/mockData';
+import { getSiteSettings } from '@/lib/siteSettings';
 
 const quickLinks = [
   { label: 'হোম', href: '/' },
@@ -17,6 +18,7 @@ const policies = [
 
 export default function Footer() {
   const { contactInfo } = siteContent;
+  const settings = getSiteSettings();
 
   return (
     <footer className="bg-foreground text-background/90 pb-20 md:pb-0">
@@ -25,10 +27,16 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-heading font-extrabold text-sm">iM</span>
-              </div>
-              <span className="font-heading font-bold text-lg text-background">I Mega Mart</span>
+              {settings.logoUrl ? (
+                <img src={settings.logoUrl} alt="I Mega Mart" className="h-8 max-w-[140px] object-contain brightness-0 invert" />
+              ) : (
+                <>
+                  <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+                    <span className="text-primary-foreground font-heading font-extrabold text-sm">iM</span>
+                  </div>
+                  <span className="font-heading font-bold text-lg text-background">I Mega Mart</span>
+                </>
+              )}
             </div>
             <p className="text-sm text-background/60 leading-relaxed">
               বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে সেরা পণ্য, দ্রুত ডেলিভারি।
