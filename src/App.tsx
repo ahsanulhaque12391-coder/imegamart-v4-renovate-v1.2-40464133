@@ -9,7 +9,9 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
+import { ADMIN_PATH } from '@/lib/adminPath';
 
+// Public pages
 const HomePage = lazy(() => import('./pages/Index'));
 const ShopPage = lazy(() => import('./pages/ShopPage'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
@@ -20,6 +22,18 @@ const ShippingPolicy = lazy(() => import('./pages/ShippingPolicy'));
 const ReturnPolicy = lazy(() => import('./pages/ReturnPolicy'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+
+// Admin pages
+const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
+const AdminGuard = lazy(() => import('./components/admin/AdminGuard'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
+const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
+const AdminCategories = lazy(() => import('./pages/admin/AdminCategories'));
+const AdminCoupons = lazy(() => import('./pages/admin/AdminCoupons'));
+const AdminContent = lazy(() => import('./pages/admin/AdminContent'));
+const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 
 const queryClient = new QueryClient();
 
@@ -37,6 +51,20 @@ function PageLoader() {
   );
 }
 
+function PublicLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Header />
+      <div className="flex-1">
+        <Suspense fallback={<PageLoader />}>{children}</Suspense>
+      </div>
+      <Footer />
+      <MobileBottomNav />
+      <WhatsAppButton />
+    </div>
+  );
+}
+
 const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
@@ -44,28 +72,35 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <BrowserRouter>
-            <div className="flex flex-col min-h-screen">
-              <Header />
-              <div className="flex-1">
-                <Suspense fallback={<PageLoader />}>
-                  <Routes>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/shop" element={<ShopPage />} />
-                    <Route path="/product/:slug" element={<ProductPage />} />
-                    <Route path="/cart" element={<CartPage />} />
-                    <Route path="/contact" element={<ContactPage />} />
-                    <Route path="/faq" element={<FAQPage />} />
-                    <Route path="/shipping-policy" element={<ShippingPolicy />} />
-                    <Route path="/return-policy" element={<ReturnPolicy />} />
-                    <Route path="/refund-policy" element={<RefundPolicy />} />
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
-                </Suspense>
-              </div>
-              <Footer />
-              <MobileBottomNav />
-              <WhatsAppButton />
-            </div>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                {/* Public routes */}
+                <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+                <Route path="/shop" element={<PublicLayout><ShopPage /></PublicLayout>} />
+                <Route path="/product/:slug" element={<PublicLayout><ProductPage /></PublicLayout>} />
+                <Route path="/cart" element={<PublicLayout><CartPage /></PublicLayout>} />
+                <Route path="/contact" element={<PublicLayout><ContactPage /></PublicLayout>} />
+                <Route path="/faq" element={<PublicLayout><FAQPage /></PublicLayout>} />
+                <Route path="/shipping-policy" element={<PublicLayout><ShippingPolicy /></PublicLayout>} />
+                <Route path="/return-policy" element={<PublicLayout><ReturnPolicy /></PublicLayout>} />
+                <Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
+
+                {/* Admin routes */}
+                <Route path={`${ADMIN_PATH}/login`} element={<AdminLogin />} />
+                <Route path={ADMIN_PATH} element={<AdminGuard><AdminLayout /></AdminGuard>}>
+                  <Route index element={<AdminDashboard />} />
+                  <Route path="products" element={<AdminProducts />} />
+                  <Route path="orders" element={<AdminOrders />} />
+                  <Route path="categories" element={<AdminCategories />} />
+                  <Route path="coupons" element={<AdminCoupons />} />
+                  <Route path="content" element={<AdminContent />} />
+                  <Route path="settings" element={<AdminSettings />} />
+                </Route>
+
+                {/* 404 */}
+                <Route path="*" element={<PublicLayout><NotFound /></PublicLayout>} />
+              </Routes>
+            </Suspense>
           </BrowserRouter>
         </TooltipProvider>
       </CartProvider>

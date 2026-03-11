@@ -1,0 +1,97 @@
+const ADMIN_SESSION_KEY = 'imegamart_admin';
+const SESSION_DURATION = 8 * 60 * 60 * 1000; // 8 hours
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_DURATION = 15 * 60 * 1000; // 15 minutes
+const ATTEMPTS_KEY = 'imegamart_admin_attempts';
+
+interface AdminSession {
+  token: string;
+  email: string;
+  expiresAt: number;
+}
+
+interface LoginAttempts {
+  count: number;
+  lockedUntil?: number;
+}
+
+// Demo credentials (in production, this would hit the PHP backend)
+const DEMO_ADMIN = { email: 'admin@immbd.com', password: 'admin123' };
+
+function getAttempts(): LoginAttempts {
+  try {
+    const data = localStorage.getItem(ATTEMPTS_KEY);
+    return data ? JSON.parse(data) : { count: 0 };
+  } catch { return { count: 0 }; }
+}
+
+function setAttempts(attempts: LoginAttempts) {
+  localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts));
+}
+
+export function isLockedOut(): boolean {
+  const attempts = getAttempts();
+  if (attempts.lockedUntil && Date.now() < attempts.lockedUntil) return true;
+  if (attempts.lockedUntil && Date.now() >= attempts.lockedUntil) {
+    setAttempts({ count: 0 });
+    return false;
+  }
+  return false;
+}
+
+export function getRemainingLockout(): number {
+  const attempts = getAttempts();
+  if (attempts.lockedUntil) return Math.max(0, Math.ceil((attempts.lockedUntil - Date.now()) / 1000));
+  return 0;
+}
+
+export async function adminLogin(email: string, password: string): Promise<{ success: boolean; error?: string }> {
+  if (isLockedOut()) {
+    const remaining = getRemainingLockout();
+    return { success: false, error: `অনেক বার ভুল চেষ্টা হয়েছে। ${Math.ceil(remaining / 60)} মিনিট পর আবার চেষ্টা করুন।` };
+  }
+
+  // Simulate API call delay
+  await new Promise(r => setTimeout(r, 800));
+
+  if (email === DEMO_ADMIN.email && password === DEMO_ADMIN.password) {
+    const session: AdminSession = {
+      token: 'demo_jwt_' + Date.now(),
+      email,
+      expiresAt: Date.now() + SESSION_DURATION,
+    };
+    localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+    setAttempts({ count: 0 });
+    return { success: true };
+  }
+
+  const attempts = getAttempts();
+  const newCount = attempts.count + 1;
+  if (newCount >= MAX_ATTEMPTS) {
+    setAttempts({ count: newCount, lockedUntil: Date.now() + LOCKOUT_DURATION });
+    return { success: false, error: `${MAX_ATTEMPTS} বার ভুল চেষ্টা হয়েছে। ১৫ মিনিট পর আবার চেষ্টা করুন।` };
+  }
+  setAttempts({ count: newCount });
+  return { success: false, error: `ইমেইল বা পাসওয়ার্ড সঠিক নয়। (${MAX_ATTEMPTS - newCount} বার চেষ্টা বাকি)` };
+}
+
+export function getAdminSession(): AdminSession | null {
+  try {
+    const data = localStorage.getItem(ADMIN_SESSION_KEY);
+    if (!data) return null;
+    const session: AdminSession = JSON.parse(data);
+    if (Date.now() > session.expiresAt) {
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      return null;
+    }
+    return session;
+  } catch { return null; }
+}
+
+export function isAdminLoggedIn(): boolean {
+  return getAdminSession() !== null;
+}
+
+export function adminLogout() {
+  localStorage.removeItem(ADMIN_SESSION_KEY);
+}
