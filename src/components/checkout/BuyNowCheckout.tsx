@@ -191,7 +191,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               <div className="bg-primary/5 border border-primary/20 rounded-lg p-2.5 space-y-1">
                 <p className="text-xs text-muted-foreground">অর্ডার মূল্য: ৳{orderTotal.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">
-                  {payment === 'bkash' ? `চার্জ (${BKASH_CHARGE_PERCENT}%): ৳${Math.ceil(orderTotal * BKASH_CHARGE_PERCENT / 100)}` : `চার্জ: ৳${NAGAD_CHARGE_FLAT}`}
+                  {payment === 'bkash' ? `চার্জ (${paymentConfig.bkashChargePercent}%): ৳${Math.ceil(orderTotal * paymentConfig.bkashChargePercent / 100)}` : `চার্জ: ৳${paymentConfig.nagadChargeFlat}`}
                 </p>
                 <p className="text-sm font-bold text-primary">মোট পাঠান: ৳{sendAmount.toLocaleString()}</p>
               </div>
