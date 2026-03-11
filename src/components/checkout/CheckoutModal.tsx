@@ -1,0 +1,171 @@
+import { useState } from 'react';
+import { useCart } from '@/contexts/CartContext';
+import { ALL_DISTRICTS } from '@/lib/districts';
+import { Button } from '@/components/ui/button';
+import { CheckCircle, X } from 'lucide-react';
+import { z } from 'zod';
+
+const schema = z.object({
+  name: z.string().trim().min(1, 'নাম দিন').max(100),
+  phone: z.string().regex(/^01[3-9]\d{8}$/, 'সঠিক ফোন নম্বর দিন (01XXXXXXXXX)'),
+  email: z.string().email('সঠিক ইমেইল দিন').optional().or(z.literal('')),
+  district: z.string().min(1, 'জেলা নির্বাচন করুন'),
+  area: z.string().trim().min(1, 'এলাকা লিখুন').max(200),
+  address: z.string().trim().min(1, 'ঠিকানা লিখুন').max(500),
+});
+
+interface CheckoutModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
+  const { items, subtotal, couponDiscount, getDeliveryCharge, total, clearCart, itemCount } = useCart();
+  const [form, setForm] = useState({ name: '', phone: '', email: '', district: '', area: '', address: '' });
+  const [payment, setPayment] = useState<'cod' | 'bkash' | 'nagad'>('cod');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [orderId, setOrderId] = useState('');
+
+  if (!open) return null;
+
+  const delivery = form.district ? getDeliveryCharge(form.district) : 0;
+  const orderTotal = total(form.district || 'ঢাকা');
+
+  const handleChange = (field: string, value: string) => {
+    setForm(f => ({ ...f, [field]: value }));
+    setErrors(e => ({ ...e, [field]: '' }));
+  };
+
+  const handleSubmit = async () => {
+    const result = schema.safeParse(form);
+    if (!result.success) {
+      const fieldErrors: Record<string, string> = {};
+      result.error.issues.forEach(i => { fieldErrors[i.path[0] as string] = i.message; });
+      setErrors(fieldErrors);
+      return;
+    }
+    setLoading(true);
+    await new Promise(r => setTimeout(r, 1500));
+    const id = 'IM' + Date.now().toString().slice(-8);
+    setOrderId(id);
+    setSuccess(true);
+    setLoading(false);
+    clearCart();
+  };
+
+  const payments = [
+    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', desc: 'পণ্য হাতে পেয়ে পেমেন্ট করুন' },
+    { id: 'bkash' as const, label: '📱 bKash', desc: 'bKash মোবাইল ব্যাংকিং' },
+    { id: 'nagad' as const, label: '📱 Nagad', desc: 'Nagad মোবাইল ব্যাংকিং' },
+  ];
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
+      <div className="absolute inset-0 bg-foreground/50" onClick={success ? () => { setSuccess(false); onClose(); } : onClose} />
+      <div className="relative bg-background w-full md:max-w-lg md:rounded-xl rounded-t-2xl max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
+          <h2 className="font-heading font-bold">{success ? 'অর্ডার সফল!' : 'অর্ডার করুন'}</h2>
+          <button onClick={() => { setSuccess(false); onClose(); }}><X className="w-5 h-5" /></button>
+        </div>
+
+        {success ? (
+          <div className="p-6 text-center">
+            <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="w-8 h-8 text-success" />
+            </div>
+            <h3 className="text-lg font-heading font-bold mb-1">অর্ডার সফল হয়েছে!</h3>
+            <p className="text-sm text-muted-foreground mb-2">অর্ডার আইডি: <span className="font-mono font-bold text-foreground">{orderId}</span></p>
+            <p className="text-sm text-muted-foreground mb-6">আমরা শীঘ্রই আপনার সাথে যোগাযোগ করবো</p>
+            <div className="flex gap-3">
+              <Button variant="outline" className="flex-1" onClick={() => { setSuccess(false); onClose(); }}>শপিং চালিয়ে যান</Button>
+            </div>
+          </div>
+        ) : (
+          <div className="p-4 space-y-4">
+            {/* Summary */}
+            <div className="bg-secondary/50 rounded-lg p-3">
+              <p className="text-sm font-medium mb-1">{itemCount} টি পণ্য • সাবটোটাল: ৳{subtotal.toLocaleString()}</p>
+            </div>
+
+            {/* Form */}
+            <div className="space-y-3">
+              <div>
+                <label className="text-sm font-medium mb-1 block">নাম *</label>
+                <input value={form.name} onChange={e => handleChange('name', e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম" />
+                {errors.name && <p className="text-xs text-destructive mt-1">{errors.name}</p>}
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">ফোন নম্বর *</label>
+                <input type="tel" value={form.phone} onChange={e => handleChange('phone', e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="01XXXXXXXXX" />
+                {errors.phone && <p className="text-xs text-destructive mt-1">{errors.phone}</p>}
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">ইমেইল (ঐচ্ছিক)</label>
+                <input type="email" value={form.email} onChange={e => handleChange('email', e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="email@example.com" />
+                {errors.email && <p className="text-xs text-destructive mt-1">{errors.email}</p>}
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">জেলা *</label>
+                <select value={form.district} onChange={e => handleChange('district', e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-background">
+                  <option value="">জেলা নির্বাচন করুন</option>
+                  {ALL_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
+                {errors.district && <p className="text-xs text-destructive mt-1">{errors.district}</p>}
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">এলাকা/থানা *</label>
+                <input value={form.area} onChange={e => handleChange('area', e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার এলাকা" />
+                {errors.area && <p className="text-xs text-destructive mt-1">{errors.area}</p>}
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">সম্পূর্ণ ঠিকানা *</label>
+                <textarea value={form.address} onChange={e => handleChange('address', e.target.value)} rows={2} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" placeholder="বাসা নম্বর, রোড, এলাকা" />
+                {errors.address && <p className="text-xs text-destructive mt-1">{errors.address}</p>}
+              </div>
+            </div>
+
+            {/* Payment */}
+            <div>
+              <p className="text-sm font-medium mb-2">পেমেন্ট পদ্ধতি</p>
+              <div className="space-y-2">
+                {payments.map(p => (
+                  <button key={p.id} onClick={() => setPayment(p.id)}
+                    className={`w-full flex items-center gap-3 p-3 border rounded-lg text-left transition-colors ${payment === p.id ? 'border-primary bg-primary/5' : 'hover:border-foreground/20'}`}>
+                    <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${payment === p.id ? 'border-primary' : 'border-border'}`}>
+                      {payment === p.id && <div className="w-2 h-2 rounded-full bg-primary" />}
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium">{p.label}</p>
+                      <p className="text-xs text-muted-foreground">{p.desc}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              {(payment === 'bkash' || payment === 'nagad') && (
+                <div className="mt-2 p-3 bg-secondary/50 rounded-lg text-sm">
+                  <p className="font-medium mb-1">{payment === 'bkash' ? 'bKash' : 'Nagad'} পেমেন্ট:</p>
+                  <p className="text-muted-foreground">অর্ডার কনফার্মের পর পেমেন্ট নম্বর পাঠানো হবে।</p>
+                </div>
+              )}
+            </div>
+
+            {/* Total */}
+            <div className="border-t pt-3 space-y-1.5 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">সাবটোটাল</span><span>৳{subtotal.toLocaleString()}</span></div>
+              {couponDiscount > 0 && <div className="flex justify-between text-success"><span>ডিসকাউন্ট</span><span>-৳{couponDiscount.toLocaleString()}</span></div>}
+              <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{form.district ? (delivery === 0 ? 'ফ্রি!' : `৳${delivery}`) : 'জেলা নির্বাচন করুন'}</span></div>
+              <div className="flex justify-between font-heading font-bold text-base border-t pt-2"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
+            </div>
+
+            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading}>
+              {loading ? 'অর্ডার হচ্ছে...' : '✅ অর্ডার নিশ্চিত করুন'}
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
