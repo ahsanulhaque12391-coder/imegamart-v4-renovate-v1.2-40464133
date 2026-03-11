@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { siteContent } from '@/data/mockData';
 import { Button } from '@/components/ui/button';
 import { Save } from 'lucide-react';
+import ImageUpload from '@/components/ui/image-upload';
 
 export default function AdminContent() {
   const [activeTab, setActiveTab] = useState<'hero' | 'trust' | 'contact' | 'delivery' | 'flash'>('hero');
