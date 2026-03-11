@@ -8,6 +8,7 @@ import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
+import { ProductJsonLd } from '@/components/seo/JsonLd';
 
 export default function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -38,6 +39,7 @@ export default function ProductPage() {
     );
   }
 
+  const productUrl = `https://immbd.com/product/${product.slug}`;
   const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
   const sizes = [...new Set(product.variants?.map(v => v.size).filter(Boolean))];
   const colors = product.variants?.filter(v => v.color).reduce((acc, v) => {
@@ -63,13 +65,26 @@ export default function ProductPage() {
       <Helmet>
         <title>{`${product.name} | I Mega Mart`}</title>
         <meta name="description" content={product.shortDescription || product.description.slice(0, 155)} />
-        <script type="application/ld+json">{JSON.stringify({
-          "@context": "https://schema.org", "@type": "Product", name: product.name,
-          image: product.images[0], description: product.description,
-          offers: { "@type": "Offer", price: product.price, priceCurrency: "BDT", availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
-          aggregateRating: { "@type": "AggregateRating", ratingValue: product.rating, reviewCount: product.reviewCount }
-        })}</script>
+        <link rel="canonical" href={productUrl} />
+        <meta property="og:title" content={product.name} />
+        <meta property="og:description" content={product.shortDescription || product.description.slice(0, 155)} />
+        <meta property="og:image" content={product.images[0]} />
+        <meta property="og:url" content={productUrl} />
+        <meta property="og:type" content="product" />
+        <meta property="product:price:amount" content={String(product.price)} />
+        <meta property="product:price:currency" content="BDT" />
       </Helmet>
+      <ProductJsonLd
+        name={product.name}
+        description={product.description}
+        image={product.images[0]}
+        price={product.price}
+        sku={product.sku}
+        rating={product.rating}
+        reviewCount={product.reviewCount}
+        inStock={product.stock > 0}
+        url={productUrl}
+      />
 
       <main className="pb-24 md:pb-6">
         {/* Mobile: Edge-to-edge image gallery */}

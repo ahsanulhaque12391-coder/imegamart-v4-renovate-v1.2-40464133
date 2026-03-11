@@ -12,6 +12,7 @@ import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import MobileMenuDrawer from '@/components/layout/MobileMenuDrawer';
 import TrackingScripts from '@/components/TrackingScripts';
+import ErrorBoundary from '@/components/ErrorBoundary';
 import { ADMIN_PATH } from '@/lib/adminPath';
 
 // Public pages
@@ -73,15 +74,16 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
 }
 
 const App = () => (
-  <HelmetProvider>
-    <QueryClientProvider client={queryClient}>
-      <CartProvider>
-        <MobileMenuProvider>
-          <TooltipProvider>
-            <Toaster />
-            <BrowserRouter>
-              <Suspense fallback={<PageLoader />}>
-                <Routes>
+  <ErrorBoundary>
+    <HelmetProvider>
+      <QueryClientProvider client={queryClient}>
+        <CartProvider>
+          <MobileMenuProvider>
+            <TooltipProvider>
+              <Toaster />
+              <BrowserRouter>
+                <Suspense fallback={<PageLoader />}>
+                  <Routes>
                   {/* Public routes */}
                   <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
                   <Route path="/shop" element={<PublicLayout><ShopPage /></PublicLayout>} />
@@ -112,11 +114,12 @@ const App = () => (
                 </Routes>
               </Suspense>
             </BrowserRouter>
-          </TooltipProvider>
-        </MobileMenuProvider>
-      </CartProvider>
-    </QueryClientProvider>
-  </HelmetProvider>
+            </TooltipProvider>
+          </MobileMenuProvider>
+        </CartProvider>
+      </QueryClientProvider>
+    </HelmetProvider>
+  </ErrorBoundary>
 );
 
 export default App;
