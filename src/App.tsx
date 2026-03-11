@@ -9,6 +9,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
+import TrackingScripts from '@/components/TrackingScripts';
 import { ADMIN_PATH } from '@/lib/adminPath';
 
 // Public pages
@@ -54,6 +55,7 @@ function PageLoader() {
 function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col min-h-screen">
+      <TrackingScripts />
       <Header />
       <div className="flex-1">
         <Suspense fallback={<PageLoader />}>{children}</Suspense>
