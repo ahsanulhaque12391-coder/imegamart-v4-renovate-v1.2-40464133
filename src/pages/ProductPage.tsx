@@ -8,6 +8,7 @@ import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
+import { ProductJsonLd } from '@/components/seo/JsonLd';
 
 export default function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
