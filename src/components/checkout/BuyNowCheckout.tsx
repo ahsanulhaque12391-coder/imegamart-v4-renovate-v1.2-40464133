@@ -124,9 +124,9 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   const riskLevel = fraudRecord ? getRiskLevel(fraudRecord.riskScore) : null;
 
   const payments = [
-    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', disabled: codBlocked },
-    { id: 'bkash' as const, label: '📱 bKash', disabled: false },
-    { id: 'nagad' as const, label: '📱 Nagad', disabled: false },
+    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', icon: null, disabled: codBlocked },
+    { id: 'bkash' as const, label: 'bKash', icon: bkashIcon, disabled: false },
+    { id: 'nagad' as const, label: 'Nagad', icon: nagadIcon, disabled: false },
   ];
 
   const handleClose = () => {
