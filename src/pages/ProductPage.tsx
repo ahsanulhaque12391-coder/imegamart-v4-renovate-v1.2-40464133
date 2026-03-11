@@ -47,6 +47,7 @@ export default function ProductPage() {
 
   const handleAddToCart = () => {
     addToCart(product, quantity, { size: selectedSize, color: selectedColor });
+    trackAddToCart({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity);
   };
 
   const handleBuyNow = () => {
