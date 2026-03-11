@@ -12,6 +12,7 @@ import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import MobileMenuDrawer from '@/components/layout/MobileMenuDrawer';
 import TrackingScripts from '@/components/TrackingScripts';
+import ErrorBoundary from '@/components/ErrorBoundary';
 import { ADMIN_PATH } from '@/lib/adminPath';
 
 // Public pages
