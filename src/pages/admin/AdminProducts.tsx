@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { products, categories } from '@/data/mockData';
 import { Search, Plus, Edit2, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import ImageUpload from '@/components/ui/image-upload';
 import type { Product } from '@/types';
 
 export default function AdminProducts() {
