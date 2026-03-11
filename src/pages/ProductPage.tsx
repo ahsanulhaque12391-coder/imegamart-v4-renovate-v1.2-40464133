@@ -86,7 +86,7 @@ export default function ProductPage() {
         url={productUrl}
       />
 
-      <main className="pb-24 md:pb-6">
+      <main className="pb-24 md:pb-6 animate-fade-in">
         {/* Mobile: Edge-to-edge image gallery */}
         <div className="md:hidden">
           {/* Image Gallery */}
