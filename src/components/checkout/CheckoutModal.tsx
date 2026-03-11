@@ -109,9 +109,9 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const riskLevel = fraudRecord ? getRiskLevel(fraudRecord.riskScore) : null;
 
   const payments = [
-    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', desc: 'পণ্য হাতে পেয়ে পেমেন্ট করুন', disabled: codBlocked },
-    { id: 'bkash' as const, label: '📱 bKash', desc: 'bKash মোবাইল ব্যাংকিং', disabled: false },
-    { id: 'nagad' as const, label: '📱 Nagad', desc: 'Nagad মোবাইল ব্যাংকিং', disabled: false },
+    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', desc: 'পণ্য হাতে পেয়ে পেমেন্ট করুন', icon: null, disabled: codBlocked },
+    { id: 'bkash' as const, label: 'bKash', desc: 'bKash মোবাইল ব্যাংকিং', icon: bkashIcon, disabled: false },
+    { id: 'nagad' as const, label: 'Nagad', desc: 'Nagad মোবাইল ব্যাংকিং', icon: nagadIcon, disabled: false },
   ];
 
   return (
