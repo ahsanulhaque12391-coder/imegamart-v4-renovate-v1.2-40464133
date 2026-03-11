@@ -141,8 +141,9 @@ export default function AdminProducts() {
                   onClear={() => setProductImage('')}
                   optimizeOptions={{ maxWidth: 800, maxSizeMB: 0.3 }}
                   label="প্রোডাক্ট ছবি আপলোড"
-                />
+              />
               </div>
+              <div className="grid md:grid-cols-2 gap-3">
                 <div>
                   <label className="text-sm font-medium mb-1 block">Category</label>
                   <select defaultValue={editProduct?.categorySlug} className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
