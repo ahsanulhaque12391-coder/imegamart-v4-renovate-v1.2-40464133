@@ -4,6 +4,7 @@ import type { Product } from '@/types';
 import { Star, ShoppingCart, Zap } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
+import OptimizedImage from '@/components/ui/optimized-image';
 
 interface ProductCardProps {
   product: Product;
