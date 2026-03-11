@@ -88,7 +88,7 @@ const App = () => (
             <TooltipProvider>
               <Toaster />
               <BrowserRouter>
-                <Suspense fallback={<PageLoader />}>
+                <ScrollToTop />
                   <Routes>
                   {/* Public routes */}
                   <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
