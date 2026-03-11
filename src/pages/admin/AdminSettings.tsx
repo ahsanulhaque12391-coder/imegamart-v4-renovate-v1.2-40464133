@@ -99,24 +99,14 @@ export default function AdminSettings() {
               <Image className="w-4 h-4 text-primary" />
               <h3 className="text-sm font-heading font-bold">Site Logo</h3>
             </div>
-            <p className="text-xs text-muted-foreground">Enter an image URL for your site logo. It will appear in the header and footer.</p>
-            
-            {branding.logoUrl && (
-              <div className="border rounded-lg p-3 bg-secondary/30 flex items-center justify-center">
-                <img src={branding.logoUrl} alt="Logo preview" className="max-h-16 max-w-[200px] object-contain" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-              </div>
-            )}
-            
-            <div>
-              <label className="text-sm font-medium mb-1 block">Logo Image URL</label>
-              <input
-                value={branding.logoUrl}
-                onChange={e => setBranding({ ...branding, logoUrl: e.target.value })}
-                className="w-full px-3 py-2 text-sm border rounded-lg"
-                placeholder="https://example.com/logo.png"
-              />
-              <p className="text-[11px] text-muted-foreground mt-1">Recommended size: 200×50px. PNG with transparent background works best.</p>
-            </div>
+            <p className="text-xs text-muted-foreground">লোগো আপলোড করুন। হেডার ও ফুটারে দেখাবে। JPG/PNG আপলোড করলে অটো WebP এ কনভার্ট হবে।</p>
+            <ImageUpload
+              value={branding.logoUrl}
+              onUpload={({ url }) => setBranding({ ...branding, logoUrl: url })}
+              onClear={() => setBranding({ ...branding, logoUrl: '' })}
+              optimizeOptions={{ maxWidth: 400, maxSizeMB: 0.1 }}
+              label="লোগো আপলোড করুন"
+            />
           </div>
 
           {/* Favicon */}
