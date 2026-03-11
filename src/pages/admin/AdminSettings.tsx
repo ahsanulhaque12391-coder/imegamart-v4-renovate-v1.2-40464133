@@ -115,25 +115,15 @@ export default function AdminSettings() {
               <Globe className="w-4 h-4 text-primary" />
               <h3 className="text-sm font-heading font-bold">Favicon</h3>
             </div>
-            <p className="text-xs text-muted-foreground">The small icon shown in browser tabs. Enter an image URL.</p>
-            
-            {branding.faviconUrl && (
-              <div className="border rounded-lg p-3 bg-secondary/30 flex items-center gap-3">
-                <img src={branding.faviconUrl} alt="Favicon preview" className="w-8 h-8 object-contain" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
-                <span className="text-xs text-muted-foreground">Preview (actual size may vary)</span>
-              </div>
-            )}
-            
-            <div>
-              <label className="text-sm font-medium mb-1 block">Favicon URL</label>
-              <input
-                value={branding.faviconUrl}
-                onChange={e => setBranding({ ...branding, faviconUrl: e.target.value })}
-                className="w-full px-3 py-2 text-sm border rounded-lg"
-                placeholder="https://example.com/favicon.ico"
-              />
-              <p className="text-[11px] text-muted-foreground mt-1">Recommended: 32×32px or 64×64px ICO/PNG file.</p>
-            </div>
+            <p className="text-xs text-muted-foreground">ব্রাউজার ট্যাবে ছোট আইকন। আপলোড করলে অটো অপ্টিমাইজ হবে।</p>
+            <ImageUpload
+              value={branding.faviconUrl}
+              onUpload={({ url }) => setBranding({ ...branding, faviconUrl: url })}
+              onClear={() => setBranding({ ...branding, faviconUrl: '' })}
+              optimizeOptions={{ maxWidth: 64, maxSizeMB: 0.05 }}
+              label="ফেভিকন আপলোড করুন"
+              compact
+            />
           </div>
 
           <Button onClick={handleSaveBranding} className="w-full sm:w-auto">
