@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { Zap } from 'lucide-react';
 import { products, siteContent } from '@/data/mockData';
 import ProductCard from '@/components/product/ProductCard';
@@ -32,32 +31,51 @@ export default function FlashSale() {
 
   const pad = (n: number) => String(n).padStart(2, '0');
 
+  const timeUnits = [
+    { v: countdown.days, l: 'দিন' },
+    { v: countdown.hours, l: 'ঘণ্টা' },
+    { v: countdown.minutes, l: 'মিনিট' },
+    { v: countdown.seconds, l: 'সেকেন্ড' },
+  ];
+
   return (
-    <section className="py-6 md:py-8">
+    <section className="py-5 md:py-8">
       <div className="container">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-primary" />
-            <h2 className="text-lg md:text-xl font-heading font-bold">{flash.title}</h2>
-          </div>
-          <div className="flex items-center gap-1 text-sm font-mono">
-            {[
-              { v: countdown.days, l: 'দিন' },
-              { v: countdown.hours, l: 'ঘণ্টা' },
-              { v: countdown.minutes, l: 'মিনিট' },
-              { v: countdown.seconds, l: 'সেকেন্ড' },
-            ].map((t, i) => (
-              <div key={i} className="flex items-center gap-1">
-                {i > 0 && <span className="text-muted-foreground">:</span>}
-                <span className="bg-primary text-primary-foreground px-1.5 py-0.5 rounded text-xs font-bold">{pad(t.v)}</span>
+        {/* Header with gradient banner */}
+        <div className="bg-gradient-to-r from-primary to-primary/80 rounded-xl p-3 md:p-4 mb-3 md:mb-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-primary-foreground/15 flex items-center justify-center">
+                <Zap className="w-4 h-4 md:w-5 md:h-5 text-primary-foreground" />
               </div>
-            ))}
+              <div>
+                <h2 className="text-sm md:text-xl font-heading font-bold text-primary-foreground">{flash.title}</h2>
+                <p className="text-[10px] md:text-xs text-primary-foreground/70">সীমিত সময়ের অফার!</p>
+              </div>
+            </div>
+            
+            {/* Countdown */}
+            <div className="flex items-center gap-1 md:gap-1.5">
+              {timeUnits.map((t, i) => (
+                <div key={i} className="flex items-center gap-1 md:gap-1.5">
+                  {i > 0 && <span className="text-primary-foreground/50 text-xs font-bold">:</span>}
+                  <div className="flex flex-col items-center">
+                    <span className="bg-primary-foreground/20 backdrop-blur-sm text-primary-foreground px-1.5 md:px-2 py-0.5 md:py-1 rounded-md text-xs md:text-sm font-mono font-bold min-w-[28px] md:min-w-[36px] text-center">
+                      {pad(t.v)}
+                    </span>
+                    <span className="text-[8px] md:text-[10px] text-primary-foreground/60 mt-0.5">{t.l}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-        <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
+
+        {/* Products - snap scroll */}
+        <div className="flex gap-2.5 md:gap-4 overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
           {flashProducts.map(p => (
-            <div key={p.id} className="shrink-0 w-[180px] md:w-[220px]">
-              <ProductCard product={p} />
+            <div key={p.id} className="shrink-0 w-[155px] md:w-[220px] snap-start">
+              <ProductCard product={p} compact />
             </div>
           ))}
         </div>
