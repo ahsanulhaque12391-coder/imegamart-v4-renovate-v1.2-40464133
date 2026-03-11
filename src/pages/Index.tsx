@@ -10,10 +10,6 @@ import { products } from '@/data/mockData';
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
 import { memo } from 'react';
 import LazySection from '@/components/ui/lazy-section';
-// These don't receive props so memo prevents any re-render
-const MemoizedFlashSale = memo(FlashSale);
-const MemoizedCustomerReviews = memo(CustomerReviews);
-const MemoizedNewsletter = memo(Newsletter);
 
 export default function HomePage() {
   const featured = products.filter(p => p.isFeatured);
