@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import ProductCard from '@/components/product/ProductCard';
+import { ChevronRight } from 'lucide-react';
 import type { Product } from '@/types';
 
 interface ProductSectionProps {
@@ -13,24 +14,29 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
   if (products.length === 0) return null;
 
   return (
-    <section className="py-6 md:py-8">
+    <section className="py-5 md:py-8">
       <div className="container">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg md:text-xl font-heading font-bold">{title}</h2>
+        {/* Header */}
+        <div className="flex items-center justify-between mb-3 md:mb-5">
+          <h2 className="text-base md:text-xl font-heading font-bold">{title}</h2>
           {viewAllLink && (
-            <Link to={viewAllLink} className="text-sm font-medium text-primary hover:underline">সব দেখুন →</Link>
+            <Link to={viewAllLink} className="flex items-center gap-0.5 text-xs md:text-sm font-medium text-primary hover:underline">
+              সব দেখুন <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
           )}
         </div>
+
         {scrollable ? (
-          <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
+          /* Scrollable: snap-scroll on mobile */
+          <div className="flex gap-3 md:gap-4 overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
             {products.map(p => (
-              <div key={p.id} className="shrink-0 w-[180px] md:w-[220px]">
-                <ProductCard product={p} />
+              <div key={p.id} className="shrink-0 w-[160px] md:w-[220px] snap-start">
+                <ProductCard product={p} compact />
               </div>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-4">
             {products.map(p => (
               <ProductCard key={p.id} product={p} />
             ))}

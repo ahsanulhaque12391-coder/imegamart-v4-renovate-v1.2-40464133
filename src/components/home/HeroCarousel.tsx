@@ -21,19 +21,45 @@ export default function HeroCarousel() {
   const slide = slides[current];
 
   return (
-    <section className="relative w-full overflow-hidden bg-secondary" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="relative aspect-[21/9] md:aspect-[3/1]">
+    <section className="relative w-full overflow-hidden" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      {/* Mobile: taller hero for impact, Desktop: cinematic */}
+      <div className="relative aspect-[4/3] md:aspect-[21/9]">
         <AnimatePresence mode="wait">
-          <motion.div key={current} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} className="absolute inset-0">
+          <motion.div
+            key={current}
+            initial={{ opacity: 0, scale: 1.05 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
+            className="absolute inset-0"
+          >
             <img src={slide.image} alt={slide.title || 'Hero'} className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-r from-foreground/60 to-transparent" />
-            <div className="absolute inset-0 flex items-center">
+            {/* Gradient overlay - bottom-heavy on mobile for text readability */}
+            <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/20 to-transparent md:bg-gradient-to-r md:from-foreground/60 md:to-transparent" />
+            
+            <div className="absolute inset-0 flex items-end md:items-center pb-12 md:pb-0">
               <div className="container">
-                <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="max-w-lg">
-                  {slide.title && <h2 className="text-2xl md:text-4xl font-heading font-extrabold text-background mb-2">{slide.title}</h2>}
-                  {slide.subtitle && <p className="text-sm md:text-lg text-background/80 mb-4">{slide.subtitle}</p>}
+                <motion.div
+                  initial={{ y: 30, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.2, duration: 0.5 }}
+                  className="max-w-lg"
+                >
+                  {slide.title && (
+                    <h2 className="text-xl md:text-4xl font-heading font-extrabold text-background mb-1.5 md:mb-2 leading-tight">
+                      {slide.title}
+                    </h2>
+                  )}
+                  {slide.subtitle && (
+                    <p className="text-xs md:text-lg text-background/80 mb-3 md:mb-4 line-clamp-2">
+                      {slide.subtitle}
+                    </p>
+                  )}
                   {slide.ctaText && slide.ctaLink && (
-                    <Link to={slide.ctaLink} className="inline-flex items-center px-6 py-2.5 bg-primary text-primary-foreground font-semibold text-sm rounded-lg hover:bg-primary/90 transition-colors">
+                    <Link
+                      to={slide.ctaLink}
+                      className="inline-flex items-center px-5 py-2 md:px-6 md:py-2.5 bg-primary text-primary-foreground font-semibold text-xs md:text-sm rounded-lg hover:bg-primary/90 transition-colors shadow-lg"
+                    >
                       {slide.ctaText}
                     </Link>
                   )}
@@ -43,18 +69,23 @@ export default function HeroCarousel() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Arrows */}
-        <button onClick={prev} className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-background/30 hover:bg-background/50 flex items-center justify-center transition-colors" aria-label="Previous">
+        {/* Arrows - hidden on mobile, visible on desktop */}
+        <button onClick={prev} className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/20 backdrop-blur-sm hover:bg-background/40 hidden md:flex items-center justify-center transition-colors" aria-label="Previous">
           <ChevronLeft className="w-5 h-5 text-background" />
         </button>
-        <button onClick={next} className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-background/30 hover:bg-background/50 flex items-center justify-center transition-colors" aria-label="Next">
+        <button onClick={next} className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/20 backdrop-blur-sm hover:bg-background/40 hidden md:flex items-center justify-center transition-colors" aria-label="Next">
           <ChevronRight className="w-5 h-5 text-background" />
         </button>
 
-        {/* Dots */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+        {/* Dots - bottom center */}
+        <div className="absolute bottom-3 md:bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5">
           {slides.map((_, i) => (
-            <button key={i} onClick={() => setCurrent(i)} className={`w-2 h-2 rounded-full transition-all ${i === current ? 'bg-background w-5' : 'bg-background/50'}`} aria-label={`Slide ${i + 1}`} />
+            <button
+              key={i}
+              onClick={() => setCurrent(i)}
+              className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? 'bg-background w-6' : 'bg-background/40 w-1.5'}`}
+              aria-label={`Slide ${i + 1}`}
+            />
           ))}
         </div>
       </div>
