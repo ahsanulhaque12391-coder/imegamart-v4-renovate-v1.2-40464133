@@ -175,7 +175,7 @@ export default function AdminSettings() {
                 <a href="https://analytics.google.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                   Google Analytics
                 </a>
-                {' → Admin → Data Streams
+                {' '}→ Admin → Data Streams
               </p>
             </div>
           </div>
