@@ -1,0 +1,227 @@
+import { useState } from 'react';
+import { ALL_DISTRICTS } from '@/lib/districts';
+import { isDhakaDistrict } from '@/lib/districts';
+import { siteContent } from '@/data/mockData';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { CheckCircle, X, ShieldAlert, AlertTriangle } from 'lucide-react';
+import { z } from 'zod';
+import { trackPurchase } from '@/lib/pixelEvents';
+import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
+import type { Product } from '@/types';
+
+const schema = z.object({
+  name: z.string().trim().min(1, 'নাম দিন').max(100),
+  phone: z.string().regex(/^01[3-9]\d{8}$/, 'সঠিক ফোন নম্বর দিন (01XXXXXXXXX)'),
+  district: z.string().min(1, 'জেলা নির্বাচন করুন'),
+  address: z.string().trim().min(1, 'ঠিকানা লিখুন').max(500),
+});
+
+interface BuyNowCheckoutProps {
+  open: boolean;
+  onClose: () => void;
+  product: Product;
+  quantity?: number;
+  selectedVariant?: { size?: string; color?: string };
+}
+
+export default function BuyNowCheckout({ open, onClose, product, quantity = 1, selectedVariant }: BuyNowCheckoutProps) {
+  const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
+  const [payment, setPayment] = useState<'cod' | 'bkash' | 'nagad'>('cod');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [orderId, setOrderId] = useState('');
+  const [fraudRecord, setFraudRecord] = useState<FraudRecord | null>(null);
+  const [codBlocked, setCodBlocked] = useState(false);
+
+  if (!open) return null;
+
+  const subtotal = product.price * quantity;
+  const deliveryCharges = siteContent.deliveryCharges;
+  const delivery = form.district
+    ? (deliveryCharges.freeDeliveryMinAmount && subtotal >= deliveryCharges.freeDeliveryMinAmount
+        ? 0
+        : isDhakaDistrict(form.district) ? deliveryCharges.insideDhaka : deliveryCharges.outsideDhaka)
+    : 0;
+  const orderTotal = subtotal + delivery;
+
+  const handleChange = (field: string, value: string) => {
+    setForm(f => ({ ...f, [field]: value }));
+    setErrors(e => ({ ...e, [field]: '' }));
+  };
+
+  const handlePhoneChange = (value: string) => {
+    handleChange('phone', value);
+    const clean = value.replace(/[^0-9]/g, '');
+    if (/^01[3-9]\d{8}$/.test(clean)) {
+      const record = checkPhone(clean);
+      setFraudRecord(record);
+      const blocked = shouldBlockCOD(clean);
+      setCodBlocked(blocked);
+      if (blocked && payment === 'cod') {
+        setPayment('bkash');
+      }
+    } else {
+      setFraudRecord(null);
+      setCodBlocked(false);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (fraudRecord?.isBlacklisted) {
+      setErrors({ phone: 'এই নম্বর থেকে অর্ডার গ্রহণ করা সম্ভব নয়' });
+      return;
+    }
+    const result = schema.safeParse(form);
+    if (!result.success) {
+      const fieldErrors: Record<string, string> = {};
+      result.error.issues.forEach(i => { fieldErrors[i.path[0] as string] = i.message; });
+      setErrors(fieldErrors);
+      return;
+    }
+    if (payment === 'cod' && codBlocked) {
+      setErrors({ phone: 'এই নম্বরে ক্যাশ অন ডেলিভারি বন্ধ আছে।' });
+      return;
+    }
+
+    setLoading(true);
+    await new Promise(r => setTimeout(r, 1200));
+    const id = 'IM' + Date.now().toString().slice(-8);
+    setOrderId(id);
+    setSuccess(true);
+    setLoading(false);
+    recordOrder(form.phone, orderTotal);
+    trackPurchase(id, orderTotal, [{ id: product.id, quantity }]);
+  };
+
+  const riskLevel = fraudRecord ? getRiskLevel(fraudRecord.riskScore) : null;
+
+  const payments = [
+    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', disabled: codBlocked },
+    { id: 'bkash' as const, label: '📱 bKash', disabled: false },
+    { id: 'nagad' as const, label: '📱 Nagad', disabled: false },
+  ];
+
+  const handleClose = () => {
+    setSuccess(false);
+    setForm({ name: '', phone: '', district: '', address: '' });
+    setPayment('cod');
+    setErrors({});
+    setFraudRecord(null);
+    setCodBlocked(false);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
+      <div className="absolute inset-0 bg-foreground/50" onClick={handleClose} />
+      <div className="relative bg-background w-full md:max-w-md md:rounded-xl rounded-t-2xl max-h-[90vh] overflow-y-auto">
+        {/* Header */}
+        <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
+          <h2 className="font-heading font-bold text-base">{success ? '✅ অর্ডার সফল!' : '⚡ এখনই কিনুন'}</h2>
+          <button onClick={handleClose}><X className="w-5 h-5" /></button>
+        </div>
+
+        {success ? (
+          <div className="p-6 text-center">
+            <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="w-8 h-8 text-success" />
+            </div>
+            <h3 className="text-lg font-heading font-bold mb-1">অর্ডার সফল হয়েছে!</h3>
+            <p className="text-sm text-muted-foreground mb-1">অর্ডার আইডি: <span className="font-mono font-bold text-foreground">{orderId}</span></p>
+            <p className="text-sm text-muted-foreground mb-4">আমরা শীঘ্রই আপনার সাথে যোগাযোগ করবো</p>
+            <Button variant="outline" className="w-full" onClick={handleClose}>ঠিক আছে</Button>
+          </div>
+        ) : (
+          <div className="p-4 space-y-3">
+            {/* Product summary */}
+            <div className="flex gap-3 bg-secondary/50 rounded-lg p-3">
+              <img src={product.images[0]} alt={product.name} className="w-14 h-14 rounded-md object-cover border" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium line-clamp-1">{product.name}</p>
+                {selectedVariant && (selectedVariant.size || selectedVariant.color) && (
+                  <p className="text-xs text-muted-foreground">
+                    {selectedVariant.size && `সাইজ: ${selectedVariant.size}`}
+                    {selectedVariant.size && selectedVariant.color && ' • '}
+                    {selectedVariant.color && `রং: ${selectedVariant.color}`}
+                  </p>
+                )}
+                <p className="text-sm font-bold text-primary mt-0.5">৳{product.price.toLocaleString()} × {quantity}</p>
+              </div>
+            </div>
+
+            {/* Fraud alerts */}
+            {fraudRecord?.isBlacklisted && (
+              <Alert variant="destructive">
+                <ShieldAlert className="h-4 w-4" />
+                <AlertDescription>এই ফোন নম্বর ব্লকলিস্টে আছে।</AlertDescription>
+              </Alert>
+            )}
+            {!fraudRecord?.isBlacklisted && riskLevel === 'high' && (
+              <Alert className="border-destructive/50 bg-destructive/5">
+                <AlertTriangle className="h-4 w-4 text-destructive" />
+                <AlertDescription className="text-destructive text-xs">ক্যাশ অন ডেলিভারি বন্ধ। bKash/Nagad ব্যবহার করুন।</AlertDescription>
+              </Alert>
+            )}
+
+            {/* Form - simplified */}
+            <div className="space-y-2.5">
+              <div>
+                <input value={form.name} onChange={e => handleChange('name', e.target.value)}
+                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />
+                {errors.name && <p className="text-xs text-destructive mt-0.5">{errors.name}</p>}
+              </div>
+              <div>
+                <input type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)}
+                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
+                {errors.phone && <p className="text-xs text-destructive mt-0.5">{errors.phone}</p>}
+              </div>
+              <div>
+                <select value={form.district} onChange={e => handleChange('district', e.target.value)}
+                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-background">
+                  <option value="">জেলা নির্বাচন করুন *</option>
+                  {ALL_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
+                {errors.district && <p className="text-xs text-destructive mt-0.5">{errors.district}</p>}
+              </div>
+              <div>
+                <textarea value={form.address} onChange={e => handleChange('address', e.target.value)} rows={2}
+                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" placeholder="সম্পূর্ণ ঠিকানা * (বাসা, রোড, এলাকা)" />
+                {errors.address && <p className="text-xs text-destructive mt-0.5">{errors.address}</p>}
+              </div>
+            </div>
+
+            {/* Payment - compact */}
+            <div className="flex gap-2">
+              {payments.map(p => (
+                <button key={p.id} onClick={() => !p.disabled && setPayment(p.id)} disabled={p.disabled}
+                  className={`flex-1 py-2 px-2 border rounded-lg text-xs font-medium text-center transition-colors ${p.disabled ? 'opacity-40 cursor-not-allowed' : ''} ${payment === p.id && !p.disabled ? 'border-primary bg-primary/5 text-primary' : 'hover:border-foreground/20'}`}>
+                  {p.label}
+                  {p.disabled && <span className="block text-[10px] text-destructive">বন্ধ</span>}
+                </button>
+              ))}
+            </div>
+
+            {(payment === 'bkash' || payment === 'nagad') && (
+              <p className="text-xs text-muted-foreground bg-secondary/50 rounded-lg p-2">
+                অর্ডার কনফার্মের পর {payment === 'bkash' ? 'bKash' : 'Nagad'} পেমেন্ট নম্বর পাঠানো হবে।
+              </p>
+            )}
+
+            {/* Total */}
+            <div className="border-t pt-2 space-y-1 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">সাবটোটাল</span><span>৳{subtotal.toLocaleString()}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{form.district ? (delivery === 0 ? 'ফ্রি!' : `৳${delivery}`) : '—'}</span></div>
+              <div className="flex justify-between font-heading font-bold text-base border-t pt-1.5"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
+            </div>
+
+            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading || fraudRecord?.isBlacklisted}>
+              {loading ? 'অর্ডার হচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 ব্লক করা আছে' : '✅ অর্ডার নিশ্চিত করুন'}
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
