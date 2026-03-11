@@ -1,0 +1,71 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { adminLogin, isLockedOut, getRemainingLockout } from '@/lib/adminAuth';
+import { adminRoutes } from '@/lib/adminPath';
+import { Button } from '@/components/ui/button';
+import { Lock } from 'lucide-react';
+
+export default function AdminLogin() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    const result = await adminLogin(email, password);
+    setLoading(false);
+    if (result.success) {
+      navigate(adminRoutes.dashboard, { replace: true });
+    } else {
+      setError(result.error || 'Login failed');
+    }
+  };
+
+  const locked = isLockedOut();
+
+  return (
+    <>
+      <Helmet>
+        <title>Admin Login | I Mega Mart</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+      <div className="min-h-screen flex items-center justify-center bg-secondary/30 p-4">
+        <div className="w-full max-w-sm bg-background border rounded-xl p-6">
+          <div className="text-center mb-6">
+            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center mx-auto mb-3">
+              <Lock className="w-6 h-6 text-primary-foreground" />
+            </div>
+            <h1 className="font-heading font-bold text-lg">Admin Login</h1>
+            <p className="text-xs text-muted-foreground mt-1">I Mega Mart Administration</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div>
+              <label className="text-sm font-medium mb-1 block">Email</label>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+                placeholder="admin@immbd.com" required disabled={locked} />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">Password</label>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)}
+                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+                placeholder="••••••••" required disabled={locked} />
+            </div>
+            {error && <p className="text-xs text-destructive">{error}</p>}
+            <Button type="submit" className="w-full" disabled={loading || locked}>
+              {loading ? 'Logging in...' : 'Login'}
+            </Button>
+          </form>
+
+          <p className="text-[10px] text-muted-foreground text-center mt-4">Demo: admin@immbd.com / admin123</p>
+        </div>
+      </div>
+    </>
+  );
+}
