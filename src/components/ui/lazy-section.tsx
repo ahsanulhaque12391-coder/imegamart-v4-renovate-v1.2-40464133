@@ -37,7 +37,11 @@ export default function LazySection({ children, rootMargin = '200px', minHeight 
 
   return (
     <div ref={ref} className={className}>
-      {visible ? children : <div style={{ minHeight }} />}
+      {visible ? (
+        <div className="animate-fade-in">{children}</div>
+      ) : (
+        <div style={{ minHeight }} />
+      )}
     </div>
   );
 }
