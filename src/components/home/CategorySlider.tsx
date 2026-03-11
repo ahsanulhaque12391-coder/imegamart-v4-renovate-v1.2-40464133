@@ -1,57 +1,70 @@
-import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { categories } from '@/data/mockData';
 import { getSiteSettings } from '@/lib/siteSettings';
-import { Smartphone, Shirt, Home, Sparkles, Dumbbell, BookOpen, ShoppingBasket, Baby, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Smartphone, Shirt, Home, Sparkles, Dumbbell, BookOpen, ShoppingBasket, Baby } from 'lucide-react';
 
 const iconMap: Record<string, React.FC<{ className?: string }>> = {
   Smartphone, Shirt, Home, Sparkles, Dumbbell, BookOpen, ShoppingBasket, Baby
 };
 
-export default function CategorySlider() {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const settings = getSiteSettings();
+const bgColors = [
+  'bg-primary/8', 'bg-blue-500/8', 'bg-emerald-500/8', 'bg-pink-500/8',
+  'bg-orange-500/8', 'bg-violet-500/8', 'bg-teal-500/8', 'bg-amber-500/8',
+];
 
-  const scroll = (dir: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const amount = dir === 'left' ? -200 : 200;
-      scrollRef.current.scrollBy({ left: amount, behavior: 'smooth' });
-    }
-  };
+const iconColors = [
+  'text-primary', 'text-blue-600', 'text-emerald-600', 'text-pink-600',
+  'text-orange-600', 'text-violet-600', 'text-teal-600', 'text-amber-600',
+];
+
+export default function CategorySlider() {
+  const settings = getSiteSettings();
+  const active = categories.filter(c => c.isActive);
 
   return (
-    <section className="py-6 md:py-8">
-      <div className="container relative">
-        {/* Scroll buttons */}
-        <button
-          onClick={() => scroll('left')}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-background border shadow-sm flex items-center justify-center hover:bg-secondary transition-colors hidden md:flex"
-          aria-label="Scroll left"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-        <button
-          onClick={() => scroll('right')}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-background border shadow-sm flex items-center justify-center hover:bg-secondary transition-colors hidden md:flex"
-          aria-label="Scroll right"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-
-        <div ref={scrollRef} className="flex gap-4 overflow-x-auto scrollbar-hide pb-2 md:px-10">
-          {categories.filter(c => c.isActive).map(c => {
+    <section className="py-6 md:py-10">
+      <div className="container">
+        <h2 className="font-heading font-bold text-lg md:text-xl mb-4 md:mb-6">ক্যাটাগরি</h2>
+        
+        {/* Mobile: 2-row scrollable grid */}
+        <div className="grid grid-cols-4 gap-3 md:hidden">
+          {active.map((c, i) => {
             const Icon = iconMap[c.icon] || Smartphone;
             const catImage = settings.categoryImages[c.id];
             return (
-              <Link key={c.slug} to={`/shop?cat=${c.slug}`} className="flex flex-col items-center gap-2 shrink-0 group">
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-secondary flex items-center justify-center group-hover:bg-primary/10 transition-colors overflow-hidden">
+              <Link key={c.slug} to={`/shop?cat=${c.slug}`} className="flex flex-col items-center gap-1.5 group">
+                <div className={`w-14 h-14 rounded-2xl ${bgColors[i % bgColors.length]} flex items-center justify-center group-hover:scale-105 transition-transform overflow-hidden`}>
                   {catImage ? (
-                    <img src={catImage} alt={c.name} className="w-full h-full object-cover" />
+                    <img src={catImage} alt={c.name} className="w-full h-full object-cover rounded-2xl" />
                   ) : (
-                    <Icon className="w-7 h-7 md:w-8 md:h-8 text-foreground/70 group-hover:text-primary transition-colors" />
+                    <Icon className={`w-6 h-6 ${iconColors[i % iconColors.length]} transition-colors`} />
                   )}
                 </div>
-                <span className="text-xs md:text-sm font-medium text-center whitespace-nowrap">{c.name}</span>
+                <span className="text-[11px] font-medium text-center leading-tight line-clamp-2">{c.name}</span>
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Desktop: Full grid */}
+        <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-8 gap-4">
+          {active.map((c, i) => {
+            const Icon = iconMap[c.icon] || Smartphone;
+            const catImage = settings.categoryImages[c.id];
+            return (
+              <Link key={c.slug} to={`/shop?cat=${c.slug}`}
+                className="group flex flex-col items-center gap-3 p-4 rounded-xl border bg-background hover:border-primary/30 hover:shadow-sm transition-all">
+                <div className={`w-14 h-14 rounded-2xl ${bgColors[i % bgColors.length]} flex items-center justify-center group-hover:scale-110 transition-transform overflow-hidden`}>
+                  {catImage ? (
+                    <img src={catImage} alt={c.name} className="w-full h-full object-cover rounded-2xl" />
+                  ) : (
+                    <Icon className={`w-7 h-7 ${iconColors[i % iconColors.length]} transition-colors`} />
+                  )}
+                </div>
+                <div className="text-center">
+                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{c.name}</span>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">{c.productCount} পণ্য</p>
+                </div>
               </Link>
             );
           })}
