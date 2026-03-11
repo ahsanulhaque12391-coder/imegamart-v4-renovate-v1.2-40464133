@@ -5,6 +5,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CartProvider } from '@/contexts/CartContext';
+import { MobileMenuProvider } from '@/contexts/MobileMenuContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
@@ -73,42 +74,44 @@ const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
       <CartProvider>
-        <TooltipProvider>
-          <Toaster />
-          <BrowserRouter>
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                {/* Public routes */}
-                <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
-                <Route path="/shop" element={<PublicLayout><ShopPage /></PublicLayout>} />
-                <Route path="/product/:slug" element={<PublicLayout><ProductPage /></PublicLayout>} />
-                <Route path="/cart" element={<PublicLayout><CartPage /></PublicLayout>} />
-                <Route path="/contact" element={<PublicLayout><ContactPage /></PublicLayout>} />
-                <Route path="/faq" element={<PublicLayout><FAQPage /></PublicLayout>} />
-                <Route path="/shipping-policy" element={<PublicLayout><ShippingPolicy /></PublicLayout>} />
-                <Route path="/return-policy" element={<PublicLayout><ReturnPolicy /></PublicLayout>} />
-                <Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
+        <MobileMenuProvider>
+          <TooltipProvider>
+            <Toaster />
+            <BrowserRouter>
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  {/* Public routes */}
+                  <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+                  <Route path="/shop" element={<PublicLayout><ShopPage /></PublicLayout>} />
+                  <Route path="/product/:slug" element={<PublicLayout><ProductPage /></PublicLayout>} />
+                  <Route path="/cart" element={<PublicLayout><CartPage /></PublicLayout>} />
+                  <Route path="/contact" element={<PublicLayout><ContactPage /></PublicLayout>} />
+                  <Route path="/faq" element={<PublicLayout><FAQPage /></PublicLayout>} />
+                  <Route path="/shipping-policy" element={<PublicLayout><ShippingPolicy /></PublicLayout>} />
+                  <Route path="/return-policy" element={<PublicLayout><ReturnPolicy /></PublicLayout>} />
+                  <Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
 
-                {/* Admin routes */}
-                <Route path={`${ADMIN_PATH}/login`} element={<AdminLogin />} />
-                <Route path={ADMIN_PATH} element={<AdminGuard><AdminLayout /></AdminGuard>}>
-                  <Route index element={<AdminDashboard />} />
-                  <Route path="products" element={<AdminProducts />} />
-                  <Route path="orders" element={<AdminOrders />} />
-                  <Route path="categories" element={<AdminCategories />} />
-                  <Route path="coupons" element={<AdminCoupons />} />
-                  <Route path="courier" element={<AdminCourier />} />
-                  <Route path="fraud" element={<AdminFraudChecker />} />
-                  <Route path="content" element={<AdminContent />} />
-                  <Route path="settings" element={<AdminSettings />} />
-                </Route>
+                  {/* Admin routes */}
+                  <Route path={`${ADMIN_PATH}/login`} element={<AdminLogin />} />
+                  <Route path={ADMIN_PATH} element={<AdminGuard><AdminLayout /></AdminGuard>}>
+                    <Route index element={<AdminDashboard />} />
+                    <Route path="products" element={<AdminProducts />} />
+                    <Route path="orders" element={<AdminOrders />} />
+                    <Route path="categories" element={<AdminCategories />} />
+                    <Route path="coupons" element={<AdminCoupons />} />
+                    <Route path="courier" element={<AdminCourier />} />
+                    <Route path="fraud" element={<AdminFraudChecker />} />
+                    <Route path="content" element={<AdminContent />} />
+                    <Route path="settings" element={<AdminSettings />} />
+                  </Route>
 
-                {/* 404 */}
-                <Route path="*" element={<PublicLayout><NotFound /></PublicLayout>} />
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
-        </TooltipProvider>
+                  {/* 404 */}
+                  <Route path="*" element={<PublicLayout><NotFound /></PublicLayout>} />
+                </Routes>
+              </Suspense>
+            </BrowserRouter>
+          </TooltipProvider>
+        </MobileMenuProvider>
       </CartProvider>
     </QueryClientProvider>
   </HelmetProvider>
