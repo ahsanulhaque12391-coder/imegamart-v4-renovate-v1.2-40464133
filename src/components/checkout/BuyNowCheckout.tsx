@@ -10,6 +10,8 @@ import { trackPurchase } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { toast } from 'sonner';
 import { getSiteSettings } from '@/lib/siteSettings';
+import bkashIcon from '@/assets/bkash.png';
+import nagadIcon from '@/assets/nagad.png';
 import type { Product } from '@/types';
 
 const schema = z.object({
