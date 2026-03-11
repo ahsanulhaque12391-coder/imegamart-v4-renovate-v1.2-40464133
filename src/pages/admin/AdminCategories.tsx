@@ -4,6 +4,7 @@ import { Plus, Edit2, Trash2, X, GripVertical, Image } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getSiteSettings, saveSiteSettings } from '@/lib/siteSettings';
 import { useToast } from '@/hooks/use-toast';
+import ImageUpload from '@/components/ui/image-upload';
 
 export default function AdminCategories() {
   const [showForm, setShowForm] = useState(false);
