@@ -13,9 +13,7 @@ import nagadIcon from '@/assets/nagad.png';
 const schema = z.object({
   name: z.string().trim().min(1, 'নাম দিন').max(100),
   phone: z.string().regex(/^01[3-9]\d{8}$/, 'সঠিক ফোন নম্বর দিন (01XXXXXXXXX)'),
-  email: z.string().email('সঠিক ইমেইল দিন').optional().or(z.literal('')),
   district: z.string().min(1, 'জেলা নির্বাচন করুন'),
-  area: z.string().trim().min(1, 'এলাকা লিখুন').max(200),
   address: z.string().trim().min(1, 'ঠিকানা লিখুন').max(500),
 });
 
