@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useCart } from '@/contexts/CartContext';
 import { ALL_DISTRICTS } from '@/lib/districts';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, X } from 'lucide-react';
 import { z } from 'zod';
+import { trackPurchase, trackInitiateCheckout } from '@/lib/pixelEvents';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'নাম দিন').max(100),
@@ -27,6 +28,15 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [orderId, setOrderId] = useState('');
+  const trackedCheckout = useRef(false);
+
+  useEffect(() => {
+    if (open && items.length > 0 && !trackedCheckout.current) {
+      trackInitiateCheckout(subtotal, itemCount);
+      trackedCheckout.current = true;
+    }
+    if (!open) trackedCheckout.current = false;
+  }, [open, items.length, subtotal, itemCount]);
 
   if (!open) return null;
 
@@ -52,6 +62,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     setOrderId(id);
     setSuccess(true);
     setLoading(false);
+    trackPurchase(id, orderTotal, items.map(i => ({ id: i.product.id, quantity: i.quantity })));
     clearCart();
   };
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Star, ShoppingCart, Zap, Truck, ChevronRight, Minus, Plus, Share2, AlertTriangle } from 'lucide-react';
@@ -7,6 +7,7 @@ import { useCart } from '@/contexts/CartContext';
 import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import CheckoutModal from '@/components/checkout/CheckoutModal';
+import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
 
 export default function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -21,6 +22,12 @@ export default function ProductPage() {
 
   const productReviews = useMemo(() => product ? allReviews.filter(r => r.productId === product.id) : [], [product]);
   const related = useMemo(() => product ? products.filter(p => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4) : [], [product]);
+
+  useEffect(() => {
+    if (product) {
+      trackViewContent({ id: product.id, name: product.name, price: product.price, category: product.category });
+    }
+  }, [product]);
 
   if (!product) {
     return (
@@ -40,10 +47,12 @@ export default function ProductPage() {
 
   const handleAddToCart = () => {
     addToCart(product, quantity, { size: selectedSize, color: selectedColor });
+    trackAddToCart({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity);
   };
 
   const handleBuyNow = () => {
     addToCart(product, quantity, { size: selectedSize, color: selectedColor });
+    trackAddToCart({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity);
     setCheckoutOpen(true);
   };
 
