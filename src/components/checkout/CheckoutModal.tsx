@@ -30,6 +30,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [orderId, setOrderId] = useState('');
+  const [fraudRecord, setFraudRecord] = useState<FraudRecord | null>(null);
+  const [codBlocked, setCodBlocked] = useState(false);
   const trackedCheckout = useRef(false);
 
   useEffect(() => {
