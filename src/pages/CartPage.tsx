@@ -1,0 +1,116 @@
+import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { Trash2, Minus, Plus, ShoppingBag, ChevronRight } from 'lucide-react';
+import { useCart } from '@/contexts/CartContext';
+import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import CheckoutModal from '@/components/checkout/CheckoutModal';
+
+export default function CartPage() {
+  const { items, removeFromCart, updateQuantity, subtotal, couponDiscount, appliedCoupon, applyCoupon, removeCoupon, itemCount } = useCart();
+  const [couponCode, setCouponCode] = useState('');
+  const [couponError, setCouponError] = useState('');
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+  const handleApplyCoupon = () => {
+    const error = applyCoupon(couponCode);
+    if (error) setCouponError(error);
+    else { setCouponError(''); setCouponCode(''); }
+  };
+
+  if (items.length === 0) {
+    return (
+      <>
+        <Helmet><title>কার্ট | I Mega Mart</title></Helmet>
+        <main className="container py-16 text-center">
+          <ShoppingBag className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
+          <h1 className="text-xl font-heading font-bold mb-2">আপনার কার্ট খালি</h1>
+          <p className="text-sm text-muted-foreground mb-4">পণ্য যোগ করে শপিং শুরু করুন</p>
+          <Link to="/shop"><Button>শপিং শুরু করুন</Button></Link>
+        </main>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Helmet><title>কার্ট ({itemCount}) | I Mega Mart</title></Helmet>
+      <main className="container py-4 md:py-6">
+        <nav className="flex items-center gap-1 text-xs text-muted-foreground mb-4">
+          <Link to="/" className="hover:text-primary">হোম</Link><ChevronRight className="w-3 h-3" />
+          <span className="text-foreground font-medium">কার্ট</span>
+        </nav>
+
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Items */}
+          <div className="lg:col-span-2 space-y-3">
+            <h1 className="text-lg font-heading font-bold mb-2">কার্ট ({itemCount} টি পণ্য)</h1>
+            {items.map(item => (
+              <div key={item.product.id} className="flex gap-3 border rounded-lg p-3">
+                <Link to={`/product/${item.product.slug}`} className="shrink-0">
+                  <img src={item.product.images[0]} alt={item.product.name} className="w-20 h-20 rounded-md object-cover" />
+                </Link>
+                <div className="flex-1 min-w-0">
+                  <Link to={`/product/${item.product.slug}`} className="text-sm font-medium hover:text-primary line-clamp-2">{item.product.name}</Link>
+                  {item.selectedVariant?.size && <p className="text-xs text-muted-foreground mt-0.5">সাইজ: {item.selectedVariant.size}</p>}
+                  <p className="text-sm font-bold text-primary mt-1">৳{item.product.price.toLocaleString()}</p>
+                  <div className="flex items-center justify-between mt-2">
+                    <div className="flex items-center gap-0 border rounded">
+                      <button onClick={() => updateQuantity(item.product.id, item.quantity - 1)} className="px-2 py-1 hover:bg-secondary"><Minus className="w-3 h-3" /></button>
+                      <span className="px-3 py-1 text-xs font-medium border-x">{item.quantity}</span>
+                      <button onClick={() => updateQuantity(item.product.id, item.quantity + 1)} className="px-2 py-1 hover:bg-secondary"><Plus className="w-3 h-3" /></button>
+                    </div>
+                    <button onClick={() => removeFromCart(item.product.id)} className="p-1 text-muted-foreground hover:text-destructive transition-colors"><Trash2 className="w-4 h-4" /></button>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-sm font-bold">৳{(item.product.price * item.quantity).toLocaleString()}</p>
+                </div>
+              </div>
+            ))}
+            <Link to="/shop" className="text-sm text-primary hover:underline inline-block mt-2">← আরো শপিং করুন</Link>
+          </div>
+
+          {/* Summary */}
+          <div className="lg:sticky lg:top-20 h-fit">
+            <div className="border rounded-lg p-4">
+              <h2 className="font-heading font-bold mb-3">অর্ডার সারাংশ</h2>
+
+              {/* Coupon */}
+              <div className="mb-4">
+                {appliedCoupon ? (
+                  <div className="flex items-center justify-between bg-success/10 rounded-lg px-3 py-2">
+                    <span className="text-sm text-success font-medium">✅ {appliedCoupon.code}</span>
+                    <button onClick={removeCoupon} className="text-xs text-destructive hover:underline">সরান</button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input value={couponCode} onChange={e => { setCouponCode(e.target.value); setCouponError(''); }} placeholder="কুপন কোড"
+                      className="flex-1 px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+                    <Button variant="outline" size="sm" onClick={handleApplyCoupon} disabled={!couponCode}>প্রয়োগ</Button>
+                  </div>
+                )}
+                {couponError && <p className="text-xs text-destructive mt-1">{couponError}</p>}
+              </div>
+
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-muted-foreground">সাবটোটাল</span><span>৳{subtotal.toLocaleString()}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি চার্জ</span><span className="text-muted-foreground">চেকআউটে</span></div>
+                {couponDiscount > 0 && (
+                  <div className="flex justify-between text-success"><span>ডিসকাউন্ট</span><span>-৳{couponDiscount.toLocaleString()}</span></div>
+                )}
+                <div className="border-t pt-2 flex justify-between font-heading font-bold text-base">
+                  <span>মোট</span><span className="text-primary">৳{(subtotal - couponDiscount).toLocaleString()}</span>
+                </div>
+              </div>
+
+              <Button className="w-full mt-4 h-11" onClick={() => setCheckoutOpen(true)}>অর্ডার করুন</Button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
+    </>
+  );
+}

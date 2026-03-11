@@ -1,14 +1,39 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Helmet } from 'react-helmet-async';
+import HeroCarousel from '@/components/home/HeroCarousel';
+import TrustBar from '@/components/home/TrustBar';
+import CategorySlider from '@/components/home/CategorySlider';
+import FlashSale from '@/components/home/FlashSale';
+import ProductSection from '@/components/home/ProductSection';
+import CustomerReviews from '@/components/home/CustomerReviews';
+import Newsletter from '@/components/home/Newsletter';
+import { products } from '@/data/mockData';
 
-const Index = () => {
+export default function HomePage() {
+  const featured = products.filter(p => p.isFeatured);
+  const trending = products.filter(p => p.isTrending);
+  const bestSellers = products.filter(p => p.isBestSeller);
+  const newArrivals = products.filter(p => p.isNewArrival);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
-    </div>
-  );
-};
+    <>
+      <Helmet>
+        <title>I Mega Mart — বাংলাদেশের সেরা অনলাইন শপ</title>
+        <meta name="description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন, ক্যাশ অন ডেলিভারি, দ্রুত ডেলিভারি।" />
+        <link rel="canonical" href="https://immbd.com" />
+      </Helmet>
 
-export default Index;
+      <main>
+        <HeroCarousel />
+        <TrustBar />
+        <CategorySlider />
+        <FlashSale />
+        <ProductSection title="⭐ ফিচার্ড পণ্য" products={featured} viewAllLink="/shop" />
+        <ProductSection title="🔥 ট্রেন্ডিং" products={trending} viewAllLink="/shop" scrollable />
+        <ProductSection title="🏆 বেস্ট সেলার" products={bestSellers} viewAllLink="/shop" />
+        <ProductSection title="🆕 নতুন এসেছে" products={newArrivals} viewAllLink="/shop" />
+        <CustomerReviews />
+        <Newsletter />
+      </main>
+    </>
+  );
+}
