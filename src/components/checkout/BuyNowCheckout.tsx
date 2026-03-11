@@ -145,11 +145,12 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     toast.success('নম্বর কপি হয়েছে!');
   };
 
+  const paymentConfig = getPaymentConfig();
   const paymentLabel = payment === 'bkash' ? 'bKash' : 'Nagad';
-  const paymentNumber = PAYMENT_NUMBER;
+  const paymentNumber = paymentConfig.paymentNumber;
   const sendAmount = payment === 'bkash'
-    ? Math.ceil(orderTotal + orderTotal * BKASH_CHARGE_PERCENT / 100)
-    : Math.ceil(orderTotal + NAGAD_CHARGE_FLAT);
+    ? Math.ceil(orderTotal + orderTotal * paymentConfig.bkashChargePercent / 100)
+    : Math.ceil(orderTotal + paymentConfig.nagadChargeFlat);
 
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
