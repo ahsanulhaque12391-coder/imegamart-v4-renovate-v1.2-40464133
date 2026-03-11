@@ -9,8 +9,7 @@ import Newsletter from '@/components/home/Newsletter';
 import { products } from '@/data/mockData';
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
 import LazySection from '@/components/ui/lazy-section';
-import { memo } from 'react';
-
+// These don't receive props so memo prevents any re-render
 const MemoizedFlashSale = memo(FlashSale);
 const MemoizedCustomerReviews = memo(CustomerReviews);
 const MemoizedNewsletter = memo(Newsletter);
