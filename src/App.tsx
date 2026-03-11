@@ -66,6 +66,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
       </div>
       <Footer />
       <MobileBottomNav />
+      <MobileMenuDrawer />
       <WhatsAppButton />
     </div>
   );
