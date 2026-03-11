@@ -45,7 +45,6 @@ export default function TrackingScripts() {
         `;
         document.head.appendChild(script);
 
-        // GTM noscript iframe in body
         const noscript = document.createElement('noscript');
         noscript.id = 'gtm-noscript';
         const iframe = document.createElement('iframe');
@@ -56,6 +55,27 @@ export default function TrackingScripts() {
         iframe.style.visibility = 'hidden';
         noscript.appendChild(iframe);
         document.body.insertBefore(noscript, document.body.firstChild);
+      }
+    }
+
+    // Google Analytics 4 (gtag.js)
+    if (config.ga4Enabled && config.ga4Id) {
+      if (!document.getElementById('ga4-script')) {
+        const gtagScript = document.createElement('script');
+        gtagScript.id = 'ga4-script';
+        gtagScript.async = true;
+        gtagScript.src = `https://www.googletagmanager.com/gtag/js?id=${config.ga4Id}`;
+        document.head.appendChild(gtagScript);
+
+        const initScript = document.createElement('script');
+        initScript.id = 'ga4-init';
+        initScript.innerHTML = `
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', '${config.ga4Id}');
+        `;
+        document.head.appendChild(initScript);
       }
     }
   }, []);

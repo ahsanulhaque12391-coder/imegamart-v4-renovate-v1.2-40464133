@@ -5,6 +5,8 @@ export interface TrackingConfig {
   fbPixelEnabled: boolean;
   gtmId: string;
   gtmEnabled: boolean;
+  ga4Id: string;
+  ga4Enabled: boolean;
 }
 
 const defaults: TrackingConfig = {
@@ -12,6 +14,8 @@ const defaults: TrackingConfig = {
   fbPixelEnabled: false,
   gtmId: '',
   gtmEnabled: false,
+  ga4Id: '',
+  ga4Enabled: false,
 };
 
 export function getTrackingConfig(): TrackingConfig {
