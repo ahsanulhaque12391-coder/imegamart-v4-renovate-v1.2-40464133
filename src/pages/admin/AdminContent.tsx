@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { siteContent } from '@/data/mockData';
 import { Button } from '@/components/ui/button';
 import { Save } from 'lucide-react';
+import ImageUpload from '@/components/ui/image-upload';
 
 export default function AdminContent() {
   const [activeTab, setActiveTab] = useState<'hero' | 'trust' | 'contact' | 'delivery' | 'flash'>('hero');
@@ -40,7 +41,13 @@ export default function AdminContent() {
                   <input defaultValue={slide.ctaText} className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="CTA Text" />
                   <input defaultValue={slide.ctaLink} className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="CTA Link" />
                 </div>
-                <input defaultValue={slide.image} className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Image URL" />
+                <ImageUpload
+                  compact
+                  value={slide.image}
+                  onUpload={({ url }) => console.log('Hero slide image:', url)}
+                  optimizeOptions={{ maxWidth: 1280, maxSizeMB: 0.5 }}
+                  label="হিরো ছবি আপলোড"
+                />
               </div>
             ))}
             <Button size="sm"><Save className="w-4 h-4 mr-1" /> Save Changes</Button>

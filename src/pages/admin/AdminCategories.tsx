@@ -4,6 +4,7 @@ import { Plus, Edit2, Trash2, X, GripVertical, Image } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getSiteSettings, saveSiteSettings } from '@/lib/siteSettings';
 import { useToast } from '@/hooks/use-toast';
+import ImageUpload from '@/components/ui/image-upload';
 
 export default function AdminCategories() {
   const [showForm, setShowForm] = useState(false);
@@ -57,15 +58,15 @@ export default function AdminCategories() {
                 <button className="p-1.5 rounded hover:bg-destructive/10 text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             </div>
-            {/* Category Image URL */}
-            <div>
-              <input
-                value={catImages[c.id] || ''}
-                onChange={e => handleImageChange(c.id, e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs border rounded-md"
-                placeholder="Category image URL..."
-              />
-            </div>
+            {/* Category Image Upload */}
+            <ImageUpload
+              compact
+              value={catImages[c.id] || ''}
+              onUpload={({ url }) => handleImageChange(c.id, url)}
+              onClear={() => handleImageChange(c.id, '')}
+              optimizeOptions={{ maxWidth: 200, maxSizeMB: 0.1 }}
+              label="ছবি আপলোড"
+            />
           </div>
         ))}
       </div>
