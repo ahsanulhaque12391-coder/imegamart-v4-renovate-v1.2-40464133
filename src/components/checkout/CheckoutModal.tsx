@@ -7,6 +7,8 @@ import { CheckCircle, X, AlertTriangle, ShieldAlert } from 'lucide-react';
 import { z } from 'zod';
 import { trackPurchase, trackInitiateCheckout } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
+import bkashIcon from '@/assets/bkash.png';
+import nagadIcon from '@/assets/nagad.png';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'নাম দিন').max(100),
