@@ -33,6 +33,8 @@ const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminCategories = lazy(() => import('./pages/admin/AdminCategories'));
 const AdminCoupons = lazy(() => import('./pages/admin/AdminCoupons'));
+const AdminCourier = lazy(() => import('./pages/admin/AdminCourier'));
+const AdminFraudChecker = lazy(() => import('./pages/admin/AdminFraudChecker'));
 const AdminContent = lazy(() => import('./pages/admin/AdminContent'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 
