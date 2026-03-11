@@ -4,6 +4,7 @@ import { ALL_DISTRICTS } from '@/lib/districts';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, X } from 'lucide-react';
 import { z } from 'zod';
+import { trackPurchase, trackInitiateCheckout } from '@/lib/pixelEvents';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'নাম দিন').max(100),
