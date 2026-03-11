@@ -24,23 +24,39 @@ const statusLabels: Record<string, string> = {
 
 const allStatuses = ['all', 'pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
 
-// Mock orders
-const initialOrders = [
-  { id: '1', orderNumber: 'IM10001', customer: { name: 'রাহুল আহমেদ', phone: '01712345678', email: '', district: 'ঢাকা', area: 'মিরপুর', address: 'মিরপুর ১০, ঢাকা' }, items: [], paymentMethod: 'cod' as const, paymentStatus: 'pending' as const, subtotal: 1799, deliveryCharge: 60, discount: 0, total: 1859, status: 'pending' as const, createdAt: '2026-03-11T10:30:00', updatedAt: '2026-03-11T10:30:00' },
-  { id: '2', orderNumber: 'IM10002', customer: { name: 'সাবরিনা খান', phone: '01812345678', email: 'sabrina@email.com', district: 'চট্টগ্রাম', area: 'আগ্রাবাদ', address: 'আগ্রাবাদ, চট্টগ্রাম' }, items: [], paymentMethod: 'bkash' as const, paymentStatus: 'paid' as const, subtotal: 899, deliveryCharge: 120, discount: 0, total: 1019, status: 'confirmed' as const, createdAt: '2026-03-11T09:15:00', updatedAt: '2026-03-11T11:00:00' },
-  { id: '3', orderNumber: 'IM10003', customer: { name: 'তানভীর হাসান', phone: '01612345678', email: '', district: 'ঢাকা', area: 'গুলশান', address: 'গুলশান ২, ঢাকা' }, items: [], paymentMethod: 'cod' as const, paymentStatus: 'pending' as const, subtotal: 2598, deliveryCharge: 0, discount: 200, total: 2398, status: 'shipped' as const, trackingNumber: 'PTH123456', courierName: 'Pathao', createdAt: '2026-03-10T14:20:00', updatedAt: '2026-03-11T08:00:00' },
-  { id: '4', orderNumber: 'IM10004', customer: { name: 'ফারহানা ইসলাম', phone: '01912345678', email: 'farhana@email.com', district: 'রাজশাহী', area: 'বোয়ালিয়া', address: 'বোয়ালিয়া, রাজশাহী' }, items: [], paymentMethod: 'nagad' as const, paymentStatus: 'paid' as const, subtotal: 450, deliveryCharge: 120, discount: 0, total: 570, status: 'delivered' as const, createdAt: '2026-03-10T11:45:00', updatedAt: '2026-03-11T16:00:00' },
-  { id: '5', orderNumber: 'IM10005', customer: { name: 'আমিনুল হক', phone: '01512345678', email: '', district: 'ঢাকা', area: 'ধানমন্ডি', address: 'ধানমন্ডি ২৭, ঢাকা' }, items: [], paymentMethod: 'cod' as const, paymentStatus: 'pending' as const, subtotal: 1299, deliveryCharge: 60, discount: 50, couponCode: 'SAVE50', total: 1309, status: 'pending' as const, createdAt: '2026-03-09T16:30:00', updatedAt: '2026-03-09T16:30:00' },
-  { id: '6', orderNumber: 'IM10006', customer: { name: 'নাফিসা বেগম', phone: '01412345678', email: '', district: 'সিলেট', area: 'জিন্দাবাজার', address: 'জিন্দাবাজার, সিলেট' }, items: [], paymentMethod: 'bkash' as const, paymentStatus: 'failed' as const, subtotal: 799, deliveryCharge: 120, discount: 0, total: 919, status: 'cancelled' as const, createdAt: '2026-03-08T09:00:00', updatedAt: '2026-03-09T10:00:00' },
-];
+interface MockOrder {
+  id: string;
+  orderNumber: string;
+  customer: { name: string; phone: string; email: string; district: string; area: string; address: string };
+  items: any[];
+  paymentMethod: 'cod' | 'bkash' | 'nagad';
+  paymentStatus: 'pending' | 'paid' | 'failed';
+  subtotal: number;
+  deliveryCharge: number;
+  discount: number;
+  couponCode?: string;
+  total: number;
+  status: string;
+  trackingNumber?: string;
+  courierName?: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
-type OrderType = typeof initialOrders[0];
+const initialOrders: MockOrder[] = [
+  { id: '1', orderNumber: 'IM10001', customer: { name: 'রাহুল আহমেদ', phone: '01712345678', email: '', district: 'ঢাকা', area: 'মিরপুর', address: 'মিরপুর ১০, ঢাকা' }, items: [], paymentMethod: 'cod', paymentStatus: 'pending', subtotal: 1799, deliveryCharge: 60, discount: 0, total: 1859, status: 'pending', createdAt: '2026-03-11T10:30:00', updatedAt: '2026-03-11T10:30:00' },
+  { id: '2', orderNumber: 'IM10002', customer: { name: 'সাবরিনা খান', phone: '01812345678', email: 'sabrina@email.com', district: 'চট্টগ্রাম', area: 'আগ্রাবাদ', address: 'আগ্রাবাদ, চট্টগ্রাম' }, items: [], paymentMethod: 'bkash', paymentStatus: 'paid', subtotal: 899, deliveryCharge: 120, discount: 0, total: 1019, status: 'confirmed', createdAt: '2026-03-11T09:15:00', updatedAt: '2026-03-11T11:00:00' },
+  { id: '3', orderNumber: 'IM10003', customer: { name: 'তানভীর হাসান', phone: '01612345678', email: '', district: 'ঢাকা', area: 'গুলশান', address: 'গুলশান ২, ঢাকা' }, items: [], paymentMethod: 'cod', paymentStatus: 'pending', subtotal: 2598, deliveryCharge: 0, discount: 200, total: 2398, status: 'shipped', trackingNumber: 'PTH123456', courierName: 'Pathao', createdAt: '2026-03-10T14:20:00', updatedAt: '2026-03-11T08:00:00' },
+  { id: '4', orderNumber: 'IM10004', customer: { name: 'ফারহানা ইসলাম', phone: '01912345678', email: 'farhana@email.com', district: 'রাজশাহী', area: 'বোয়ালিয়া', address: 'বোয়ালিয়া, রাজশাহী' }, items: [], paymentMethod: 'nagad', paymentStatus: 'paid', subtotal: 450, deliveryCharge: 120, discount: 0, total: 570, status: 'delivered', createdAt: '2026-03-10T11:45:00', updatedAt: '2026-03-11T16:00:00' },
+  { id: '5', orderNumber: 'IM10005', customer: { name: 'আমিনুল হক', phone: '01512345678', email: '', district: 'ঢাকা', area: 'ধানমন্ডি', address: 'ধানমন্ডি ২৭, ঢাকা' }, items: [], paymentMethod: 'cod', paymentStatus: 'pending', subtotal: 1299, deliveryCharge: 60, discount: 50, couponCode: 'SAVE50', total: 1309, status: 'pending', createdAt: '2026-03-09T16:30:00', updatedAt: '2026-03-09T16:30:00' },
+  { id: '6', orderNumber: 'IM10006', customer: { name: 'নাফিসা বেগম', phone: '01412345678', email: '', district: 'সিলেট', area: 'জিন্দাবাজার', address: 'জিন্দাবাজার, সিলেট' }, items: [], paymentMethod: 'bkash', paymentStatus: 'failed', subtotal: 799, deliveryCharge: 120, discount: 0, total: 919, status: 'cancelled', createdAt: '2026-03-08T09:00:00', updatedAt: '2026-03-09T10:00:00' },
+];
 
 export default function AdminOrders() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [selectedOrder, setSelectedOrder] = useState<OrderType | null>(null);
-  const [orders, setOrders] = useState(initialOrders);
+  const [selectedOrder, setSelectedOrder] = useState<MockOrder | null>(null);
+  const [orders, setOrders] = useState<MockOrder[]>(initialOrders);
   const [sendingCourier, setSendingCourier] = useState(false);
   const [courierChoice, setCourierChoice] = useState<'pathao' | 'steadfast' | null>(null);
 
