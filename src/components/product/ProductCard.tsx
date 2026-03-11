@@ -4,6 +4,7 @@ import type { Product } from '@/types';
 import { Star, ShoppingCart, Zap } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
+import OptimizedImage from '@/components/ui/optimized-image';
 
 interface ProductCardProps {
   product: Product;
@@ -22,8 +23,8 @@ export default function ProductCard({ product, compact }: ProductCardProps) {
     <>
       <div className="group relative border rounded-xl overflow-hidden bg-card hover:shadow-md transition-shadow duration-200">
         {/* Image */}
-        <Link to={`/product/${product.slug}`} className="block relative aspect-square overflow-hidden bg-secondary">
-          <img src={product.images[0]} alt={product.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+        <Link to={`/product/${product.slug}`} className="block relative overflow-hidden bg-secondary">
+          <OptimizedImage src={product.images[0]} alt={product.name} widths={[300, 600]} aspectRatio="aspect-square" />
           {outOfStock && (
             <div className="absolute inset-0 bg-foreground/50 flex items-center justify-center">
               <span className="text-background font-heading font-bold text-xs md:text-sm">স্টক শেষ</span>

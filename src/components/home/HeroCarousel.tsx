@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { siteContent } from '@/data/mockData';
 import { motion, AnimatePresence } from 'framer-motion';
+import OptimizedImage from '@/components/ui/optimized-image';
 
 export default function HeroCarousel() {
   const slides = siteContent.heroSlides.filter(s => s.isActive);
@@ -33,7 +34,7 @@ export default function HeroCarousel() {
             transition={{ duration: 0.6, ease: 'easeOut' }}
             className="absolute inset-0"
           >
-            <img src={slide.image} alt={slide.title || 'Hero'} className="w-full h-full object-cover" />
+            <OptimizedImage src={slide.image} alt={slide.title || 'Hero'} widths={[640, 960, 1280, 1920]} loading={current === 0 ? 'eager' : 'lazy'} placeholder={false} className="w-full h-full" />
             {/* Gradient overlay - bottom-heavy on mobile for text readability */}
             <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/20 to-transparent md:bg-gradient-to-r md:from-foreground/60 md:to-transparent" />
             
