@@ -8,6 +8,7 @@ import CustomerReviews from '@/components/home/CustomerReviews';
 import Newsletter from '@/components/home/Newsletter';
 import { products } from '@/data/mockData';
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
+import { memo } from 'react';
 import LazySection from '@/components/ui/lazy-section';
 // These don't receive props so memo prevents any re-render
 const MemoizedFlashSale = memo(FlashSale);
