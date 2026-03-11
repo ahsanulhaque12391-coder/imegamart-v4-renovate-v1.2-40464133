@@ -60,6 +60,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     setOrderId(id);
     setSuccess(true);
     setLoading(false);
+    trackPurchase(id, orderTotal, items.map(i => ({ id: i.product.id, quantity: i.quantity })));
     clearCart();
   };
 
