@@ -13,9 +13,7 @@ import nagadIcon from '@/assets/nagad.png';
 const schema = z.object({
   name: z.string().trim().min(1, 'নাম দিন').max(100),
   phone: z.string().regex(/^01[3-9]\d{8}$/, 'সঠিক ফোন নম্বর দিন (01XXXXXXXXX)'),
-  email: z.string().email('সঠিক ইমেইল দিন').optional().or(z.literal('')),
   district: z.string().min(1, 'জেলা নির্বাচন করুন'),
-  area: z.string().trim().min(1, 'এলাকা লিখুন').max(200),
   address: z.string().trim().min(1, 'ঠিকানা লিখুন').max(500),
 });
 
@@ -26,7 +24,7 @@ interface CheckoutModalProps {
 
 export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const { items, subtotal, couponDiscount, getDeliveryCharge, total, clearCart, itemCount } = useCart();
-  const [form, setForm] = useState({ name: '', phone: '', email: '', district: '', area: '', address: '' });
+  const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
   const [payment, setPayment] = useState<'cod' | 'bkash' | 'nagad'>('cod');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -170,39 +168,29 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
             )}
 
             {/* Form */}
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div>
-                <label className="text-sm font-medium mb-1 block">নাম *</label>
-                <input value={form.name} onChange={e => handleChange('name', e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম" />
-                {errors.name && <p className="text-xs text-destructive mt-1">{errors.name}</p>}
+                <input value={form.name} onChange={e => handleChange('name', e.target.value)}
+                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />
+                {errors.name && <p className="text-xs text-destructive mt-0.5">{errors.name}</p>}
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">ফোন নম্বর *</label>
-                <input type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="01XXXXXXXXX" />
-                {errors.phone && <p className="text-xs text-destructive mt-1">{errors.phone}</p>}
+                <input type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)}
+                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
+                {errors.phone && <p className="text-xs text-destructive mt-0.5">{errors.phone}</p>}
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">ইমেইল (ঐচ্ছিক)</label>
-                <input type="email" value={form.email} onChange={e => handleChange('email', e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="email@example.com" />
-                {errors.email && <p className="text-xs text-destructive mt-1">{errors.email}</p>}
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">জেলা *</label>
-                <select value={form.district} onChange={e => handleChange('district', e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-background">
-                  <option value="">জেলা নির্বাচন করুন</option>
+                <select value={form.district} onChange={e => handleChange('district', e.target.value)}
+                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-background">
+                  <option value="">জেলা নির্বাচন করুন *</option>
                   {ALL_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
-                {errors.district && <p className="text-xs text-destructive mt-1">{errors.district}</p>}
+                {errors.district && <p className="text-xs text-destructive mt-0.5">{errors.district}</p>}
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">এলাকা/থানা *</label>
-                <input value={form.area} onChange={e => handleChange('area', e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার এলাকা" />
-                {errors.area && <p className="text-xs text-destructive mt-1">{errors.area}</p>}
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">সম্পূর্ণ ঠিকানা *</label>
-                <textarea value={form.address} onChange={e => handleChange('address', e.target.value)} rows={2} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" placeholder="বাসা নম্বর, রোড, এলাকা" />
-                {errors.address && <p className="text-xs text-destructive mt-1">{errors.address}</p>}
+                <textarea value={form.address} onChange={e => handleChange('address', e.target.value)} rows={2}
+                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" placeholder="সম্পূর্ণ ঠিকানা * (বাসা, রোড, এলাকা)" />
+                {errors.address && <p className="text-xs text-destructive mt-0.5">{errors.address}</p>}
               </div>
             </div>
 
