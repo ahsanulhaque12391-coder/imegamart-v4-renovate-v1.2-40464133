@@ -10,6 +10,7 @@ export default function AdminProducts() {
   const [catFilter, setCatFilter] = useState('');
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [productImage, setProductImage] = useState<string>('');
 
   const filtered = products.filter(p => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || p.sku?.toLowerCase().includes(search.toLowerCase());
