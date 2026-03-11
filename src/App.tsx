@@ -10,6 +10,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
+import MobileMenuDrawer from '@/components/layout/MobileMenuDrawer';
 import TrackingScripts from '@/components/TrackingScripts';
 import { ADMIN_PATH } from '@/lib/adminPath';
 
