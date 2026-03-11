@@ -4,10 +4,11 @@ import { isDhakaDistrict } from '@/lib/districts';
 import { siteContent } from '@/data/mockData';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { CheckCircle, X, ShieldAlert, AlertTriangle } from 'lucide-react';
+import { CheckCircle, X, ShieldAlert, AlertTriangle, ArrowLeft, Copy } from 'lucide-react';
 import { z } from 'zod';
 import { trackPurchase } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
+import { toast } from 'sonner';
 import type { Product } from '@/types';
 
 const schema = z.object({
@@ -25,15 +26,23 @@ interface BuyNowCheckoutProps {
   selectedVariant?: { size?: string; color?: string };
 }
 
+const PAYMENT_NUMBERS: Record<string, string> = {
+  bkash: '01XXXXXXXXX',
+  nagad: '01XXXXXXXXX',
+};
+
 export default function BuyNowCheckout({ open, onClose, product, quantity = 1, selectedVariant }: BuyNowCheckoutProps) {
   const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
   const [payment, setPayment] = useState<'cod' | 'bkash' | 'nagad'>('cod');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [orderId, setOrderId] = useState('');
   const [fraudRecord, setFraudRecord] = useState<FraudRecord | null>(null);
   const [codBlocked, setCodBlocked] = useState(false);
+  const [step, setStep] = useState<'form' | 'payment' | 'success'>('form');
+  const [paymentPhone, setPaymentPhone] = useState('');
+  const [paymentTxnId, setPaymentTxnId] = useState('');
+  const [paymentErrors, setPaymentErrors] = useState<Record<string, string>>({});
 
   if (!open) return null;
 
@@ -68,7 +77,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     }
   };
 
-  const handleSubmit = async () => {
+  const handleFormSubmit = () => {
     if (fraudRecord?.isBlacklisted) {
       setErrors({ phone: 'এই নম্বর থেকে অর্ডার গ্রহণ করা সম্ভব নয়' });
       return;
@@ -85,11 +94,28 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
       return;
     }
 
+    if (payment === 'bkash' || payment === 'nagad') {
+      setStep('payment');
+    } else {
+      submitOrder();
+    }
+  };
+
+  const handlePaymentSubmit = () => {
+    const errs: Record<string, string> = {};
+    if (!paymentPhone.match(/^01[3-9]\d{8}$/)) errs.paymentPhone = 'সঠিক নম্বর দিন';
+    if (!paymentTxnId.trim()) errs.paymentTxnId = 'ট্রানজেকশন আইডি দিন';
+    if (Object.keys(errs).length) { setPaymentErrors(errs); return; }
+    setPaymentErrors({});
+    submitOrder();
+  };
+
+  const submitOrder = async () => {
     setLoading(true);
     await new Promise(r => setTimeout(r, 1200));
     const id = 'IM' + Date.now().toString().slice(-8);
     setOrderId(id);
-    setSuccess(true);
+    setStep('success');
     setLoading(false);
     recordOrder(form.phone, orderTotal);
     trackPurchase(id, orderTotal, [{ id: product.id, quantity }]);
@@ -104,14 +130,25 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   ];
 
   const handleClose = () => {
-    setSuccess(false);
+    setStep('form');
     setForm({ name: '', phone: '', district: '', address: '' });
     setPayment('cod');
     setErrors({});
     setFraudRecord(null);
     setCodBlocked(false);
+    setPaymentPhone('');
+    setPaymentTxnId('');
+    setPaymentErrors({});
     onClose();
   };
+
+  const copyNumber = (num: string) => {
+    navigator.clipboard.writeText(num);
+    toast.success('নম্বর কপি হয়েছে!');
+  };
+
+  const paymentLabel = payment === 'bkash' ? 'bKash' : 'Nagad';
+  const paymentNumber = PAYMENT_NUMBERS[payment] || '';
 
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
@@ -119,11 +156,16 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
       <div className="relative bg-background w-full md:max-w-md md:rounded-xl rounded-t-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
-          <h2 className="font-heading font-bold text-base">{success ? '✅ অর্ডার সফল!' : '⚡ এখনই কিনুন'}</h2>
+          {step === 'payment' && (
+            <button onClick={() => setStep('form')} className="mr-2"><ArrowLeft className="w-5 h-5" /></button>
+          )}
+          <h2 className="font-heading font-bold text-base flex-1">
+            {step === 'success' ? '✅ অর্ডার সফল!' : step === 'payment' ? `💳 ${paymentLabel} পেমেন্ট` : '⚡ এখনই কিনুন'}
+          </h2>
           <button onClick={handleClose}><X className="w-5 h-5" /></button>
         </div>
 
-        {success ? (
+        {step === 'success' ? (
           <div className="p-6 text-center">
             <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-8 h-8 text-success" />
@@ -132,6 +174,47 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
             <p className="text-sm text-muted-foreground mb-1">অর্ডার আইডি: <span className="font-mono font-bold text-foreground">{orderId}</span></p>
             <p className="text-sm text-muted-foreground mb-4">আমরা শীঘ্রই আপনার সাথে যোগাযোগ করবো</p>
             <Button variant="outline" className="w-full" onClick={handleClose}>ঠিক আছে</Button>
+          </div>
+        ) : step === 'payment' ? (
+          <div className="p-4 space-y-4">
+            {/* Payment instruction */}
+            <div className="bg-secondary/50 rounded-lg p-4 text-center space-y-2">
+              <p className="text-sm font-medium">নিচের {paymentLabel} নম্বরে <span className="font-bold text-primary">৳{orderTotal.toLocaleString()}</span> পাঠান</p>
+              <div className="flex items-center justify-center gap-2 bg-background rounded-lg p-3 border">
+                <span className="text-lg font-mono font-bold tracking-wider">{paymentNumber}</span>
+                <button onClick={() => copyNumber(paymentNumber)} className="text-muted-foreground hover:text-primary">
+                  <Copy className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">{payment === 'bkash' ? 'Send Money' : 'Send Money'} করুন</p>
+            </div>
+
+            {/* Payment details form */}
+            <div className="space-y-2.5">
+              <div>
+                <label className="text-xs font-medium text-muted-foreground mb-1 block">যে নম্বর থেকে পাঠিয়েছেন</label>
+                <input type="tel" value={paymentPhone} onChange={e => { setPaymentPhone(e.target.value); setPaymentErrors(p => ({ ...p, paymentPhone: '' })); }}
+                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="01XXXXXXXXX" />
+                {paymentErrors.paymentPhone && <p className="text-xs text-destructive mt-0.5">{paymentErrors.paymentPhone}</p>}
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground mb-1 block">ট্রানজেকশন আইডি (TxnID)</label>
+                <input value={paymentTxnId} onChange={e => { setPaymentTxnId(e.target.value); setPaymentErrors(p => ({ ...p, paymentTxnId: '' })); }}
+                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="যেমন: 8N7A2K4M5P" />
+                {paymentErrors.paymentTxnId && <p className="text-xs text-destructive mt-0.5">{paymentErrors.paymentTxnId}</p>}
+              </div>
+            </div>
+
+            {/* Order summary */}
+            <div className="border-t pt-2 space-y-1 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">সাবটোটাল</span><span>৳{subtotal.toLocaleString()}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{delivery === 0 ? 'ফ্রি!' : `৳${delivery}`}</span></div>
+              <div className="flex justify-between font-heading font-bold text-base border-t pt-1.5"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
+            </div>
+
+            <Button className="w-full h-11" onClick={handlePaymentSubmit} disabled={loading}>
+              {loading ? 'যাচাই হচ্ছে...' : '✅ পেমেন্ট সাবমিট করুন'}
+            </Button>
           </div>
         ) : (
           <div className="p-4 space-y-3">
@@ -165,7 +248,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               </Alert>
             )}
 
-            {/* Form - simplified */}
+            {/* Form */}
             <div className="space-y-2.5">
               <div>
                 <input value={form.name} onChange={e => handleChange('name', e.target.value)}
@@ -192,7 +275,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               </div>
             </div>
 
-            {/* Payment - compact */}
+            {/* Payment selection */}
             <div className="flex gap-2">
               {payments.map(p => (
                 <button key={p.id} onClick={() => !p.disabled && setPayment(p.id)} disabled={p.disabled}
@@ -203,12 +286,6 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               ))}
             </div>
 
-            {(payment === 'bkash' || payment === 'nagad') && (
-              <p className="text-xs text-muted-foreground bg-secondary/50 rounded-lg p-2">
-                অর্ডার কনফার্মের পর {payment === 'bkash' ? 'bKash' : 'Nagad'} পেমেন্ট নম্বর পাঠানো হবে।
-              </p>
-            )}
-
             {/* Total */}
             <div className="border-t pt-2 space-y-1 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">সাবটোটাল</span><span>৳{subtotal.toLocaleString()}</span></div>
@@ -216,8 +293,8 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               <div className="flex justify-between font-heading font-bold text-base border-t pt-1.5"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
 
-            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading || fraudRecord?.isBlacklisted}>
-              {loading ? 'অর্ডার হচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 ব্লক করা আছে' : '✅ অর্ডার নিশ্চিত করুন'}
+            <Button className="w-full h-11" onClick={handleFormSubmit} disabled={loading || fraudRecord?.isBlacklisted}>
+              {loading ? 'অর্ডার হচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 ব্লক করা আছে' : payment === 'cod' ? '✅ অর্ডার নিশ্চিত করুন' : `➡️ ${payment === 'bkash' ? 'bKash' : 'Nagad'} পেমেন্টে যান`}
             </Button>
           </div>
         )}
