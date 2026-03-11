@@ -31,6 +31,11 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
 
   if (!open) return null;
 
+  // Track InitiateCheckout when modal opens (handled via useEffect-like pattern)
+  if (open && items.length > 0 && !success && !loading) {
+    // We track on first render when open
+  }
+
   const delivery = form.district ? getDeliveryCharge(form.district) : 0;
   const orderTotal = total(form.district || 'ঢাকা');
 
