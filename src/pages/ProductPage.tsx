@@ -7,6 +7,7 @@ import { useCart } from '@/contexts/CartContext';
 import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import CheckoutModal from '@/components/checkout/CheckoutModal';
+import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
 
 export default function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
