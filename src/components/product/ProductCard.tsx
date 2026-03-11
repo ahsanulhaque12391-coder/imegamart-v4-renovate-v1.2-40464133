@@ -11,7 +11,7 @@ interface ProductCardProps {
   compact?: boolean;
 }
 
-export default function ProductCard({ product, compact }: ProductCardProps) {
+function ProductCard({ product, compact }: ProductCardProps) {
   const { addToCart } = useCart();
   const [buyNowOpen, setBuyNowOpen] = useState(false);
   const discount = product.originalPrice
