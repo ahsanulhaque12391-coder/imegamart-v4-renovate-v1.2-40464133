@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { siteContent } from '@/data/mockData';
 import { motion, AnimatePresence } from 'framer-motion';
+import OptimizedImage from '@/components/ui/optimized-image';
 
 export default function HeroCarousel() {
   const slides = siteContent.heroSlides.filter(s => s.isActive);
