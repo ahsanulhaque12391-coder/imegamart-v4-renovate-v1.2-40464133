@@ -28,13 +28,15 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [orderId, setOrderId] = useState('');
+  const trackedCheckout = useRef(false);
 
-  if (!open) return null;
-
-  // Track InitiateCheckout when modal opens (handled via useEffect-like pattern)
-  if (open && items.length > 0 && !success && !loading) {
-    // We track on first render when open
-  }
+  useEffect(() => {
+    if (open && items.length > 0 && !trackedCheckout.current) {
+      trackInitiateCheckout(subtotal, itemCount);
+      trackedCheckout.current = true;
+    }
+    if (!open) trackedCheckout.current = false;
+  }, [open, items.length, subtotal, itemCount]);
 
   const delivery = form.district ? getDeliveryCharge(form.district) : 0;
   const orderTotal = total(form.district || 'ঢাকা');
