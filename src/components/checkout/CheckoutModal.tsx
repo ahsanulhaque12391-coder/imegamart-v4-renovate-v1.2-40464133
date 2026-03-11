@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useCart } from '@/contexts/CartContext';
 import { ALL_DISTRICTS } from '@/lib/districts';
 import { Button } from '@/components/ui/button';
