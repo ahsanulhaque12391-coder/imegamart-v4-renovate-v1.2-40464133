@@ -39,7 +39,7 @@ export default function Header() {
       <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-sm">
         <span className="text-primary-foreground font-heading font-extrabold text-sm tracking-tight">iM</span>
       </div>
-      <span className="font-heading font-bold text-lg hidden sm:inline">I Mega Mart</span>
+      <span className="font-heading font-bold text-base sm:text-lg">I Mega Mart</span>
     </>
   );
 
