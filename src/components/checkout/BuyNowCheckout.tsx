@@ -181,14 +181,20 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
           <div className="p-4 space-y-4">
             {/* Payment instruction */}
             <div className="bg-secondary/50 rounded-lg p-4 text-center space-y-2">
-              <p className="text-sm font-medium">নিচের {paymentLabel} নম্বরে <span className="font-bold text-primary">৳{orderTotal.toLocaleString()}</span> পাঠান</p>
+              <p className="text-sm font-medium">নিচের {paymentLabel} নম্বরে Send Money করুন</p>
               <div className="flex items-center justify-center gap-2 bg-background rounded-lg p-3 border">
                 <span className="text-lg font-mono font-bold tracking-wider">{paymentNumber}</span>
                 <button onClick={() => copyNumber(paymentNumber)} className="text-muted-foreground hover:text-primary">
                   <Copy className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-xs text-muted-foreground">{payment === 'bkash' ? 'Send Money' : 'Send Money'} করুন</p>
+              <div className="bg-primary/5 border border-primary/20 rounded-lg p-2.5 space-y-1">
+                <p className="text-xs text-muted-foreground">অর্ডার মূল্য: ৳{orderTotal.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground">
+                  {payment === 'bkash' ? `চার্জ (${BKASH_CHARGE_PERCENT}%): ৳${Math.ceil(orderTotal * BKASH_CHARGE_PERCENT / 100)}` : `চার্জ: ৳${NAGAD_CHARGE_FLAT}`}
+                </p>
+                <p className="text-sm font-bold text-primary">মোট পাঠান: ৳{sendAmount.toLocaleString()}</p>
+              </div>
             </div>
 
             {/* Payment details form */}
