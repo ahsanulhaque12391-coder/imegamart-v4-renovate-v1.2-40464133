@@ -73,7 +73,7 @@ export default function AdminOrders() {
   const hasSteadfast = courierConfig.steadfast.enabled;
   const hasCourier = hasPathao || hasSteadfast;
 
-  const canSendToCourier = (order: OrderType) => {
+  const canSendToCourier = (order: MockOrder) => {
     return !order.trackingNumber && !['cancelled', 'delivered', 'returned'].includes(order.status);
   };
 
