@@ -39,7 +39,7 @@ export default function HomePage() {
 
         {/* Below the fold — lazy load when near viewport */}
         <LazySection minHeight="300px">
-          <MemoizedFlashSale />
+          <FlashSale />
         </LazySection>
 
         <LazySection minHeight="400px">
