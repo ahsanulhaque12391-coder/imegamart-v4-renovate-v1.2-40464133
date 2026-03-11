@@ -42,9 +42,7 @@ const NotFound = () => {
                   to={`/product/${p.slug}`}
                   className="group rounded-xl border bg-card p-3 hover:shadow-md transition-shadow text-left"
                 >
-                  <div className="aspect-square rounded-lg overflow-hidden bg-secondary mb-2">
-                    <img src={p.images[0]} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
-                  </div>
+                  <OptimizedImage src={p.images[0]} alt={p.name} widths={[200, 400]} aspectRatio="aspect-square" className="rounded-lg mb-2" />
                   <p className="text-xs font-medium line-clamp-2">{p.name}</p>
                   <p className="text-sm font-bold text-primary mt-1">৳{p.price}</p>
                 </Link>
