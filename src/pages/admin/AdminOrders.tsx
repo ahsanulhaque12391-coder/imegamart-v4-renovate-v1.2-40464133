@@ -77,7 +77,7 @@ export default function AdminOrders() {
     return !order.trackingNumber && !['cancelled', 'delivered', 'returned'].includes(order.status);
   };
 
-  const handleSendToCourier = async (order: OrderType, courier: 'pathao' | 'steadfast') => {
+  const handleSendToCourier = async (order: MockOrder, courier: 'pathao' | 'steadfast') => {
     setSendingCourier(true);
     try {
       const codAmount = order.paymentMethod === 'cod' ? order.total : 0;
