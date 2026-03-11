@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Search, ShoppingCart, Menu, X, ChevronRight } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
+import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { categories } from '@/data/mockData';
 import { getSiteSettings } from '@/lib/siteSettings';
 
@@ -13,12 +14,12 @@ const navLinks = [
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const { itemCount } = useCart();
   const location = useLocation();
   const settings = getSiteSettings();
+  const { isOpen: mobileMenuOpen, open: openMenu, close: closeMenu } = useMobileMenu();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
@@ -27,7 +28,7 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    setMobileMenuOpen(false);
+    closeMenu();
     setSearchOpen(false);
   }, [location]);
 
@@ -45,7 +46,6 @@ export default function Header() {
   return (
     <header className={`sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b transition-all duration-300 ${scrolled ? 'shadow-md border-border/50' : 'border-border'}`}>
       <div className="container flex items-center justify-between h-14 md:h-16 gap-3">
-        {/* Logo */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0">
           <LogoContent />
         </Link>
@@ -105,13 +105,13 @@ export default function Header() {
               </span>
             )}
           </Link>
-          <button onClick={() => setMobileMenuOpen(true)} className="md:hidden p-2.5 rounded-full hover:bg-secondary transition-colors" aria-label="Menu">
+          <button onClick={openMenu} className="md:hidden p-2.5 rounded-full hover:bg-secondary transition-colors" aria-label="Menu">
             <Menu className="w-5 h-5" />
           </button>
         </div>
       </div>
 
-      {/* Mobile Search - Slide Down */}
+      {/* Mobile Search */}
       <div className={`md:hidden overflow-hidden transition-all duration-300 ${searchOpen ? 'max-h-20 border-t' : 'max-h-0'}`}>
         <div className="p-3">
           <div className="relative">
@@ -131,9 +131,8 @@ export default function Header() {
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-foreground/40 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
+          <div className="absolute inset-0 bg-foreground/40 backdrop-blur-sm" onClick={closeMenu} />
           <div className="absolute right-0 top-0 bottom-0 w-[280px] bg-background shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-            {/* Menu Header */}
             <div className="flex items-center justify-between p-4 border-b bg-secondary/30">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
@@ -141,29 +140,24 @@ export default function Header() {
                 </div>
                 <span className="font-heading font-bold text-base">মেনু</span>
               </div>
-              <button onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-full hover:bg-secondary transition-colors">
+              <button onClick={closeMenu} className="p-2 rounded-full hover:bg-secondary transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Nav Links */}
             <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
               {navLinks.map(l => (
                 <Link
                   key={l.href}
                   to={l.href}
                   className={`flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium transition-colors ${
-                    location.pathname === l.href
-                      ? 'bg-primary/10 text-primary'
-                      : 'hover:bg-secondary'
+                    location.pathname === l.href ? 'bg-primary/10 text-primary' : 'hover:bg-secondary'
                   }`}
                 >
                   {l.label}
                   <ChevronRight className="w-4 h-4 text-muted-foreground" />
                 </Link>
               ))}
-
-              {/* Categories */}
               <div className="pt-3 mt-3 border-t">
                 <p className="px-3 py-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">ক্যাটাগরি</p>
                 {categories.map(c => (
