@@ -4,6 +4,7 @@ import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, Upload, CreditCard
 import { getTrackingConfig, saveTrackingConfig, type TrackingConfig } from '@/lib/trackingConfig';
 import { getSiteSettings, saveSiteSettings, applyFavicon, type SiteSettings } from '@/lib/siteSettings';
 import { useToast } from '@/hooks/use-toast';
+import ImageUpload from '@/components/ui/image-upload';
 
 export default function AdminSettings() {
   const [showPassword, setShowPassword] = useState(false);
