@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { trackPurchase } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { toast } from 'sonner';
+import { getSiteSettings } from '@/lib/siteSettings';
 import type { Product } from '@/types';
 
 const schema = z.object({
@@ -26,9 +27,7 @@ interface BuyNowCheckoutProps {
   selectedVariant?: { size?: string; color?: string };
 }
 
-const PAYMENT_NUMBER = '01318736644';
-const BKASH_CHARGE_PERCENT = 1.49;
-const NAGAD_CHARGE_FLAT = 11.49;
+const getPaymentConfig = () => getSiteSettings().payment;
 
 export default function BuyNowCheckout({ open, onClose, product, quantity = 1, selectedVariant }: BuyNowCheckoutProps) {
   const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
@@ -146,11 +145,12 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     toast.success('নম্বর কপি হয়েছে!');
   };
 
+  const paymentConfig = getPaymentConfig();
   const paymentLabel = payment === 'bkash' ? 'bKash' : 'Nagad';
-  const paymentNumber = PAYMENT_NUMBER;
+  const paymentNumber = paymentConfig.paymentNumber;
   const sendAmount = payment === 'bkash'
-    ? Math.ceil(orderTotal + orderTotal * BKASH_CHARGE_PERCENT / 100)
-    : Math.ceil(orderTotal + NAGAD_CHARGE_FLAT);
+    ? Math.ceil(orderTotal + orderTotal * paymentConfig.bkashChargePercent / 100)
+    : Math.ceil(orderTotal + paymentConfig.nagadChargeFlat);
 
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
@@ -191,7 +191,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               <div className="bg-primary/5 border border-primary/20 rounded-lg p-2.5 space-y-1">
                 <p className="text-xs text-muted-foreground">অর্ডার মূল্য: ৳{orderTotal.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground">
-                  {payment === 'bkash' ? `চার্জ (${BKASH_CHARGE_PERCENT}%): ৳${Math.ceil(orderTotal * BKASH_CHARGE_PERCENT / 100)}` : `চার্জ: ৳${NAGAD_CHARGE_FLAT}`}
+                  {payment === 'bkash' ? `চার্জ (${paymentConfig.bkashChargePercent}%): ৳${Math.ceil(orderTotal * paymentConfig.bkashChargePercent / 100)}` : `চার্জ: ৳${paymentConfig.nagadChargeFlat}`}
                 </p>
                 <p className="text-sm font-bold text-primary">মোট পাঠান: ৳{sendAmount.toLocaleString()}</p>
               </div>

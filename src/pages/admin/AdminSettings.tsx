@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, Upload } from 'lucide-react';
+import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, Upload, CreditCard } from 'lucide-react';
 import { getTrackingConfig, saveTrackingConfig, type TrackingConfig } from '@/lib/trackingConfig';
 import { getSiteSettings, saveSiteSettings, applyFavicon, type SiteSettings } from '@/lib/siteSettings';
 import { useToast } from '@/hooks/use-toast';
 
 export default function AdminSettings() {
   const [showPassword, setShowPassword] = useState(false);
-  const [activeTab, setActiveTab] = useState<'general' | 'branding' | 'tracking'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'branding' | 'payment' | 'tracking'>('general');
   const [tracking, setTracking] = useState<TrackingConfig>(getTrackingConfig);
   const [branding, setBranding] = useState<SiteSettings>(getSiteSettings);
   const { toast } = useToast();
@@ -23,10 +23,16 @@ export default function AdminSettings() {
     toast({ title: 'Branding settings saved', description: 'Reload the site to see changes across all pages.' });
   };
 
+  const handleSavePayment = () => {
+    saveSiteSettings(branding);
+    toast({ title: 'Payment settings saved', description: 'Changes will apply to new orders immediately.' });
+  };
+
   const tabs = [
     { key: 'general' as const, label: 'General', icon: Globe },
     { key: 'branding' as const, label: 'Branding', icon: Palette },
-    { key: 'tracking' as const, label: 'Tracking & Analytics', icon: BarChart3 },
+    { key: 'payment' as const, label: 'Payment', icon: CreditCard },
+    { key: 'tracking' as const, label: 'Tracking', icon: BarChart3 },
   ];
 
   return (
@@ -141,6 +147,64 @@ export default function AdminSettings() {
 
           <Button onClick={handleSaveBranding} className="w-full sm:w-auto">
             <Save className="w-4 h-4 mr-1" /> Save Branding Settings
+          </Button>
+        </>
+      )}
+
+      {activeTab === 'payment' && (
+        <>
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <CreditCard className="w-4 h-4 text-primary" />
+              <h3 className="text-sm font-heading font-bold">পেমেন্ট নম্বর</h3>
+            </div>
+            <p className="text-xs text-muted-foreground">bKash/Nagad Send Money এর জন্য যে নম্বরটি কাস্টমারদের দেখানো হবে।</p>
+            <div>
+              <label className="text-sm font-medium mb-1 block">পেমেন্ট নম্বর</label>
+              <input
+                value={branding.payment.paymentNumber}
+                onChange={e => setBranding({ ...branding, payment: { ...branding.payment, paymentNumber: e.target.value } })}
+                className="w-full px-3 py-2 text-sm border rounded-lg font-mono"
+                placeholder="01XXXXXXXXX"
+              />
+            </div>
+          </div>
+
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <h3 className="text-sm font-heading font-bold">📱 bKash চার্জ</h3>
+            <p className="text-xs text-muted-foreground">bKash Send Money তে যে পার্সেন্টেজ চার্জ কাটে, সেটি অর্ডার টোটালের সাথে যোগ করে কাস্টমারকে দেখানো হবে।</p>
+            <div>
+              <label className="text-sm font-medium mb-1 block">চার্জ (%)</label>
+              <input
+                type="number"
+                step="0.01"
+                value={branding.payment.bkashChargePercent}
+                onChange={e => setBranding({ ...branding, payment: { ...branding.payment, bkashChargePercent: parseFloat(e.target.value) || 0 } })}
+                className="w-full px-3 py-2 text-sm border rounded-lg font-mono"
+                placeholder="1.49"
+              />
+              <p className="text-[11px] text-muted-foreground mt-1">যেমন: ১.৪৯% মানে ৳১০০০ এর অর্ডারে ৳{Math.ceil(1000 * branding.payment.bkashChargePercent / 100)} চার্জ</p>
+            </div>
+          </div>
+
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <h3 className="text-sm font-heading font-bold">📱 Nagad চার্জ</h3>
+            <p className="text-xs text-muted-foreground">Nagad Send Money তে ফ্ল্যাট চার্জ (টাকায়)।</p>
+            <div>
+              <label className="text-sm font-medium mb-1 block">চার্জ (৳)</label>
+              <input
+                type="number"
+                step="0.01"
+                value={branding.payment.nagadChargeFlat}
+                onChange={e => setBranding({ ...branding, payment: { ...branding.payment, nagadChargeFlat: parseFloat(e.target.value) || 0 } })}
+                className="w-full px-3 py-2 text-sm border rounded-lg font-mono"
+                placeholder="11.49"
+              />
+            </div>
+          </div>
+
+          <Button onClick={handleSavePayment} className="w-full sm:w-auto">
+            <Save className="w-4 h-4 mr-1" /> Save Payment Settings
           </Button>
         </>
       )}
