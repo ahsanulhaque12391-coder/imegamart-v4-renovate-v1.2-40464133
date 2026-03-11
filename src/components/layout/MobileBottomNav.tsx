@@ -1,12 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, ShoppingBag, ShoppingCart, Menu } from 'lucide-react';
+import { Home, ShoppingBag, ShoppingCart, User } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 
 const tabs = [
   { label: 'হোম', href: '/', icon: Home },
   { label: 'শপ', href: '/shop', icon: ShoppingBag },
   { label: 'কার্ট', href: '/cart', icon: ShoppingCart, showBadge: true },
-  { label: 'মেনু', href: '/menu', icon: Menu },
+  { label: 'একাউন্ট', href: '/contact', icon: User },
 ];
 
 export default function MobileBottomNav() {
@@ -14,22 +14,47 @@ export default function MobileBottomNav() {
   const { itemCount } = useCart();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-background border-t md:hidden">
-      <div className="flex items-center justify-around h-14">
-        {tabs.map(tab => {
-          const isActive = tab.href === '/' ? location.pathname === '/' : location.pathname.startsWith(tab.href);
-          return (
-            <Link key={tab.href} to={tab.href} className={`flex flex-col items-center justify-center gap-0.5 flex-1 h-full relative transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
-              <div className="relative">
-                <tab.icon className="w-5 h-5" />
-                {tab.showBadge && itemCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 w-4 h-4 bg-primary text-primary-foreground text-[9px] font-bold rounded-full flex items-center justify-center">{itemCount}</span>
-                )}
-              </div>
-              <span className="text-[10px] font-medium">{tab.label}</span>
-            </Link>
-          );
-        })}
+    <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden">
+      {/* Frosted glass effect */}
+      <div className="bg-background/90 backdrop-blur-lg border-t border-border/60 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
+        <div className="flex items-center justify-around h-16 max-w-md mx-auto">
+          {tabs.map(tab => {
+            const isActive = tab.href === '/'
+              ? location.pathname === '/'
+              : location.pathname.startsWith(tab.href);
+
+            return (
+              <Link
+                key={tab.href}
+                to={tab.href}
+                className={`flex flex-col items-center justify-center gap-1 flex-1 h-full relative transition-all duration-200 ${
+                  isActive ? 'text-primary' : 'text-muted-foreground'
+                }`}
+              >
+                <div className="relative">
+                  {/* Active indicator dot */}
+                  {isActive && (
+                    <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
+                  )}
+                  <div className={`p-1.5 rounded-xl transition-colors duration-200 ${isActive ? 'bg-primary/10' : ''}`}>
+                    <tab.icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 2} />
+                  </div>
+                  {tab.showBadge && itemCount > 0 && (
+                    <span className="absolute -top-1 -right-1.5 min-w-[16px] h-4 px-1 bg-primary text-primary-foreground text-[9px] font-bold rounded-full flex items-center justify-center shadow-sm">
+                      {itemCount}
+                    </span>
+                  )}
+                </div>
+                <span className={`text-[10px] leading-none transition-all ${isActive ? 'font-semibold' : 'font-medium'}`}>
+                  {tab.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Safe area for iOS */}
+        <div className="h-[env(safe-area-inset-bottom)]" />
       </div>
     </nav>
   );
