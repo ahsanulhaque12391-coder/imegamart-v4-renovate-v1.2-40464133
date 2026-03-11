@@ -23,6 +23,12 @@ export default function ProductPage() {
   const productReviews = useMemo(() => product ? allReviews.filter(r => r.productId === product.id) : [], [product]);
   const related = useMemo(() => product ? products.filter(p => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4) : [], [product]);
 
+  useEffect(() => {
+    if (product) {
+      trackViewContent({ id: product.id, name: product.name, price: product.price, category: product.category });
+    }
+  }, [product]);
+
   if (!product) {
     return (
       <div className="container py-16 text-center">
