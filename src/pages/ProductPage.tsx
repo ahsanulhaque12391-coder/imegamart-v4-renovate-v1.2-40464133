@@ -6,7 +6,7 @@ import { products, reviews as allReviews } from '@/data/mockData';
 import { useCart } from '@/contexts/CartContext';
 import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
-import CheckoutModal from '@/components/checkout/CheckoutModal';
+import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
 
 export default function ProductPage() {
