@@ -52,6 +52,24 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     setErrors(e => ({ ...e, [field]: '' }));
   };
 
+  // Check fraud when phone number is complete
+  const handlePhoneChange = useCallback((value: string) => {
+    handleChange('phone', value);
+    const clean = value.replace(/[^0-9]/g, '');
+    if (/^01[3-9]\d{8}$/.test(clean)) {
+      const record = checkPhone(clean);
+      setFraudRecord(record);
+      const blocked = shouldBlockCOD(clean);
+      setCodBlocked(blocked);
+      if (blocked && payment === 'cod') {
+        setPayment('bkash');
+      }
+    } else {
+      setFraudRecord(null);
+      setCodBlocked(false);
+    }
+  }, [payment]);
+
   const handleSubmit = async () => {
     const result = schema.safeParse(form);
     if (!result.success) {
