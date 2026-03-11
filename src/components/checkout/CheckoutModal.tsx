@@ -216,7 +216,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
                     <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${payment === p.id ? 'border-primary' : 'border-border'}`}>
                       {payment === p.id && <div className="w-2 h-2 rounded-full bg-primary" />}
                     </div>
-                    <div className="flex-1">
+                    <div className="flex-1 flex items-center gap-2">
+                      {p.icon && <img src={p.icon} alt={p.label} className="w-6 h-6 object-contain" />}
                       <p className="text-sm font-medium">{p.label}</p>
                       <p className="text-xs text-muted-foreground">{p.desc}</p>
                     </div>
