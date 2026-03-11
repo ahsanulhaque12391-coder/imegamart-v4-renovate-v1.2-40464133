@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, Upload } from 'lucide-react';
+import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, Upload, CreditCard } from 'lucide-react';
 import { getTrackingConfig, saveTrackingConfig, type TrackingConfig } from '@/lib/trackingConfig';
 import { getSiteSettings, saveSiteSettings, applyFavicon, type SiteSettings } from '@/lib/siteSettings';
 import { useToast } from '@/hooks/use-toast';
 
 export default function AdminSettings() {
   const [showPassword, setShowPassword] = useState(false);
-  const [activeTab, setActiveTab] = useState<'general' | 'branding' | 'tracking'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'branding' | 'payment' | 'tracking'>('general');
   const [tracking, setTracking] = useState<TrackingConfig>(getTrackingConfig);
   const [branding, setBranding] = useState<SiteSettings>(getSiteSettings);
   const { toast } = useToast();
@@ -23,10 +23,16 @@ export default function AdminSettings() {
     toast({ title: 'Branding settings saved', description: 'Reload the site to see changes across all pages.' });
   };
 
+  const handleSavePayment = () => {
+    saveSiteSettings(branding);
+    toast({ title: 'Payment settings saved', description: 'Changes will apply to new orders immediately.' });
+  };
+
   const tabs = [
     { key: 'general' as const, label: 'General', icon: Globe },
     { key: 'branding' as const, label: 'Branding', icon: Palette },
-    { key: 'tracking' as const, label: 'Tracking & Analytics', icon: BarChart3 },
+    { key: 'payment' as const, label: 'Payment', icon: CreditCard },
+    { key: 'tracking' as const, label: 'Tracking', icon: BarChart3 },
   ];
 
   return (
