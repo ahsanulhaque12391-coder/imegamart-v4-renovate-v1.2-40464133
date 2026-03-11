@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product } from '@/types';
 import { Star, ShoppingCart, Zap } from 'lucide-react';
