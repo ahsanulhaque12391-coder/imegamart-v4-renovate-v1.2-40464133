@@ -6,7 +6,7 @@ import { products, reviews as allReviews } from '@/data/mockData';
 import { useCart } from '@/contexts/CartContext';
 import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
-import CheckoutModal from '@/components/checkout/CheckoutModal';
+import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
 
 export default function ProductPage() {
@@ -51,7 +51,6 @@ export default function ProductPage() {
   };
 
   const handleBuyNow = () => {
-    addToCart(product, quantity, { size: selectedSize, color: selectedColor });
     trackAddToCart({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity);
     setCheckoutOpen(true);
   };
@@ -241,7 +240,7 @@ export default function ProductPage() {
         </Button>
       </div>
 
-      <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
+      <BuyNowCheckout open={checkoutOpen} onClose={() => setCheckoutOpen(false)} product={product} quantity={quantity} selectedVariant={{ size: selectedSize, color: selectedColor }} />
     </>
   );
 }
