@@ -50,7 +50,7 @@ export default function ProductPage() {
   return (
     <>
       <Helmet>
-        <title>{product.name} | I Mega Mart</title>
+        <title>{`${product.name} | I Mega Mart`}</title>
         <meta name="description" content={product.shortDescription || product.description.slice(0, 155)} />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org", "@type": "Product", name: product.name,

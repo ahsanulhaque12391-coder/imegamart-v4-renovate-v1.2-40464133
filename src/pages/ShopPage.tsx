@@ -33,7 +33,7 @@ export default function ShopPage() {
   return (
     <>
       <Helmet>
-        <title>{catName ? `${catName} | I Mega Mart` : 'সব পণ্য | I Mega Mart'}</title>
+        <title>{catName ? `${catName} | I Mega Mart` : `সব পণ্য | I Mega Mart`}</title>
       </Helmet>
       <main className="container py-4 md:py-6">
         {/* Breadcrumb */}
