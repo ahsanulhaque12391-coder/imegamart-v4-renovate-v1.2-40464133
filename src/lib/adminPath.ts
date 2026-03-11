@@ -8,6 +8,8 @@ export const adminRoutes = {
   categories: `${ADMIN_PATH}/categories`,
   coupons: `${ADMIN_PATH}/coupons`,
   content: `${ADMIN_PATH}/content`,
+  courier: `${ADMIN_PATH}/courier`,
+  fraud: `${ADMIN_PATH}/fraud`,
   tracking: `${ADMIN_PATH}/tracking`,
   settings: `${ADMIN_PATH}/settings`,
 };

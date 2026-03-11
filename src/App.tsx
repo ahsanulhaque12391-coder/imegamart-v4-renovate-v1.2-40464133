@@ -33,6 +33,8 @@ const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminCategories = lazy(() => import('./pages/admin/AdminCategories'));
 const AdminCoupons = lazy(() => import('./pages/admin/AdminCoupons'));
+const AdminCourier = lazy(() => import('./pages/admin/AdminCourier'));
+const AdminFraudChecker = lazy(() => import('./pages/admin/AdminFraudChecker'));
 const AdminContent = lazy(() => import('./pages/admin/AdminContent'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 
@@ -95,6 +97,8 @@ const App = () => (
                   <Route path="orders" element={<AdminOrders />} />
                   <Route path="categories" element={<AdminCategories />} />
                   <Route path="coupons" element={<AdminCoupons />} />
+                  <Route path="courier" element={<AdminCourier />} />
+                  <Route path="fraud" element={<AdminFraudChecker />} />
                   <Route path="content" element={<AdminContent />} />
                   <Route path="settings" element={<AdminSettings />} />
                 </Route>
