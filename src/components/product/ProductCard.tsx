@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product } from '@/types';
 import { Star, ShoppingCart, Zap } from 'lucide-react';
@@ -11,7 +11,7 @@ interface ProductCardProps {
   compact?: boolean;
 }
 
-export default function ProductCard({ product, compact }: ProductCardProps) {
+function ProductCard({ product, compact }: ProductCardProps) {
   const { addToCart } = useCart();
   const [buyNowOpen, setBuyNowOpen] = useState(false);
   const discount = product.originalPrice
@@ -92,3 +92,5 @@ export default function ProductCard({ product, compact }: ProductCardProps) {
     </>
   );
 }
+
+export default memo(ProductCard);

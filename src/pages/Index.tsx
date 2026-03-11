@@ -8,6 +8,7 @@ import CustomerReviews from '@/components/home/CustomerReviews';
 import Newsletter from '@/components/home/Newsletter';
 import { products } from '@/data/mockData';
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
+import LazySection from '@/components/ui/lazy-section';
 
 export default function HomePage() {
   const featured = products.filter(p => p.isFeatured);
@@ -26,16 +27,39 @@ export default function HomePage() {
       <OrganizationJsonLd />
 
       <main>
+        {/* Above the fold — load immediately */}
         <HeroCarousel />
         <TrustBar />
         <CategorySlider />
-        <FlashSale />
-        <ProductSection title="⭐ ফিচার্ড পণ্য" products={featured} viewAllLink="/shop" />
-        <ProductSection title="🔥 ট্রেন্ডিং" products={trending} viewAllLink="/shop" scrollable />
-        <ProductSection title="🏆 বেস্ট সেলার" products={bestSellers} viewAllLink="/shop" />
-        <ProductSection title="🆕 নতুন এসেছে" products={newArrivals} viewAllLink="/shop" />
-        <CustomerReviews />
-        <Newsletter />
+
+        {/* Below the fold — lazy load when near viewport */}
+        <LazySection minHeight="300px">
+          <FlashSale />
+        </LazySection>
+
+        <LazySection minHeight="400px">
+          <ProductSection title="⭐ ফিচার্ড পণ্য" products={featured} viewAllLink="/shop" />
+        </LazySection>
+
+        <LazySection minHeight="300px">
+          <ProductSection title="🔥 ট্রেন্ডিং" products={trending} viewAllLink="/shop" scrollable />
+        </LazySection>
+
+        <LazySection minHeight="400px">
+          <ProductSection title="🏆 বেস্ট সেলার" products={bestSellers} viewAllLink="/shop" />
+        </LazySection>
+
+        <LazySection minHeight="400px">
+          <ProductSection title="🆕 নতুন এসেছে" products={newArrivals} viewAllLink="/shop" />
+        </LazySection>
+
+        <LazySection minHeight="200px">
+          <CustomerReviews />
+        </LazySection>
+
+        <LazySection minHeight="200px">
+          <Newsletter />
+        </LazySection>
       </main>
     </>
   );
