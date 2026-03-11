@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useCart } from '@/contexts/CartContext';
 import { ALL_DISTRICTS } from '@/lib/districts';
 import { Button } from '@/components/ui/button';
@@ -52,8 +52,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     setErrors(e => ({ ...e, [field]: '' }));
   };
 
-  // Check fraud when phone number is complete
-  const handlePhoneChange = useCallback((value: string) => {
+  const handlePhoneChange = (value: string) => {
     handleChange('phone', value);
     const clean = value.replace(/[^0-9]/g, '');
     if (/^01[3-9]\d{8}$/.test(clean)) {
@@ -68,9 +67,15 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       setFraudRecord(null);
       setCodBlocked(false);
     }
-  }, [payment]);
+  };
 
   const handleSubmit = async () => {
+    // Block blacklisted customers entirely
+    if (fraudRecord?.isBlacklisted) {
+      setErrors({ phone: 'এই নম্বর থেকে অর্ডার গ্রহণ করা সম্ভব নয়' });
+      return;
+    }
+
     const result = schema.safeParse(form);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
@@ -78,20 +83,33 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       setErrors(fieldErrors);
       return;
     }
+
+    // Double-check COD block
+    if (payment === 'cod' && codBlocked) {
+      setErrors({ phone: 'এই নম্বরে ক্যাশ অন ডেলিভারি বন্ধ আছে। অন্য পেমেন্ট পদ্ধতি ব্যবহার করুন।' });
+      return;
+    }
+
     setLoading(true);
     await new Promise(r => setTimeout(r, 1500));
     const id = 'IM' + Date.now().toString().slice(-8);
     setOrderId(id);
     setSuccess(true);
     setLoading(false);
+
+    // Record order in fraud system
+    recordOrder(form.phone, orderTotal);
+
     trackPurchase(id, orderTotal, items.map(i => ({ id: i.product.id, quantity: i.quantity })));
     clearCart();
   };
 
+  const riskLevel = fraudRecord ? getRiskLevel(fraudRecord.riskScore) : null;
+
   const payments = [
-    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', desc: 'পণ্য হাতে পেয়ে পেমেন্ট করুন' },
-    { id: 'bkash' as const, label: '📱 bKash', desc: 'bKash মোবাইল ব্যাংকিং' },
-    { id: 'nagad' as const, label: '📱 Nagad', desc: 'Nagad মোবাইল ব্যাংকিং' },
+    { id: 'cod' as const, label: '💵 ক্যাশ অন ডেলিভারি', desc: 'পণ্য হাতে পেয়ে পেমেন্ট করুন', disabled: codBlocked },
+    { id: 'bkash' as const, label: '📱 bKash', desc: 'bKash মোবাইল ব্যাংকিং', disabled: false },
+    { id: 'nagad' as const, label: '📱 Nagad', desc: 'Nagad মোবাইল ব্যাংকিং', disabled: false },
   ];
 
   return (
@@ -123,6 +141,32 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <p className="text-sm font-medium mb-1">{itemCount} টি পণ্য • সাবটোটাল: ৳{subtotal.toLocaleString()}</p>
             </div>
 
+            {/* Fraud Alert */}
+            {fraudRecord?.isBlacklisted && (
+              <Alert variant="destructive">
+                <ShieldAlert className="h-4 w-4" />
+                <AlertDescription>
+                  এই ফোন নম্বর ব্লকলিস্টে আছে। অর্ডার গ্রহণ করা সম্ভব নয়।
+                </AlertDescription>
+              </Alert>
+            )}
+            {!fraudRecord?.isBlacklisted && riskLevel === 'high' && (
+              <Alert className="border-destructive/50 bg-destructive/5">
+                <AlertTriangle className="h-4 w-4 text-destructive" />
+                <AlertDescription className="text-destructive">
+                  ⚠️ এই নম্বরে ক্যাশ অন ডেলিভারি বন্ধ আছে। অনুগ্রহ করে bKash বা Nagad ব্যবহার করুন।
+                </AlertDescription>
+              </Alert>
+            )}
+            {!fraudRecord?.isBlacklisted && riskLevel === 'medium' && (
+              <Alert className="border-amber-500/50 bg-amber-500/5">
+                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                <AlertDescription className="text-amber-700">
+                  এই নম্বরের পূর্ববর্তী অর্ডার ইতিহাসে কিছু সমস্যা পাওয়া গেছে।
+                </AlertDescription>
+              </Alert>
+            )}
+
             {/* Form */}
             <div className="space-y-3">
               <div>
@@ -132,7 +176,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               </div>
               <div>
                 <label className="text-sm font-medium mb-1 block">ফোন নম্বর *</label>
-                <input type="tel" value={form.phone} onChange={e => handleChange('phone', e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="01XXXXXXXXX" />
+                <input type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)} className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="01XXXXXXXXX" />
                 {errors.phone && <p className="text-xs text-destructive mt-1">{errors.phone}</p>}
               </div>
               <div>
@@ -165,15 +209,16 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <p className="text-sm font-medium mb-2">পেমেন্ট পদ্ধতি</p>
               <div className="space-y-2">
                 {payments.map(p => (
-                  <button key={p.id} onClick={() => setPayment(p.id)}
-                    className={`w-full flex items-center gap-3 p-3 border rounded-lg text-left transition-colors ${payment === p.id ? 'border-primary bg-primary/5' : 'hover:border-foreground/20'}`}>
+                  <button key={p.id} onClick={() => !p.disabled && setPayment(p.id)} disabled={p.disabled}
+                    className={`w-full flex items-center gap-3 p-3 border rounded-lg text-left transition-colors ${p.disabled ? 'opacity-50 cursor-not-allowed bg-muted' : ''} ${payment === p.id && !p.disabled ? 'border-primary bg-primary/5' : 'hover:border-foreground/20'}`}>
                     <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${payment === p.id ? 'border-primary' : 'border-border'}`}>
                       {payment === p.id && <div className="w-2 h-2 rounded-full bg-primary" />}
                     </div>
-                    <div>
+                    <div className="flex-1">
                       <p className="text-sm font-medium">{p.label}</p>
                       <p className="text-xs text-muted-foreground">{p.desc}</p>
                     </div>
+                    {p.disabled && <span className="text-xs text-destructive font-medium">বন্ধ</span>}
                   </button>
                 ))}
               </div>
@@ -193,8 +238,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <div className="flex justify-between font-heading font-bold text-base border-t pt-2"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
 
-            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading}>
-              {loading ? 'অর্ডার হচ্ছে...' : '✅ অর্ডার নিশ্চিত করুন'}
+            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading || fraudRecord?.isBlacklisted}>
+              {loading ? 'অর্ডার হচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 অর্ডার ব্লক করা আছে' : '✅ অর্ডার নিশ্চিত করুন'}
             </Button>
           </div>
         )}
