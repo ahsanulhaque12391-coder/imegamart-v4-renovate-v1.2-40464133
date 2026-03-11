@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Home, Search, ShoppingBag } from 'lucide-react';
 import { products } from '@/data/mockData';
+import OptimizedImage from '@/components/ui/optimized-image';
 
 const NotFound = () => {
   const location = useLocation();
