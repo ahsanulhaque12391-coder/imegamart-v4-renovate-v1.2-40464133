@@ -61,8 +61,8 @@ export default function ProductPage() {
     setCheckoutOpen(true);
   };
 
-  const nextImage = () => setMainImage(i => (i + 1) % product.images.length);
-  const prevImage = () => setMainImage(i => (i - 1 + product.images.length) % product.images.length);
+  // Navigation handled by ProductMediaGallery
+  const _noop = () => {};
 
   return (
     <>
