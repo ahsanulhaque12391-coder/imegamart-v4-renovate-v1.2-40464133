@@ -2,6 +2,7 @@ export const ADMIN_PATH = '/manage-imx9k2v';
 
 export const adminRoutes = {
   login: `${ADMIN_PATH}/login`,
+  forgotPassword: `${ADMIN_PATH}/forgot-password`,
   dashboard: ADMIN_PATH,
   products: `${ADMIN_PATH}/products`,
   orders: `${ADMIN_PATH}/orders`,

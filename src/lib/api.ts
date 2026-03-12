@@ -194,6 +194,29 @@ export async function changePassword(currentPassword: string, newPassword: strin
   });
 }
 
+// ─── Forgot Password API ───
+
+export async function sendResetCode(email: string): Promise<any> {
+  return apiCall('forgot-password.php', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'send_code', email }),
+  });
+}
+
+export async function verifyResetCode(email: string, code: string): Promise<any> {
+  return apiCall('forgot-password.php', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'verify_code', email, code }),
+  });
+}
+
+export async function resetPassword(resetToken: string, newPassword: string): Promise<any> {
+  return apiCall('forgot-password.php', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'reset_password', resetToken, newPassword }),
+  });
+}
+
 // ─── Setup API ───
 
 export async function runSetup(): Promise<any> {

@@ -29,6 +29,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Admin pages
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
+const AdminForgotPassword = lazy(() => import('./pages/admin/AdminForgotPassword'));
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 const AdminGuard = lazy(() => import('./components/admin/AdminGuard'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
@@ -104,6 +105,7 @@ const App = () => (
 
                   {/* Admin routes */}
                   <Route path={`${ADMIN_PATH}/login`} element={<AdminLogin />} />
+                  <Route path={`${ADMIN_PATH}/forgot-password`} element={<AdminForgotPassword />} />
                   <Route path={ADMIN_PATH} element={<AdminGuard><AdminLayout /></AdminGuard>}>
                     <Route index element={<AdminDashboard />} />
                     <Route path="products" element={<AdminProducts />} />
