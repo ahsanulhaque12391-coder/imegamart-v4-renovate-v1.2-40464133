@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, X } from 'lucide-react';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { categories } from '@/data/mockData';
+import { getSiteSettings } from '@/lib/siteSettings';
 
 const navLinks = [
   { label: 'হোম', href: '/' },
