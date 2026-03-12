@@ -10,14 +10,55 @@ export default function HeroCarousel() {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const next = useCallback(() => setCurrent(i => (i + 1) % slides.length), [slides.length]);
-  const prev = useCallback(() => setCurrent(i => (i - 1 + slides.length) % slides.length), [slides.length]);
+  useEffect(() => {
+    if (slides.length > 0 && current >= slides.length) {
+      setCurrent(0);
+    }
+  }, [current, slides.length]);
+
+  const next = useCallback(() => {
+    if (slides.length <= 1) return;
+    setCurrent(i => (i + 1) % slides.length);
+  }, [slides.length]);
+
+  const prev = useCallback(() => {
+    if (slides.length <= 1) return;
+    setCurrent(i => (i - 1 + slides.length) % slides.length);
+  }, [slides.length]);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || slides.length <= 1) return;
     const timer = setInterval(next, 5000);
     return () => clearInterval(timer);
-  }, [paused, next]);
+  }, [paused, next, slides.length]);
+
+  if (slides.length === 0) {
+    return (
+      <section className="relative w-full overflow-hidden">
+        <div className="relative aspect-[5/3] md:aspect-[21/9] bg-secondary">
+          <div className="absolute inset-0 bg-gradient-to-r from-foreground/65 to-foreground/20" />
+          <div className="absolute inset-0 flex items-center">
+            <div className="container">
+              <div className="max-w-lg">
+                <h2 className="text-xl md:text-4xl font-heading font-extrabold text-background mb-2 leading-tight">
+                  নতুন অফার আসছে
+                </h2>
+                <p className="text-xs md:text-lg text-background/80 mb-4">
+                  হোমপেজ স্লাইড আপডেট হচ্ছে — এর মধ্যে শপ থেকে সেরা পণ্য দেখে নিন।
+                </p>
+                <Link
+                  to="/shop"
+                  className="inline-flex items-center px-5 py-2 md:px-6 md:py-2.5 bg-primary text-primary-foreground font-semibold text-xs md:text-sm rounded-lg hover:bg-primary/90 transition-colors shadow-lg"
+                >
+                  শপে যান
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const slide = slides[current];
 

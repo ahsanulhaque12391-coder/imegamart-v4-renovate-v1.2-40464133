@@ -62,7 +62,21 @@ This project is built with:
 
 ## How can I deploy this project?
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+For the most reliable production deployment on cPanel/shared hosting:
+
+```sh
+npm i
+npm run build
+```
+
+Then upload **only the contents inside `dist/`** (not the `dist` folder itself) into your domain document root (e.g. `public_html`).
+
+### Mandatory go-live checklist (cPanel)
+
+1. Open `dist/index.html` and confirm it has asset tags like `./assets/index-xxxx.js` and `./assets/index-xxxx.css`.
+2. Ensure `.htaccess` from `dist/` is uploaded too (needed for SPA routing + JS MIME types).
+3. Delete old files in document root before uploading new `dist/` contents.
+4. Purge server cache (e.g. LiteSpeed) and hard refresh browser (`Ctrl/Cmd + Shift + R`).
 
 ## Can I connect a custom domain to my Lovable project?
 
