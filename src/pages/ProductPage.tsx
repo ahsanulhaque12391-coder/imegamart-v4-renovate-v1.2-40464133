@@ -244,21 +244,8 @@ export default function ProductPage() {
           </nav>
 
           <div className="grid md:grid-cols-2 gap-10">
-            {/* Images */}
-            <div>
-              <div className="aspect-square rounded-lg overflow-hidden border bg-secondary mb-3">
-                <OptimizedImage src={product.images[mainImage]} alt={product.name} loading="eager" widths={[400, 640, 960]} className="w-full h-full" />
-              </div>
-              {product.images.length > 1 && (
-                <div className="flex gap-2">
-                  {product.images.map((img, i) => (
-                    <button key={i} onClick={() => setMainImage(i)} className={`w-16 h-16 rounded-md overflow-hidden border-2 ${i === mainImage ? 'border-primary' : 'border-transparent'}`}>
-                      <OptimizedImage src={img} alt={`${product.name} thumbnail`} widths={[64, 128]} placeholder={false} className="w-full h-full" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            {/* Media Gallery */}
+            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager />
 
             {/* Info */}
             <div>
