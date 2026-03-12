@@ -25,6 +25,8 @@ export interface SiteSettings {
 }
 
 const defaults: SiteSettings = {
+  siteName: 'I Mega Mart',
+  siteTagline: 'I Mega Mart Administration',
   logoUrl: '',
   faviconUrl: '',
   categoryImages: {},
