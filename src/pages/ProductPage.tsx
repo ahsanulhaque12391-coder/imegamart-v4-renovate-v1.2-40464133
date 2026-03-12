@@ -287,7 +287,7 @@ export default function ProductPage() {
             {/* Images */}
             <div>
               <div className="aspect-square rounded-lg overflow-hidden border bg-secondary mb-3">
-                <img src={product.images[mainImage]} alt={product.name} className="w-full h-full object-cover" />
+                <OptimizedImage src={product.images[mainImage]} alt={product.name} loading="eager" widths={[400, 640, 960]} className="w-full h-full" />
               </div>
               {product.images.length > 1 && (
                 <div className="flex gap-2">
