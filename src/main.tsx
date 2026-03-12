@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import { applyFavicon } from "./lib/siteSettings";
+import { injectCSPMeta, generateCSRFToken } from "./lib/security";
 
 function setupChunkLoadRecovery() {
   const RECOVERY_KEY = "imegamart_chunk_recovery_ts";
