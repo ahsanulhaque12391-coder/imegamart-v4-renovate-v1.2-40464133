@@ -57,7 +57,7 @@ export default function ProductPage() {
   };
 
   const handleBuyNow = () => {
-    trackAddToCart({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity);
+    trackAddToCart({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity, variantLabel);
     setCheckoutOpen(true);
   };
 
