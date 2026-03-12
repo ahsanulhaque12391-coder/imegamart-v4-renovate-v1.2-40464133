@@ -116,7 +116,7 @@ export default function AdminForgotPassword() {
 
           {step === 'code' && (
             <form onSubmit={handleVerifyCode} className="space-y-3">
-              {message && <p className="text-xs text-green-600 bg-green-50 p-2 rounded">{message}</p>}
+              {message && <p className="text-xs text-primary bg-primary/10 p-2 rounded">{message}</p>}
               <div>
                 <label className="text-sm font-medium mb-1 block">6-Digit Code</label>
                 <div className="relative">
