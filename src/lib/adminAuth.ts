@@ -1,7 +1,9 @@
+import { adminLogin as apiLogin, adminLogout as apiLogout, verifyToken } from './api';
+
 const ADMIN_SESSION_KEY = 'imegamart_admin';
-const SESSION_DURATION = 8 * 60 * 60 * 1000; // 8 hours
+const SESSION_DURATION = 8 * 60 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
-const LOCKOUT_DURATION = 15 * 60 * 1000; // 15 minutes
+const LOCKOUT_DURATION = 15 * 60 * 1000;
 const ATTEMPTS_KEY = 'imegamart_admin_attempts';
 
 interface AdminSession {
@@ -14,9 +16,6 @@ interface LoginAttempts {
   count: number;
   lockedUntil?: number;
 }
-
-// Demo credentials (in production, this would hit the PHP backend)
-const DEMO_ADMIN = { email: 'admin@immbd.com', password: 'admin123' };
 
 function getAttempts(): LoginAttempts {
   try {
@@ -51,28 +50,29 @@ export async function adminLogin(email: string, password: string): Promise<{ suc
     return { success: false, error: `অনেক বার ভুল চেষ্টা হয়েছে। ${Math.ceil(remaining / 60)} মিনিট পর আবার চেষ্টা করুন।` };
   }
 
-  // Simulate API call delay
-  await new Promise(r => setTimeout(r, 800));
-
-  if (email === DEMO_ADMIN.email && password === DEMO_ADMIN.password) {
-    const session: AdminSession = {
-      token: 'demo_jwt_' + Date.now(),
-      email,
-      expiresAt: Date.now() + SESSION_DURATION,
-    };
-    localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
-    setAttempts({ count: 0 });
-    return { success: true };
+  try {
+    const result = await apiLogin(email, password);
+    if (result.success && result.token) {
+      const session: AdminSession = {
+        token: result.token,
+        email,
+        expiresAt: Date.now() + SESSION_DURATION,
+      };
+      localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+      setAttempts({ count: 0 });
+      return { success: true };
+    }
+    throw new Error('Invalid response');
+  } catch (err: any) {
+    const attempts = getAttempts();
+    const newCount = attempts.count + 1;
+    if (newCount >= MAX_ATTEMPTS) {
+      setAttempts({ count: newCount, lockedUntil: Date.now() + LOCKOUT_DURATION });
+      return { success: false, error: `${MAX_ATTEMPTS} বার ভুল চেষ্টা হয়েছে। ১৫ মিনিট পর আবার চেষ্টা করুন।` };
+    }
+    setAttempts({ count: newCount });
+    return { success: false, error: err.message || `ইমেইল বা পাসওয়ার্ড সঠিক নয়। (${MAX_ATTEMPTS - newCount} বার চেষ্টা বাকি)` };
   }
-
-  const attempts = getAttempts();
-  const newCount = attempts.count + 1;
-  if (newCount >= MAX_ATTEMPTS) {
-    setAttempts({ count: newCount, lockedUntil: Date.now() + LOCKOUT_DURATION });
-    return { success: false, error: `${MAX_ATTEMPTS} বার ভুল চেষ্টা হয়েছে। ১৫ মিনিট পর আবার চেষ্টা করুন।` };
-  }
-  setAttempts({ count: newCount });
-  return { success: false, error: `ইমেইল বা পাসওয়ার্ড সঠিক নয়। (${MAX_ATTEMPTS - newCount} বার চেষ্টা বাকি)` };
 }
 
 export function getAdminSession(): AdminSession | null {
@@ -92,6 +92,7 @@ export function isAdminLoggedIn(): boolean {
   return getAdminSession() !== null;
 }
 
-export function adminLogout() {
+export async function adminLogout() {
+  try { await apiLogout(); } catch {}
   localStorage.removeItem(ADMIN_SESSION_KEY);
 }

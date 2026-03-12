@@ -1,35 +1,31 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, X, GripVertical, Image, Save } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, GripVertical, Image, Save, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { getSiteSettings, saveSiteSettings } from '@/lib/siteSettings';
-import { getCategories, addCategory, updateCategory, deleteCategory, saveCategories } from '@/lib/dataStore';
+import { fetchCategories, createCategory, updateCategoryApi, deleteCategoryApi, type ApiCategory } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
 import ImageUpload from '@/components/ui/image-upload';
-import type { Category } from '@/types';
 
 export default function AdminCategories() {
-  const [cats, setCats] = useState<Category[]>([]);
+  const [cats, setCats] = useState<ApiCategory[]>([]);
+  const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [editCat, setEditCat] = useState<Category | null>(null);
-  const [catImages, setCatImages] = useState<Record<string, string>>({});
+  const [editCat, setEditCat] = useState<ApiCategory | null>(null);
   const [formData, setFormData] = useState({ name: '', slug: '', sortOrder: 1 });
   const { toast } = useToast();
 
-  useEffect(() => {
-    setCats(getCategories());
-    setCatImages(getSiteSettings().categoryImages);
-  }, []);
-
-  const handleImageChange = (catId: string, url: string) => {
-    setCatImages(prev => ({ ...prev, [catId]: url }));
+  const loadCategories = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchCategories();
+      setCats(data);
+    } catch (err: any) {
+      toast({ title: 'Error loading categories', description: err.message, variant: 'destructive' });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleSaveImages = () => {
-    const settings = getSiteSettings();
-    settings.categoryImages = catImages;
-    saveSiteSettings(settings);
-    toast({ title: 'ক্যাটাগরি ছবি সেভ হয়েছে' });
-  };
+  useEffect(() => { loadCategories(); }, []);
 
   const openAddForm = () => {
     setEditCat(null);
@@ -37,52 +33,53 @@ export default function AdminCategories() {
     setShowForm(true);
   };
 
-  const openEditForm = (c: Category) => {
+  const openEditForm = (c: ApiCategory) => {
     setEditCat(c);
-    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sortOrder });
+    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sort_order });
     setShowForm(true);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!formData.name.trim() || !formData.slug.trim()) {
       toast({ title: 'নাম ও স্লাগ দিন', variant: 'destructive' });
       return;
     }
 
-    if (editCat) {
-      updateCategory(editCat.id, { name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder });
-      toast({ title: 'ক্যাটাগরি আপডেট হয়েছে' });
-    } else {
-      addCategory({
-        name: formData.name,
-        slug: formData.slug,
-        icon: 'ShoppingBasket',
-        productCount: 0,
-        isActive: true,
-        sortOrder: formData.sortOrder,
-      });
-      toast({ title: 'নতুন ক্যাটাগরি যোগ হয়েছে' });
+    try {
+      if (editCat) {
+        await updateCategoryApi(editCat.id, { name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder });
+        toast({ title: 'ক্যাটাগরি আপডেট হয়েছে' });
+      } else {
+        await createCategory({ name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder });
+        toast({ title: 'নতুন ক্যাটাগরি যোগ হয়েছে' });
+      }
+      loadCategories();
+      setShowForm(false);
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message, variant: 'destructive' });
     }
-
-    setCats(getCategories());
-    setShowForm(false);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: number) => {
     if (!confirm('এই ক্যাটাগরি মুছে ফেলবেন?')) return;
-    deleteCategory(id);
-    setCats(getCategories());
-    toast({ title: 'ক্যাটাগরি মুছে ফেলা হয়েছে' });
+    try {
+      await deleteCategoryApi(id);
+      setCats(prev => prev.filter(c => c.id !== id));
+      toast({ title: 'ক্যাটাগরি মুছে ফেলা হয়েছে' });
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message, variant: 'destructive' });
+    }
   };
+
+  if (loading) {
+    return <div className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-muted-foreground" /></div>;
+  }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-heading font-bold">Categories ({cats.length})</h2>
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={handleSaveImages}><Image className="w-4 h-4 mr-1" /> Save Images</Button>
-          <Button size="sm" onClick={openAddForm}><Plus className="w-4 h-4 mr-1" /> Add Category</Button>
-        </div>
+        <Button size="sm" onClick={openAddForm}><Plus className="w-4 h-4 mr-1" /> Add Category</Button>
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -91,8 +88,8 @@ export default function AdminCategories() {
             <div className="flex items-center gap-3">
               <GripVertical className="w-4 h-4 text-muted-foreground/40 cursor-grab shrink-0" />
               <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0 overflow-hidden">
-                {catImages[c.id] ? (
-                  <img src={catImages[c.id]} alt={c.name} className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                {c.image_url ? (
+                  <img src={c.image_url} alt={c.name} className="w-full h-full object-cover" />
                 ) : (
                   <span className="text-sm">📦</span>
                 )}
@@ -106,14 +103,6 @@ export default function AdminCategories() {
                 <button onClick={() => handleDelete(c.id)} className="p-1.5 rounded hover:bg-destructive/10 text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             </div>
-            <ImageUpload
-              compact
-              value={catImages[c.id] || ''}
-              onUpload={({ url }) => handleImageChange(c.id, url)}
-              onClear={() => handleImageChange(c.id, '')}
-              optimizeOptions={{ maxWidth: 200, maxSizeMB: 0.1 }}
-              label="ছবি আপলোড"
-            />
           </div>
         ))}
       </div>
@@ -129,36 +118,25 @@ export default function AdminCategories() {
             <div className="space-y-3">
               <div>
                 <label className="text-sm font-medium mb-1 block">Name</label>
-                <input
-                  value={formData.name}
+                <input value={formData.name}
                   onChange={e => {
                     const name = e.target.value;
                     setFormData(f => ({ ...f, name, slug: !editCat ? name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : f.slug }));
                   }}
-                  className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Category name"
-                />
+                  className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Category name" />
               </div>
               <div>
                 <label className="text-sm font-medium mb-1 block">Slug</label>
-                <input
-                  value={formData.slug}
-                  onChange={e => setFormData(f => ({ ...f, slug: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="category-slug"
-                />
+                <input value={formData.slug} onChange={e => setFormData(f => ({ ...f, slug: e.target.value }))}
+                  className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="category-slug" />
               </div>
               <div>
                 <label className="text-sm font-medium mb-1 block">Sort Order</label>
-                <input
-                  type="number"
-                  value={formData.sortOrder}
-                  onChange={e => setFormData(f => ({ ...f, sortOrder: parseInt(e.target.value) || 1 }))}
-                  className="w-full px-3 py-2 text-sm border rounded-lg"
-                />
+                <input type="number" value={formData.sortOrder} onChange={e => setFormData(f => ({ ...f, sortOrder: parseInt(e.target.value) || 1 }))}
+                  className="w-full px-3 py-2 text-sm border rounded-lg" />
               </div>
               <div className="flex gap-2 pt-2">
-                <Button className="flex-1" onClick={handleSave}>
-                  <Save className="w-4 h-4 mr-1" /> {editCat ? 'Update' : 'Add'}
-                </Button>
+                <Button className="flex-1" onClick={handleSave}><Save className="w-4 h-4 mr-1" /> {editCat ? 'Update' : 'Add'}</Button>
                 <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
               </div>
             </div>
