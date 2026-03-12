@@ -55,6 +55,10 @@ export default function AdminOrders() {
       o.customer_phone.includes(search);
     const matchStatus = statusFilter === 'all' || o.status === statusFilter;
     return matchSearch && matchStatus;
+  }).sort((a, b) => {
+    const da = new Date(a.created_at).getTime();
+    const db = new Date(b.created_at).getTime();
+    return sortOrder === 'newest' ? db - da : da - db;
   });
 
   const courierConfig = getCourierConfig();
