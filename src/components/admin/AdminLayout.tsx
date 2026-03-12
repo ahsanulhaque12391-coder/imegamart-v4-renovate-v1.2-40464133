@@ -25,6 +25,7 @@ export default function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const session = getAdminSession();
+  const settings = getSiteSettings();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleLogout = () => {
