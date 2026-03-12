@@ -115,11 +115,11 @@ export default function AdminProducts() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-heading font-bold">Products ({products.length})</h2>
-        <Button size="sm" onClick={() => openForm(null)}>
-          <Plus className="w-4 h-4 mr-1" /> Add Product
+        <h2 className="!mb-0">Products ({products.length})</h2>
+        <Button size="sm" onClick={() => openForm(null)} className="inline-flex items-center gap-1.5">
+          <Plus className="w-3.5 h-3.5 shrink-0" /> Add Product
         </Button>
       </div>
 
@@ -128,21 +128,21 @@ export default function AdminProducts() {
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..."
-            className="w-full pl-9 pr-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+            className="w-full pl-9 pr-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
         </div>
         <select value={catFilter} onChange={e => setCatFilter(e.target.value)}
-          className="px-3 py-2 text-sm border rounded-lg bg-background">
+          className="px-3 py-2.5 text-sm border rounded-lg bg-card">
           <option value="">All Categories</option>
           {categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>
       </div>
 
       {/* Table */}
-      <div className="bg-background border rounded-lg overflow-x-auto">
+      <div className="bg-card border rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-secondary/30">
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Image</th>
+              <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Image</th>
               <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Name</th>
               <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Category</th>
               <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Price</th>
