@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { ALL_DISTRICTS } from '@/lib/districts';
-import { isDhakaDistrict } from '@/lib/districts';
+import { ALL_DISTRICTS, isDhakaDistrict } from '@/lib/districts';
 import { siteContent } from '@/data/mockData';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
