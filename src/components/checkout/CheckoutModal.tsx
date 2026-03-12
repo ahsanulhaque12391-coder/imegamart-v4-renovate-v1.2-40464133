@@ -226,6 +226,17 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
 
             {/* Form */}
             <div className="space-y-2.5">
+              {/* Honeypot anti-bot field — hidden from users */}
+              <input
+                type="text"
+                name="website_url"
+                value={honeypot}
+                onChange={e => setHoneypot(e.target.value)}
+                className="absolute -left-[9999px] opacity-0 h-0 w-0"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
               <div>
                 <input value={form.name} onChange={e => handleChange('name', e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />
