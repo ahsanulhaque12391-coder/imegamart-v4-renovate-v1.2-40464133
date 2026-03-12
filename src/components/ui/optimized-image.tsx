@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, type ImgHTMLAttributes } from 'react';
+import { useState, useRef, useEffect, forwardRef, type ImgHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 interface OptimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
