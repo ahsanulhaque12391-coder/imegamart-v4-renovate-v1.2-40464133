@@ -3,6 +3,7 @@ import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { adminRoutes } from '@/lib/adminPath';
 import { adminLogout, getAdminSession } from '@/lib/adminAuth';
+import { getSiteSettings } from '@/lib/siteSettings';
 import {
   LayoutDashboard, Package, ShoppingCart, FolderOpen, Ticket,
   Truck, ShieldAlert, FileText, Settings, LogOut, Menu, X, ChevronRight,
