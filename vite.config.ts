@@ -20,40 +20,13 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    // Increase chunk warning limit
+    // Keep warning signal for oversized chunks
     chunkSizeWarningLimit: 600,
     // Enable CSS code splitting
     cssCodeSplit: true,
-    // Minify with esbuild (fastest)
-    minify: 'esbuild',
-    // Target modern browsers for smaller output
+    // Avoid aggressive minification/chunk transforms that can trigger TDZ errors on some hosts
+    minify: false,
+    // Target modern browsers for smaller output while keeping compatibility
     target: 'es2020',
-    rollupOptions: {
-      output: {
-        // Smart chunking: split vendor libs for better caching
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            // React core — cached long-term
-            if (id.includes('react') || id.includes('react-dom') || id.includes('react-router')) {
-              return 'react-vendor';
-            }
-            // UI libs
-            if (id.includes('@radix-ui') || id.includes('lucide-react')) {
-              return 'ui-vendor';
-            }
-            // Animation
-            if (id.includes('framer-motion')) {
-              return 'animation';
-            }
-            // Charts (admin only)
-            if (id.includes('recharts') || id.includes('d3')) {
-              return 'charts';
-            }
-            // Everything else
-            return 'vendor';
-          }
-        },
-      },
-    },
   },
 }));
