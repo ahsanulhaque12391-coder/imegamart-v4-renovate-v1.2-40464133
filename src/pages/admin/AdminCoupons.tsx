@@ -130,7 +130,7 @@ export default function AdminCoupons() {
             </tr>
           </thead>
           <tbody>
-            {coupons.map(c => (
+            {sortedCoupons.map(c => (
               <tr key={c.id} className="border-b last:border-0 hover:bg-secondary/20">
                 <td className="px-4 py-2.5">
                   <div className="flex items-center gap-1.5">
