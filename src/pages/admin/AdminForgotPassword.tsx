@@ -160,8 +160,8 @@ export default function AdminForgotPassword() {
 
           {step === 'done' && (
             <div className="text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto">
-                <ShieldCheck className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                <ShieldCheck className="w-8 h-8 text-primary" />
               </div>
               <p className="text-sm text-muted-foreground">Your password has been reset. You can now login with your new password.</p>
               <Link to={adminRoutes.login}>
