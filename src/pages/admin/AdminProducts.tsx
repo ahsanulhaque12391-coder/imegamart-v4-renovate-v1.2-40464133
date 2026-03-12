@@ -207,13 +207,13 @@ export default function AdminProducts() {
       {/* Product Form Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="absolute inset-0 bg-foreground/50" onClick={() => setShowForm(false)} />
-          <div className="relative bg-background rounded-xl w-full max-w-2xl max-h-[85vh] overflow-y-auto m-4 p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-heading font-bold">{editProduct ? 'Edit Product' : 'Add Product'}</h3>
-              <button onClick={() => setShowForm(false)}><X className="w-5 h-5" /></button>
+          <div className="absolute inset-0 bg-foreground/50 backdrop-blur-sm" onClick={() => setShowForm(false)} />
+          <div className="relative bg-card rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto m-4 p-6 shadow-xl">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="!mb-0">{editProduct ? 'Edit Product' : 'Add Product'}</h3>
+              <button onClick={() => setShowForm(false)} className="p-1.5 rounded-lg hover:bg-secondary transition-colors"><X className="w-4 h-4" /></button>
             </div>
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="grid md:grid-cols-2 gap-3">
                 <div>
                   <label className="text-sm font-medium mb-1 block">Name</label>
