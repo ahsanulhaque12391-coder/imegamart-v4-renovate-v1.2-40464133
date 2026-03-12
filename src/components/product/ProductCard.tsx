@@ -25,11 +25,7 @@ function ProductCard({ product, compact, listId, listName, index }: ProductCardP
 
   const handleSelectItem = () => {
     if (listId && listName) {
-      const item = toGA4Item(product, 1, {
-        index,
-        item_list_id: listId,
-        item_list_name: listName,
-      });
+      const item = toGA4Item(product, 1, { index, item_list_id: listId, item_list_name: listName });
       dlSelectItem(listId, listName, item);
     }
   };
@@ -46,31 +42,31 @@ function ProductCard({ product, compact, listId, listName, index }: ProductCardP
             </div>
           )}
           {discount > 0 && !outOfStock && (
-            <span className="absolute top-1.5 left-1.5 md:top-2 md:left-2 bg-primary text-primary-foreground text-[10px] md:text-[11px] font-bold px-1.5 md:px-2 py-0.5 rounded-md">
+            <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-[10px] md:text-[11px] font-bold px-2 py-0.5 rounded-md">
               -{discount}%
             </span>
           )}
         </Link>
 
         {/* Info */}
-        <div className={compact ? 'p-2' : 'p-2.5 md:p-3'}>
+        <div className={compact ? 'p-2.5' : 'p-3'}>
           <Link to={`/product/${product.slug}`} onClick={handleSelectItem}>
-            <h3 className={`font-medium line-clamp-2 hover:text-primary transition-colors leading-snug mb-1 ${compact ? 'text-xs' : 'text-xs md:text-sm'}`}>
+            <h3 className={`font-medium line-clamp-2 hover:text-primary transition-colors leading-snug mb-1.5 ${compact ? 'text-xs' : 'text-xs md:text-sm'}`}>
               {product.name}
             </h3>
           </Link>
           
-          {/* Rating - hide on compact */}
+          {/* Rating */}
           {!compact && (
             <div className="flex items-center gap-1 mb-1.5">
-              <Star className="w-3 h-3 fill-accent text-accent" />
-              <span className="text-[10px] md:text-xs font-medium">{product.rating}</span>
-              <span className="text-[10px] md:text-xs text-muted-foreground">({product.reviewCount})</span>
+              <Star className="w-3.5 h-3.5 fill-accent text-accent shrink-0" />
+              <span className="text-[11px] md:text-xs font-medium">{product.rating}</span>
+              <span className="text-[11px] md:text-xs text-muted-foreground">({product.reviewCount})</span>
             </div>
           )}
           
           {/* Price */}
-          <div className="flex items-baseline gap-1.5 mb-2">
+          <div className="flex items-baseline gap-1.5 mb-2.5">
             <span className={`font-bold text-primary ${compact ? 'text-sm' : 'text-sm md:text-base'}`}>
               ৳{product.price.toLocaleString()}
             </span>
@@ -86,17 +82,17 @@ function ProductCard({ product, compact, listId, listName, index }: ProductCardP
             <button
               disabled={outOfStock}
               onClick={(e) => { e.preventDefault(); addToCart(product); }}
-              className="flex-1 flex items-center justify-center gap-1 h-8 md:h-9 text-[10px] md:text-xs font-medium border rounded-lg hover:bg-secondary transition-colors disabled:opacity-40"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 md:h-9 text-[10px] md:text-xs font-medium border rounded-lg hover:bg-secondary transition-colors disabled:opacity-40"
             >
-              <ShoppingCart className="w-3 h-3 md:w-3.5 md:h-3.5" />
+              <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden md:inline">কার্ট</span>
             </button>
             <button
               disabled={outOfStock}
               onClick={(e) => { e.preventDefault(); setBuyNowOpen(true); }}
-              className="flex-1 flex items-center justify-center gap-1 h-8 md:h-9 text-[10px] md:text-xs font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-40"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 md:h-9 text-[10px] md:text-xs font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-40"
             >
-              <Zap className="w-3 h-3 md:w-3.5 md:h-3.5" />
+              <Zap className="w-3.5 h-3.5 shrink-0" />
               কিনুন
             </button>
           </div>
