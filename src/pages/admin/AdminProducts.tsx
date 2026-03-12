@@ -266,6 +266,13 @@ export default function AdminProducts() {
           <option value="">All Categories</option>
           {categoryList.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>
+        <select value={sortOrder} onChange={e => setSortOrder(e.target.value as any)}
+          className="px-3 py-2.5 text-sm border rounded-lg bg-card">
+          <option value="newest">নতুন আগে</option>
+          <option value="oldest">পুরাতন আগে</option>
+          <option value="price-asc">দাম কম → বেশি</option>
+          <option value="price-desc">দাম বেশি → কম</option>
+        </select>
       </div>
 
       {/* Table */}
