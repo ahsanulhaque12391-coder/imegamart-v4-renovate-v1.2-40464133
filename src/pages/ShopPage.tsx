@@ -43,7 +43,17 @@ export default function ShopPage() {
   }, [selectedCat, sortBy, inStockOnly, priceRange]);
 
   const catName = categories.find(c => c.slug === selectedCat)?.name;
+  const listId = selectedCat || 'all_products';
+  const listName = catName || 'সব পণ্য';
   const activeFilterCount = (inStockOnly ? 1 : 0) + (priceRange[0] > 0 || priceRange[1] < 10000 ? 1 : 0);
+
+  // Track view_item_list when filtered products change
+  useEffect(() => {
+    if (filtered.length > 0) {
+      const ga4Items = filtered.slice(0, 20).map((p, idx) => toGA4Item(p, 1, { index: idx }));
+      dlViewItemList(listId, listName, ga4Items);
+    }
+  }, [listId, filtered.length]);
 
   const setCat = (slug: string) => {
     if (slug) {
