@@ -8,6 +8,7 @@ import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
+import OptimizedImage from '@/components/ui/optimized-image';
 import { ProductJsonLd } from '@/components/seo/JsonLd';
 
 export default function ProductPage() {
@@ -96,7 +97,7 @@ export default function ProductPage() {
             <button onClick={() => navigate(-1)} className="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center shadow-md active:scale-95 transition-transform">
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <img src={product.images[mainImage]} alt={product.name} className="w-full h-full object-cover" />
+            <OptimizedImage src={product.images[mainImage]} alt={product.name} loading="eager" widths={[400, 600, 800]} className="w-full h-full" />
 
             {/* Swipe arrows */}
             {product.images.length > 1 && (
@@ -140,7 +141,7 @@ export default function ProductPage() {
                   onClick={() => setMainImage(i)}
                   className={`w-14 h-14 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${i === mainImage ? 'border-primary shadow-sm' : 'border-transparent opacity-60'}`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <OptimizedImage src={img} alt={`${product.name} thumbnail`} widths={[56, 112]} placeholder={false} className="w-full h-full" />
                 </button>
               ))}
             </div>
@@ -286,13 +287,13 @@ export default function ProductPage() {
             {/* Images */}
             <div>
               <div className="aspect-square rounded-lg overflow-hidden border bg-secondary mb-3">
-                <img src={product.images[mainImage]} alt={product.name} className="w-full h-full object-cover" />
+                <OptimizedImage src={product.images[mainImage]} alt={product.name} loading="eager" widths={[400, 640, 960]} className="w-full h-full" />
               </div>
               {product.images.length > 1 && (
                 <div className="flex gap-2">
                   {product.images.map((img, i) => (
                     <button key={i} onClick={() => setMainImage(i)} className={`w-16 h-16 rounded-md overflow-hidden border-2 ${i === mainImage ? 'border-primary' : 'border-transparent'}`}>
-                      <img src={img} alt="" className="w-full h-full object-cover" />
+                      <OptimizedImage src={img} alt={`${product.name} thumbnail`} widths={[64, 128]} placeholder={false} className="w-full h-full" />
                     </button>
                   ))}
                 </div>
