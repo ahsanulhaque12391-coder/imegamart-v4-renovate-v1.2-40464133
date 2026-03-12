@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Search, ShoppingCart, Menu, X, ChevronRight } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Search, ShoppingCart, Menu, X } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { categories } from '@/data/mockData';
@@ -18,8 +18,9 @@ export default function Header() {
   const [searchQuery, setSearchQuery] = useState('');
   const { itemCount } = useCart();
   const location = useLocation();
+  const navigate = useNavigate();
   const settings = getSiteSettings();
-  const { isOpen: mobileMenuOpen, open: openMenu, close: closeMenu } = useMobileMenu();
+  const { open: openMenu, close: closeMenu } = useMobileMenu();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10);
@@ -30,7 +31,17 @@ export default function Header() {
   useEffect(() => {
     closeMenu();
     setSearchOpen(false);
-  }, [location]);
+  }, [location, closeMenu]);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (q) {
+      navigate(`/shop?search=${encodeURIComponent(q)}`);
+      setSearchQuery('');
+      setSearchOpen(false);
+    }
+  };
 
   const LogoContent = () => settings.logoUrl ? (
     <img src={settings.logoUrl} alt={settings.siteName} className="h-8 max-w-[140px] object-contain" />
@@ -75,7 +86,7 @@ export default function Header() {
         </nav>
 
         {/* Desktop Search */}
-        <div className="flex-1 max-w-md hidden md:block">
+        <form onSubmit={handleSearch} className="flex-1 max-w-md hidden md:block">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
@@ -86,7 +97,7 @@ export default function Header() {
               className="w-full pl-10 pr-4 py-2 text-sm border rounded-full bg-secondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
             />
           </div>
-        </div>
+        </form>
 
         {/* Actions */}
         <div className="flex items-center gap-0.5">
@@ -113,7 +124,7 @@ export default function Header() {
 
       {/* Mobile Search */}
       <div className={`md:hidden overflow-hidden transition-all duration-300 ${searchOpen ? 'max-h-20 border-t' : 'max-h-0'}`}>
-        <div className="p-3">
+        <form onSubmit={handleSearch} className="p-3">
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
@@ -125,7 +136,7 @@ export default function Header() {
               autoFocus={searchOpen}
             />
           </div>
-        </div>
+        </form>
       </div>
 
     </header>

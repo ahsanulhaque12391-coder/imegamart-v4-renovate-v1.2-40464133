@@ -56,8 +56,8 @@ export default function CartPage() {
           {/* Items */}
           <div className="lg:col-span-2 space-y-3">
             <h1 className="text-lg font-heading font-bold mb-2">কার্ট ({itemCount} টি পণ্য)</h1>
-            {items.map(item => (
-              <div key={item.product.id} className="flex gap-3 border rounded-lg p-3">
+            {items.map((item, idx) => (
+              <div key={`${item.product.id}-${item.selectedVariant?.size || ''}-${item.selectedVariant?.color || ''}-${idx}`} className="flex gap-3 border rounded-lg p-3">
                 <Link to={`/product/${item.product.slug}`} className="shrink-0">
                   <img src={item.product.images[0]} alt={item.product.name} className="w-20 h-20 rounded-md object-cover" />
                 </Link>
@@ -67,11 +67,11 @@ export default function CartPage() {
                   <p className="text-sm font-bold text-primary mt-1">৳{item.product.price.toLocaleString()}</p>
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center gap-0 border rounded">
-                      <button onClick={() => updateQuantity(item.product.id, item.quantity - 1)} className="px-2 py-1 hover:bg-secondary"><Minus className="w-3 h-3" /></button>
+                      <button onClick={() => updateQuantity(item.product.id, item.quantity - 1, item.selectedVariant)} className="px-2 py-1 hover:bg-secondary"><Minus className="w-3 h-3" /></button>
                       <span className="px-3 py-1 text-xs font-medium border-x">{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.product.id, item.quantity + 1)} className="px-2 py-1 hover:bg-secondary"><Plus className="w-3 h-3" /></button>
+                      <button onClick={() => updateQuantity(item.product.id, item.quantity + 1, item.selectedVariant)} className="px-2 py-1 hover:bg-secondary"><Plus className="w-3 h-3" /></button>
                     </div>
-                    <button onClick={() => removeFromCart(item.product.id)} className="p-1 text-muted-foreground hover:text-destructive transition-colors"><Trash2 className="w-4 h-4" /></button>
+                    <button onClick={() => removeFromCart(item.product.id, item.selectedVariant)} className="p-1 text-muted-foreground hover:text-destructive transition-colors"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </div>
                 <div className="text-right shrink-0">

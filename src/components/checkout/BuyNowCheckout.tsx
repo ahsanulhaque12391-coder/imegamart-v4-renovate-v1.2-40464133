@@ -35,6 +35,7 @@ const getPaymentConfig = () => getSiteSettings().payment;
 
 export default function BuyNowCheckout({ open, onClose, product, quantity = 1, selectedVariant }: BuyNowCheckoutProps) {
   const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
+  const [honeypot, setHoneypot] = useState('');
   const [payment, setPayment] = useState<'cod' | 'bkash' | 'nagad'>('cod');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -71,7 +72,6 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     setForm(f => ({ ...f, [field]: value }));
     setErrors(e => ({ ...e, [field]: '' }));
 
-    // Track add_shipping_info when district is selected
     if (field === 'district' && value) {
       const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
       const shippingTier = value.includes('ঢাকা') ? 'inside_dhaka' : 'outside_dhaka';
@@ -97,11 +97,23 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   };
 
   const handleFormSubmit = () => {
+    // Anti-bot honeypot
+    if (isHoneypotFilled(honeypot)) return;
+
     if (fraudRecord?.isBlacklisted) {
       setErrors({ phone: 'এই নম্বর থেকে অর্ডার গ্রহণ করা সম্ভব নয়' });
       return;
     }
-    const result = schema.safeParse(form);
+
+    // Sanitize inputs before validation
+    const sanitizedForm = {
+      name: sanitizeHTML(form.name),
+      phone: sanitizePhone(form.phone),
+      district: sanitizeHTML(form.district),
+      address: sanitizeHTML(form.address),
+    };
+
+    const result = schema.safeParse(sanitizedForm);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.issues.forEach(i => { fieldErrors[i.path[0] as string] = i.message; });
@@ -148,29 +160,27 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
       { name: form.name, phone: form.phone, district: form.district },
     );
 
-    // Save order for Google Sheets sync (localStorage)
     const orderData = {
       orderId: id,
-      customerName: form.name,
-      customerPhone: form.phone,
-      district: form.district,
-      address: form.address,
+      customerName: sanitizeHTML(form.name),
+      customerPhone: sanitizePhone(form.phone),
+      district: sanitizeHTML(form.district),
+      address: sanitizeHTML(form.address),
       productName: product.name,
       quantity,
       subtotal,
       delivery,
       total: orderTotal,
       payment,
-      paymentPhone: paymentPhone || undefined,
-      paymentTxnId: paymentTxnId || undefined,
+      paymentPhone: paymentPhone ? sanitizePhone(paymentPhone) : undefined,
+      paymentTxnId: paymentTxnId ? sanitizeHTML(paymentTxnId) : undefined,
       variant: selectedVariant ? [selectedVariant.size, selectedVariant.color].filter(Boolean).join(' / ') : undefined,
       status: 'pending',
       createdAt: new Date().toISOString(),
       synced: false,
     };
     saveOrder(orderData);
-    // Also save to MySQL API
-    try { createOrderApi(orderData); } catch {}
+    try { await createOrderApi(orderData); } catch { /* API save is best-effort */ }
   };
 
   const riskLevel = fraudRecord ? getRiskLevel(fraudRecord.riskScore) : null;
@@ -184,6 +194,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   const handleClose = () => {
     setStep('form');
     setForm({ name: '', phone: '', district: '', address: '' });
+    setHoneypot('');
     setPayment('cod');
     setErrors({});
     setFraudRecord(null);
@@ -309,6 +320,18 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
                 <AlertDescription className="text-destructive text-xs">ক্যাশ অন ডেলিভারি বন্ধ। bKash/Nagad ব্যবহার করুন।</AlertDescription>
               </Alert>
             )}
+
+            {/* Honeypot anti-bot field — hidden from users */}
+            <input
+              type="text"
+              name="website_url"
+              value={honeypot}
+              onChange={e => setHoneypot(e.target.value)}
+              className="absolute -left-[9999px] opacity-0 h-0 w-0"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
 
             {/* Form */}
             <div className="space-y-2.5">

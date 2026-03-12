@@ -7,8 +7,8 @@ import { trackRemoveFromCart } from '@/lib/pixelEvents';
 interface CartContextType {
   items: CartItem[];
   addToCart: (product: Product, quantity?: number, variant?: { size?: string; color?: string }) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  removeFromCart: (productId: string, variant?: { size?: string; color?: string }) => void;
+  updateQuantity: (productId: string, quantity: number, variant?: { size?: string; color?: string }) => void;
   clearCart: () => void;
   applyCoupon: (code: string) => string | null;
   removeCoupon: () => void;
@@ -24,6 +24,13 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 const CART_KEY = 'imegamart_cart';
 
+// Helper to match cart items by product id + variant
+function matchItem(item: CartItem, productId: string, variant?: { size?: string; color?: string }): boolean {
+  if (item.product.id !== productId) return false;
+  if (!variant) return true;
+  return item.selectedVariant?.size === variant.size && item.selectedVariant?.color === variant.color;
+}
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
@@ -34,13 +41,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
 
   useEffect(() => {
-    localStorage.setItem(CART_KEY, JSON.stringify(items));
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(items));
+    } catch { /* quota exceeded — silently fail */ }
   }, [items]);
 
   const addToCart = useCallback((product: Product, quantity = 1, variant?: { size?: string; color?: string }) => {
     setItems(prev => {
-      const existing = prev.find(i => i.product.id === product.id && 
-        i.selectedVariant?.size === variant?.size && i.selectedVariant?.color === variant?.color);
+      const existing = prev.find(i => matchItem(i, product.id, variant));
       if (existing) {
         const newQty = Math.min(existing.quantity + quantity, product.stock);
         return prev.map(i => i === existing ? { ...i, quantity: newQty } : i);
@@ -49,22 +57,22 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   }, []);
 
-  const removeFromCart = useCallback((productId: string) => {
+  const removeFromCart = useCallback((productId: string, variant?: { size?: string; color?: string }) => {
     setItems(prev => {
-      const item = prev.find(i => i.product.id === productId);
+      const item = prev.find(i => matchItem(i, productId, variant));
       if (item) {
         trackRemoveFromCart(
           { id: item.product.id, name: item.product.name, price: item.product.price, category: item.product.category },
           item.quantity,
         );
       }
-      return prev.filter(i => i.product.id !== productId);
+      return prev.filter(i => !matchItem(i, productId, variant));
     });
   }, []);
 
-  const updateQuantity = useCallback((productId: string, quantity: number) => {
-    if (quantity <= 0) { removeFromCart(productId); return; }
-    setItems(prev => prev.map(i => i.product.id === productId ? { ...i, quantity: Math.min(quantity, i.product.stock) } : i));
+  const updateQuantity = useCallback((productId: string, quantity: number, variant?: { size?: string; color?: string }) => {
+    if (quantity <= 0) { removeFromCart(productId, variant); return; }
+    setItems(prev => prev.map(i => matchItem(i, productId, variant) ? { ...i, quantity: Math.min(quantity, i.product.stock) } : i));
   }, [removeFromCart]);
 
   const clearCart = useCallback(() => { setItems([]); setAppliedCoupon(null); }, []);
@@ -88,7 +96,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const couponDiscount = appliedCoupon
     ? appliedCoupon.type === 'percentage'
       ? Math.min(subtotal * appliedCoupon.value / 100, appliedCoupon.maxDiscount || Infinity)
-      : appliedCoupon.value
+      : Math.min(appliedCoupon.value, subtotal) // Fixed discount capped at subtotal
     : 0;
 
   const getDeliveryCharge = useCallback((district: string) => {
@@ -97,7 +105,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return isDhakaDistrict(district) ? charges.insideDhaka : charges.outsideDhaka;
   }, [subtotal]);
 
-  const total = useCallback((district: string) => subtotal - couponDiscount + getDeliveryCharge(district), [subtotal, couponDiscount, getDeliveryCharge]);
+  const total = useCallback((district: string) => {
+    const t = subtotal - couponDiscount + getDeliveryCharge(district);
+    return Math.max(0, t); // Never negative
+  }, [subtotal, couponDiscount, getDeliveryCharge]);
 
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
 
