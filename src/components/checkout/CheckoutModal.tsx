@@ -38,7 +38,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
 
   useEffect(() => {
     if (open && items.length > 0 && !trackedCheckout.current) {
-      trackInitiateCheckout(subtotal, itemCount);
+      const ecomItems = items.map(i => buildEcomItem({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
+      trackInitiateCheckout(subtotal, itemCount, ecomItems);
       trackedCheckout.current = true;
     }
     if (!open) trackedCheckout.current = false;
