@@ -4,8 +4,8 @@ import { optimizeImage, formatFileSize, type OptimizeOptions } from '@/lib/image
 import { cn } from '@/lib/utils';
 
 interface ImageUploadProps {
-  /** Called with the optimized blob URL when upload completes */
-  onUpload: (result: { url: string; blob: Blob; fileName: string }) => void;
+  /** Called with the optimized data URL when upload completes */
+  onUpload: (result: { url: string; dataUrl: string; blob: Blob; fileName: string }) => void;
   /** Current image URL (for preview) */
   value?: string;
   /** Clear the current image */
@@ -48,7 +48,7 @@ export default function ImageUpload({
     try {
       const result = await optimizeImage(file, optimizeOptions);
       setStats({ original: result.originalSize, optimized: result.optimizedSize });
-      onUpload({ url: result.url, blob: result.blob, fileName: result.fileName });
+      onUpload({ url: result.dataUrl, dataUrl: result.dataUrl, blob: result.blob, fileName: result.fileName });
     } catch (err) {
       setError('ছবি অপ্টিমাইজ করতে সমস্যা হয়েছে');
       console.error('Image optimize error:', err);
