@@ -13,6 +13,10 @@ export default function AdminSettings() {
   const [tracking, setTracking] = useState<TrackingConfig>(getTrackingConfig);
   const [branding, setBranding] = useState<SiteSettings>(getSiteSettings);
   const [syncing, setSyncing] = useState(false);
+  const [currentPass, setCurrentPass] = useState('');
+  const [newPass, setNewPass] = useState('');
+  const [confirmPass, setConfirmPass] = useState('');
+  const [changingPass, setChangingPass] = useState(false);
   const { toast } = useToast();
 
   // Start auto sync on mount if enabled
