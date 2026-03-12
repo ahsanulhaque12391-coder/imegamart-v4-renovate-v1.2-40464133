@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle, X, ShieldAlert, AlertTriangle, ArrowLeft, Copy } from 'lucide-react';
 import { z } from 'zod';
-import { trackPurchase, trackAddPaymentInfo, trackInitiateCheckout, buildEcomItem } from '@/lib/pixelEvents';
+import { trackPurchase, trackAddPaymentInfo, trackInitiateCheckout, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { saveOrder } from '@/lib/sheetsSync';
 import { toast } from 'sonner';
