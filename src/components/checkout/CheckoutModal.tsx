@@ -25,7 +25,7 @@ interface CheckoutModalProps {
 }
 
 export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
-  const { items, subtotal, couponDiscount, getDeliveryCharge, total, clearCart, itemCount } = useCart();
+  const { items, subtotal, couponDiscount, getDeliveryCharge, total, clearCart, itemCount, appliedCoupon } = useCart();
   const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
   const [payment, setPayment] = useState<'cod' | 'bkash' | 'nagad'>('cod');
   const [errors, setErrors] = useState<Record<string, string>>({});
