@@ -51,4 +51,8 @@ function setupChunkLoadRecovery() {
 applyFavicon();
 setupChunkLoadRecovery();
 
+// Security initialization
+injectCSPMeta();
+generateCSRFToken();
+
 createRoot(document.getElementById("root")!).render(<App />);
