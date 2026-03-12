@@ -21,7 +21,7 @@ export default function ProductPage() {
   const [selectedColor, setSelectedColor] = useState<string>();
   const [activeTab, setActiveTab] = useState<'desc' | 'spec' | 'reviews'>('desc');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [mainImage, setMainImage] = useState(0);
+  // mainImage state removed — handled by ProductMediaGallery
 
   const productReviews = useMemo(() => product ? allReviews.filter(r => r.productId === product.id) : [], [product]);
   const related = useMemo(() => product ? products.filter(p => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4) : [], [product]);
