@@ -5,6 +5,7 @@ import { adminLogin, isLockedOut, getRemainingLockout } from '@/lib/adminAuth';
 import { adminRoutes } from '@/lib/adminPath';
 import { Button } from '@/components/ui/button';
 import { Lock } from 'lucide-react';
+import { getSiteSettings } from '@/lib/siteSettings';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
