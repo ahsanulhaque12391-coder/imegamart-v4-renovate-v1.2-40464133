@@ -5,13 +5,17 @@ import { Star, ShoppingCart, Zap } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import OptimizedImage from '@/components/ui/optimized-image';
+import { dlSelectItem, toGA4Item } from '@/lib/pixelEvents';
 
 interface ProductCardProps {
   product: Product;
   compact?: boolean;
+  listId?: string;
+  listName?: string;
+  index?: number;
 }
 
-function ProductCard({ product, compact }: ProductCardProps) {
+function ProductCard({ product, compact, listId, listName, index }: ProductCardProps) {
   const { addToCart } = useCart();
   const [buyNowOpen, setBuyNowOpen] = useState(false);
   const discount = product.originalPrice
@@ -19,11 +23,22 @@ function ProductCard({ product, compact }: ProductCardProps) {
     : 0;
   const outOfStock = product.stock === 0;
 
+  const handleSelectItem = () => {
+    if (listId && listName) {
+      const item = toGA4Item(product, 1, {
+        index,
+        item_list_id: listId,
+        item_list_name: listName,
+      });
+      dlSelectItem(listId, listName, item);
+    }
+  };
+
   return (
     <>
       <div className="group relative border rounded-xl overflow-hidden bg-card hover:shadow-md transition-shadow duration-200">
         {/* Image */}
-        <Link to={`/product/${product.slug}`} className="block relative overflow-hidden bg-secondary">
+        <Link to={`/product/${product.slug}`} onClick={handleSelectItem} className="block relative overflow-hidden bg-secondary">
           <OptimizedImage src={product.images[0]} alt={product.name} widths={[300, 600]} aspectRatio="aspect-square" />
           {outOfStock && (
             <div className="absolute inset-0 bg-foreground/50 flex items-center justify-center">
@@ -39,7 +54,7 @@ function ProductCard({ product, compact }: ProductCardProps) {
 
         {/* Info */}
         <div className={compact ? 'p-2' : 'p-2.5 md:p-3'}>
-          <Link to={`/product/${product.slug}`}>
+          <Link to={`/product/${product.slug}`} onClick={handleSelectItem}>
             <h3 className={`font-medium line-clamp-2 hover:text-primary transition-colors leading-snug mb-1 ${compact ? 'text-xs' : 'text-xs md:text-sm'}`}>
               {product.name}
             </h3>
