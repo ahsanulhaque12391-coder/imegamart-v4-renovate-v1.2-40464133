@@ -4,16 +4,31 @@ import "./index.css";
 import { applyFavicon } from "./lib/siteSettings";
 
 function setupChunkLoadRecovery() {
-  let hasReloaded = false;
-  const reloadOnce = () => {
-    if (hasReloaded) return;
-    hasReloaded = true;
+  const RECOVERY_KEY = "imegamart_chunk_recovery_ts";
+
+  const recover = () => {
+    try {
+      const now = Date.now();
+      const lastRecovery = Number(sessionStorage.getItem(RECOVERY_KEY) || 0);
+      const recoveredRecently = now - lastRecovery < 15000;
+
+      if (recoveredRecently) {
+        sessionStorage.removeItem(RECOVERY_KEY);
+        window.location.replace("/");
+        return;
+      }
+
+      sessionStorage.setItem(RECOVERY_KEY, String(now));
+    } catch {
+      // ignore storage access issues and continue with reload fallback
+    }
+
     window.location.reload();
   };
 
   window.addEventListener("vite:preloadError", (event) => {
     event.preventDefault();
-    reloadOnce();
+    recover();
   });
 
   window.addEventListener("unhandledrejection", (event) => {
@@ -26,7 +41,7 @@ function setupChunkLoadRecovery() {
         message.includes("Importing a module script failed"))
     ) {
       event.preventDefault();
-      reloadOnce();
+      recover();
     }
   });
 }
