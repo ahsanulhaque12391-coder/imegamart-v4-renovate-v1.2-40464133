@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useCallback, useEffect } fr
 import type { CartItem, Product, Coupon } from '@/types';
 import { coupons as allCoupons, siteContent } from '@/data/mockData';
 import { isDhakaDistrict } from '@/lib/districts';
+import { trackRemoveFromCart } from '@/lib/pixelEvents';
 
 interface CartContextType {
   items: CartItem[];
@@ -49,7 +50,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const removeFromCart = useCallback((productId: string) => {
-    setItems(prev => prev.filter(i => i.product.id !== productId));
+    setItems(prev => {
+      const item = prev.find(i => i.product.id === productId);
+      if (item) {
+        trackRemoveFromCart(
+          { id: item.product.id, name: item.product.name, price: item.product.price, category: item.product.category },
+          item.quantity,
+        );
+      }
+      return prev.filter(i => i.product.id !== productId);
+    });
   }, []);
 
   const updateQuantity = useCallback((productId: string, quantity: number) => {

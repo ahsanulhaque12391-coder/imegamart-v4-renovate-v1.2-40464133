@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle, X, AlertTriangle, ShieldAlert } from 'lucide-react';
 import { z } from 'zod';
-import { trackPurchase, trackInitiateCheckout } from '@/lib/pixelEvents';
+import { trackPurchase, trackInitiateCheckout, trackAddPaymentInfo, buildEcomItem } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { saveOrder } from '@/lib/sheetsSync';
 import bkashIcon from '@/assets/bkash.png';
@@ -38,7 +38,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
 
   useEffect(() => {
     if (open && items.length > 0 && !trackedCheckout.current) {
-      trackInitiateCheckout(subtotal, itemCount);
+      const ecomItems = items.map(i => buildEcomItem({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
+      trackInitiateCheckout(subtotal, itemCount, ecomItems);
       trackedCheckout.current = true;
     }
     if (!open) trackedCheckout.current = false;
@@ -102,7 +103,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     // Record order in fraud system
     recordOrder(form.phone, orderTotal);
 
-    trackPurchase(id, orderTotal, items.map(i => ({ id: i.product.id, quantity: i.quantity })));
+    trackPurchase(id, orderTotal, items.map(i => ({ id: i.product.id, quantity: i.quantity, name: i.product.name, price: i.product.price, category: i.product.category })), delivery);
 
     // Save order for Google Sheets sync (localStorage)
     const productNames = items.map(i => `${i.product.name} x${i.quantity}`).join(', ');

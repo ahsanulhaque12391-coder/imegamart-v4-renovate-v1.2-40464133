@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { createOrder as createOrderApi } from '@/lib/api';
 import { ALL_DISTRICTS, isDhakaDistrict } from '@/lib/districts';
 import { siteContent } from '@/data/mockData';
@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle, X, ShieldAlert, AlertTriangle, ArrowLeft, Copy } from 'lucide-react';
 import { z } from 'zod';
-import { trackPurchase } from '@/lib/pixelEvents';
+import { trackPurchase, trackAddPaymentInfo, trackInitiateCheckout, buildEcomItem } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { saveOrder } from '@/lib/sheetsSync';
 import { toast } from 'sonner';
@@ -44,6 +44,16 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   const [paymentPhone, setPaymentPhone] = useState('');
   const [paymentTxnId, setPaymentTxnId] = useState('');
   const [paymentErrors, setPaymentErrors] = useState<Record<string, string>>({});
+  const trackedCheckout = useRef(false);
+
+  useEffect(() => {
+    if (open && !trackedCheckout.current) {
+      const ecomItems = [buildEcomItem({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
+      trackInitiateCheckout(product.price * quantity, quantity, ecomItems);
+      trackedCheckout.current = true;
+    }
+    if (!open) trackedCheckout.current = false;
+  }, [open, product, quantity]);
 
   if (!open) return null;
 
@@ -96,6 +106,8 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     }
 
     if (payment === 'bkash' || payment === 'nagad') {
+      const ecomItems = [buildEcomItem({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
+      trackAddPaymentInfo(orderTotal, payment, ecomItems);
       setStep('payment');
     } else {
       submitOrder();
@@ -119,7 +131,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     setStep('success');
     setLoading(false);
     recordOrder(form.phone, orderTotal);
-    trackPurchase(id, orderTotal, [{ id: product.id, quantity }]);
+    trackPurchase(id, orderTotal, [{ id: product.id, quantity, name: product.name, price: product.price, category: product.category }], delivery);
 
     // Save order for Google Sheets sync (localStorage)
     const orderData = {

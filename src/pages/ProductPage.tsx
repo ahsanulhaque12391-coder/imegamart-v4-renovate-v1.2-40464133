@@ -49,13 +49,15 @@ export default function ProductPage() {
     return acc;
   }, [] as { color: string; hex: string }[]) || [];
 
+  const variantLabel = [selectedSize, selectedColor].filter(Boolean).join('/') || undefined;
+
   const handleAddToCart = () => {
     addToCart(product, quantity, { size: selectedSize, color: selectedColor });
-    trackAddToCart({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity);
+    trackAddToCart({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity, variantLabel);
   };
 
   const handleBuyNow = () => {
-    trackAddToCart({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity);
+    trackAddToCart({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity, variantLabel);
     setCheckoutOpen(true);
   };
 
