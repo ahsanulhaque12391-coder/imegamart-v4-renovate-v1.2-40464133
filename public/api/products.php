@@ -34,7 +34,7 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     $data = getInput();
-    $stmt = $pdo->prepare("INSERT INTO products (name, slug, description, short_description, price, original_price, images, category, category_slug, stock, sku, is_featured, is_trending, is_best_seller, is_new_arrival, is_flash_sale, flash_sale_end_date, tags, variants, specifications) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt = $pdo->prepare("INSERT INTO products (name, slug, description, short_description, price, original_price, images, category, category_slug, stock, sku, is_featured, is_trending, is_best_seller, is_new_arrival, is_flash_sale, flash_sale_end_date, tags, variants, specifications, media) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     $stmt->execute([
         $data['name'] ?? '',
         $data['slug'] ?? '',
@@ -56,6 +56,7 @@ if ($method === 'POST') {
         json_encode($data['tags'] ?? [], JSON_UNESCAPED_UNICODE),
         json_encode($data['variants'] ?? null, JSON_UNESCAPED_UNICODE),
         json_encode($data['specifications'] ?? null, JSON_UNESCAPED_UNICODE),
+        json_encode($data['media'] ?? [], JSON_UNESCAPED_UNICODE),
     ]);
     jsonResponse(['success' => true, 'id' => $pdo->lastInsertId()], 201);
 }
