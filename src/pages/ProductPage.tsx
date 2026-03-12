@@ -293,7 +293,7 @@ export default function ProductPage() {
                 <div className="flex gap-2">
                   {product.images.map((img, i) => (
                     <button key={i} onClick={() => setMainImage(i)} className={`w-16 h-16 rounded-md overflow-hidden border-2 ${i === mainImage ? 'border-primary' : 'border-transparent'}`}>
-                      <img src={img} alt="" className="w-full h-full object-cover" />
+                      <OptimizedImage src={img} alt={`${product.name} thumbnail`} widths={[64, 128]} placeholder={false} className="w-full h-full" />
                     </button>
                   ))}
                 </div>
