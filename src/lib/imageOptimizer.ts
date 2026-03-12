@@ -94,14 +94,28 @@ export async function optimizeImage(
   const baseName = file.name.replace(/\.[^/.]+$/, '');
   const fileName = `${baseName}.${ext}`;
   const url = URL.createObjectURL(finalBlob);
+  const dataUrl = await blobToDataUrl(finalBlob);
 
   return {
     url,
+    dataUrl,
     blob: finalBlob,
     fileName,
     originalSize,
     optimizedSize: finalBlob.size,
   };
+}
+
+/**
+ * Convert a Blob to a persistent base64 data URL (survives page reload)
+ */
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
 }
 
 /**

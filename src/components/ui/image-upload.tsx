@@ -48,7 +48,7 @@ export default function ImageUpload({
     try {
       const result = await optimizeImage(file, optimizeOptions);
       setStats({ original: result.originalSize, optimized: result.optimizedSize });
-      onUpload({ url: result.url, blob: result.blob, fileName: result.fileName });
+      onUpload({ url: result.dataUrl, dataUrl: result.dataUrl, blob: result.blob, fileName: result.fileName });
     } catch (err) {
       setError('ছবি অপ্টিমাইজ করতে সমস্যা হয়েছে');
       console.error('Image optimize error:', err);
