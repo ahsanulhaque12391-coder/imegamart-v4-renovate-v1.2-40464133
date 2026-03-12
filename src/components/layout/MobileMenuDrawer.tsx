@@ -14,6 +14,7 @@ const navLinks = [
 export default function MobileMenuDrawer() {
   const { isOpen, close } = useMobileMenu();
   const location = useLocation();
+  const settings = getSiteSettings();
 
   if (!isOpen) return null;
 
@@ -24,10 +25,16 @@ export default function MobileMenuDrawer() {
         {/* Menu Header */}
         <div className="flex items-center justify-between p-4 border-b bg-secondary/30">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-heading font-bold text-xs">iM</span>
-            </div>
-            <span className="font-heading font-bold text-base">মেনু</span>
+            {settings.logoUrl ? (
+              <img src={settings.logoUrl} alt="I Mega Mart" className="h-8 max-w-[120px] object-contain" />
+            ) : (
+              <>
+                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+                  <span className="text-primary-foreground font-heading font-bold text-xs">iM</span>
+                </div>
+                <span className="font-heading font-bold text-base">মেনু</span>
+              </>
+            )}
           </div>
           <button onClick={close} className="p-2 rounded-full hover:bg-secondary transition-colors">
             <X className="w-5 h-5" />
