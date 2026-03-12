@@ -14,6 +14,8 @@ export interface SheetsSyncConfig {
 }
 
 export interface SiteSettings {
+  siteName: string;
+  siteTagline: string;
   logoUrl: string;
   faviconUrl: string;
   categoryImages: Record<string, string>;
