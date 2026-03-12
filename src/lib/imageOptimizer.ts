@@ -70,7 +70,7 @@ async function convertToWebP(file: File | Blob, quality: number): Promise<Blob> 
 export async function optimizeImage(
   file: File,
   options?: OptimizeOptions
-): Promise<{ url: string; blob: Blob; fileName: string; originalSize: number; optimizedSize: number }> {
+): Promise<{ url: string; dataUrl: string; blob: Blob; fileName: string; originalSize: number; optimizedSize: number }> {
   const opts = { ...DEFAULT_OPTIONS, ...options };
   const originalSize = file.size;
 
