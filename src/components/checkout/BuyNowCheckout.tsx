@@ -44,11 +44,18 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   const [paymentPhone, setPaymentPhone] = useState('');
   const [paymentTxnId, setPaymentTxnId] = useState('');
   const [paymentErrors, setPaymentErrors] = useState<Record<string, string>>({});
+  const trackedCheckout = useRef(false);
+
+  useEffect(() => {
+    if (open && !trackedCheckout.current) {
+      const ecomItems = [buildEcomItem({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
+      trackInitiateCheckout(product.price * quantity, quantity, ecomItems);
+      trackedCheckout.current = true;
+    }
+    if (!open) trackedCheckout.current = false;
+  }, [open, product, quantity]);
 
   if (!open) return null;
-
-  // Track initiate checkout for Buy Now
-  // (tracked inline since this component unmounts when closed)
 
   const subtotal = product.price * quantity;
   const deliveryCharges = siteContent.deliveryCharges;
