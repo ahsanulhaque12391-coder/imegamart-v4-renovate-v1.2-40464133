@@ -213,7 +213,7 @@ function ProductMediaGallery({ images, media, productName, eager }: ProductMedia
             className="w-full h-full"
           />
         ) : (
-          <VideoPlayer item={current} />
+          <VideoPlayer item={current} isActive={true} />
         )}
 
         {/* Navigation arrows */}
