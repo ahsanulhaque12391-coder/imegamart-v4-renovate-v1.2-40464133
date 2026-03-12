@@ -20,6 +20,7 @@ const sortLabels: Record<SortOption, string> = {
 export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCat = searchParams.get('cat') || '';
+  const searchQuery = searchParams.get('search') || '';
   const [sortBy, setSortBy] = useState<SortOption>('default');
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
