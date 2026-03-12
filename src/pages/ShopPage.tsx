@@ -164,7 +164,7 @@ export default function ShopPage() {
         <div className="container">
           {filtered.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-4">
-              {filtered.map(p => <ProductCard key={p.id} product={p} />)}
+              {filtered.map((p, idx) => <ProductCard key={p.id} product={p} listId={listId} listName={listName} index={idx} />)}
             </div>
           ) : (
             <div className="text-center py-20">
