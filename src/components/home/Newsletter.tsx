@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Bell, CheckCircle, Gift } from 'lucide-react';
+import { saveSubscriber } from '@/lib/sheetsSync';
 
 export default function Newsletter() {
   const [email, setEmail] = useState('');
@@ -8,14 +9,17 @@ export default function Newsletter() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) { setSubmitted(true); setEmail(''); }
+    if (email) {
+      saveSubscriber(email);
+      setSubmitted(true);
+      setEmail('');
+    }
   };
 
   return (
     <section className="py-6 md:py-10">
       <div className="container">
         <div className="bg-gradient-to-br from-primary/8 via-primary/4 to-accent/8 border border-primary/10 rounded-2xl p-5 md:p-10 text-center max-w-2xl mx-auto relative overflow-hidden">
-          {/* Decorative elements */}
           <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-primary/5 blur-xl" />
           <div className="absolute -bottom-4 -left-4 w-20 h-20 rounded-full bg-accent/10 blur-xl" />
           
@@ -27,7 +31,6 @@ export default function Newsletter() {
             <h2 className="text-base md:text-xl font-heading font-bold mb-1.5">অফার পেতে সাবস্ক্রাইব করুন</h2>
             <p className="text-xs md:text-sm text-muted-foreground mb-4">সেরা ডিল ও এক্সক্লুসিভ অফারের আপডেট সবার আগে পান</p>
             
-            {/* Benefits */}
             <div className="flex flex-wrap justify-center gap-3 mb-4">
               {['এক্সক্লুসিভ ডিল', 'নতুন পণ্যের আপডেট', 'স্পেশাল ছাড়'].map(item => (
                 <span key={item} className="flex items-center gap-1 text-[11px] md:text-xs text-muted-foreground">
