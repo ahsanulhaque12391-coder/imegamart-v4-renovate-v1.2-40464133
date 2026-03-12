@@ -92,8 +92,8 @@ export default function ProductPage() {
         <div className="md:hidden">
           {/* Image Gallery */}
           <div className="relative aspect-square bg-secondary">
-            {/* Back button */}
-            <button onClick={() => navigate(-1)} className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-background/70 backdrop-blur-sm flex items-center justify-center shadow-sm">
+            {/* Back button - top left */}
+            <button onClick={() => navigate(-1)} className="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center shadow-md active:scale-95 transition-transform">
               <ArrowLeft className="w-4 h-4" />
             </button>
             <img src={product.images[mainImage]} alt={product.name} className="w-full h-full object-cover" />
@@ -112,7 +112,7 @@ export default function ProductPage() {
 
             {/* Discount badge */}
             {discount > 0 && (
-              <span className="absolute top-3 left-3 bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-full shadow">
+              <span className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-full shadow">
                 -{discount}%
               </span>
             )}
@@ -270,9 +270,15 @@ export default function ProductPage() {
 
         {/* Desktop layout */}
         <div className="container hidden md:block py-6">
-          <nav className="flex items-center gap-1 text-xs text-muted-foreground mb-4">
-            <Link to="/" className="hover:text-primary">হোম</Link><ChevronRight className="w-3 h-3" />
-            <Link to="/shop" className="hover:text-primary">শপ</Link><ChevronRight className="w-3 h-3" />
+          <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
+            <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-foreground hover:text-primary transition-colors font-medium">
+              <ArrowLeft className="w-4 h-4" /> ফিরে যান
+            </button>
+            <span className="text-border">|</span>
+            <Link to="/" className="hover:text-primary transition-colors">হোম</Link>
+            <ChevronRight className="w-3.5 h-3.5" />
+            <Link to="/shop" className="hover:text-primary transition-colors">শপ</Link>
+            <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-foreground font-medium line-clamp-1">{product.name}</span>
           </nav>
 
