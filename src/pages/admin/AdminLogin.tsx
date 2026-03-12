@@ -28,6 +28,7 @@ export default function AdminLogin() {
   };
 
   const locked = isLockedOut();
+  const settings = getSiteSettings();
 
   return (
     <>
