@@ -95,6 +95,7 @@ function mapApiProduct(p: any): Product {
 export default function AdminProducts() {
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'price-asc' | 'price-desc'>('newest');
   const [productList, setProductList] = useState<Product[]>([]);
   const [categoryList, setCategoryList] = useState<{ name: string; slug: string }[]>([]);
   const [loading, setLoading] = useState(true);
