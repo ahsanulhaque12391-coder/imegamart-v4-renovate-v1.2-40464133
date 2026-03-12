@@ -26,6 +26,7 @@ if ($method === 'GET') {
         $p['tags'] = json_decode($p['tags'] ?? '[]', true) ?: [];
         $p['variants'] = json_decode($p['variants'] ?? 'null', true);
         $p['specifications'] = json_decode($p['specifications'] ?? 'null', true);
+        $p['media'] = json_decode($p['media'] ?? '[]', true) ?: [];
     }
     
     jsonResponse($products);
