@@ -7,7 +7,7 @@
 // Detect if we're on the real server (has PHP) or Lovable preview
 const isProduction = () => {
   const host = window.location.hostname;
-  return !host.includes('lovable.app') && !host.includes('localhost');
+  return !host.includes('lovable.app') && !host.includes('lovableproject.com') && !host.includes('localhost');
 };
 
 const API_BASE = '/api';
