@@ -204,6 +204,11 @@ export async function changePassword(currentPassword: string, newPassword: strin
 // ─── Forgot Password API ───
 
 export async function sendResetCode(email: string): Promise<any> {
+  if (!isProduction()) {
+    // Preview: store a demo code
+    localStorage.setItem('preview_reset_code', JSON.stringify({ email, code: '123456', expiry: Date.now() + 15 * 60 * 1000 }));
+    return { success: true, message: 'Preview mode: use code 123456' };
+  }
   return apiCall('forgot-password.php', {
     method: 'POST',
     body: JSON.stringify({ action: 'send_code', email }),
@@ -211,6 +216,15 @@ export async function sendResetCode(email: string): Promise<any> {
 }
 
 export async function verifyResetCode(email: string, code: string): Promise<any> {
+  if (!isProduction()) {
+    const stored = JSON.parse(localStorage.getItem('preview_reset_code') || '{}');
+    if (stored.code === code && stored.email === email && Date.now() < stored.expiry) {
+      const resetToken = 'preview_reset_' + Date.now();
+      localStorage.setItem('preview_reset_token', resetToken);
+      return { success: true, resetToken };
+    }
+    throw new Error('Invalid or expired code');
+  }
   return apiCall('forgot-password.php', {
     method: 'POST',
     body: JSON.stringify({ action: 'verify_code', email, code }),
@@ -218,6 +232,12 @@ export async function verifyResetCode(email: string, code: string): Promise<any>
 }
 
 export async function resetPassword(resetToken: string, newPassword: string): Promise<any> {
+  if (!isProduction()) {
+    // Preview: just accept it
+    localStorage.removeItem('preview_reset_token');
+    localStorage.removeItem('preview_reset_code');
+    return { success: true, message: 'Password reset successfully (preview)' };
+  }
   return apiCall('forgot-password.php', {
     method: 'POST',
     body: JSON.stringify({ action: 'reset_password', resetToken, newPassword }),
