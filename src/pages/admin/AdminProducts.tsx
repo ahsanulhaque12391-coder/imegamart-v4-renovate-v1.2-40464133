@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { products, categories } from '@/data/mockData';
-import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { categories as mockCategories } from '@/data/mockData';
+import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ImageUpload from '@/components/ui/image-upload';
+import { fetchProducts, createProduct, updateProduct, deleteProduct, fetchCategories } from '@/lib/api';
+import { toast } from 'sonner';
 import type { Product, ProductMedia } from '@/types';
 
 function detectMediaType(url: string): ProductMedia['type'] {
@@ -58,9 +60,45 @@ function MediaThumbnail({ media }: { media: ProductMedia }) {
   return <img src={media.url} alt={media.alt || ''} className="w-full h-full object-cover rounded" />;
 }
 
+// Map API snake_case to Product type
+function mapApiProduct(p: any): Product {
+  return {
+    id: String(p.id),
+    name: p.name,
+    slug: p.slug,
+    description: p.description || '',
+    shortDescription: p.short_description || undefined,
+    price: Number(p.price),
+    originalPrice: p.original_price ? Number(p.original_price) : undefined,
+    images: p.images || [],
+    media: p.media || [],
+    category: p.category || '',
+    categorySlug: p.category_slug || '',
+    stock: Number(p.stock),
+    sku: p.sku || undefined,
+    isFeatured: !!p.is_featured,
+    isTrending: !!p.is_trending,
+    isBestSeller: !!p.is_best_seller,
+    isNewArrival: !!p.is_new_arrival,
+    isFlashSale: !!p.is_flash_sale,
+    flashSaleEndDate: p.flash_sale_end_date || undefined,
+    rating: Number(p.rating || 0),
+    reviewCount: Number(p.review_count || 0),
+    tags: p.tags || [],
+    variants: p.variants || undefined,
+    specifications: p.specifications || undefined,
+    createdAt: p.created_at || '',
+    updatedAt: p.updated_at || '',
+  };
+}
+
 export default function AdminProducts() {
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('');
+  const [productList, setProductList] = useState<Product[]>([]);
+  const [categoryList, setCategoryList] = useState<{ name: string; slug: string }[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [productImage, setProductImage] = useState<string>('');
@@ -68,7 +106,32 @@ export default function AdminProducts() {
   const [newVideoUrl, setNewVideoUrl] = useState('');
   const [videoError, setVideoError] = useState('');
 
-  const filtered = products.filter(p => {
+  // Form state
+  const [formData, setFormData] = useState({
+    name: '', slug: '', description: '', shortDescription: '',
+    price: '', originalPrice: '', stock: '', sku: '', categorySlug: '',
+    isFeatured: false, isTrending: false, isBestSeller: false,
+    isNewArrival: false, isFlashSale: false,
+  });
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [prods, cats] = await Promise.all([fetchProducts(), fetchCategories()]);
+      setProductList(prods.map(mapApiProduct));
+      setCategoryList(cats.length > 0 ? cats.map(c => ({ name: c.name, slug: c.slug })) : mockCategories.map(c => ({ name: c.name, slug: c.slug })));
+    } catch {
+      // Fallback to mock data in preview
+      const { products, categories } = await import('@/data/mockData');
+      setProductList(products);
+      setCategoryList(categories.map(c => ({ name: c.name, slug: c.slug })));
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { loadData(); }, [loadData]);
+
+  const filtered = productList.filter(p => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || p.sku?.toLowerCase().includes(search.toLowerCase());
     const matchCat = !catFilter || p.categorySlug === catFilter;
     return matchSearch && matchCat;
@@ -77,34 +140,84 @@ export default function AdminProducts() {
   const openForm = (product: Product | null) => {
     setEditProduct(product);
     setMediaList(product?.media ?? []);
-    setProductImage('');
+    setProductImage(product?.images[0] || '');
     setNewVideoUrl('');
     setVideoError('');
+    setFormData({
+      name: product?.name || '', slug: product?.slug || '',
+      description: product?.description || '', shortDescription: product?.shortDescription || '',
+      price: product?.price?.toString() || '', originalPrice: product?.originalPrice?.toString() || '',
+      stock: product?.stock?.toString() || '', sku: product?.sku || '',
+      categorySlug: product?.categorySlug || categoryList[0]?.slug || '',
+      isFeatured: product?.isFeatured || false, isTrending: product?.isTrending || false,
+      isBestSeller: product?.isBestSeller || false, isNewArrival: product?.isNewArrival || false,
+      isFlashSale: product?.isFlashSale || false,
+    });
     setShowForm(true);
+  };
+
+  const handleSave = async () => {
+    if (!formData.name.trim() || !formData.price) {
+      toast.error('নাম এবং দাম আবশ্যক');
+      return;
+    }
+    setSaving(true);
+    const cat = categoryList.find(c => c.slug === formData.categorySlug);
+    const payload = {
+      name: formData.name.trim(),
+      slug: formData.slug.trim() || formData.name.trim().toLowerCase().replace(/\s+/g, '-'),
+      description: formData.description,
+      shortDescription: formData.shortDescription || null,
+      price: parseFloat(formData.price),
+      originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : null,
+      images: productImage ? [productImage] : editProduct?.images || [],
+      media: mediaList,
+      category: cat?.name || '',
+      categorySlug: formData.categorySlug,
+      stock: parseInt(formData.stock) || 0,
+      sku: formData.sku || null,
+      isFeatured: formData.isFeatured ? 1 : 0,
+      isTrending: formData.isTrending ? 1 : 0,
+      isBestSeller: formData.isBestSeller ? 1 : 0,
+      isNewArrival: formData.isNewArrival ? 1 : 0,
+      isFlashSale: formData.isFlashSale ? 1 : 0,
+    };
+
+    try {
+      if (editProduct) {
+        await updateProduct(Number(editProduct.id), payload);
+        toast.success('প্রোডাক্ট আপডেট হয়েছে');
+      } else {
+        await createProduct(payload);
+        toast.success('প্রোডাক্ট যোগ হয়েছে');
+      }
+      setShowForm(false);
+      loadData();
+    } catch (err: any) {
+      toast.error(err.message || 'সেভ করতে সমস্যা হয়েছে');
+    }
+    setSaving(false);
+  };
+
+  const handleDelete = async (product: Product) => {
+    if (!confirm(`"${product.name}" মুছে ফেলতে চান?`)) return;
+    try {
+      await deleteProduct(Number(product.id));
+      toast.success('প্রোডাক্ট মুছে ফেলা হয়েছে');
+      loadData();
+    } catch (err: any) {
+      toast.error(err.message || 'মুছতে সমস্যা হয়েছে');
+    }
   };
 
   const addVideo = () => {
     const url = newVideoUrl.trim();
     if (!url) return;
-    
     const type = detectMediaType(url);
-    if (type === 'image') {
-      setVideoError('Invalid video URL. Use YouTube, Vimeo, or .mp4 link.');
-      return;
-    }
-    if (type === 'youtube' && !getYouTubeId(url)) {
-      setVideoError('Invalid YouTube URL.');
-      return;
-    }
-    if (type === 'vimeo' && !getVimeoId(url)) {
-      setVideoError('Invalid Vimeo URL.');
-      return;
-    }
-
-    const thumbnail = type === 'youtube' 
-      ? `https://img.youtube.com/vi/${getYouTubeId(url)}/mqdefault.jpg` 
-      : undefined;
-
+    if (type === 'image') { setVideoError('Invalid video URL. Use YouTube, Vimeo, or .mp4 link.'); return; }
+    if (type === 'youtube' && !getYouTubeId(url)) { setVideoError('Invalid YouTube URL.'); return; }
+    if (type === 'vimeo' && !getVimeoId(url)) { setVideoError('Invalid Vimeo URL.'); return; }
+    const thumbnail = type === 'youtube' ? `https://img.youtube.com/vi/${getYouTubeId(url)}/mqdefault.jpg` : undefined;
     setMediaList(prev => [...prev, { type, url, thumbnail }]);
     setNewVideoUrl('');
     setVideoError('');
@@ -114,10 +227,22 @@ export default function AdminProducts() {
     setMediaList(prev => prev.filter((_, i) => i !== index));
   };
 
+  const updateField = (field: string, value: any) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="!mb-0">Products ({products.length})</h2>
+        <h2 className="!mb-0">Products ({productList.length})</h2>
         <Button size="sm" onClick={() => openForm(null)} className="inline-flex items-center gap-1.5">
           <Plus className="w-3.5 h-3.5 shrink-0" /> Add Product
         </Button>
@@ -133,7 +258,7 @@ export default function AdminProducts() {
         <select value={catFilter} onChange={e => setCatFilter(e.target.value)}
           className="px-3 py-2.5 text-sm border rounded-lg bg-card">
           <option value="">All Categories</option>
-          {categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+          {categoryList.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>
       </div>
 
@@ -158,7 +283,7 @@ export default function AdminProducts() {
               return (
                 <tr key={p.id} className="border-b last:border-0 hover:bg-secondary/20 transition-colors">
                   <td className="px-4 py-2">
-                    <img src={p.images[0]} alt={p.name} className="w-10 h-10 rounded object-cover" />
+                    <img src={p.images[0] || '/placeholder.svg'} alt={p.name} className="w-10 h-10 rounded object-cover" />
                   </td>
                   <td className="px-4 py-2">
                     <p className="font-medium truncate max-w-[200px]">{p.name}</p>
@@ -193,7 +318,7 @@ export default function AdminProducts() {
                   <td className="px-4 py-2">
                     <div className="flex gap-1">
                       <button onClick={() => openForm(p)} className="p-1.5 rounded hover:bg-secondary"><Edit2 className="w-3.5 h-3.5" /></button>
-                      <button className="p-1.5 rounded hover:bg-destructive/10 text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => handleDelete(p)} className="p-1.5 rounded hover:bg-destructive/10 text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
                     </div>
                   </td>
                 </tr>
@@ -217,29 +342,29 @@ export default function AdminProducts() {
               <div className="grid md:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Name</label>
-                  <input defaultValue={editProduct?.name} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Product name" />
+                  <input value={formData.name} onChange={e => updateField('name', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Product name" />
                 </div>
                 <div>
                   <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Slug</label>
-                  <input defaultValue={editProduct?.slug} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="product-slug" />
+                  <input value={formData.slug} onChange={e => updateField('slug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="product-slug" />
                 </div>
               </div>
               <div>
                 <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Description</label>
-                <textarea defaultValue={editProduct?.description} rows={3} className="w-full px-3.5 py-2.5 text-sm border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                <textarea value={formData.description} onChange={e => updateField('description', e.target.value)} rows={3} className="w-full px-3.5 py-2.5 text-sm border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Price (৳)</label>
-                  <input type="number" defaultValue={editProduct?.price} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                  <input type="number" value={formData.price} onChange={e => updateField('price', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
                 <div>
                   <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Original Price</label>
-                  <input type="number" defaultValue={editProduct?.originalPrice} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                  <input type="number" value={formData.originalPrice} onChange={e => updateField('originalPrice', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
                 <div>
                   <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Stock</label>
-                  <input type="number" defaultValue={editProduct?.stock} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                  <input type="number" value={formData.stock} onChange={e => updateField('stock', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
               </div>
               <div>
@@ -260,7 +385,6 @@ export default function AdminProducts() {
                   <label className="text-sm font-medium">Videos / Media</label>
                 </div>
 
-                {/* Existing media list */}
                 {mediaList.filter(m => m.type !== 'image').length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {mediaList.filter(m => m.type !== 'image').map((m, i) => (
@@ -277,7 +401,6 @@ export default function AdminProducts() {
                   </div>
                 )}
 
-                {/* Add video URL */}
                 <div className="flex gap-2">
                   <div className="relative flex-1">
                     <Link className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
@@ -305,24 +428,33 @@ export default function AdminProducts() {
               <div className="grid md:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Category</label>
-                  <select defaultValue={editProduct?.categorySlug} className="w-full px-3.5 py-2.5 text-sm border rounded-lg bg-card focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
-                    {categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+                  <select value={formData.categorySlug} onChange={e => updateField('categorySlug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg bg-card focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                    {categoryList.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="text-xs font-medium mb-1.5 block text-muted-foreground">SKU</label>
-                  <input defaultValue={editProduct?.sku} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="SKU-001" />
+                  <input value={formData.sku} onChange={e => updateField('sku', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="SKU-001" />
                 </div>
               </div>
               <div className="flex flex-wrap gap-4 pt-3">
-                {['Featured', 'Trending', 'Best Seller', 'New Arrival', 'Flash Sale'].map(flag => (
-                  <label key={flag} className="inline-flex items-center gap-2 text-sm cursor-pointer">
-                    <input type="checkbox" className="rounded accent-primary w-4 h-4" /> {flag}
+                {([
+                  ['isFeatured', 'Featured'],
+                  ['isTrending', 'Trending'],
+                  ['isBestSeller', 'Best Seller'],
+                  ['isNewArrival', 'New Arrival'],
+                  ['isFlashSale', 'Flash Sale'],
+                ] as const).map(([key, label]) => (
+                  <label key={key} className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="checkbox" checked={formData[key]} onChange={e => updateField(key, e.target.checked)} className="rounded accent-primary w-4 h-4" /> {label}
                   </label>
                 ))}
               </div>
               <div className="flex gap-2.5 pt-4 border-t">
-                <Button className="flex-1 h-10">{editProduct ? 'Update Product' : 'Add Product'}</Button>
+                <Button className="flex-1 h-10" onClick={handleSave} disabled={saving}>
+                  {saving && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
+                  {editProduct ? 'Update Product' : 'Add Product'}
+                </Button>
                 <Button variant="outline" className="h-10" onClick={() => setShowForm(false)}>Cancel</Button>
               </div>
             </div>
