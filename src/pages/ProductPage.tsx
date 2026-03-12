@@ -112,7 +112,7 @@ export default function ProductPage() {
 
             {/* Discount badge */}
             {discount > 0 && (
-              <span className="absolute top-3 left-3 bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-full shadow">
+              <span className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-full shadow">
                 -{discount}%
               </span>
             )}
