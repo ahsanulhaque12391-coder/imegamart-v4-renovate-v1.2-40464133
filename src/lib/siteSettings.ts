@@ -14,6 +14,8 @@ export interface SheetsSyncConfig {
 }
 
 export interface SiteSettings {
+  siteName: string;
+  siteTagline: string;
   logoUrl: string;
   faviconUrl: string;
   categoryImages: Record<string, string>;
@@ -23,6 +25,8 @@ export interface SiteSettings {
 }
 
 const defaults: SiteSettings = {
+  siteName: 'I Mega Mart',
+  siteTagline: 'I Mega Mart Administration',
   logoUrl: '',
   faviconUrl: '',
   categoryImages: {},

@@ -123,6 +123,21 @@ export default function AdminSettings() {
       {activeTab === 'branding' && (
         <>
           <div className="bg-background border rounded-lg p-4 space-y-3">
+            <h3 className="text-sm font-heading font-bold">সাইটের নাম ও ট্যাগলাইন</h3>
+            <p className="text-xs text-muted-foreground">এই নাম হেডার, অ্যাডমিন প্যানেল ও লগইন পেজে দেখাবে।</p>
+            <div>
+              <label className="text-sm font-medium mb-1 block">সাইটের নাম</label>
+              <input value={branding.siteName} onChange={e => setBranding({ ...branding, siteName: e.target.value })}
+                className="w-full px-3 py-2 text-sm border rounded-lg bg-background" placeholder="যেমন: Desi Haat" />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">ট্যাগলাইন / সাবটাইটেল</label>
+              <input value={branding.siteTagline} onChange={e => setBranding({ ...branding, siteTagline: e.target.value })}
+                className="w-full px-3 py-2 text-sm border rounded-lg bg-background" placeholder="যেমন: Desi Haat Administration" />
+            </div>
+          </div>
+
+          <div className="bg-background border rounded-lg p-4 space-y-3">
             <div className="flex items-center gap-2">
               <Image className="w-4 h-4 text-primary" />
               <h3 className="text-sm font-heading font-bold">Site Logo</h3>
