@@ -1,37 +1,30 @@
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { getTrackingConfig } from '@/lib/trackingConfig';
+import { pushToDataLayer } from '@/lib/dataLayer';
 
 export default function TrackingScripts() {
+  const location = useLocation();
+
+  // Initialize scripts once
   useEffect(() => {
     const config = getTrackingConfig();
 
-    // Facebook Pixel
-    if (config.fbPixelEnabled && config.fbPixelId) {
-      if (!document.getElementById('fb-pixel-script')) {
-        const script = document.createElement('script');
-        script.id = 'fb-pixel-script';
-        script.innerHTML = `
-          !function(f,b,e,v,n,t,s)
-          {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-          n.queue=[];t=b.createElement(e);t.async=!0;
-          t.src=v;s=b.getElementsByTagName(e)[0];
-          s.parentNode.insertBefore(t,s)}(window,document,'script',
-          'https://connect.facebook.net/en_US/fbevents.js');
-          fbq('init', '${config.fbPixelId}');
-          fbq('track', 'PageView');
-        `;
-        document.head.appendChild(script);
+    // ── 1. Ensure dataLayer exists early ──
+    window.dataLayer = window.dataLayer || [];
 
-        const noscript = document.createElement('noscript');
-        noscript.id = 'fb-pixel-noscript';
-        noscript.innerHTML = `<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${config.fbPixelId}&ev=PageView&noscript=1"/>`;
-        document.head.appendChild(noscript);
-      }
-    }
+    // ── 2. Consent defaults (before GTM loads) ──
+    pushToDataLayer('consent', {
+      consent: {
+        ad_storage: 'granted',
+        analytics_storage: 'granted',
+        functionality_storage: 'granted',
+        personalization_storage: 'granted',
+        security_storage: 'granted',
+      },
+    });
 
-    // Google Tag Manager
+    // ── 3. Google Tag Manager ──
     if (config.gtmEnabled && config.gtmId) {
       if (!document.getElementById('gtm-script')) {
         const script = document.createElement('script');
@@ -58,7 +51,7 @@ export default function TrackingScripts() {
       }
     }
 
-    // Google Analytics 4 (gtag.js)
+    // ── 4. Google Analytics 4 (gtag.js) ──
     if (config.ga4Enabled && config.ga4Id) {
       if (!document.getElementById('ga4-script')) {
         const gtagScript = document.createElement('script');
@@ -72,13 +65,68 @@ export default function TrackingScripts() {
         initScript.innerHTML = `
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
+          gtag('consent', 'default', {
+            'ad_storage': 'granted',
+            'analytics_storage': 'granted'
+          });
           gtag('js', new Date());
-          gtag('config', '${config.ga4Id}');
+          gtag('config', '${config.ga4Id}', { send_page_view: false });
         `;
         document.head.appendChild(initScript);
       }
     }
+
+    // ── 5. Facebook Pixel ──
+    if (config.fbPixelEnabled && config.fbPixelId) {
+      if (!document.getElementById('fb-pixel-script')) {
+        const script = document.createElement('script');
+        script.id = 'fb-pixel-script';
+        script.innerHTML = `
+          !function(f,b,e,v,n,t,s)
+          {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+          n.queue=[];t=b.createElement(e);t.async=!0;
+          t.src=v;s=b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t,s)}(window,document,'script',
+          'https://connect.facebook.net/en_US/fbevents.js');
+          fbq('init', '${config.fbPixelId}');
+        `;
+        document.head.appendChild(script);
+
+        const noscript = document.createElement('noscript');
+        noscript.id = 'fb-pixel-noscript';
+        noscript.innerHTML = `<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${config.fbPixelId}&ev=PageView&noscript=1"/>`;
+        document.head.appendChild(noscript);
+      }
+    }
   }, []);
+
+  // ── Track page views on route change ──
+  useEffect(() => {
+    const config = getTrackingConfig();
+
+    // GTM dataLayer page_view
+    pushToDataLayer('page_view', {
+      page_path: location.pathname + location.search,
+      page_title: document.title,
+      page_location: window.location.href,
+    });
+
+    // GA4 page_view
+    if (config.ga4Enabled && config.ga4Id && typeof (window as any).gtag === 'function') {
+      (window as any).gtag('event', 'page_view', {
+        page_path: location.pathname + location.search,
+        page_title: document.title,
+        page_location: window.location.href,
+      });
+    }
+
+    // FB Pixel PageView
+    if (config.fbPixelEnabled && config.fbPixelId && typeof (window as any).fbq === 'function') {
+      (window as any).fbq('track', 'PageView');
+    }
+  }, [location.pathname, location.search]);
 
   return null;
 }
