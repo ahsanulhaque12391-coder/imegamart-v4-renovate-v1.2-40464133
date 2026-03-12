@@ -45,7 +45,7 @@ function optimizedSrc(src: string, width?: number): string {
   return `${url}${sep}w=${w}&q=80&auto=format`;
 }
 
-export default function OptimizedImage({
+const OptimizedImage = forwardRef<HTMLDivElement, OptimizedImageProps>(({
   src,
   alt,
   widths = [320, 640, 960, 1280],
@@ -55,12 +55,11 @@ export default function OptimizedImage({
   loading = 'lazy',
   decoding = 'async',
   ...rest
-}: OptimizedImageProps) {
+}, ref) => {
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
-  // If image is already cached, mark as loaded immediately
   useEffect(() => {
     if (imgRef.current?.complete && imgRef.current?.naturalWidth > 0) {
       setLoaded(true);
@@ -73,15 +72,14 @@ export default function OptimizedImage({
 
   if (error) {
     return (
-      <div className={cn('bg-secondary flex items-center justify-center text-muted-foreground text-xs', aspectRatio, className)}>
+      <div ref={ref} className={cn('bg-secondary flex items-center justify-center text-muted-foreground text-xs', aspectRatio, className)}>
         ছবি লোড হয়নি
       </div>
     );
   }
 
   return (
-    <div className={cn('relative overflow-hidden', aspectRatio, className)}>
-      {/* Shimmer placeholder */}
+    <div ref={ref} className={cn('relative overflow-hidden', aspectRatio, className)}>
       {placeholder && !loaded && (
         <div className="absolute inset-0 bg-secondary animate-pulse" />
       )}
@@ -103,4 +101,8 @@ export default function OptimizedImage({
       />
     </div>
   );
-}
+});
+
+OptimizedImage.displayName = 'OptimizedImage';
+
+export default OptimizedImage;
