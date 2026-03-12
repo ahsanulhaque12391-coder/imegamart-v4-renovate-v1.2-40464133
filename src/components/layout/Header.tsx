@@ -33,13 +33,13 @@ export default function Header() {
   }, [location]);
 
   const LogoContent = () => settings.logoUrl ? (
-    <img src={settings.logoUrl} alt="I Mega Mart" className="h-8 max-w-[140px] object-contain" />
+    <img src={settings.logoUrl} alt={settings.siteName} className="h-8 max-w-[140px] object-contain" />
   ) : (
     <>
       <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-sm">
-        <span className="text-primary-foreground font-heading font-extrabold text-sm tracking-tight">iM</span>
+        <span className="text-primary-foreground font-heading font-extrabold text-sm tracking-tight">{settings.siteName.substring(0, 2)}</span>
       </div>
-      <span className="font-heading font-bold text-base sm:text-lg">I Mega Mart</span>
+      <span className="font-heading font-bold text-base sm:text-lg">{settings.siteName}</span>
     </>
   );
 

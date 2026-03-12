@@ -87,7 +87,7 @@ export default function AdminLayout() {
         <div className="flex-1 flex flex-col min-w-0">
           <header className="h-12 border-b bg-background flex items-center px-4 gap-3 shrink-0">
             <button onClick={() => setSidebarOpen(true)} className="md:hidden"><Menu className="w-5 h-5" /></button>
-            <h1 className="text-sm font-heading font-bold truncate">I Mega Mart Admin</h1>
+            <h1 className="text-sm font-heading font-bold truncate">{settings.siteName} Admin</h1>
           </header>
           <main className="flex-1 overflow-y-auto p-4 md:p-6">
             <Outlet />

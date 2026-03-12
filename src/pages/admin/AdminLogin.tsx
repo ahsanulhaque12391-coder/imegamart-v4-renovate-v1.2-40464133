@@ -33,7 +33,7 @@ export default function AdminLogin() {
   return (
     <>
       <Helmet>
-        <title>Admin Login | I Mega Mart</title>
+        <title>Admin Login | {settings.siteName}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <div className="min-h-screen flex items-center justify-center bg-secondary/30 p-4">
@@ -43,7 +43,7 @@ export default function AdminLogin() {
               <Lock className="w-6 h-6 text-primary-foreground" />
             </div>
             <h1 className="font-heading font-bold text-lg">Admin Login</h1>
-            <p className="text-xs text-muted-foreground mt-1">I Mega Mart Administration</p>
+            <p className="text-xs text-muted-foreground mt-1">{settings.siteTagline}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3">
