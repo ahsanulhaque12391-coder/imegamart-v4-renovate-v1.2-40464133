@@ -47,6 +47,9 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
 
   if (!open) return null;
 
+  // Track initiate checkout for Buy Now
+  // (tracked inline since this component unmounts when closed)
+
   const subtotal = product.price * quantity;
   const deliveryCharges = siteContent.deliveryCharges;
   const delivery = form.district
