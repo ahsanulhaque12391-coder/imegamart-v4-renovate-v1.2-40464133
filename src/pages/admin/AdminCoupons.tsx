@@ -20,6 +20,13 @@ export default function AdminCoupons() {
   const [editCoupon, setEditCoupon] = useState<Coupon | null>(null);
   const [form, setForm] = useState<Omit<Coupon, 'id'>>(emptyCoupon());
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+
+  const sortedCoupons = [...coupons].sort((a, b) => {
+    const da = new Date(a.validTo).getTime();
+    const db = new Date(b.validTo).getTime();
+    return sortOrder === 'newest' ? db - da : da - db;
+  });
 
   const loadCoupons = useCallback(async () => {
     setLoading(true);
@@ -99,7 +106,14 @@ export default function AdminCoupons() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-heading font-bold">Coupons ({coupons.length})</h2>
-        <Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" /> Add Coupon</Button>
+        <div className="flex items-center gap-2">
+          <select value={sortOrder} onChange={e => setSortOrder(e.target.value as 'newest' | 'oldest')}
+            className="px-3 py-2 text-sm border rounded-lg bg-background">
+            <option value="newest">মেয়াদ: নতুন আগে</option>
+            <option value="oldest">মেয়াদ: পুরাতন আগে</option>
+          </select>
+          <Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" /> Add Coupon</Button>
+        </div>
       </div>
 
       <div className="bg-background border rounded-lg overflow-x-auto">
@@ -116,7 +130,7 @@ export default function AdminCoupons() {
             </tr>
           </thead>
           <tbody>
-            {coupons.map(c => (
+            {sortedCoupons.map(c => (
               <tr key={c.id} className="border-b last:border-0 hover:bg-secondary/20">
                 <td className="px-4 py-2.5">
                   <div className="flex items-center gap-1.5">

@@ -95,6 +95,7 @@ function mapApiProduct(p: any): Product {
 export default function AdminProducts() {
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'price-asc' | 'price-desc'>('newest');
   const [productList, setProductList] = useState<Product[]>([]);
   const [categoryList, setCategoryList] = useState<{ name: string; slug: string }[]>([]);
   const [loading, setLoading] = useState(true);
@@ -135,6 +136,11 @@ export default function AdminProducts() {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || p.sku?.toLowerCase().includes(search.toLowerCase());
     const matchCat = !catFilter || p.categorySlug === catFilter;
     return matchSearch && matchCat;
+  }).sort((a, b) => {
+    if (sortOrder === 'newest') return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    if (sortOrder === 'oldest') return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    if (sortOrder === 'price-asc') return a.price - b.price;
+    return b.price - a.price;
   });
 
   const openForm = (product: Product | null) => {
@@ -259,6 +265,13 @@ export default function AdminProducts() {
           className="px-3 py-2.5 text-sm border rounded-lg bg-card">
           <option value="">All Categories</option>
           {categoryList.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+        </select>
+        <select value={sortOrder} onChange={e => setSortOrder(e.target.value as any)}
+          className="px-3 py-2.5 text-sm border rounded-lg bg-card">
+          <option value="newest">নতুন আগে</option>
+          <option value="oldest">পুরাতন আগে</option>
+          <option value="price-asc">দাম কম → বেশি</option>
+          <option value="price-desc">দাম বেশি → কম</option>
         </select>
       </div>
 
