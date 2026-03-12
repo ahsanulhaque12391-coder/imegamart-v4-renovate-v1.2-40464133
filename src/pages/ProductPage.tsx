@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Star, ShoppingCart, Zap, Truck, ChevronRight, ChevronLeft, Minus, Plus, Share2, AlertTriangle, Shield, RotateCcw } from 'lucide-react';
+import { Star, ShoppingCart, Zap, Truck, ChevronRight, ChevronLeft, Minus, Plus, Share2, AlertTriangle, Shield, RotateCcw, ArrowLeft } from 'lucide-react';
 import { products, reviews as allReviews } from '@/data/mockData';
 import { useCart } from '@/contexts/CartContext';
 import ProductCard from '@/components/product/ProductCard';
