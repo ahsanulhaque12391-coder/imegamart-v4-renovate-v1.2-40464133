@@ -73,7 +73,7 @@ Then upload **only the contents inside `dist/`** (not the `dist` folder itself) 
 
 ### Mandatory go-live checklist (cPanel)
 
-1. Open `dist/index.html` and confirm it has asset tags like `./assets/index-xxxx.js` and `./assets/index-xxxx.css`.
+1. Open `dist/index.html` and confirm it has asset tags like `/assets/index-xxxx.js` and `/assets/index-xxxx.css`.
 2. Ensure `.htaccess` from `dist/` is uploaded too (needed for SPA routing + JS MIME types).
 3. Delete old files in document root before uploading new `dist/` contents.
 4. Purge server cache (e.g. LiteSpeed) and hard refresh browser (`Ctrl/Cmd + Shift + R`).
