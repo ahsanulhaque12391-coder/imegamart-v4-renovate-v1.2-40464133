@@ -1,15 +1,15 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Star, ShoppingCart, Zap, Truck, ChevronRight, ChevronLeft, Minus, Plus, Share2, AlertTriangle, Shield, RotateCcw, ArrowLeft } from 'lucide-react';
+import { Star, ShoppingCart, Zap, Truck, ChevronRight, Minus, Plus, Share2, AlertTriangle, Shield, RotateCcw, ArrowLeft } from 'lucide-react';
 import { products, reviews as allReviews } from '@/data/mockData';
 import { useCart } from '@/contexts/CartContext';
 import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
-import OptimizedImage from '@/components/ui/optimized-image';
 import { ProductJsonLd } from '@/components/seo/JsonLd';
+import ProductMediaGallery from '@/components/product/ProductMediaGallery';
 
 export default function ProductPage() {
   const navigate = useNavigate();
