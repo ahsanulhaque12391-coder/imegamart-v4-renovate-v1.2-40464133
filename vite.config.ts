@@ -4,8 +4,8 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 
 export default defineConfig(({ mode }) => ({
-  // Use relative asset paths for cPanel/shared hosting compatibility
-  base: "./",
+  // Use absolute asset paths so deep-route refresh works on cPanel/root hosting
+  base: "/",
   server: {
     host: "::",
     port: 8080,
