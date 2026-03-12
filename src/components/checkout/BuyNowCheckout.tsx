@@ -8,6 +8,7 @@ import { CheckCircle, X, ShieldAlert, AlertTriangle, ArrowLeft, Copy } from 'luc
 import { z } from 'zod';
 import { trackPurchase } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
+import { saveOrder } from '@/lib/sheetsSync';
 import { toast } from 'sonner';
 import { getSiteSettings } from '@/lib/siteSettings';
 import bkashIcon from '@/assets/bkash.png';
