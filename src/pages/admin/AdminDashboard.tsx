@@ -1,24 +1,10 @@
-import { useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, ShoppingCart, DollarSign, Clock, AlertTriangle, Plus, Eye } from 'lucide-react';
+import { Package, ShoppingCart, DollarSign, Clock, AlertTriangle, Plus, Eye, Loader2, RefreshCw } from 'lucide-react';
 import { products, categories } from '@/data/mockData';
 import { adminRoutes } from '@/lib/adminPath';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-
-const mockOrders = [
-  { id: 'IM10001', customer: 'রাহুল আহমেদ', phone: '01712345678', total: 1799, status: 'pending', date: '2026-03-11' },
-  { id: 'IM10002', customer: 'সাবরিনা খান', phone: '01812345678', total: 899, status: 'confirmed', date: '2026-03-11' },
-  { id: 'IM10003', customer: 'তানভীর হাসান', phone: '01612345678', total: 2598, status: 'shipped', date: '2026-03-10' },
-  { id: 'IM10004', customer: 'ফারহানা ইসলাম', phone: '01912345678', total: 450, status: 'delivered', date: '2026-03-10' },
-  { id: 'IM10005', customer: 'আমিনুল হক', phone: '01512345678', total: 1299, status: 'pending', date: '2026-03-09' },
-];
-
-const revenueData = [
-  { day: '৫ মার্চ', revenue: 4500 }, { day: '৬ মার্চ', revenue: 6200 },
-  { day: '৭ মার্চ', revenue: 3800 }, { day: '৮ মার্চ', revenue: 7100 },
-  { day: '৯ মার্চ', revenue: 5400 }, { day: '১০ মার্চ', revenue: 8900 },
-  { day: '১১ মার্চ', revenue: 6700 },
-];
+import { fetchOrders, type ApiOrder } from '@/lib/api';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800',
@@ -35,9 +21,45 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function AdminDashboard() {
+  const [orders, setOrders] = useState<ApiOrder[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadOrders();
+  }, []);
+
+  const loadOrders = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchOrders();
+      setOrders(data);
+    } catch {
+      setOrders([]);
+    }
+    setLoading(false);
+  };
+
   const lowStock = products.filter(p => p.stock > 0 && p.stock < 5);
-  const totalRevenue = mockOrders.reduce((s, o) => s + o.total, 0);
-  const pendingOrders = mockOrders.filter(o => o.status === 'pending').length;
+  const totalRevenue = orders.reduce((s, o) => s + Number(o.total), 0);
+  const pendingOrders = orders.filter(o => o.status === 'pending').length;
+
+  // Build revenue chart from real orders (last 7 days)
+  const revenueData = (() => {
+    const days: { day: string; revenue: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().slice(0, 10);
+      const dayLabel = d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' });
+      const dayRevenue = orders
+        .filter(o => o.created_at?.slice(0, 10) === dateStr && o.status !== 'cancelled')
+        .reduce((s, o) => s + Number(o.total), 0);
+      days.push({ day: dayLabel, revenue: dayRevenue });
+    }
+    return days;
+  })();
+
+  const recentOrders = orders.slice(0, 5);
 
   return (
     <div className="space-y-6">
@@ -56,10 +78,10 @@ export default function AdminDashboard() {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Total Orders', value: mockOrders.length.toString(), icon: ShoppingCart, color: 'text-blue-600 bg-blue-50' },
-          { label: 'Revenue', value: `৳${totalRevenue.toLocaleString()}`, icon: DollarSign, color: 'text-emerald-600 bg-emerald-50' },
+          { label: 'Total Orders', value: loading ? '...' : orders.length.toString(), icon: ShoppingCart, color: 'text-blue-600 bg-blue-50' },
+          { label: 'Revenue', value: loading ? '...' : `৳${totalRevenue.toLocaleString()}`, icon: DollarSign, color: 'text-emerald-600 bg-emerald-50' },
           { label: 'Products', value: products.length.toString(), icon: Package, color: 'text-purple-600 bg-purple-50' },
-          { label: 'Pending', value: pendingOrders.toString(), icon: Clock, color: 'text-amber-600 bg-amber-50' },
+          { label: 'Pending', value: loading ? '...' : pendingOrders.toString(), icon: Clock, color: 'text-amber-600 bg-amber-50' },
         ].map(stat => (
           <div key={stat.label} className="bg-card border rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
@@ -111,38 +133,52 @@ export default function AdminDashboard() {
       <div className="bg-card border rounded-xl overflow-hidden">
         <div className="flex items-center justify-between p-4 border-b">
           <h3 className="text-sm font-heading font-semibold !mb-0">Recent Orders</h3>
-          <Link to={adminRoutes.orders} className="text-xs text-primary hover:underline font-medium">View All →</Link>
+          <div className="flex items-center gap-2">
+            <button onClick={loadOrders} className="p-1.5 rounded hover:bg-secondary" title="Refresh">
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+            <Link to={adminRoutes.orders} className="text-xs text-primary hover:underline font-medium">View All →</Link>
+          </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b bg-secondary/30">
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Order</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Customer</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Phone</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Total</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Status</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mockOrders.map(order => (
-                <tr key={order.id} className="border-b last:border-0 hover:bg-secondary/20 transition-colors">
-                  <td className="px-4 py-3 font-mono font-medium text-xs">{order.id}</td>
-                  <td className="px-4 py-3">{order.customer}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{order.phone}</td>
-                  <td className="px-4 py-3 font-medium">৳{order.total.toLocaleString()}</td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium ${statusColors[order.status]}`}>
-                      {statusLabels[order.status]}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-muted-foreground">{order.date}</td>
+        {loading ? (
+          <div className="flex items-center justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+        ) : recentOrders.length === 0 ? (
+          <div className="text-center py-10">
+            <p className="text-sm text-muted-foreground">কোনো অর্ডার পাওয়া যায়নি</p>
+            <p className="text-xs text-muted-foreground mt-1">কাস্টমার অর্ডার করলে এখানে দেখা যাবে</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b bg-secondary/30">
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Order</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Customer</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Phone</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Total</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Status</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Date</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {recentOrders.map(order => (
+                  <tr key={order.order_id} className="border-b last:border-0 hover:bg-secondary/20 transition-colors">
+                    <td className="px-4 py-3 font-mono font-medium text-xs">{order.order_id}</td>
+                    <td className="px-4 py-3">{order.customer_name}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{order.customer_phone}</td>
+                    <td className="px-4 py-3 font-medium">৳{Number(order.total).toLocaleString()}</td>
+                    <td className="px-4 py-3">
+                      <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium ${statusColors[order.status] || 'bg-gray-100 text-gray-800'}`}>
+                        {statusLabels[order.status] || order.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">{new Date(order.created_at).toLocaleDateString('bn-BD')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );
