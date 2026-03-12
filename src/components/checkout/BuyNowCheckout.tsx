@@ -120,6 +120,27 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     setLoading(false);
     recordOrder(form.phone, orderTotal);
     trackPurchase(id, orderTotal, [{ id: product.id, quantity }]);
+
+    // Save order for Google Sheets sync
+    saveOrder({
+      orderId: id,
+      customerName: form.name,
+      customerPhone: form.phone,
+      district: form.district,
+      address: form.address,
+      productName: product.name,
+      quantity,
+      subtotal,
+      delivery,
+      total: orderTotal,
+      payment,
+      paymentPhone: paymentPhone || undefined,
+      paymentTxnId: paymentTxnId || undefined,
+      variant: selectedVariant ? [selectedVariant.size, selectedVariant.color].filter(Boolean).join(' / ') : undefined,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+      synced: false,
+    });
   };
 
   const riskLevel = fraudRecord ? getRiskLevel(fraudRecord.riskScore) : null;
