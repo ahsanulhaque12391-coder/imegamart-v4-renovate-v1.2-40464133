@@ -1,8 +1,38 @@
+import { useState, useEffect } from 'react';
 import { Star, CheckCircle, Quote } from 'lucide-react';
-import { reviews } from '@/data/mockData';
+import { reviews as mockReviews } from '@/data/mockData';
+import { fetchSettings } from '@/lib/api';
+import type { Review } from '@/types';
 
 export default function CustomerReviews() {
-  const topReviews = reviews.slice(0, 3);
+  const [reviewsList, setReviewsList] = useState<Review[]>(mockReviews.slice(0, 3));
+
+  useEffect(() => {
+    (async () => {
+      // Try API settings first
+      try {
+        const settings = await fetchSettings();
+        if (settings.customer_reviews) {
+          const parsed = typeof settings.customer_reviews === 'string'
+            ? JSON.parse(settings.customer_reviews) : settings.customer_reviews;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setReviewsList(parsed.slice(0, 6));
+            return;
+          }
+        }
+      } catch {}
+      // Try localStorage
+      try {
+        const local = JSON.parse(localStorage.getItem('imegamart_reviews') || 'null');
+        if (Array.isArray(local) && local.length > 0) {
+          setReviewsList(local.slice(0, 6));
+          return;
+        }
+      } catch {}
+    })();
+  }, []);
+
+  const topReviews = reviewsList.slice(0, 3);
 
   return (
     <section className="section-padding bg-secondary/30">
