@@ -92,6 +92,10 @@ export default function ProductPage() {
         <div className="md:hidden">
           {/* Image Gallery */}
           <div className="relative aspect-square bg-secondary">
+            {/* Back button */}
+            <button onClick={() => navigate(-1)} className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-background/70 backdrop-blur-sm flex items-center justify-center shadow-sm">
+              <ArrowLeft className="w-4 h-4" />
+            </button>
             <img src={product.images[mainImage]} alt={product.name} className="w-full h-full object-cover" />
 
             {/* Swipe arrows */}
