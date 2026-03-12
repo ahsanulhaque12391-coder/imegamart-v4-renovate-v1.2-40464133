@@ -4,8 +4,8 @@ import { optimizeImage, formatFileSize, type OptimizeOptions } from '@/lib/image
 import { cn } from '@/lib/utils';
 
 interface ImageUploadProps {
-  /** Called with the optimized blob URL when upload completes */
-  onUpload: (result: { url: string; blob: Blob; fileName: string }) => void;
+  /** Called with the optimized data URL when upload completes */
+  onUpload: (result: { url: string; dataUrl: string; blob: Blob; fileName: string }) => void;
   /** Current image URL (for preview) */
   value?: string;
   /** Clear the current image */
