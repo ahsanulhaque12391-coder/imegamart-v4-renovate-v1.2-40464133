@@ -1,8 +1,8 @@
 <?php
 // Database Configuration
 define('DB_HOST', 'localhost');
-define('DB_NAME', 'desihaat');
-define('DB_USER', 'desihaat01');
+define('DB_NAME', 'desihaat_desihaat');
+define('DB_USER', 'desihaat_desihaat01');
 define('DB_PASS', '_ebMFU3g8XruMDA');
 
 // CORS Headers
@@ -31,7 +31,7 @@ function getDB() {
         return $pdo;
     } catch (PDOException $e) {
         http_response_code(500);
-        echo json_encode(['error' => 'Database connection failed: ' . $e->getMessage()]);
+        echo json_encode(['error' => 'Database connection failed']);
         exit;
     }
 }
