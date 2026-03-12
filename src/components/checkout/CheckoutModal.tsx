@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle, X, AlertTriangle, ShieldAlert } from 'lucide-react';
 import { z } from 'zod';
 import { trackPurchase, trackInitiateCheckout, trackAddPaymentInfo, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
+import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { saveOrder } from '@/lib/sheetsSync';
 import bkashIcon from '@/assets/bkash.png';
@@ -27,6 +28,7 @@ interface CheckoutModalProps {
 export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const { items, subtotal, couponDiscount, getDeliveryCharge, total, clearCart, itemCount, appliedCoupon } = useCart();
   const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
+  const [honeypot, setHoneypot] = useState('');
   const [payment, setPayment] = useState<'cod' | 'bkash' | 'nagad'>('cod');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -80,13 +82,24 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   };
 
   const handleSubmit = async () => {
+    // Anti-bot honeypot
+    if (isHoneypotFilled(honeypot)) return;
+
     // Block blacklisted customers entirely
     if (fraudRecord?.isBlacklisted) {
       setErrors({ phone: 'এই নম্বর থেকে অর্ডার গ্রহণ করা সম্ভব নয়' });
       return;
     }
 
-    const result = schema.safeParse(form);
+    // Sanitize inputs before validation
+    const sanitizedForm = {
+      name: sanitizeHTML(form.name),
+      phone: sanitizePhone(form.phone),
+      district: sanitizeHTML(form.district),
+      address: sanitizeHTML(form.address),
+    };
+
+    const result = schema.safeParse(sanitizedForm);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.issues.forEach(i => { fieldErrors[i.path[0] as string] = i.message; });
@@ -213,6 +226,17 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
 
             {/* Form */}
             <div className="space-y-2.5">
+              {/* Honeypot anti-bot field — hidden from users */}
+              <input
+                type="text"
+                name="website_url"
+                value={honeypot}
+                onChange={e => setHoneypot(e.target.value)}
+                className="absolute -left-[9999px] opacity-0 h-0 w-0"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+              />
               <div>
                 <input value={form.name} onChange={e => handleChange('name', e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />

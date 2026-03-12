@@ -1,15 +1,15 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Star, ShoppingCart, Zap, Truck, ChevronRight, ChevronLeft, Minus, Plus, Share2, AlertTriangle, Shield, RotateCcw, ArrowLeft } from 'lucide-react';
+import { Star, ShoppingCart, Zap, Truck, ChevronRight, Minus, Plus, Share2, AlertTriangle, Shield, RotateCcw, ArrowLeft } from 'lucide-react';
 import { products, reviews as allReviews } from '@/data/mockData';
 import { useCart } from '@/contexts/CartContext';
 import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
-import OptimizedImage from '@/components/ui/optimized-image';
 import { ProductJsonLd } from '@/components/seo/JsonLd';
+import ProductMediaGallery from '@/components/product/ProductMediaGallery';
 
 export default function ProductPage() {
   const navigate = useNavigate();
@@ -21,7 +21,7 @@ export default function ProductPage() {
   const [selectedColor, setSelectedColor] = useState<string>();
   const [activeTab, setActiveTab] = useState<'desc' | 'spec' | 'reviews'>('desc');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [mainImage, setMainImage] = useState(0);
+  // mainImage state removed — handled by ProductMediaGallery
 
   const productReviews = useMemo(() => product ? allReviews.filter(r => r.productId === product.id) : [], [product]);
   const related = useMemo(() => product ? products.filter(p => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4) : [], [product]);
@@ -61,8 +61,7 @@ export default function ProductPage() {
     setCheckoutOpen(true);
   };
 
-  const nextImage = () => setMainImage(i => (i + 1) % product.images.length);
-  const prevImage = () => setMainImage(i => (i - 1 + product.images.length) % product.images.length);
+  // Media gallery navigation is handled internally by ProductMediaGallery
 
   return (
     <>
@@ -93,61 +92,19 @@ export default function ProductPage() {
       <main className="pb-24 md:pb-6 animate-fade-in">
         {/* Mobile: Edge-to-edge image gallery */}
         <div className="md:hidden">
-          {/* Image Gallery */}
-          <div className="relative aspect-square bg-secondary">
+          {/* Media Gallery */}
+          <div className="relative">
             {/* Back button - top left */}
-            <button onClick={() => navigate(-1)} className="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center shadow-md active:scale-95 transition-transform">
+            <button onClick={() => navigate(-1)} className="absolute top-3 left-3 z-20 w-9 h-9 rounded-full bg-background/80 backdrop-blur-sm flex items-center justify-center shadow-md active:scale-95 transition-transform">
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <OptimizedImage src={product.images[mainImage]} alt={product.name} loading="eager" widths={[400, 600, 800]} className="w-full h-full" />
-
-            {/* Swipe arrows */}
-            {product.images.length > 1 && (
-              <>
-                <button onClick={prevImage} className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-background/70 backdrop-blur-sm flex items-center justify-center shadow-sm">
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button onClick={nextImage} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-background/70 backdrop-blur-sm flex items-center justify-center shadow-sm">
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </>
-            )}
-
-            {/* Discount badge */}
             {discount > 0 && (
-              <span className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-full shadow">
+              <span className="absolute top-3 right-3 z-20 bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-full shadow">
                 -{discount}%
               </span>
             )}
-
-            {/* Image dots */}
-            {product.images.length > 1 && (
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-                {product.images.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setMainImage(i)}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${i === mainImage ? 'bg-background w-5' : 'bg-background/50 w-1.5'}`}
-                  />
-                ))}
-              </div>
-            )}
+            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager />
           </div>
-
-          {/* Thumbnail strip */}
-          {product.images.length > 1 && (
-            <div className="flex gap-2 px-4 py-2.5 overflow-x-auto">
-              {product.images.map((img, i) => (
-                <button
-                  key={i}
-                  onClick={() => setMainImage(i)}
-                  className={`w-14 h-14 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${i === mainImage ? 'border-primary shadow-sm' : 'border-transparent opacity-60'}`}
-                >
-                  <OptimizedImage src={img} alt={`${product.name} thumbnail`} widths={[56, 112]} placeholder={false} className="w-full h-full" />
-                </button>
-              ))}
-            </div>
-          )}
 
           {/* Product Info Card */}
           <div className="px-4 pt-3 space-y-3">
@@ -286,21 +243,8 @@ export default function ProductPage() {
           </nav>
 
           <div className="grid md:grid-cols-2 gap-10">
-            {/* Images */}
-            <div>
-              <div className="aspect-square rounded-lg overflow-hidden border bg-secondary mb-3">
-                <OptimizedImage src={product.images[mainImage]} alt={product.name} loading="eager" widths={[400, 640, 960]} className="w-full h-full" />
-              </div>
-              {product.images.length > 1 && (
-                <div className="flex gap-2">
-                  {product.images.map((img, i) => (
-                    <button key={i} onClick={() => setMainImage(i)} className={`w-16 h-16 rounded-md overflow-hidden border-2 ${i === mainImage ? 'border-primary' : 'border-transparent'}`}>
-                      <OptimizedImage src={img} alt={`${product.name} thumbnail`} widths={[64, 128]} placeholder={false} className="w-full h-full" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            {/* Media Gallery */}
+            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager />
 
             {/* Info */}
             <div>
