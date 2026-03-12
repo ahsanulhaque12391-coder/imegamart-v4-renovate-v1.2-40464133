@@ -30,10 +30,44 @@ function getVimeoId(url: string): string | null {
   return m?.[1] ?? null;
 }
 
-function VideoPlayer({ item }: { item: ProductMedia }) {
+function LazyEmbed({ children, className }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      { rootMargin: '200px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={className}>
+      {visible ? children : (
+        <div className="absolute inset-0 flex items-center justify-center bg-secondary animate-pulse">
+          <Play className="w-8 h-8 text-muted-foreground" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function VideoPlayer({ item, isActive }: { item: ProductMedia; isActive: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
+
+  // Pause video when sliding away
+  useEffect(() => {
+    if (!isActive && videoRef.current && !videoRef.current.paused) {
+      videoRef.current.pause();
+      setPlaying(false);
+    }
+  }, [isActive]);
 
   const togglePlay = useCallback(() => {
     if (!videoRef.current) return;
@@ -50,14 +84,15 @@ function VideoPlayer({ item }: { item: ProductMedia }) {
     const ytId = getYouTubeId(item.url);
     if (!ytId) return null;
     return (
-      <iframe
-        src={`https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1`}
-        title="Product video"
-        className="absolute inset-0 w-full h-full"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        loading="lazy"
-      />
+      <LazyEmbed className="absolute inset-0 w-full h-full">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1`}
+          title="Product video"
+          className="absolute inset-0 w-full h-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+        />
+      </LazyEmbed>
     );
   }
 
@@ -65,55 +100,56 @@ function VideoPlayer({ item }: { item: ProductMedia }) {
     const vimeoId = getVimeoId(item.url);
     if (!vimeoId) return null;
     return (
-      <iframe
-        src={`https://player.vimeo.com/video/${vimeoId}?dnt=1&byline=0&portrait=0`}
-        title="Product video"
-        className="absolute inset-0 w-full h-full"
-        allow="autoplay; fullscreen; picture-in-picture"
-        allowFullScreen
-        loading="lazy"
-      />
+      <LazyEmbed className="absolute inset-0 w-full h-full">
+        <iframe
+          src={`https://player.vimeo.com/video/${vimeoId}?dnt=1&byline=0&portrait=0`}
+          title="Product video"
+          className="absolute inset-0 w-full h-full"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
+        />
+      </LazyEmbed>
     );
   }
 
-  // MP4 — optimized native player
+  // MP4 — lazy-loaded native player
   return (
-    <div className="absolute inset-0 group cursor-pointer" onClick={togglePlay}>
-      <video
-        ref={videoRef}
-        src={item.url}
-        poster={item.thumbnail}
-        muted={muted}
-        loop
-        playsInline
-        preload="metadata"
-        className="w-full h-full object-cover"
-        onEnded={() => setPlaying(false)}
-      />
-      {/* Play/pause overlay */}
-      {!playing && (
-        <div className="absolute inset-0 flex items-center justify-center bg-foreground/20">
-          <div className="w-14 h-14 rounded-full bg-background/90 flex items-center justify-center shadow-lg">
-            <Play className="w-6 h-6 text-primary ml-0.5" />
+    <LazyEmbed className="absolute inset-0">
+      <div className="absolute inset-0 group cursor-pointer" onClick={togglePlay}>
+        <video
+          ref={videoRef}
+          src={item.url}
+          poster={item.thumbnail}
+          muted={muted}
+          loop
+          playsInline
+          preload="none"
+          className="w-full h-full object-cover"
+          onEnded={() => setPlaying(false)}
+        />
+        {!playing && (
+          <div className="absolute inset-0 flex items-center justify-center bg-foreground/20">
+            <div className="w-14 h-14 rounded-full bg-background/90 flex items-center justify-center shadow-lg">
+              <Play className="w-6 h-6 text-primary ml-0.5" />
+            </div>
           </div>
+        )}
+        <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between p-2 bg-gradient-to-t from-foreground/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            onClick={(e) => { e.stopPropagation(); togglePlay(); }}
+            className="w-8 h-8 rounded-full bg-background/80 flex items-center justify-center"
+          >
+            {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); setMuted(!muted); }}
+            className="w-8 h-8 rounded-full bg-background/80 flex items-center justify-center"
+          >
+            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+          </button>
         </div>
-      )}
-      {/* Controls bar */}
-      <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between p-2 bg-gradient-to-t from-foreground/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-        <button
-          onClick={(e) => { e.stopPropagation(); togglePlay(); }}
-          className="w-8 h-8 rounded-full bg-background/80 flex items-center justify-center"
-        >
-          {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
-        </button>
-        <button
-          onClick={(e) => { e.stopPropagation(); setMuted(!muted); }}
-          className="w-8 h-8 rounded-full bg-background/80 flex items-center justify-center"
-        >
-          {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-        </button>
       </div>
-    </div>
+    </LazyEmbed>
   );
 }
 
