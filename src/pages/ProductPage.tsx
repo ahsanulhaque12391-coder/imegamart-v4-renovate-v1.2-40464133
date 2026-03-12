@@ -141,7 +141,7 @@ export default function ProductPage() {
                   onClick={() => setMainImage(i)}
                   className={`w-14 h-14 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${i === mainImage ? 'border-primary shadow-sm' : 'border-transparent opacity-60'}`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <OptimizedImage src={img} alt={`${product.name} thumbnail`} widths={[56, 112]} placeholder={false} className="w-full h-full" />
                 </button>
               ))}
             </div>
