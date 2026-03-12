@@ -82,13 +82,24 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   };
 
   const handleSubmit = async () => {
+    // Anti-bot honeypot
+    if (isHoneypotFilled(honeypot)) return;
+
     // Block blacklisted customers entirely
     if (fraudRecord?.isBlacklisted) {
       setErrors({ phone: 'এই নম্বর থেকে অর্ডার গ্রহণ করা সম্ভব নয়' });
       return;
     }
 
-    const result = schema.safeParse(form);
+    // Sanitize inputs before validation
+    const sanitizedForm = {
+      name: sanitizeHTML(form.name),
+      phone: sanitizePhone(form.phone),
+      district: sanitizeHTML(form.district),
+      address: sanitizeHTML(form.address),
+    };
+
+    const result = schema.safeParse(sanitizedForm);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.issues.forEach(i => { fieldErrors[i.path[0] as string] = i.message; });
