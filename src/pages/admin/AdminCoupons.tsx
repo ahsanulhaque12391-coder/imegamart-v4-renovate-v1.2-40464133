@@ -106,7 +106,14 @@ export default function AdminCoupons() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-heading font-bold">Coupons ({coupons.length})</h2>
-        <Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" /> Add Coupon</Button>
+        <div className="flex items-center gap-2">
+          <select value={sortOrder} onChange={e => setSortOrder(e.target.value as 'newest' | 'oldest')}
+            className="px-3 py-2 text-sm border rounded-lg bg-background">
+            <option value="newest">মেয়াদ: নতুন আগে</option>
+            <option value="oldest">মেয়াদ: পুরাতন আগে</option>
+          </select>
+          <Button size="sm" onClick={openAdd}><Plus className="w-4 h-4 mr-1" /> Add Coupon</Button>
+        </div>
       </div>
 
       <div className="bg-background border rounded-lg overflow-x-auto">
