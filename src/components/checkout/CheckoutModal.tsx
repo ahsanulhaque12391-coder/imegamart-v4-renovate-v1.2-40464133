@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle, X, AlertTriangle, ShieldAlert } from 'lucide-react';
 import { z } from 'zod';
-import { trackPurchase, trackInitiateCheckout } from '@/lib/pixelEvents';
+import { trackPurchase, trackInitiateCheckout, trackAddPaymentInfo, buildEcomItem } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { saveOrder } from '@/lib/sheetsSync';
 import bkashIcon from '@/assets/bkash.png';
