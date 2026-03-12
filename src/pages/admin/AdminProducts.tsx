@@ -136,6 +136,11 @@ export default function AdminProducts() {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || p.sku?.toLowerCase().includes(search.toLowerCase());
     const matchCat = !catFilter || p.categorySlug === catFilter;
     return matchSearch && matchCat;
+  }).sort((a, b) => {
+    if (sortOrder === 'newest') return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    if (sortOrder === 'oldest') return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    if (sortOrder === 'price-asc') return a.price - b.price;
+    return b.price - a.price;
   });
 
   const openForm = (product: Product | null) => {
