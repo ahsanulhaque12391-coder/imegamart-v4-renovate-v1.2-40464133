@@ -29,6 +29,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Admin pages
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
+const AdminForgotPassword = lazy(() => import('./pages/admin/AdminForgotPassword'));
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 const AdminGuard = lazy(() => import('./components/admin/AdminGuard'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
