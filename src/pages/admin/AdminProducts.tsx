@@ -296,34 +296,34 @@ export default function AdminProducts() {
                 {videoError && <p className="text-xs text-destructive">{videoError}</p>}
 
                 <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
-                  <span className="flex items-center gap-1"><Youtube className="w-3 h-3" /> YouTube</span>
-                  <span className="flex items-center gap-1"><Film className="w-3 h-3" /> Vimeo</span>
-                  <span className="flex items-center gap-1"><Video className="w-3 h-3" /> MP4 Direct</span>
+                  <span className="inline-flex items-center gap-1"><Youtube className="w-3 h-3 shrink-0" /> YouTube</span>
+                  <span className="inline-flex items-center gap-1"><Film className="w-3 h-3 shrink-0" /> Vimeo</span>
+                  <span className="inline-flex items-center gap-1"><Video className="w-3 h-3 shrink-0" /> MP4 Direct</span>
                 </div>
               </div>
 
               <div className="grid md:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Category</label>
-                  <select defaultValue={editProduct?.categorySlug} className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
+                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Category</label>
+                  <select defaultValue={editProduct?.categorySlug} className="w-full px-3.5 py-2.5 text-sm border rounded-lg bg-card focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
                     {categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">SKU</label>
-                  <input defaultValue={editProduct?.sku} className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="SKU-001" />
+                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">SKU</label>
+                  <input defaultValue={editProduct?.sku} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="SKU-001" />
                 </div>
               </div>
-              <div className="flex flex-wrap gap-4 pt-2">
+              <div className="flex flex-wrap gap-4 pt-3">
                 {['Featured', 'Trending', 'Best Seller', 'New Arrival', 'Flash Sale'].map(flag => (
-                  <label key={flag} className="flex items-center gap-1.5 text-sm">
-                    <input type="checkbox" className="rounded" /> {flag}
+                  <label key={flag} className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="checkbox" className="rounded accent-primary w-4 h-4" /> {flag}
                   </label>
                 ))}
               </div>
-              <div className="flex gap-2 pt-3 border-t">
-                <Button className="flex-1">{editProduct ? 'Update Product' : 'Add Product'}</Button>
-                <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+              <div className="flex gap-2.5 pt-4 border-t">
+                <Button className="flex-1 h-10">{editProduct ? 'Update Product' : 'Add Product'}</Button>
+                <Button variant="outline" className="h-10" onClick={() => setShowForm(false)}>Cancel</Button>
               </div>
             </div>
           </div>
