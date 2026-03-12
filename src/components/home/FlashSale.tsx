@@ -39,18 +39,18 @@ export default function FlashSale() {
   ];
 
   return (
-    <section className="py-5 md:py-8">
+    <section className="section-padding">
       <div className="container">
         {/* Header with gradient banner */}
         <div className="bg-gradient-to-r from-primary to-primary/80 rounded-xl p-3 md:p-4 mb-3 md:mb-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-primary-foreground/15 flex items-center justify-center">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 md:w-10 md:h-10 rounded-lg bg-primary-foreground/15 flex items-center justify-center shrink-0">
                 <Zap className="w-4 h-4 md:w-5 md:h-5 text-primary-foreground" />
               </div>
               <div>
-                <h2 className="text-sm md:text-xl font-heading font-bold text-primary-foreground">{flash.title}</h2>
-                <p className="text-[10px] md:text-xs text-primary-foreground/70">সীমিত সময়ের অফার!</p>
+                <h2 className="!text-sm md:!text-xl !text-primary-foreground !mb-0">{flash.title}</h2>
+                <p className="text-[10px] md:text-xs text-primary-foreground/70 mt-0.5">সীমিত সময়ের অফার!</p>
               </div>
             </div>
             
@@ -60,7 +60,7 @@ export default function FlashSale() {
                 <div key={i} className="flex items-center gap-1 md:gap-1.5">
                   {i > 0 && <span className="text-primary-foreground/50 text-xs font-bold">:</span>}
                   <div className="flex flex-col items-center">
-                    <span className="bg-primary-foreground/20 backdrop-blur-sm text-primary-foreground px-1.5 md:px-2 py-0.5 md:py-1 rounded-md text-xs md:text-sm font-mono font-bold min-w-[28px] md:min-w-[36px] text-center">
+                    <span className="bg-primary-foreground/20 backdrop-blur-sm text-primary-foreground px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-md text-xs md:text-sm font-mono font-bold min-w-[28px] md:min-w-[36px] text-center">
                       {pad(t.v)}
                     </span>
                     <span className="text-[8px] md:text-[10px] text-primary-foreground/60 mt-0.5">{t.l}</span>

@@ -27,20 +27,19 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
   if (products.length === 0) return null;
 
   return (
-    <section className="py-5 md:py-8">
+    <section className="section-padding">
       <div className="container">
         {/* Header */}
-        <div className="flex items-center justify-between mb-3 md:mb-5">
-          <h2 className="text-base md:text-xl font-heading font-bold">{title}</h2>
+        <div className="flex items-center justify-between mb-4 md:mb-5">
+          <h2>{title}</h2>
           {viewAllLink && (
-            <Link to={viewAllLink} className="flex items-center gap-0.5 text-xs md:text-sm font-medium text-primary hover:underline">
+            <Link to={viewAllLink} className="inline-flex items-center gap-0.5 text-xs md:text-sm font-medium text-primary hover:underline">
               সব দেখুন <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           )}
         </div>
 
         {scrollable ? (
-          /* Scrollable: snap-scroll on mobile */
           <div className="flex gap-3 md:gap-4 overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
             {products.map((p, idx) => (
               <div key={p.id} className="shrink-0 w-[160px] md:w-[220px] snap-start">

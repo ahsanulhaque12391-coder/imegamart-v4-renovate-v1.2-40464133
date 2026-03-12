@@ -17,7 +17,7 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="py-6 md:py-10">
+    <section className="section-padding">
       <div className="container">
         <div className="bg-gradient-to-br from-primary/8 via-primary/4 to-accent/8 border border-primary/10 rounded-2xl p-5 md:p-10 text-center max-w-2xl mx-auto relative overflow-hidden">
           <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-primary/5 blur-xl" />
@@ -28,20 +28,20 @@ export default function Newsletter() {
               <Bell className="w-5 h-5 md:w-6 md:h-6 text-primary" />
             </div>
             
-            <h2 className="text-base md:text-xl font-heading font-bold mb-1.5">অফার পেতে সাবস্ক্রাইব করুন</h2>
-            <p className="text-xs md:text-sm text-muted-foreground mb-4">সেরা ডিল ও এক্সক্লুসিভ অফারের আপডেট সবার আগে পান</p>
+            <h2 className="mb-1.5">অফার পেতে সাবস্ক্রাইব করুন</h2>
+            <p className="text-xs md:text-sm text-muted-foreground mb-5">সেরা ডিল ও এক্সক্লুসিভ অফারের আপডেট সবার আগে পান</p>
             
-            <div className="flex flex-wrap justify-center gap-3 mb-4">
+            <div className="flex flex-wrap justify-center gap-3 mb-5">
               {['এক্সক্লুসিভ ডিল', 'নতুন পণ্যের আপডেট', 'স্পেশাল ছাড়'].map(item => (
-                <span key={item} className="flex items-center gap-1 text-[11px] md:text-xs text-muted-foreground">
-                  <Gift className="w-3 h-3 text-primary" /> {item}
+                <span key={item} className="inline-flex items-center gap-1.5 text-[11px] md:text-xs text-muted-foreground">
+                  <Gift className="w-3.5 h-3.5 text-primary shrink-0" /> {item}
                 </span>
               ))}
             </div>
 
             {submitted ? (
-              <div className="flex items-center justify-center gap-2 py-3 bg-success/10 rounded-xl">
-                <CheckCircle className="w-4 h-4 text-success" />
+              <div className="inline-flex items-center gap-2 py-3 px-5 bg-success/10 rounded-xl">
+                <CheckCircle className="w-4 h-4 text-success shrink-0" />
                 <p className="text-sm text-success font-medium">সাবস্ক্রাইব সফল হয়েছে!</p>
               </div>
             ) : (
