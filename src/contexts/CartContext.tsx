@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useCallback, useEffect } fr
 import type { CartItem, Product, Coupon } from '@/types';
 import { coupons as allCoupons, siteContent } from '@/data/mockData';
 import { isDhakaDistrict } from '@/lib/districts';
+import { trackRemoveFromCart } from '@/lib/pixelEvents';
 
 interface CartContextType {
   items: CartItem[];
