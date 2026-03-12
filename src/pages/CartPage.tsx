@@ -56,8 +56,8 @@ export default function CartPage() {
           {/* Items */}
           <div className="lg:col-span-2 space-y-3">
             <h1 className="text-lg font-heading font-bold mb-2">কার্ট ({itemCount} টি পণ্য)</h1>
-            {items.map(item => (
-              <div key={item.product.id} className="flex gap-3 border rounded-lg p-3">
+            {items.map((item, idx) => (
+              <div key={`${item.product.id}-${item.selectedVariant?.size || ''}-${item.selectedVariant?.color || ''}-${idx}`} className="flex gap-3 border rounded-lg p-3">
                 <Link to={`/product/${item.product.slug}`} className="shrink-0">
                   <img src={item.product.images[0]} alt={item.product.name} className="w-20 h-20 rounded-md object-cover" />
                 </Link>
