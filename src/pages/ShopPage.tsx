@@ -30,6 +30,10 @@ export default function ShopPage() {
   const filtered = useMemo(() => {
     let result = [...products];
     if (selectedCat) result = result.filter(p => p.categorySlug === selectedCat);
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(p => p.name.toLowerCase().includes(q) || p.tags.some(t => t.toLowerCase().includes(q)) || p.category.toLowerCase().includes(q));
+    }
     if (inStockOnly) result = result.filter(p => p.stock > 0);
     if (priceRange[0] > 0 || priceRange[1] < 10000) {
       result = result.filter(p => p.price >= priceRange[0] && p.price <= priceRange[1]);
