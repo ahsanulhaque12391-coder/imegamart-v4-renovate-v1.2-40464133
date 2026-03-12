@@ -35,7 +35,7 @@ export default function HeroCarousel() {
   if (slides.length === 0) {
     return (
       <section className="relative w-full overflow-hidden">
-        <div className="relative aspect-[5/3] md:aspect-[21/9] bg-secondary">
+        <div className="relative aspect-[5/3] md:aspect-[21/8] bg-secondary">
           <div className="absolute inset-0 bg-gradient-to-r from-foreground/65 to-foreground/20" />
           <div className="absolute inset-0 flex items-center">
             <div className="container">
@@ -65,7 +65,7 @@ export default function HeroCarousel() {
   return (
     <section className="relative w-full overflow-hidden" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       {/* Mobile: taller hero for impact, Desktop: cinematic */}
-      <div className="relative aspect-[5/3] md:aspect-[21/9]">
+      <div className="relative aspect-[5/3] md:aspect-[21/8]">
         <AnimatePresence mode="wait">
           <motion.div
             key={current}

@@ -61,8 +61,8 @@ export default function Header() {
             </Link>
           ))}
           <div className="relative group">
-            <button className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors">ক্যাটাগরি</button>
-            <div className="absolute top-full left-0 pt-2 hidden group-hover:block">
+            <button className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors py-1">ক্যাটাগরি</button>
+            <div className="absolute top-full left-0 pt-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 ease-in-out translate-y-1 group-hover:translate-y-0">
               <div className="bg-background border rounded-lg shadow-lg p-2 min-w-[180px]">
                 {categories.map(c => (
                   <Link key={c.slug} to={`/shop?cat=${c.slug}`} className="block px-3 py-2 text-sm rounded-md hover:bg-secondary transition-colors">
