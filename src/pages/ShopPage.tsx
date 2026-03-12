@@ -45,7 +45,7 @@ export default function ShopPage() {
       case 'popular': result.sort((a, b) => b.reviewCount - a.reviewCount); break;
     }
     return result;
-  }, [selectedCat, sortBy, inStockOnly, priceRange]);
+  }, [selectedCat, searchQuery, sortBy, inStockOnly, priceRange]);
 
   const catName = categories.find(c => c.slug === selectedCat)?.name;
   const listId = selectedCat || 'all_products';

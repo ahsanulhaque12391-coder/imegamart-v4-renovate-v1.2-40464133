@@ -67,11 +67,11 @@ export default function CartPage() {
                   <p className="text-sm font-bold text-primary mt-1">৳{item.product.price.toLocaleString()}</p>
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center gap-0 border rounded">
-                      <button onClick={() => updateQuantity(item.product.id, item.quantity - 1)} className="px-2 py-1 hover:bg-secondary"><Minus className="w-3 h-3" /></button>
+                      <button onClick={() => updateQuantity(item.product.id, item.quantity - 1, item.selectedVariant)} className="px-2 py-1 hover:bg-secondary"><Minus className="w-3 h-3" /></button>
                       <span className="px-3 py-1 text-xs font-medium border-x">{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.product.id, item.quantity + 1)} className="px-2 py-1 hover:bg-secondary"><Plus className="w-3 h-3" /></button>
+                      <button onClick={() => updateQuantity(item.product.id, item.quantity + 1, item.selectedVariant)} className="px-2 py-1 hover:bg-secondary"><Plus className="w-3 h-3" /></button>
                     </div>
-                    <button onClick={() => removeFromCart(item.product.id)} className="p-1 text-muted-foreground hover:text-destructive transition-colors"><Trash2 className="w-4 h-4" /></button>
+                    <button onClick={() => removeFromCart(item.product.id, item.selectedVariant)} className="p-1 text-muted-foreground hover:text-destructive transition-colors"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </div>
                 <div className="text-right shrink-0">
