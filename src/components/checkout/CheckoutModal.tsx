@@ -100,6 +100,10 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       return;
     }
 
+    // Track add_payment_info
+    const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
+    trackAddPaymentInfo(orderTotal, payment, ecomItems);
+
     setLoading(true);
     await new Promise(r => setTimeout(r, 1500));
     const id = 'IM' + Date.now().toString().slice(-8);
