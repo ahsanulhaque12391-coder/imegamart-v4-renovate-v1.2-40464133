@@ -121,8 +121,8 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     recordOrder(form.phone, orderTotal);
     trackPurchase(id, orderTotal, [{ id: product.id, quantity }]);
 
-    // Save order for Google Sheets sync
-    saveOrder({
+    // Save order for Google Sheets sync (localStorage)
+    const orderData = {
       orderId: id,
       customerName: form.name,
       customerPhone: form.phone,
@@ -140,7 +140,10 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
       status: 'pending',
       createdAt: new Date().toISOString(),
       synced: false,
-    });
+    };
+    saveOrder(orderData);
+    // Also save to MySQL API
+    try { createOrderApi(orderData); } catch {}
   };
 
   const riskLevel = fraudRecord ? getRiskLevel(fraudRecord.riskScore) : null;

@@ -104,9 +104,9 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
 
     trackPurchase(id, orderTotal, items.map(i => ({ id: i.product.id, quantity: i.quantity })));
 
-    // Save order for Google Sheets sync
+    // Save order for Google Sheets sync (localStorage)
     const productNames = items.map(i => `${i.product.name} x${i.quantity}`).join(', ');
-    saveOrder({
+    const orderData = {
       orderId: id,
       customerName: form.name,
       customerPhone: form.phone,
@@ -121,7 +121,10 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       status: 'pending',
       createdAt: new Date().toISOString(),
       synced: false,
-    });
+    };
+    saveOrder(orderData);
+    // Also save to MySQL API
+    try { createOrderApi(orderData); } catch {}
 
     clearCart();
   };
