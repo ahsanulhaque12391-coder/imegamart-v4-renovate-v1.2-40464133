@@ -66,9 +66,13 @@ $queries = [
         tags TEXT DEFAULT NULL,
         variants TEXT DEFAULT NULL,
         specifications TEXT DEFAULT NULL,
+        media TEXT DEFAULT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+
+    // Add media column if missing (for existing installs)
+    "ALTER TABLE products ADD COLUMN IF NOT EXISTS media TEXT DEFAULT NULL AFTER specifications",
 
     // Site settings table
     "CREATE TABLE IF NOT EXISTS site_settings (
