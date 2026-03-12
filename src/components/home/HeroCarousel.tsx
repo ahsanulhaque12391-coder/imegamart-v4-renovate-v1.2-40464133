@@ -65,7 +65,7 @@ export default function HeroCarousel() {
   return (
     <section className="relative w-full overflow-hidden" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       {/* Mobile: taller hero for impact, Desktop: cinematic */}
-      <div className="relative aspect-[5/3] md:aspect-[21/9]">
+      <div className="relative aspect-[5/3] md:aspect-[21/8]">
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
