@@ -105,6 +105,7 @@ const App = () => (
 
                   {/* Admin routes */}
                   <Route path={`${ADMIN_PATH}/login`} element={<AdminLogin />} />
+                  <Route path={`${ADMIN_PATH}/forgot-password`} element={<AdminForgotPassword />} />
                   <Route path={ADMIN_PATH} element={<AdminGuard><AdminLayout /></AdminGuard>}>
                     <Route index element={<AdminDashboard />} />
                     <Route path="products" element={<AdminProducts />} />

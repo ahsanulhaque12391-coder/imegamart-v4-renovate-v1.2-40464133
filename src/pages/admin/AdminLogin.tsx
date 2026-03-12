@@ -61,6 +61,9 @@ export default function AdminLogin() {
             <Button type="submit" className="w-full" disabled={loading || locked}>
               {loading ? 'Logging in...' : 'Login'}
             </Button>
+            <Link to={adminRoutes.forgotPassword} className="text-xs text-primary hover:underline text-center block mt-2">
+              Forgot Password?
+            </Link>
           </form>
 
           <p className="text-[10px] text-muted-foreground text-center mt-4">Demo: admin@immbd.com / admin123</p>
