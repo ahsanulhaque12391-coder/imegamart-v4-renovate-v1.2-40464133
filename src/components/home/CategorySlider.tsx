@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { categories } from '@/data/mockData';
 import { getSiteSettings } from '@/lib/siteSettings';
+import OptimizedImage from '@/components/ui/optimized-image';
 import { Smartphone, Shirt, Home, Sparkles, Dumbbell, BookOpen, ShoppingBasket, Baby } from 'lucide-react';
 
 const iconMap: Record<string, React.FC<{ className?: string }>> = {
