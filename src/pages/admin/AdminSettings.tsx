@@ -92,7 +92,8 @@ export default function AdminSettings() {
             <div>
               <label className="text-sm font-medium mb-1 block">Current Password</label>
               <div className="relative">
-                <input type={showPassword ? 'text' : 'password'} className="w-full px-3 py-2 text-sm border rounded-lg pr-10 bg-background" />
+                <input type={showPassword ? 'text' : 'password'} value={currentPass} onChange={e => setCurrentPass(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border rounded-lg pr-10 bg-background" />
                 <button onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -100,13 +101,32 @@ export default function AdminSettings() {
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">New Password</label>
-              <input type="password" className="w-full px-3 py-2 text-sm border rounded-lg bg-background" />
+              <input type="password" value={newPass} onChange={e => setNewPass(e.target.value)}
+                className="w-full px-3 py-2 text-sm border rounded-lg bg-background" />
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">Confirm New Password</label>
-              <input type="password" className="w-full px-3 py-2 text-sm border rounded-lg bg-background" />
+              <input type="password" value={confirmPass} onChange={e => setConfirmPass(e.target.value)}
+                className="w-full px-3 py-2 text-sm border rounded-lg bg-background" />
             </div>
-            <Button size="sm"><Save className="w-4 h-4 mr-1" /> Update Password</Button>
+            <Button size="sm" disabled={changingPass} onClick={async () => {
+              if (!currentPass || !newPass) { toast({ title: 'সব ফিল্ড পূরণ করুন', variant: 'destructive' }); return; }
+              if (newPass !== confirmPass) { toast({ title: 'পাসওয়ার্ড মিলছে না', variant: 'destructive' }); return; }
+              if (newPass.length < 6) { toast({ title: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে', variant: 'destructive' }); return; }
+              setChangingPass(true);
+              try {
+                const { changePassword } = await import('@/lib/api');
+                await changePassword(currentPass, newPass);
+                toast({ title: '✅ পাসওয়ার্ড আপডেট হয়েছে' });
+                setCurrentPass(''); setNewPass(''); setConfirmPass('');
+              } catch (err: any) {
+                toast({ title: 'পাসওয়ার্ড পরিবর্তন ব্যর্থ', description: err.message, variant: 'destructive' });
+              }
+              setChangingPass(false);
+            }}>
+              {changingPass && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
+              <Save className="w-4 h-4 mr-1" /> Update Password
+            </Button>
           </div>
 
           <div className="bg-background border rounded-lg p-4 space-y-3">
