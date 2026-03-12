@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Filter, X, ChevronRight, SlidersHorizontal, ChevronDown, Package } from 'lucide-react';
 import { products, categories } from '@/data/mockData';
 import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
+import { dlViewItemList, toGA4Item } from '@/lib/pixelEvents';
 
 type SortOption = 'default' | 'price_asc' | 'price_desc' | 'newest' | 'popular';
 
