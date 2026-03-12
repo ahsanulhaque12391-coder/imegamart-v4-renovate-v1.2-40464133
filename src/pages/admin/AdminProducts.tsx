@@ -143,20 +143,20 @@ export default function AdminProducts() {
           <thead>
             <tr className="border-b bg-secondary/30">
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Image</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Name</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Category</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Price</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Stock</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Media</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Status</th>
-              <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Actions</th>
+              <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Name</th>
+              <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Category</th>
+              <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Price</th>
+              <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Stock</th>
+              <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Media</th>
+              <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Status</th>
+              <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map(p => {
               const videoCount = (p.media ?? []).filter(m => m.type !== 'image').length;
               return (
-                <tr key={p.id} className="border-b last:border-0 hover:bg-secondary/20">
+                <tr key={p.id} className="border-b last:border-0 hover:bg-secondary/20 transition-colors">
                   <td className="px-4 py-2">
                     <img src={p.images[0]} alt={p.name} className="w-10 h-10 rounded object-cover" />
                   </td>
