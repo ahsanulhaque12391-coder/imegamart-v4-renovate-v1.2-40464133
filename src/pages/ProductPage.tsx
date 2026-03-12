@@ -270,9 +270,15 @@ export default function ProductPage() {
 
         {/* Desktop layout */}
         <div className="container hidden md:block py-6">
-          <nav className="flex items-center gap-1 text-xs text-muted-foreground mb-4">
-            <Link to="/" className="hover:text-primary">হোম</Link><ChevronRight className="w-3 h-3" />
-            <Link to="/shop" className="hover:text-primary">শপ</Link><ChevronRight className="w-3 h-3" />
+          <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
+            <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-foreground hover:text-primary transition-colors font-medium">
+              <ArrowLeft className="w-4 h-4" /> ফিরে যান
+            </button>
+            <span className="text-border">|</span>
+            <Link to="/" className="hover:text-primary transition-colors">হোম</Link>
+            <ChevronRight className="w-3.5 h-3.5" />
+            <Link to="/shop" className="hover:text-primary transition-colors">শপ</Link>
+            <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-foreground font-medium line-clamp-1">{product.name}</span>
           </nav>
 
