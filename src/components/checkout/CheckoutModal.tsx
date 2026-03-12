@@ -53,6 +53,13 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const handleChange = (field: string, value: string) => {
     setForm(f => ({ ...f, [field]: value }));
     setErrors(e => ({ ...e, [field]: '' }));
+
+    // Track add_shipping_info when district is selected
+    if (field === 'district' && value) {
+      const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
+      const shippingTier = value.includes('ঢাকা') ? 'inside_dhaka' : 'outside_dhaka';
+      trackAddShippingInfo(ecomItems, subtotal, shippingTier);
+    }
   };
 
   const handlePhoneChange = (value: string) => {
