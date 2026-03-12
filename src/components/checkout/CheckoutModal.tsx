@@ -7,6 +7,7 @@ import { CheckCircle, X, AlertTriangle, ShieldAlert } from 'lucide-react';
 import { z } from 'zod';
 import { trackPurchase, trackInitiateCheckout } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
+import { saveOrder } from '@/lib/sheetsSync';
 import bkashIcon from '@/assets/bkash.png';
 import nagadIcon from '@/assets/nagad.png';
 
@@ -101,6 +102,26 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     recordOrder(form.phone, orderTotal);
 
     trackPurchase(id, orderTotal, items.map(i => ({ id: i.product.id, quantity: i.quantity })));
+
+    // Save order for Google Sheets sync
+    const productNames = items.map(i => `${i.product.name} x${i.quantity}`).join(', ');
+    saveOrder({
+      orderId: id,
+      customerName: form.name,
+      customerPhone: form.phone,
+      district: form.district,
+      address: form.address,
+      productName: productNames,
+      quantity: items.reduce((s, i) => s + i.quantity, 0),
+      subtotal: subtotal - couponDiscount,
+      delivery,
+      total: orderTotal,
+      payment,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+      synced: false,
+    });
+
     clearCart();
   };
 

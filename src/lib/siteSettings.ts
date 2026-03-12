@@ -6,11 +6,20 @@ export interface PaymentSettings {
   nagadChargeFlat: number;
 }
 
+export interface SheetsSyncConfig {
+  appScriptUrl: string;
+  enabled: boolean;
+  lastSyncAt: string;
+  autoSyncIntervalHours: number;
+}
+
 export interface SiteSettings {
   logoUrl: string;
   faviconUrl: string;
   categoryImages: Record<string, string>;
   payment: PaymentSettings;
+  whatsappUrl: string;
+  sheetsSync: SheetsSyncConfig;
 }
 
 const defaults: SiteSettings = {
@@ -22,12 +31,26 @@ const defaults: SiteSettings = {
     bkashChargePercent: 1.49,
     nagadChargeFlat: 11.49,
   },
+  whatsappUrl: 'https://wa.me/8801700000000',
+  sheetsSync: {
+    appScriptUrl: '',
+    enabled: false,
+    lastSyncAt: '',
+    autoSyncIntervalHours: 5,
+  },
 };
 
 export function getSiteSettings(): SiteSettings {
   try {
     const data = localStorage.getItem(SETTINGS_KEY);
-    return data ? { ...defaults, ...JSON.parse(data), payment: { ...defaults.payment, ...(JSON.parse(data).payment || {}) } } : defaults;
+    if (!data) return defaults;
+    const parsed = JSON.parse(data);
+    return {
+      ...defaults,
+      ...parsed,
+      payment: { ...defaults.payment, ...(parsed.payment || {}) },
+      sheetsSync: { ...defaults.sheetsSync, ...(parsed.sheetsSync || {}) },
+    };
   } catch {
     return defaults;
   }
