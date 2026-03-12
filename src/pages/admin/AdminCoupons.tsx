@@ -20,6 +20,13 @@ export default function AdminCoupons() {
   const [editCoupon, setEditCoupon] = useState<Coupon | null>(null);
   const [form, setForm] = useState<Omit<Coupon, 'id'>>(emptyCoupon());
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+
+  const sortedCoupons = [...coupons].sort((a, b) => {
+    const da = new Date(a.validTo).getTime();
+    const db = new Date(b.validTo).getTime();
+    return sortOrder === 'newest' ? db - da : da - db;
+  });
 
   const loadCoupons = useCallback(async () => {
     setLoading(true);
