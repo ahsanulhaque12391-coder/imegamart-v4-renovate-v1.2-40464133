@@ -19,6 +19,10 @@ export const products: Product[] = [
     description: 'উচ্চমানের সাউন্ড কোয়ালিটি, নয়েজ ক্যান্সেলেশন, ১২ ঘণ্টা ব্যাটারি লাইফ। IPX5 ওয়াটারপ্রুফ, টাচ কন্ট্রোল সহ আধুনিক ডিজাইন।',
     shortDescription: 'নয়েজ ক্যান্সেলেশন ইয়ারবাড',
     price: 899, originalPrice: 1499, images: [`${IMG}photo-1590658268037-6bf12f032f55?w=600`],
+    media: [
+      { type: 'image', url: `${IMG}photo-1590658268037-6bf12f032f55?w=600` },
+      { type: 'youtube', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', thumbnail: `${IMG}photo-1590658268037-6bf12f032f55?w=300` },
+    ],
     category: 'ইলেকট্রনিক্স', categorySlug: 'electronics',
     stock: 45, sku: 'EAR-001', isFeatured: true, isTrending: true, isBestSeller: true, isNewArrival: false, isFlashSale: true,
     flashSaleEndDate: '2026-03-15T23:59:59', rating: 4.5, reviewCount: 128, tags: ['earbuds', 'bluetooth', 'wireless'],
