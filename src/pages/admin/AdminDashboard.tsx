@@ -5,7 +5,6 @@ import { products, categories } from '@/data/mockData';
 import { adminRoutes } from '@/lib/adminPath';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-// Mock order data for dashboard
 const mockOrders = [
   { id: 'IM10001', customer: 'রাহুল আহমেদ', phone: '01712345678', total: 1799, status: 'pending', date: '2026-03-11' },
   { id: 'IM10002', customer: 'সাবরিনা খান', phone: '01812345678', total: 899, status: 'confirmed', date: '2026-03-11' },
@@ -43,13 +42,13 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-heading font-bold">Dashboard</h2>
+        <h2 className="!mb-0">Dashboard</h2>
         <div className="flex gap-2">
-          <Link to={adminRoutes.products} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-primary text-primary-foreground rounded-md hover:bg-primary/90">
-            <Plus className="w-3.5 h-3.5" /> Add Product
+          <Link to={adminRoutes.products} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
+            <Plus className="w-3.5 h-3.5 shrink-0" /> Add Product
           </Link>
-          <Link to={adminRoutes.orders} className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-md hover:bg-secondary">
-            <Eye className="w-3.5 h-3.5" /> View Orders
+          <Link to={adminRoutes.orders} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border rounded-lg hover:bg-secondary transition-colors">
+            <Eye className="w-3.5 h-3.5 shrink-0" /> View Orders
           </Link>
         </div>
       </div>
@@ -62,10 +61,12 @@ export default function AdminDashboard() {
           { label: 'Products', value: products.length.toString(), icon: Package, color: 'text-purple-600 bg-purple-50' },
           { label: 'Pending', value: pendingOrders.toString(), icon: Clock, color: 'text-amber-600 bg-amber-50' },
         ].map(stat => (
-          <div key={stat.label} className="bg-background border rounded-lg p-4">
-            <div className="flex items-center justify-between mb-2">
+          <div key={stat.label} className="bg-card border rounded-xl p-4">
+            <div className="flex items-center justify-between mb-3">
               <span className="text-xs text-muted-foreground font-medium">{stat.label}</span>
-              <div className={`w-8 h-8 rounded-md flex items-center justify-center ${stat.color}`}><stat.icon className="w-4 h-4" /></div>
+              <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${stat.color}`}>
+                <stat.icon className="w-4 h-4" />
+              </div>
             </div>
             <p className="text-xl font-heading font-bold">{stat.value}</p>
           </div>
@@ -74,8 +75,8 @@ export default function AdminDashboard() {
 
       {/* Chart + Low Stock */}
       <div className="grid lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-background border rounded-lg p-4">
-          <h3 className="text-sm font-heading font-bold mb-3">Revenue (Last 7 Days)</h3>
+        <div className="lg:col-span-2 bg-card border rounded-xl p-4 md:p-5">
+          <h3 className="text-sm font-heading font-semibold mb-4">Revenue (Last 7 Days)</h3>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={revenueData}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
@@ -87,14 +88,14 @@ export default function AdminDashboard() {
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-background border rounded-lg p-4">
-          <h3 className="text-sm font-heading font-bold mb-3 flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4 text-amber-500" /> Low Stock
+        <div className="bg-card border rounded-xl p-4 md:p-5">
+          <h3 className="text-sm font-heading font-semibold mb-4 inline-flex items-center gap-1.5">
+            <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" /> Low Stock
           </h3>
           {lowStock.length > 0 ? (
             <div className="space-y-2">
               {lowStock.map(p => (
-                <div key={p.id} className="flex items-center justify-between text-sm p-2 rounded-md bg-amber-50">
+                <div key={p.id} className="flex items-center justify-between text-sm p-2.5 rounded-lg bg-amber-50">
                   <span className="truncate pr-2">{p.name}</span>
                   <span className="text-xs font-bold text-amber-700 shrink-0">{p.stock} left</span>
                 </div>
@@ -107,36 +108,36 @@ export default function AdminDashboard() {
       </div>
 
       {/* Recent Orders */}
-      <div className="bg-background border rounded-lg">
+      <div className="bg-card border rounded-xl overflow-hidden">
         <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="text-sm font-heading font-bold">Recent Orders</h3>
-          <Link to={adminRoutes.orders} className="text-xs text-primary hover:underline">View All →</Link>
+          <h3 className="text-sm font-heading font-semibold !mb-0">Recent Orders</h3>
+          <Link to={adminRoutes.orders} className="text-xs text-primary hover:underline font-medium">View All →</Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-secondary/30">
-                <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Order</th>
-                <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Customer</th>
-                <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Phone</th>
-                <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Total</th>
-                <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Status</th>
-                <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Date</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Order</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Customer</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Phone</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Total</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Status</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Date</th>
               </tr>
             </thead>
             <tbody>
               {mockOrders.map(order => (
-                <tr key={order.id} className="border-b last:border-0 hover:bg-secondary/20">
-                  <td className="px-4 py-2.5 font-mono font-medium">{order.id}</td>
-                  <td className="px-4 py-2.5">{order.customer}</td>
-                  <td className="px-4 py-2.5 text-muted-foreground">{order.phone}</td>
-                  <td className="px-4 py-2.5 font-medium">৳{order.total.toLocaleString()}</td>
-                  <td className="px-4 py-2.5">
-                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${statusColors[order.status]}`}>
+                <tr key={order.id} className="border-b last:border-0 hover:bg-secondary/20 transition-colors">
+                  <td className="px-4 py-3 font-mono font-medium text-xs">{order.id}</td>
+                  <td className="px-4 py-3">{order.customer}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{order.phone}</td>
+                  <td className="px-4 py-3 font-medium">৳{order.total.toLocaleString()}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium ${statusColors[order.status]}`}>
                       {statusLabels[order.status]}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-muted-foreground">{order.date}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{order.date}</td>
                 </tr>
               ))}
             </tbody>

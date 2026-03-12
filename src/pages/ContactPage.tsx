@@ -30,34 +30,47 @@ export default function ContactPage() {
     setSubmitted(true);
   };
 
+  const contactItems = [
+    { icon: Phone, label: 'ফোন', value: contactInfo.phone, href: `tel:${contactInfo.phone}` },
+    { icon: Mail, label: 'ইমেইল', value: contactInfo.email, href: `mailto:${contactInfo.email}` },
+    { icon: MapPin, label: 'ঠিকানা', value: contactInfo.address },
+    { icon: MessageCircle, label: 'WhatsApp', value: 'সরাসরি চ্যাট করুন', href: `https://wa.me/${contactInfo.whatsapp}`, external: true, highlight: 'hover:border-success' },
+  ];
+
   return (
     <>
       <Helmet><title>যোগাযোগ | I Mega Mart</title></Helmet>
-      <main className="container py-6 md:py-10">
-        <h1 className="text-2xl font-heading font-bold text-center mb-8">যোগাযোগ করুন</h1>
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {/* Info */}
-          <div className="space-y-4">
-            <div className="border rounded-lg p-4 flex items-start gap-3">
-              <Phone className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-              <div><p className="text-sm font-medium">ফোন</p><a href={`tel:${contactInfo.phone}`} className="text-sm text-muted-foreground hover:text-primary">{contactInfo.phone}</a></div>
-            </div>
-            <div className="border rounded-lg p-4 flex items-start gap-3">
-              <Mail className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-              <div><p className="text-sm font-medium">ইমেইল</p><a href={`mailto:${contactInfo.email}`} className="text-sm text-muted-foreground hover:text-primary">{contactInfo.email}</a></div>
-            </div>
-            <div className="border rounded-lg p-4 flex items-start gap-3">
-              <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-              <div><p className="text-sm font-medium">ঠিকানা</p><p className="text-sm text-muted-foreground">{contactInfo.address}</p></div>
-            </div>
-            <a href={`https://wa.me/${contactInfo.whatsapp}`} target="_blank" rel="noopener noreferrer" className="border rounded-lg p-4 flex items-start gap-3 hover:border-success transition-colors block">
-              <MessageCircle className="w-5 h-5 text-success shrink-0 mt-0.5" />
-              <div><p className="text-sm font-medium">WhatsApp</p><p className="text-sm text-muted-foreground">সরাসরি চ্যাট করুন</p></div>
-            </a>
+      <main className="container section-padding">
+        <h1 className="text-center mb-8">যোগাযোগ করুন</h1>
+        <div className="grid md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
+          {/* Info Cards */}
+          <div className="space-y-3">
+            {contactItems.map(item => {
+              const Wrapper = item.href ? 'a' : 'div';
+              const wrapperProps = item.href ? {
+                href: item.href,
+                ...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
+              } : {};
+              return (
+                <Wrapper
+                  key={item.label}
+                  {...wrapperProps}
+                  className={`border rounded-xl p-4 flex items-center gap-3 transition-colors ${item.href ? 'hover:border-primary/40' : ''} ${item.highlight || ''} block`}
+                >
+                  <div className="w-10 h-10 rounded-lg bg-primary/8 flex items-center justify-center shrink-0">
+                    <item.icon className="w-4.5 h-4.5 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium">{item.label}</p>
+                    <p className="text-sm text-muted-foreground">{item.value}</p>
+                  </div>
+                </Wrapper>
+              );
+            })}
           </div>
 
           {/* Form */}
-          <div className="border rounded-lg p-5">
+          <div className="border rounded-xl p-5">
             {submitted ? (
               <div className="text-center py-8">
                 <p className="text-lg font-heading font-bold mb-2">✅ মেসেজ পাঠানো হয়েছে!</p>
@@ -66,21 +79,27 @@ export default function ContactPage() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3">
                 <div>
-                  <input value={form.name} onChange={e => { setForm(f => ({ ...f, name: e.target.value })); setErrors(er => ({ ...er, name: '' })); }} placeholder="আপনার নাম *" className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input value={form.name} onChange={e => { setForm(f => ({ ...f, name: e.target.value })); setErrors(er => ({ ...er, name: '' })); }}
+                    placeholder="আপনার নাম *" className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                   {errors.name && <p className="text-xs text-destructive mt-1">{errors.name}</p>}
                 </div>
                 <div>
-                  <input type="tel" value={form.phone} onChange={e => { setForm(f => ({ ...f, phone: e.target.value })); setErrors(er => ({ ...er, phone: '' })); }} placeholder="ফোন নম্বর *" className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input type="tel" value={form.phone} onChange={e => { setForm(f => ({ ...f, phone: e.target.value })); setErrors(er => ({ ...er, phone: '' })); }}
+                    placeholder="ফোন নম্বর *" className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                   {errors.phone && <p className="text-xs text-destructive mt-1">{errors.phone}</p>}
                 </div>
                 <div>
-                  <input type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} placeholder="ইমেইল (ঐচ্ছিক)" className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+                  <input type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+                    placeholder="ইমেইল (ঐচ্ছিক)" className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
                 <div>
-                  <textarea value={form.message} onChange={e => { setForm(f => ({ ...f, message: e.target.value })); setErrors(er => ({ ...er, message: '' })); }} rows={4} placeholder="আপনার মেসেজ *" className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" />
+                  <textarea value={form.message} onChange={e => { setForm(f => ({ ...f, message: e.target.value })); setErrors(er => ({ ...er, message: '' })); }}
+                    rows={4} placeholder="আপনার মেসেজ *" className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none transition-all" />
                   {errors.message && <p className="text-xs text-destructive mt-1">{errors.message}</p>}
                 </div>
-                <Button type="submit" className="w-full"><Send className="w-4 h-4 mr-2" /> মেসেজ পাঠান</Button>
+                <Button type="submit" className="w-full h-11">
+                  <Send className="w-4 h-4 mr-2 shrink-0" /> মেসেজ পাঠান
+                </Button>
               </form>
             )}
           </div>
