@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, CreditCard, MessageCircle, Sheet, RefreshCw, CheckCircle2, Clock, AlertTriangle } from 'lucide-react';
+import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, CreditCard, MessageCircle, Sheet, RefreshCw, CheckCircle2, Clock, AlertTriangle, Loader2 } from 'lucide-react';
 import { getTrackingConfig, saveTrackingConfig, type TrackingConfig } from '@/lib/trackingConfig';
 import { getSiteSettings, saveSiteSettings, applyFavicon, type SiteSettings } from '@/lib/siteSettings';
 import { useToast } from '@/hooks/use-toast';
