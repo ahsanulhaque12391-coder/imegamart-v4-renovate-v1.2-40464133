@@ -58,7 +58,7 @@ export default function ContactPage() {
                   className={`border rounded-xl p-4 flex items-center gap-3 transition-colors ${item.href ? 'hover:border-primary/40' : ''} ${item.highlight || ''} block`}
                 >
                   <div className="w-10 h-10 rounded-lg bg-primary/8 flex items-center justify-center shrink-0">
-                    <item.icon className="w-4.5 h-4.5 text-primary" />
+                    <item.icon className="w-[18px] h-[18px] text-primary" />
                   </div>
                   <div>
                     <p className="text-sm font-medium">{item.label}</p>
