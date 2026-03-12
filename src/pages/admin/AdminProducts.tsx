@@ -216,34 +216,34 @@ export default function AdminProducts() {
             <div className="space-y-4">
               <div className="grid md:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Name</label>
-                  <input defaultValue={editProduct?.name} className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Product name" />
+                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Name</label>
+                  <input defaultValue={editProduct?.name} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Product name" />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Slug</label>
-                  <input defaultValue={editProduct?.slug} className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="product-slug" />
+                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Slug</label>
+                  <input defaultValue={editProduct?.slug} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="product-slug" />
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Description</label>
-                <textarea defaultValue={editProduct?.description} rows={3} className="w-full px-3 py-2 text-sm border rounded-lg resize-none" />
+                <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Description</label>
+                <textarea defaultValue={editProduct?.description} rows={3} className="w-full px-3.5 py-2.5 text-sm border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Price (৳)</label>
-                  <input type="number" defaultValue={editProduct?.price} className="w-full px-3 py-2 text-sm border rounded-lg" />
+                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Price (৳)</label>
+                  <input type="number" defaultValue={editProduct?.price} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Original Price</label>
-                  <input type="number" defaultValue={editProduct?.originalPrice} className="w-full px-3 py-2 text-sm border rounded-lg" />
+                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Original Price</label>
+                  <input type="number" defaultValue={editProduct?.originalPrice} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Stock</label>
-                  <input type="number" defaultValue={editProduct?.stock} className="w-full px-3 py-2 text-sm border rounded-lg" />
+                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Stock</label>
+                  <input type="number" defaultValue={editProduct?.stock} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Product Image</label>
+                <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Product Image</label>
                 <ImageUpload
                   value={productImage || editProduct?.images[0]}
                   onUpload={({ url }) => setProductImage(url)}
@@ -254,7 +254,7 @@ export default function AdminProducts() {
               </div>
 
               {/* Video / Media Section */}
-              <div className="border rounded-lg p-3 space-y-3 bg-secondary/10">
+              <div className="border rounded-xl p-4 space-y-3 bg-secondary/20">
                 <div className="flex items-center gap-2">
                   <Video className="w-4 h-4 text-primary" />
                   <label className="text-sm font-medium">Videos / Media</label>
