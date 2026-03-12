@@ -3,8 +3,9 @@ import { Helmet } from 'react-helmet-async';
 import { Trash2, Minus, Plus, ShoppingBag, ChevronRight } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import CheckoutModal from '@/components/checkout/CheckoutModal';
+import { trackViewCart, toGA4Item } from '@/lib/pixelEvents';
 
 export default function CartPage() {
   const { items, removeFromCart, updateQuantity, subtotal, couponDiscount, appliedCoupon, applyCoupon, removeCoupon, itemCount } = useCart();
