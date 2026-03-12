@@ -86,6 +86,7 @@ if ($method === 'PUT') {
     if (isset($data['tags'])) { $fields[] = "tags = ?"; $params[] = json_encode($data['tags'], JSON_UNESCAPED_UNICODE); }
     if (isset($data['variants'])) { $fields[] = "variants = ?"; $params[] = json_encode($data['variants'], JSON_UNESCAPED_UNICODE); }
     if (isset($data['specifications'])) { $fields[] = "specifications = ?"; $params[] = json_encode($data['specifications'], JSON_UNESCAPED_UNICODE); }
+    if (isset($data['media'])) { $fields[] = "media = ?"; $params[] = json_encode($data['media'], JSON_UNESCAPED_UNICODE); }
     
     if (empty($fields)) jsonResponse(['error' => 'No fields'], 400);
     $params[] = $id;
