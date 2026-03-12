@@ -61,8 +61,7 @@ export default function ProductPage() {
     setCheckoutOpen(true);
   };
 
-  // Navigation handled by ProductMediaGallery
-  const _noop = () => {};
+  // Media gallery navigation is handled internally by ProductMediaGallery
 
   return (
     <>
