@@ -11,6 +11,7 @@ import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
 import { ProductJsonLd } from '@/components/seo/JsonLd';
 
 export default function ProductPage() {
+  const navigate = useNavigate();
   const { slug } = useParams<{ slug: string }>();
   const product = products.find(p => p.slug === slug);
   const { addToCart } = useCart();
