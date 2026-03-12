@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle, X, ShieldAlert, AlertTriangle, ArrowLeft, Copy } from 'lucide-react';
 import { z } from 'zod';
-import { trackPurchase, trackAddPaymentInfo, trackInitiateCheckout, buildEcomItem } from '@/lib/pixelEvents';
+import { trackPurchase, trackAddPaymentInfo, trackInitiateCheckout, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { saveOrder } from '@/lib/sheetsSync';
 import { toast } from 'sonner';
@@ -48,7 +48,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
 
   useEffect(() => {
     if (open && !trackedCheckout.current) {
-      const ecomItems = [buildEcomItem({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
+      const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
       trackInitiateCheckout(product.price * quantity, quantity, ecomItems);
       trackedCheckout.current = true;
     }
@@ -69,6 +69,13 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   const handleChange = (field: string, value: string) => {
     setForm(f => ({ ...f, [field]: value }));
     setErrors(e => ({ ...e, [field]: '' }));
+
+    // Track add_shipping_info when district is selected
+    if (field === 'district' && value) {
+      const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
+      const shippingTier = value.includes('ঢাকা') ? 'inside_dhaka' : 'outside_dhaka';
+      trackAddShippingInfo(ecomItems, subtotal, shippingTier);
+    }
   };
 
   const handlePhoneChange = (value: string) => {
@@ -106,7 +113,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     }
 
     if (payment === 'bkash' || payment === 'nagad') {
-      const ecomItems = [buildEcomItem({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
+      const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
       trackAddPaymentInfo(orderTotal, payment, ecomItems);
       setStep('payment');
     } else {
@@ -131,7 +138,14 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     setStep('success');
     setLoading(false);
     recordOrder(form.phone, orderTotal);
-    trackPurchase(id, orderTotal, [{ id: product.id, quantity, name: product.name, price: product.price, category: product.category }], delivery);
+    trackPurchase(
+      id,
+      orderTotal,
+      [{ id: product.id, quantity, name: product.name, price: product.price, category: product.category }],
+      delivery,
+      undefined,
+      { name: form.name, phone: form.phone, district: form.district },
+    );
 
     // Save order for Google Sheets sync (localStorage)
     const orderData = {

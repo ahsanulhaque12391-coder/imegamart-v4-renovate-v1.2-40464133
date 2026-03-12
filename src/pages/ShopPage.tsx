@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Filter, X, ChevronRight, SlidersHorizontal, ChevronDown, Package } from 'lucide-react';
 import { products, categories } from '@/data/mockData';
 import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
+import { dlViewItemList, toGA4Item } from '@/lib/pixelEvents';
 
 type SortOption = 'default' | 'price_asc' | 'price_desc' | 'newest' | 'popular';
 
@@ -42,7 +43,17 @@ export default function ShopPage() {
   }, [selectedCat, sortBy, inStockOnly, priceRange]);
 
   const catName = categories.find(c => c.slug === selectedCat)?.name;
+  const listId = selectedCat || 'all_products';
+  const listName = catName || 'সব পণ্য';
   const activeFilterCount = (inStockOnly ? 1 : 0) + (priceRange[0] > 0 || priceRange[1] < 10000 ? 1 : 0);
+
+  // Track view_item_list when filtered products change
+  useEffect(() => {
+    if (filtered.length > 0) {
+      const ga4Items = filtered.slice(0, 20).map((p, idx) => toGA4Item(p, 1, { index: idx }));
+      dlViewItemList(listId, listName, ga4Items);
+    }
+  }, [listId, filtered.length]);
 
   const setCat = (slug: string) => {
     if (slug) {
@@ -153,7 +164,7 @@ export default function ShopPage() {
         <div className="container">
           {filtered.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-4">
-              {filtered.map(p => <ProductCard key={p.id} product={p} />)}
+              {filtered.map((p, idx) => <ProductCard key={p.id} product={p} listId={listId} listName={listName} index={idx} />)}
             </div>
           ) : (
             <div className="text-center py-20">

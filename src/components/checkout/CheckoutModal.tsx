@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle, X, AlertTriangle, ShieldAlert } from 'lucide-react';
 import { z } from 'zod';
-import { trackPurchase, trackInitiateCheckout, trackAddPaymentInfo, buildEcomItem } from '@/lib/pixelEvents';
+import { trackPurchase, trackInitiateCheckout, trackAddPaymentInfo, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { saveOrder } from '@/lib/sheetsSync';
 import bkashIcon from '@/assets/bkash.png';
@@ -25,7 +25,7 @@ interface CheckoutModalProps {
 }
 
 export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
-  const { items, subtotal, couponDiscount, getDeliveryCharge, total, clearCart, itemCount } = useCart();
+  const { items, subtotal, couponDiscount, getDeliveryCharge, total, clearCart, itemCount, appliedCoupon } = useCart();
   const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
   const [payment, setPayment] = useState<'cod' | 'bkash' | 'nagad'>('cod');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -38,7 +38,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
 
   useEffect(() => {
     if (open && items.length > 0 && !trackedCheckout.current) {
-      const ecomItems = items.map(i => buildEcomItem({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
+      const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
       trackInitiateCheckout(subtotal, itemCount, ecomItems);
       trackedCheckout.current = true;
     }
@@ -53,6 +53,13 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const handleChange = (field: string, value: string) => {
     setForm(f => ({ ...f, [field]: value }));
     setErrors(e => ({ ...e, [field]: '' }));
+
+    // Track add_shipping_info when district is selected
+    if (field === 'district' && value) {
+      const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
+      const shippingTier = value.includes('ঢাকা') ? 'inside_dhaka' : 'outside_dhaka';
+      trackAddShippingInfo(ecomItems, subtotal, shippingTier);
+    }
   };
 
   const handlePhoneChange = (value: string) => {
@@ -93,6 +100,10 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       return;
     }
 
+    // Track add_payment_info
+    const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
+    trackAddPaymentInfo(orderTotal, payment, ecomItems);
+
     setLoading(true);
     await new Promise(r => setTimeout(r, 1500));
     const id = 'IM' + Date.now().toString().slice(-8);
@@ -103,7 +114,14 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     // Record order in fraud system
     recordOrder(form.phone, orderTotal);
 
-    trackPurchase(id, orderTotal, items.map(i => ({ id: i.product.id, quantity: i.quantity, name: i.product.name, price: i.product.price, category: i.product.category })), delivery);
+    trackPurchase(
+      id,
+      orderTotal,
+      items.map(i => ({ id: i.product.id, quantity: i.quantity, name: i.product.name, price: i.product.price, category: i.product.category })),
+      delivery,
+      appliedCoupon?.code,
+      { name: form.name, phone: form.phone, district: form.district },
+    );
 
     // Save order for Google Sheets sync (localStorage)
     const productNames = items.map(i => `${i.product.name} x${i.quantity}`).join(', ');

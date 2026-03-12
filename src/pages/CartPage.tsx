@@ -3,14 +3,25 @@ import { Helmet } from 'react-helmet-async';
 import { Trash2, Minus, Plus, ShoppingBag, ChevronRight } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import CheckoutModal from '@/components/checkout/CheckoutModal';
+import { trackViewCart, toGA4Item } from '@/lib/pixelEvents';
 
 export default function CartPage() {
   const { items, removeFromCart, updateQuantity, subtotal, couponDiscount, appliedCoupon, applyCoupon, removeCoupon, itemCount } = useCart();
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const trackedView = useRef(false);
+
+  // Track view_cart on mount
+  useEffect(() => {
+    if (items.length > 0 && !trackedView.current) {
+      const ga4Items = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
+      trackViewCart(ga4Items, subtotal);
+      trackedView.current = true;
+    }
+  }, [items, subtotal]);
 
   const handleApplyCoupon = () => {
     const error = applyCoupon(couponCode);
