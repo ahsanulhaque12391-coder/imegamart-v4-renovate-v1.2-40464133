@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getTrackingConfig } from '@/lib/trackingConfig';
-import { pushToDataLayer } from '@/lib/dataLayer';
+import { pushDataLayerEvent } from '@/lib/dataLayer';
 
 export default function TrackingScripts() {
   const location = useLocation();
@@ -11,10 +11,10 @@ export default function TrackingScripts() {
     const config = getTrackingConfig();
 
     // ── 1. Ensure dataLayer exists early ──
-    window.dataLayer = window.dataLayer || [];
+    (window as any).dataLayer = (window as any).dataLayer || [];
 
     // ── 2. Consent defaults (before GTM loads) ──
-    pushToDataLayer('consent', {
+    pushDataLayerEvent('consent', {
       consent: {
         ad_storage: 'granted',
         analytics_storage: 'granted',
@@ -107,10 +107,10 @@ export default function TrackingScripts() {
     const config = getTrackingConfig();
 
     // GTM dataLayer page_view
-    pushToDataLayer('page_view', {
+    pushDataLayerEvent('page_view', {
       page_path: location.pathname + location.search,
       page_title: document.title,
-      page_location: window.location.href,
+      page_location: typeof window !== 'undefined' ? window.location.href : '',
     });
 
     // GA4 page_view

@@ -37,8 +37,8 @@ export interface UserData {
 
 function ensureDataLayer(): Record<string, any>[] {
   if (typeof window === 'undefined') return [];
-  window.dataLayer = window.dataLayer || [];
-  return window.dataLayer;
+  (window as any).dataLayer = (window as any).dataLayer || [];
+  return (window as any).dataLayer;
 }
 
 /**
