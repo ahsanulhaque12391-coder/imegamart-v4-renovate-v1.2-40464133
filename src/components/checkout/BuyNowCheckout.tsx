@@ -131,7 +131,14 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     setStep('success');
     setLoading(false);
     recordOrder(form.phone, orderTotal);
-    trackPurchase(id, orderTotal, [{ id: product.id, quantity, name: product.name, price: product.price, category: product.category }], delivery);
+    trackPurchase(
+      id,
+      orderTotal,
+      [{ id: product.id, quantity, name: product.name, price: product.price, category: product.category }],
+      delivery,
+      undefined,
+      { name: form.name, phone: form.phone, district: form.district },
+    );
 
     // Save order for Google Sheets sync (localStorage)
     const orderData = {

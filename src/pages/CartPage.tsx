@@ -12,6 +12,16 @@ export default function CartPage() {
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const trackedView = useRef(false);
+
+  // Track view_cart on mount
+  useEffect(() => {
+    if (items.length > 0 && !trackedView.current) {
+      const ga4Items = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
+      trackViewCart(ga4Items, subtotal);
+      trackedView.current = true;
+    }
+  }, [items, subtotal]);
 
   const handleApplyCoupon = () => {
     const error = applyCoupon(couponCode);
