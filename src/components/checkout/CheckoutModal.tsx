@@ -103,7 +103,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     // Record order in fraud system
     recordOrder(form.phone, orderTotal);
 
-    trackPurchase(id, orderTotal, items.map(i => ({ id: i.product.id, quantity: i.quantity })));
+    trackPurchase(id, orderTotal, items.map(i => ({ id: i.product.id, quantity: i.quantity, name: i.product.name, price: i.product.price, category: i.product.category })), delivery);
 
     // Save order for Google Sheets sync (localStorage)
     const productNames = items.map(i => `${i.product.name} x${i.quantity}`).join(', ');
