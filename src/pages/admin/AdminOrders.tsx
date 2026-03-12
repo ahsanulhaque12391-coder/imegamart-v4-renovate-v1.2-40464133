@@ -27,6 +27,7 @@ const allStatuses = ['all', 'pending', 'confirmed', 'processing', 'shipped', 'de
 export default function AdminOrders() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [selectedOrder, setSelectedOrder] = useState<ApiOrder | null>(null);
   const [orders, setOrders] = useState<ApiOrder[]>([]);
   const [loading, setLoading] = useState(true);
