@@ -17,7 +17,7 @@ export default function AdminCategories() {
   const loadCategories = async () => {
     setLoading(true);
     try {
-      const data = await fetchCategories();
+      const data = await getCategories();
       setCats(data);
     } catch (err: any) {
       toast({ title: 'Error loading categories', description: err.message, variant: 'destructive' });
