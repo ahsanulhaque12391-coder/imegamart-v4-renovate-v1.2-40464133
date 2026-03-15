@@ -40,12 +40,7 @@ export default function AdminCoupons() {
 
   useEffect(() => { loadCoupons(); }, [loadCoupons]);
 
-  const saveCoupons = async (updated: Coupon[]) => {
-    setSaving(true);
-    try { await saveCouponsApi(updated); } catch {}
-    setCoupons(updated);
-    setSaving(false);
-  };
+  // No longer needed — using individual CRUD endpoints
 
   const openAdd = () => {
     setEditCoupon(null);
