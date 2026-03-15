@@ -65,7 +65,7 @@ export default function AdminCategories() {
     if (!confirm('এই ক্যাটাগরি মুছে ফেলবেন?')) return;
     try {
       await deleteCategoryApi(id);
-      setCats(prev => prev.filter(c => c.id !== id));
+      setCats(prev => prev.filter(c => String(c.id) !== String(id)));
       toast({ title: 'ক্যাটাগরি মুছে ফেলা হয়েছে' });
     } catch (err: any) {
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
