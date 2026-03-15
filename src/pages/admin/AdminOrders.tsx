@@ -5,7 +5,7 @@ import { getCourierConfig } from '@/lib/courierConfig';
 import { pathaoCreateOrder } from '@/lib/pathaoApi';
 import { steadfastCreateOrder } from '@/lib/steadfastApi';
 import { toast } from 'sonner';
-import { fetchOrders, updateOrder, type ApiOrder } from '@/lib/api';
+import { getOrders, updateOrder, type ApiOrder } from '@/services/api';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800',
