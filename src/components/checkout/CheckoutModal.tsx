@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { createOrder as createOrderApi } from '@/lib/api';
+import { createOrder as createOrderApi } from '@/services/api';
 import { useCart } from '@/contexts/CartContext';
 import { ALL_DISTRICTS } from '@/lib/districts';
 import { Button } from '@/components/ui/button';

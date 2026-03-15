@@ -89,8 +89,8 @@ export default function AdminCategories() {
             <div className="flex items-center gap-3">
               <GripVertical className="w-4 h-4 text-muted-foreground/40 cursor-grab shrink-0" />
               <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0 overflow-hidden">
-                {c.image_url ? (
-                  <img src={c.image_url} alt={c.name} className="w-full h-full object-cover" />
+              {c.image ? (
+                  <img src={c.image} alt={c.name} className="w-full h-full object-cover" />
                 ) : (
                   <span className="text-sm">📦</span>
                 )}

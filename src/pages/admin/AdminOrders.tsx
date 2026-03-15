@@ -37,7 +37,7 @@ export default function AdminOrders() {
   const loadOrders = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await fetchOrders();
+      const data = await getOrders();
       setOrders(data);
     } catch (err: any) {
       toast.error('Orders load failed: ' + err.message);

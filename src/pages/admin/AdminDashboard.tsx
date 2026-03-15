@@ -81,7 +81,7 @@ export default function AdminDashboard() {
         {[
           { label: 'Total Orders', value: loading ? '...' : orders.length.toString(), icon: ShoppingCart, color: 'text-blue-600 bg-blue-50' },
           { label: 'Revenue', value: loading ? '...' : `৳${totalRevenue.toLocaleString()}`, icon: DollarSign, color: 'text-emerald-600 bg-emerald-50' },
-          { label: 'Products', value: products.length.toString(), icon: Package, color: 'text-purple-600 bg-purple-50' },
+          { label: 'Products', value: allProducts.length.toString(), icon: Package, color: 'text-purple-600 bg-purple-50' },
           { label: 'Pending', value: loading ? '...' : pendingOrders.toString(), icon: Clock, color: 'text-amber-600 bg-amber-50' },
         ].map(stat => (
           <div key={stat.label} className="bg-card border rounded-xl p-4">

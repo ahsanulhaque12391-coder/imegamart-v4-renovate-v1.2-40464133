@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { createOrder as createOrderApi } from '@/lib/api';
+import { createOrder as createOrderApi, getDeliveryCharges } from '@/services/api';
 import { ALL_DISTRICTS, isDhakaDistrict } from '@/lib/districts';
-import { siteContent } from '@/data/mockData';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle, X, ShieldAlert, AlertTriangle, ArrowLeft, Copy } from 'lucide-react';

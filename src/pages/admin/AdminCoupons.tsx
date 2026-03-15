@@ -42,8 +42,7 @@ export default function AdminCoupons() {
 
   const saveCoupons = async (updated: Coupon[]) => {
     setSaving(true);
-    try { await saveSetting('coupons', JSON.stringify(updated)); } catch {}
-    localStorage.setItem('imegamart_coupons', JSON.stringify(updated));
+    try { await saveCouponsApi(updated); } catch {}
     setCoupons(updated);
     setSaving(false);
   };

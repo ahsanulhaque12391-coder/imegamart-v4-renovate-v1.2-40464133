@@ -117,14 +117,13 @@ export default function AdminProducts() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [prods, cats] = await Promise.all([fetchProducts(), fetchCategories()]);
+      const [prods, cats] = await Promise.all([getProducts(), getCategories()]);
       setProductList(prods.map(mapApiProduct));
-      setCategoryList(cats.length > 0 ? cats.map(c => ({ name: c.name, slug: c.slug })) : mockCategories.map(c => ({ name: c.name, slug: c.slug })));
-    } catch {
-      // Fallback to mock data in preview
-      const { products, categories } = await import('@/data/mockData');
-      setProductList(products);
-      setCategoryList(categories.map(c => ({ name: c.name, slug: c.slug })));
+      setCategoryList(cats.map(c => ({ name: c.name, slug: c.slug })));
+    } catch (err) {
+      console.error('Failed to load products:', err);
+      setProductList([]);
+      setCategoryList([]);
     }
     setLoading(false);
   }, []);
