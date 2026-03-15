@@ -30,17 +30,11 @@ export default function AdminCoupons() {
   const loadCoupons = useCallback(async () => {
     setLoading(true);
     try {
-      const settings = await fetchSettings();
-      if (settings.coupons) {
-        const parsed = typeof settings.coupons === 'string' ? JSON.parse(settings.coupons) : settings.coupons;
-        if (Array.isArray(parsed) && parsed.length > 0) { setCoupons(parsed); setLoading(false); return; }
-      }
-    } catch {}
-    try {
-      const local = JSON.parse(localStorage.getItem('imegamart_coupons') || 'null');
-      if (Array.isArray(local) && local.length > 0) { setCoupons(local); setLoading(false); return; }
-    } catch {}
-    setCoupons(mockCoupons);
+      const data = await getCoupons();
+      setCoupons(data);
+    } catch {
+      setCoupons([]);
+    }
     setLoading(false);
   }, []);
 
