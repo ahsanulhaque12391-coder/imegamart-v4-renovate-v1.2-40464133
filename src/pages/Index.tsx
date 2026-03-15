@@ -6,11 +6,13 @@ import FlashSale from '@/components/home/FlashSale';
 import ProductSection from '@/components/home/ProductSection';
 import CustomerReviews from '@/components/home/CustomerReviews';
 import Newsletter from '@/components/home/Newsletter';
-import { products } from '@/data/mockData';
+import { useProducts } from '@/hooks/useProducts';
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
 import LazySection from '@/components/ui/lazy-section';
 
 export default function HomePage() {
+  const { data: products = [] } = useProducts();
+
   const featured = products.filter(p => p.isFeatured);
   const trending = products.filter(p => p.isTrending);
   const bestSellers = products.filter(p => p.isBestSeller);
@@ -27,12 +29,10 @@ export default function HomePage() {
       <OrganizationJsonLd />
 
       <main>
-        {/* Above the fold — load immediately */}
         <HeroCarousel />
         <TrustBar />
         <CategorySlider />
 
-        {/* Below the fold — lazy load when near viewport */}
         <LazySection minHeight="300px">
           <FlashSale />
         </LazySection>
