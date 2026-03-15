@@ -297,9 +297,13 @@ export async function deleteCoupon(id: number | string): Promise<any> {
 }
 
 export async function getReviews(): Promise<Review[]> {
-  const settings = await getSettings();
-  const r = settings.customer_reviews;
-  return Array.isArray(r) ? r : [];
+  try {
+    const settings = await getSettings();
+    const r = settings.customer_reviews;
+    return Array.isArray(r) ? r : demoReviews;
+  } catch {
+    return demoReviews;
+  }
 }
 
 // ─── File Upload ───
