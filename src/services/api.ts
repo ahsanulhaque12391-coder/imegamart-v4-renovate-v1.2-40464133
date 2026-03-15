@@ -72,13 +72,22 @@ function mapApiCategory(c: any): Category {
 // ─── Products ───
 
 export async function getProducts(opts?: { category?: string; search?: string; slug?: string }): Promise<Product[]> {
-  const params = new URLSearchParams();
-  if (opts?.category) params.set('category', opts.category);
-  if (opts?.search) params.set('search', opts.search);
-  if (opts?.slug) params.set('slug', opts.slug);
-  const res = await apiCall<any>(`products.php?${params}`);
-  const data = Array.isArray(res) ? res : (res.data || []);
-  return data.map(mapApiProduct);
+  try {
+    const params = new URLSearchParams();
+    if (opts?.category) params.set('category', opts.category);
+    if (opts?.search) params.set('search', opts.search);
+    if (opts?.slug) params.set('slug', opts.slug);
+    const res = await apiCall<any>(`products.php?${params}`);
+    const data = Array.isArray(res) ? res : (res.data || []);
+    return data.map(mapApiProduct);
+  } catch {
+    // Fallback to demo data when backend unavailable
+    let products = demoProducts;
+    if (opts?.category) products = products.filter(p => p.categorySlug === opts.category);
+    if (opts?.search) products = products.filter(p => p.name.toLowerCase().includes(opts.search!.toLowerCase()));
+    if (opts?.slug) products = products.filter(p => p.slug === opts.slug);
+    return products;
+  }
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
