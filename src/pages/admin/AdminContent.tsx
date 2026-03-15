@@ -2,9 +2,25 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Save, Plus, Trash2, Star, X, Loader2 } from 'lucide-react';
 import ImageUpload from '@/components/ui/image-upload';
-import { getSettings, saveSetting, getReviews as fetchReviewsApi, saveReviews as saveReviewsApi } from '@/services/api';
+import { getSettings, saveSetting } from '@/services/api';
 import { toast } from 'sonner';
-import type { Review, HeroSlide, SiteContent } from '@/types';
+import type { Review, HeroSlide } from '@/types';
+
+const defaultHeroSlides: HeroSlide[] = [
+  { id: '1', title: '', subtitle: '', ctaText: 'Shop Now', ctaLink: '/shop', image: '', isActive: true },
+];
+const defaultTrustItems = [
+  { icon: 'Truck', text: 'সারাদেশে ডেলিভারি' },
+  { icon: 'Shield', text: '100% অরিজিনাল' },
+  { icon: 'Clock', text: '24/7 সাপোর্ট' },
+];
+const defaultContact = { phone: '', email: '', address: '', whatsapp: '', facebook: '', instagram: '' };
+const defaultDelivery = { insideDhaka: 80, outsideDhaka: 150, freeDeliveryMinAmount: undefined as number | undefined };
+const defaultFlash = { title: '', endDate: '', isActive: false };
+
+async function loadSettings() {
+  try { return await getSettings(); } catch { return {}; }
+}
 
 export default function AdminContent() {
   const [activeTab, setActiveTab] = useState<'hero' | 'trust' | 'contact' | 'delivery' | 'flash' | 'reviews'>('hero');
@@ -21,7 +37,6 @@ export default function AdminContent() {
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-heading font-bold">Content Manager</h2>
-
       <div className="flex gap-1 overflow-x-auto scrollbar-hide border-b">
         {tabs.map(t => (
           <button key={t.key} onClick={() => setActiveTab(t.key)}
@@ -30,7 +45,6 @@ export default function AdminContent() {
           </button>
         ))}
       </div>
-
       <div className="bg-background border rounded-lg p-4">
         {activeTab === 'hero' && <HeroManager />}
         {activeTab === 'trust' && <TrustBarManager />}
@@ -46,13 +60,13 @@ export default function AdminContent() {
 // ─── Hero Manager ───
 
 function HeroManager() {
-  const [slides, setSlides] = useState(siteContent.heroSlides);
+  const [slides, setSlides] = useState<HeroSlide[]>(defaultHeroSlides);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const s = await fetchSettings();
+        const s = await loadSettings();
         if (s.hero_slides) {
           const parsed = typeof s.hero_slides === 'string' ? JSON.parse(s.hero_slides) : s.hero_slides;
           if (Array.isArray(parsed) && parsed.length) setSlides(parsed);
@@ -111,13 +125,13 @@ function HeroManager() {
 // ─── Trust Bar Manager ───
 
 function TrustBarManager() {
-  const [items, setItems] = useState(siteContent.trustBarItems);
+  const [items, setItems] = useState(defaultTrustItems);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const s = await fetchSettings();
+        const s = await loadSettings();
         if (s.trust_bar) {
           const parsed = typeof s.trust_bar === 'string' ? JSON.parse(s.trust_bar) : s.trust_bar;
           if (Array.isArray(parsed) && parsed.length) setItems(parsed);
@@ -156,13 +170,13 @@ function TrustBarManager() {
 // ─── Contact Manager ───
 
 function ContactManager() {
-  const [info, setInfo] = useState(siteContent.contactInfo);
+  const [info, setInfo] = useState(defaultContact);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const s = await fetchSettings();
+        const s = await loadSettings();
         if (s.contact_info) {
           const parsed = typeof s.contact_info === 'string' ? JSON.parse(s.contact_info) : s.contact_info;
           if (parsed && parsed.phone) setInfo(parsed);
@@ -198,13 +212,13 @@ function ContactManager() {
 // ─── Delivery Charges Manager ───
 
 function DeliveryManager() {
-  const [charges, setCharges] = useState(siteContent.deliveryCharges);
+  const [charges, setCharges] = useState(defaultDelivery);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const s = await fetchSettings();
+        const s = await loadSettings();
         if (s.delivery_charges) {
           const parsed = typeof s.delivery_charges === 'string' ? JSON.parse(s.delivery_charges) : s.delivery_charges;
           if (parsed && parsed.insideDhaka !== undefined) setCharges(parsed);
@@ -237,13 +251,13 @@ function DeliveryManager() {
 // ─── Flash Sale Manager ───
 
 function FlashSaleManager() {
-  const [flash, setFlash] = useState(siteContent.flashSale || { title: '', endDate: '', isActive: false });
+  const [flash, setFlash] = useState(defaultFlash);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const s = await fetchSettings();
+        const s = await loadSettings();
         if (s.flash_sale) {
           const parsed = typeof s.flash_sale === 'string' ? JSON.parse(s.flash_sale) : s.flash_sale;
           if (parsed && parsed.title) setFlash(parsed);
@@ -290,7 +304,7 @@ function ReviewsManager() {
   const loadReviews = async () => {
     setLoading(true);
     try {
-      const settings = await fetchSettings();
+      const settings = await loadSettings();
       if (settings.customer_reviews) {
         const parsed = typeof settings.customer_reviews === 'string'
           ? JSON.parse(settings.customer_reviews) : settings.customer_reviews;
@@ -301,7 +315,7 @@ function ReviewsManager() {
       const local = JSON.parse(localStorage.getItem('imegamart_reviews') || 'null');
       if (Array.isArray(local) && local.length > 0) { setReviewsList(local); setLoading(false); return; }
     } catch {}
-    setReviewsList(mockReviews);
+    setReviewsList([]);
     setLoading(false);
   };
 
@@ -374,56 +388,37 @@ function ReviewsManager() {
               <p className="text-xs text-muted-foreground mt-1 line-clamp-2">"{r.comment}"</p>
             </div>
             <div className="flex gap-1 shrink-0">
-              <button onClick={() => openEdit(i)} className="p-1.5 rounded hover:bg-secondary text-muted-foreground hover:text-foreground"><Save className="w-3.5 h-3.5" /></button>
+              <button onClick={() => openEdit(i)} className="p-1.5 rounded hover:bg-secondary"><Save className="w-3.5 h-3.5" /></button>
               <button onClick={() => handleDelete(i)} className="p-1.5 rounded hover:bg-destructive/10 text-destructive"><Trash2 className="w-3.5 h-3.5" /></button>
             </div>
           </div>
         ))}
-        {reviewsList.length === 0 && <p className="text-sm text-muted-foreground text-center py-6">কোনো রিভিউ নেই</p>}
+        {reviewsList.length === 0 && <p className="text-sm text-muted-foreground text-center py-6">কোনো রিভিউ নেই। নতুন যোগ করুন।</p>}
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="absolute inset-0 bg-foreground/50 backdrop-blur-sm" onClick={() => setShowForm(false)} />
-          <div className="relative bg-card rounded-2xl w-full max-w-md m-4 p-5 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-heading font-bold !mb-0">{editIdx !== null ? 'রিভিউ এডিট' : 'নতুন রিভিউ'}</h3>
-              <button onClick={() => setShowForm(false)} className="p-1 rounded hover:bg-secondary"><X className="w-4 h-4" /></button>
-            </div>
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs font-medium mb-1 block text-muted-foreground">কাস্টমারের নাম</label>
-                <input value={form.customerName} onChange={e => setForm(p => ({ ...p, customerName: e.target.value }))}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="নাম লিখুন" />
-              </div>
-              <div>
-                <label className="text-xs font-medium mb-1.5 block text-muted-foreground">রেটিং</label>
-                <div className="flex gap-1">
-                  {[1, 2, 3, 4, 5].map(s => (
-                    <button key={s} type="button" onClick={() => setForm(p => ({ ...p, rating: s }))} className="p-0.5 hover:scale-110 transition-transform">
-                      <Star className={`w-6 h-6 ${s <= form.rating ? 'fill-accent text-accent' : 'text-border'}`} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <label className="text-xs font-medium mb-1 block text-muted-foreground">কমেন্ট</label>
-                <textarea value={form.comment} onChange={e => setForm(p => ({ ...p, comment: e.target.value }))} rows={3}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="কাস্টমারের রিভিউ লিখুন..." />
-              </div>
-              <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
-                <input type="checkbox" checked={form.isVerified} onChange={e => setForm(p => ({ ...p, isVerified: e.target.checked }))} className="rounded accent-primary w-4 h-4" />
-                ভেরিফাইড কাস্টমার
-              </label>
-              <div className="flex gap-2 pt-3 border-t">
-                <Button className="flex-1" onClick={handleSave} disabled={saving}>
-                  {saving && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
-                  {editIdx !== null ? 'আপডেট' : 'যোগ করুন'}
-                </Button>
-                <Button variant="outline" onClick={() => setShowForm(false)}>বাতিল</Button>
-              </div>
-            </div>
+        <div className="border rounded-lg p-4 space-y-3 bg-secondary/30">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">{editIdx !== null ? 'রিভিউ এডিট' : 'নতুন রিভিউ'}</p>
+            <button onClick={() => setShowForm(false)}><X className="w-4 h-4" /></button>
           </div>
+          <input value={form.customerName} onChange={e => setForm(p => ({ ...p, customerName: e.target.value }))} className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Customer Name" />
+          <div className="flex items-center gap-2">
+            <span className="text-sm">Rating:</span>
+            {[1, 2, 3, 4, 5].map(s => (
+              <button key={s} onClick={() => setForm(p => ({ ...p, rating: s }))}>
+                <Star className={`w-5 h-5 ${s <= form.rating ? 'fill-accent text-accent' : 'text-border'}`} />
+              </button>
+            ))}
+          </div>
+          <textarea value={form.comment} onChange={e => setForm(p => ({ ...p, comment: e.target.value }))} rows={3} className="w-full px-3 py-2 text-sm border rounded-lg resize-none" placeholder="Review comment" />
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={form.isVerified} onChange={e => setForm(p => ({ ...p, isVerified: e.target.checked }))} className="rounded" /> Verified Purchase
+          </label>
+          <Button size="sm" onClick={handleSave} disabled={saving}>
+            {saving && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
+            <Save className="w-4 h-4 mr-1" /> {editIdx !== null ? 'Update' : 'Add'} Review
+          </Button>
         </div>
       )}
     </div>

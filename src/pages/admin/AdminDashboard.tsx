@@ -135,7 +135,7 @@ export default function AdminDashboard() {
         <div className="flex items-center justify-between p-4 border-b">
           <h3 className="text-sm font-heading font-semibold !mb-0">Recent Orders</h3>
           <div className="flex items-center gap-2">
-            <button onClick={loadOrders} className="p-1.5 rounded hover:bg-secondary" title="Refresh">
+            <button onClick={loadData} className="p-1.5 rounded hover:bg-secondary" title="Refresh">
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <Link to={adminRoutes.orders} className="text-xs text-primary hover:underline font-medium">View All →</Link>

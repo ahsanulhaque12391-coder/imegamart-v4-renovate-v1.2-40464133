@@ -59,7 +59,8 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   if (!open) return null;
 
   const subtotal = product.price * quantity;
-  const deliveryCharges = siteContent.deliveryCharges;
+  const deliveryChargesStr = localStorage.getItem('imegamart_delivery_charges');
+  const deliveryCharges = deliveryChargesStr ? JSON.parse(deliveryChargesStr) : { insideDhaka: 80, outsideDhaka: 150, freeDeliveryMinAmount: undefined };
   const delivery = form.district
     ? (deliveryCharges.freeDeliveryMinAmount && subtotal >= deliveryCharges.freeDeliveryMinAmount
         ? 0
