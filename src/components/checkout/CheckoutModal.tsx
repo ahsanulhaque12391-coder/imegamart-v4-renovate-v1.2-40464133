@@ -9,7 +9,6 @@ import { z } from 'zod';
 import { trackPurchase, trackInitiateCheckout, trackAddPaymentInfo, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
 import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
-import { saveOrder } from '@/lib/sheetsSync';
 import bkashIcon from '@/assets/bkash.png';
 import nagadIcon from '@/assets/nagad.png';
 
@@ -34,6 +33,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [orderId, setOrderId] = useState('');
+  const [apiError, setApiError] = useState('');
   const [fraudRecord, setFraudRecord] = useState<FraudRecord | null>(null);
   const [codBlocked, setCodBlocked] = useState(false);
   const trackedCheckout = useRef(false);
@@ -55,8 +55,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const handleChange = (field: string, value: string) => {
     setForm(f => ({ ...f, [field]: value }));
     setErrors(e => ({ ...e, [field]: '' }));
+    setApiError('');
 
-    // Track add_shipping_info when district is selected
     if (field === 'district' && value) {
       const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
       const shippingTier = value.includes('ঢাকা') ? 'inside_dhaka' : 'outside_dhaka';
@@ -72,9 +72,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       setFraudRecord(record);
       const blocked = shouldBlockCOD(clean);
       setCodBlocked(blocked);
-      if (blocked && payment === 'cod') {
-        setPayment('bkash');
-      }
+      if (blocked && payment === 'cod') setPayment('bkash');
     } else {
       setFraudRecord(null);
       setCodBlocked(false);
@@ -82,16 +80,12 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   };
 
   const handleSubmit = async () => {
-    // Anti-bot honeypot
     if (isHoneypotFilled(honeypot)) return;
-
-    // Block blacklisted customers entirely
     if (fraudRecord?.isBlacklisted) {
       setErrors({ phone: 'এই নম্বর থেকে অর্ডার গ্রহণ করা সম্ভব নয়' });
       return;
     }
 
-    // Sanitize inputs before validation
     const sanitizedForm = {
       name: sanitizeHTML(form.name),
       phone: sanitizePhone(form.phone),
@@ -107,58 +101,59 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       return;
     }
 
-    // Double-check COD block
     if (payment === 'cod' && codBlocked) {
       setErrors({ phone: 'এই নম্বরে ক্যাশ অন ডেলিভারি বন্ধ আছে। অন্য পেমেন্ট পদ্ধতি ব্যবহার করুন।' });
       return;
     }
 
-    // Track add_payment_info
     const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
     trackAddPaymentInfo(orderTotal, payment, ecomItems);
 
     setLoading(true);
-    await new Promise(r => setTimeout(r, 1500));
+    setApiError('');
+
     const id = 'IM' + Date.now().toString().slice(-8);
-    setOrderId(id);
-    setSuccess(true);
-    setLoading(false);
 
-    // Record order in fraud system
-    recordOrder(form.phone, orderTotal);
-
-    trackPurchase(
-      id,
-      orderTotal,
-      items.map(i => ({ id: i.product.id, quantity: i.quantity, name: i.product.name, price: i.product.price, category: i.product.category })),
-      delivery,
-      appliedCoupon?.code,
-      { name: form.name, phone: form.phone, district: form.district },
-    );
-
-    // Save order for Google Sheets sync (localStorage)
-    const productNames = items.map(i => `${i.product.name} x${i.quantity}`).join(', ');
     const orderData = {
       orderId: id,
-      customerName: form.name,
-      customerPhone: form.phone,
-      district: form.district,
-      address: form.address,
-      productName: productNames,
-      quantity: items.reduce((s, i) => s + i.quantity, 0),
+      customerName: sanitizedForm.name,
+      customerPhone: sanitizedForm.phone,
+      district: sanitizedForm.district,
+      address: sanitizedForm.address,
+      items: items.map(i => ({
+        productId: i.product.id,
+        productName: i.product.name,
+        quantity: i.quantity,
+        price: i.product.price,
+        variant: i.selectedVariant ? [i.selectedVariant.size, i.selectedVariant.color].filter(Boolean).join(' / ') : undefined,
+      })),
       subtotal: subtotal - couponDiscount,
       delivery,
+      discount: couponDiscount,
       total: orderTotal,
       payment,
+      couponCode: appliedCoupon?.code,
       status: 'pending',
       createdAt: new Date().toISOString(),
-      synced: false,
     };
-    saveOrder(orderData);
-    // Also save to MySQL API
-    try { createOrderApi(orderData); } catch {}
 
-    clearCart();
+    try {
+      await createOrderApi(orderData);
+      setOrderId(id);
+      setSuccess(true);
+      recordOrder(form.phone, orderTotal);
+      trackPurchase(
+        id, orderTotal,
+        items.map(i => ({ id: i.product.id, quantity: i.quantity, name: i.product.name, price: i.product.price, category: i.product.category })),
+        delivery, appliedCoupon?.code,
+        { name: form.name, phone: form.phone, district: form.district },
+      );
+      clearCart();
+    } catch (err: any) {
+      setApiError(err.message || 'অর্ডার তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const riskLevel = fraudRecord ? getRiskLevel(fraudRecord.riskScore) : null;
@@ -198,45 +193,38 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <p className="text-sm font-medium mb-1">{itemCount} টি পণ্য • সাবটোটাল: ৳{subtotal.toLocaleString()}</p>
             </div>
 
+            {/* API Error */}
+            {apiError && (
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>{apiError}</AlertDescription>
+              </Alert>
+            )}
+
             {/* Fraud Alert */}
             {fraudRecord?.isBlacklisted && (
               <Alert variant="destructive">
                 <ShieldAlert className="h-4 w-4" />
-                <AlertDescription>
-                  এই ফোন নম্বর ব্লকলিস্টে আছে। অর্ডার গ্রহণ করা সম্ভব নয়।
-                </AlertDescription>
+                <AlertDescription>এই ফোন নম্বর ব্লকলিস্টে আছে। অর্ডার গ্রহণ করা সম্ভব নয়।</AlertDescription>
               </Alert>
             )}
             {!fraudRecord?.isBlacklisted && riskLevel === 'high' && (
               <Alert className="border-destructive/50 bg-destructive/5">
                 <AlertTriangle className="h-4 w-4 text-destructive" />
-                <AlertDescription className="text-destructive">
-                  ⚠️ এই নম্বরে ক্যাশ অন ডেলিভারি বন্ধ আছে। অনুগ্রহ করে bKash বা Nagad ব্যবহার করুন।
-                </AlertDescription>
+                <AlertDescription className="text-destructive">⚠️ এই নম্বরে ক্যাশ অন ডেলিভারি বন্ধ আছে। অনুগ্রহ করে bKash বা Nagad ব্যবহার করুন।</AlertDescription>
               </Alert>
             )}
             {!fraudRecord?.isBlacklisted && riskLevel === 'medium' && (
               <Alert className="border-amber-500/50 bg-amber-500/5">
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
-                <AlertDescription className="text-amber-700">
-                  এই নম্বরের পূর্ববর্তী অর্ডার ইতিহাসে কিছু সমস্যা পাওয়া গেছে।
-                </AlertDescription>
+                <AlertDescription className="text-amber-700">এই নম্বরের পূর্ববর্তী অর্ডার ইতিহাসে কিছু সমস্যা পাওয়া গেছে।</AlertDescription>
               </Alert>
             )}
 
             {/* Form */}
             <div className="space-y-2.5">
-              {/* Honeypot anti-bot field — hidden from users */}
-              <input
-                type="text"
-                name="website_url"
-                value={honeypot}
-                onChange={e => setHoneypot(e.target.value)}
-                className="absolute -left-[9999px] opacity-0 h-0 w-0"
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-              />
+              <input type="text" name="website_url" value={honeypot} onChange={e => setHoneypot(e.target.value)}
+                className="absolute -left-[9999px] opacity-0 h-0 w-0" tabIndex={-1} autoComplete="off" aria-hidden="true" />
               <div>
                 <input value={form.name} onChange={e => handleChange('name', e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />

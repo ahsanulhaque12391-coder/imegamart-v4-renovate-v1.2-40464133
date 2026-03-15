@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, Edit2, Trash2, X, Copy, Check, Save, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { getCoupons, saveCoupons as saveCouponsApi } from '@/services/api';
+import { getCoupons, createCoupon, updateCoupon, deleteCoupon as deleteCouponApi } from '@/services/api';
 import { toast } from 'sonner';
 import type { Coupon } from '@/types';
 
@@ -40,12 +40,7 @@ export default function AdminCoupons() {
 
   useEffect(() => { loadCoupons(); }, [loadCoupons]);
 
-  const saveCoupons = async (updated: Coupon[]) => {
-    setSaving(true);
-    try { await saveCouponsApi(updated); } catch {}
-    setCoupons(updated);
-    setSaving(false);
-  };
+  // No longer needed — using individual CRUD endpoints
 
   const openAdd = () => {
     setEditCoupon(null);
@@ -61,27 +56,41 @@ export default function AdminCoupons() {
 
   const handleSave = async () => {
     if (!form.code.trim()) { toast.error('কুপন কোড আবশ্যক'); return; }
-    const coupon: Coupon = {
-      id: editCoupon?.id || `cpn_${Date.now()}`,
-      ...form,
-      code: form.code.toUpperCase().trim(),
-    };
-    const updated = editCoupon
-      ? coupons.map(c => c.id === editCoupon.id ? coupon : c)
-      : [...coupons, coupon];
-    await saveCoupons(updated);
-    setShowForm(false);
-    toast.success(editCoupon ? 'কুপন আপডেট হয়েছে' : 'কুপন যোগ হয়েছে');
+    setSaving(true);
+    try {
+      if (editCoupon) {
+        await updateCoupon(editCoupon.id, { ...form, code: form.code.toUpperCase().trim() });
+        toast.success('কুপন আপডেট হয়েছে');
+      } else {
+        await createCoupon({ ...form, code: form.code.toUpperCase().trim() });
+        toast.success('কুপন যোগ হয়েছে');
+      }
+      setShowForm(false);
+      loadCoupons();
+    } catch (err: any) {
+      toast.error(err.message || 'সেভ করতে সমস্যা হয়েছে');
+    }
+    setSaving(false);
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('এই কুপন মুছে ফেলতে চান?')) return;
-    await saveCoupons(coupons.filter(c => c.id !== id));
-    toast.success('কুপন মুছে ফেলা হয়েছে');
+    try {
+      await deleteCouponApi(id);
+      toast.success('কুপন মুছে ফেলা হয়েছে');
+      loadCoupons();
+    } catch (err: any) {
+      toast.error(err.message || 'মুছতে সমস্যা হয়েছে');
+    }
   };
 
   const toggleActive = async (id: string) => {
-    await saveCoupons(coupons.map(c => c.id === id ? { ...c, isActive: !c.isActive } : c));
+    const coupon = coupons.find(c => c.id === id);
+    if (!coupon) return;
+    try {
+      await updateCoupon(id, { isActive: coupon.isActive ? 0 : 1 });
+      loadCoupons();
+    } catch {}
   };
 
   const copyCode = (code: string, id: string) => {

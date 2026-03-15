@@ -8,12 +8,11 @@ import { z } from 'zod';
 import { trackPurchase, trackAddPaymentInfo, trackInitiateCheckout, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
 import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
-import { saveOrder } from '@/lib/sheetsSync';
 import { toast } from 'sonner';
 import { getSiteSettings } from '@/lib/siteSettings';
 import bkashIcon from '@/assets/bkash.png';
 import nagadIcon from '@/assets/nagad.png';
-import type { Product } from '@/types';
+import type { Product, DeliveryCharges } from '@/types';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'নাম দিন').max(100),
@@ -39,19 +38,24 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [orderId, setOrderId] = useState('');
+  const [apiError, setApiError] = useState('');
   const [fraudRecord, setFraudRecord] = useState<FraudRecord | null>(null);
   const [codBlocked, setCodBlocked] = useState(false);
   const [step, setStep] = useState<'form' | 'payment' | 'success'>('form');
   const [paymentPhone, setPaymentPhone] = useState('');
   const [paymentTxnId, setPaymentTxnId] = useState('');
   const [paymentErrors, setPaymentErrors] = useState<Record<string, string>>({});
+  const [deliveryCharges, setDeliveryCharges] = useState<DeliveryCharges>({ insideDhaka: 80, outsideDhaka: 150 });
   const trackedCheckout = useRef(false);
 
   useEffect(() => {
-    if (open && !trackedCheckout.current) {
-      const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
-      trackInitiateCheckout(product.price * quantity, quantity, ecomItems);
-      trackedCheckout.current = true;
+    if (open) {
+      getDeliveryCharges().then(setDeliveryCharges).catch(() => {});
+      if (!trackedCheckout.current) {
+        const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
+        trackInitiateCheckout(product.price * quantity, quantity, ecomItems);
+        trackedCheckout.current = true;
+      }
     }
     if (!open) trackedCheckout.current = false;
   }, [open, product, quantity]);
@@ -59,8 +63,6 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   if (!open) return null;
 
   const subtotal = product.price * quantity;
-  const deliveryChargesStr = localStorage.getItem('imegamart_delivery_charges');
-  const deliveryCharges = deliveryChargesStr ? JSON.parse(deliveryChargesStr) : { insideDhaka: 80, outsideDhaka: 150, freeDeliveryMinAmount: undefined };
   const delivery = form.district
     ? (deliveryCharges.freeDeliveryMinAmount && subtotal >= deliveryCharges.freeDeliveryMinAmount
         ? 0
@@ -71,6 +73,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   const handleChange = (field: string, value: string) => {
     setForm(f => ({ ...f, [field]: value }));
     setErrors(e => ({ ...e, [field]: '' }));
+    setApiError('');
 
     if (field === 'district' && value) {
       const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
@@ -87,9 +90,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
       setFraudRecord(record);
       const blocked = shouldBlockCOD(clean);
       setCodBlocked(blocked);
-      if (blocked && payment === 'cod') {
-        setPayment('bkash');
-      }
+      if (blocked && payment === 'cod') setPayment('bkash');
     } else {
       setFraudRecord(null);
       setCodBlocked(false);
@@ -97,15 +98,9 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   };
 
   const handleFormSubmit = () => {
-    // Anti-bot honeypot
     if (isHoneypotFilled(honeypot)) return;
+    if (fraudRecord?.isBlacklisted) { setErrors({ phone: 'এই নম্বর থেকে অর্ডার গ্রহণ করা সম্ভব নয়' }); return; }
 
-    if (fraudRecord?.isBlacklisted) {
-      setErrors({ phone: 'এই নম্বর থেকে অর্ডার গ্রহণ করা সম্ভব নয়' });
-      return;
-    }
-
-    // Sanitize inputs before validation
     const sanitizedForm = {
       name: sanitizeHTML(form.name),
       phone: sanitizePhone(form.phone),
@@ -120,10 +115,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
       setErrors(fieldErrors);
       return;
     }
-    if (payment === 'cod' && codBlocked) {
-      setErrors({ phone: 'এই নম্বরে ক্যাশ অন ডেলিভারি বন্ধ আছে।' });
-      return;
-    }
+    if (payment === 'cod' && codBlocked) { setErrors({ phone: 'এই নম্বরে ক্যাশ অন ডেলিভারি বন্ধ আছে।' }); return; }
 
     if (payment === 'bkash' || payment === 'nagad') {
       const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
@@ -145,20 +137,10 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
 
   const submitOrder = async () => {
     setLoading(true);
-    await new Promise(r => setTimeout(r, 1200));
+    setApiError('');
+
     const id = 'IM' + Date.now().toString().slice(-8);
-    setOrderId(id);
-    setStep('success');
-    setLoading(false);
-    recordOrder(form.phone, orderTotal);
-    trackPurchase(
-      id,
-      orderTotal,
-      [{ id: product.id, quantity, name: product.name, price: product.price, category: product.category }],
-      delivery,
-      undefined,
-      { name: form.name, phone: form.phone, district: form.district },
-    );
+    const variantStr = selectedVariant ? [selectedVariant.size, selectedVariant.color].filter(Boolean).join(' / ') : undefined;
 
     const orderData = {
       orderId: id,
@@ -166,21 +148,39 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
       customerPhone: sanitizePhone(form.phone),
       district: sanitizeHTML(form.district),
       address: sanitizeHTML(form.address),
-      productName: product.name,
-      quantity,
+      items: [{
+        productId: product.id,
+        productName: product.name,
+        quantity,
+        price: product.price,
+        variant: variantStr,
+      }],
       subtotal,
       delivery,
       total: orderTotal,
       payment,
       paymentPhone: paymentPhone ? sanitizePhone(paymentPhone) : undefined,
       paymentTxnId: paymentTxnId ? sanitizeHTML(paymentTxnId) : undefined,
-      variant: selectedVariant ? [selectedVariant.size, selectedVariant.color].filter(Boolean).join(' / ') : undefined,
       status: 'pending',
       createdAt: new Date().toISOString(),
-      synced: false,
     };
-    saveOrder(orderData);
-    try { await createOrderApi(orderData); } catch { /* API save is best-effort */ }
+
+    try {
+      await createOrderApi(orderData);
+      setOrderId(id);
+      setStep('success');
+      recordOrder(form.phone, orderTotal);
+      trackPurchase(
+        id, orderTotal,
+        [{ id: product.id, quantity, name: product.name, price: product.price, category: product.category }],
+        delivery, undefined,
+        { name: form.name, phone: form.phone, district: form.district },
+      );
+    } catch (err: any) {
+      setApiError(err.message || 'অর্ডার তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const riskLevel = fraudRecord ? getRiskLevel(fraudRecord.riskScore) : null;
@@ -197,6 +197,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     setHoneypot('');
     setPayment('cod');
     setErrors({});
+    setApiError('');
     setFraudRecord(null);
     setCodBlocked(false);
     setPaymentPhone('');
@@ -244,7 +245,9 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
           </div>
         ) : step === 'payment' ? (
           <div className="p-4 space-y-4">
-            {/* Payment instruction */}
+            {apiError && (
+              <Alert variant="destructive"><AlertTriangle className="h-4 w-4" /><AlertDescription>{apiError}</AlertDescription></Alert>
+            )}
             <div className="bg-secondary/50 rounded-lg p-4 text-center space-y-2">
               <p className="text-sm font-medium">নিচের {paymentLabel} নম্বরে Send Money করুন</p>
               <div className="flex items-center justify-center gap-2 bg-background rounded-lg p-3 border">
@@ -262,7 +265,6 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               </div>
             </div>
 
-            {/* Payment details form */}
             <div className="space-y-2.5">
               <div>
                 <label className="text-xs font-medium text-muted-foreground mb-1 block">যে নম্বর থেকে পাঠিয়েছেন</label>
@@ -278,7 +280,6 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               </div>
             </div>
 
-            {/* Order summary */}
             <div className="border-t pt-2 space-y-1 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">সাবটোটাল</span><span>৳{subtotal.toLocaleString()}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{delivery === 0 ? 'ফ্রি!' : `৳${delivery}`}</span></div>
@@ -307,12 +308,14 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               </div>
             </div>
 
+            {/* API Error */}
+            {apiError && (
+              <Alert variant="destructive"><AlertTriangle className="h-4 w-4" /><AlertDescription>{apiError}</AlertDescription></Alert>
+            )}
+
             {/* Fraud alerts */}
             {fraudRecord?.isBlacklisted && (
-              <Alert variant="destructive">
-                <ShieldAlert className="h-4 w-4" />
-                <AlertDescription>এই ফোন নম্বর ব্লকলিস্টে আছে।</AlertDescription>
-              </Alert>
+              <Alert variant="destructive"><ShieldAlert className="h-4 w-4" /><AlertDescription>এই ফোন নম্বর ব্লকলিস্টে আছে।</AlertDescription></Alert>
             )}
             {!fraudRecord?.isBlacklisted && riskLevel === 'high' && (
               <Alert className="border-destructive/50 bg-destructive/5">
@@ -321,17 +324,8 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               </Alert>
             )}
 
-            {/* Honeypot anti-bot field — hidden from users */}
-            <input
-              type="text"
-              name="website_url"
-              value={honeypot}
-              onChange={e => setHoneypot(e.target.value)}
-              className="absolute -left-[9999px] opacity-0 h-0 w-0"
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-            />
+            <input type="text" name="website_url" value={honeypot} onChange={e => setHoneypot(e.target.value)}
+              className="absolute -left-[9999px] opacity-0 h-0 w-0" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
             {/* Form */}
             <div className="space-y-2.5">

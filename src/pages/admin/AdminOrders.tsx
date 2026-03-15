@@ -180,7 +180,7 @@ export default function AdminOrders() {
                     <td className="px-4 py-2.5 font-mono font-medium">{order.order_id}</td>
                     <td className="px-4 py-2.5">{order.customer_name}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">{order.customer_phone}</td>
-                    <td className="px-4 py-2.5 text-muted-foreground max-w-[200px] truncate">{order.product_name}</td>
+                    <td className="px-4 py-2.5 text-muted-foreground max-w-[200px] truncate">{order.items?.map(i => i.product_name).join(', ') || '—'}</td>
                     <td className="px-4 py-2.5 font-medium">৳{Number(order.total).toLocaleString()}</td>
                     <td className="px-4 py-2.5"><span className="text-xs uppercase font-medium">{order.payment}</span></td>
                     <td className="px-4 py-2.5">
@@ -233,10 +233,18 @@ export default function AdminOrders() {
               </div>
 
               <div className="border rounded-lg p-3 space-y-1.5">
-                <h4 className="text-xs font-medium text-muted-foreground uppercase">Product</h4>
-                <p className="text-sm">{selectedOrder.product_name}</p>
-                <p className="text-sm text-muted-foreground">Qty: {selectedOrder.quantity}</p>
-                {(selectedOrder as any).variant && <p className="text-sm text-muted-foreground">Variant: {(selectedOrder as any).variant}</p>}
+                <h4 className="text-xs font-medium text-muted-foreground uppercase">Products</h4>
+                {selectedOrder.items && selectedOrder.items.length > 0 ? (
+                  selectedOrder.items.map((item, idx) => (
+                    <div key={idx} className="text-sm">
+                      <p className="font-medium">{item.product_name}</p>
+                      <p className="text-muted-foreground">Qty: {item.quantity} × ৳{Number(item.price).toLocaleString()}</p>
+                      {item.variant && <p className="text-muted-foreground text-xs">Variant: {item.variant}</p>}
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground">No items data</p>
+                )}
               </div>
 
               <div className="border rounded-lg p-3 space-y-1.5">
