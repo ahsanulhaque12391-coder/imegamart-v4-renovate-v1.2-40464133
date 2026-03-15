@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import ImageUpload from '@/components/ui/image-upload';
 
 export default function AdminCategories() {
-  const [cats, setCats] = useState<ApiCategory[]>([]);
+  const [cats, setCats] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editCat, setEditCat] = useState<ApiCategory | null>(null);
