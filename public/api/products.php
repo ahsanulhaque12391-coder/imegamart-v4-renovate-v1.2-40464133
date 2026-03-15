@@ -1,25 +1,58 @@
 <?php
+/**
+ * Products API
+ * GET: Public — browse products with pagination
+ * POST/PUT/DELETE: Admin only — requires authentication
+ */
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/middleware/auth.php';
+
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
 
+// ─── GET: Public product listing with pagination ───
 if ($method === 'GET') {
-    $cat = $_GET['category'] ?? '';
-    $search = $_GET['search'] ?? '';
-    $slug = $_GET['slug'] ?? '';
-    
+    $cat = sanitize($_GET['category'] ?? '', 200);
+    $search = sanitize($_GET['search'] ?? '', 200);
+    $slug = sanitize($_GET['slug'] ?? '', 500);
+    $page = max(1, intval($_GET['page'] ?? 1));
+    $limit = min(100, max(1, intval($_GET['limit'] ?? 50)));
+    $offset = ($page - 1) * $limit;
+
     $sql = "SELECT * FROM products WHERE 1=1";
+    $countSql = "SELECT COUNT(*) FROM products WHERE 1=1";
     $params = [];
-    
-    if ($slug) { $sql .= " AND slug = ?"; $params[] = $slug; }
-    if ($cat) { $sql .= " AND category_slug = ?"; $params[] = $cat; }
-    if ($search) { $sql .= " AND (name LIKE ? OR sku LIKE ?)"; $s = "%$search%"; $params = array_merge($params, [$s, $s]); }
-    
-    $sql .= " ORDER BY created_at DESC";
+
+    if ($slug) {
+        $sql .= " AND slug = ?";
+        $countSql .= " AND slug = ?";
+        $params[] = $slug;
+    }
+    if ($cat) {
+        $sql .= " AND category_slug = ?";
+        $countSql .= " AND category_slug = ?";
+        $params[] = $cat;
+    }
+    if ($search) {
+        $sql .= " AND (name LIKE ? OR sku LIKE ? OR tags LIKE ?)";
+        $countSql .= " AND (name LIKE ? OR sku LIKE ? OR tags LIKE ?)";
+        $s = "%$search%";
+        $params = array_merge($params, [$s, $s, $s]);
+    }
+
+    // Get total count
+    $countStmt = $pdo->prepare($countSql);
+    $countStmt->execute($params);
+    $totalItems = (int)$countStmt->fetchColumn();
+
+    $sql .= " ORDER BY created_at DESC LIMIT ? OFFSET ?";
+    $params[] = $limit;
+    $params[] = $offset;
+
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
     $products = $stmt->fetchAll();
-    
+
     // Parse JSON fields
     foreach ($products as &$p) {
         $p['images'] = json_decode($p['images'] ?? '[]', true) ?: [];
@@ -28,56 +61,76 @@ if ($method === 'GET') {
         $p['specifications'] = json_decode($p['specifications'] ?? 'null', true);
         $p['media'] = json_decode($p['media'] ?? '[]', true) ?: [];
     }
-    
-    jsonResponse($products);
+
+    jsonResponse([
+        'data' => $products,
+        'pagination' => [
+            'page' => $page,
+            'limit' => $limit,
+            'total' => $totalItems,
+            'totalPages' => ceil($totalItems / $limit),
+        ],
+    ]);
 }
 
+// ─── POST: Create product (Admin only) ───
 if ($method === 'POST') {
+    requireAdmin();
     $data = getInput();
-    $stmt = $pdo->prepare("INSERT INTO products (name, slug, description, short_description, price, original_price, images, category, category_slug, stock, sku, is_featured, is_trending, is_best_seller, is_new_arrival, is_flash_sale, flash_sale_end_date, tags, variants, specifications, media) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+
+    if (empty($data['name']) || empty($data['slug'])) {
+        logAndError('Product name and slug are required', 400);
+    }
+
+    $stmt = $pdo->prepare("INSERT INTO products (name, slug, description, short_description, price, original_price, images, media, category, category_slug, category_id, stock, sku, is_featured, is_trending, is_best_seller, is_new_arrival, is_flash_sale, flash_sale_end_date, tags, variants, specifications) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     $stmt->execute([
-        $data['name'] ?? '',
-        $data['slug'] ?? '',
+        sanitize($data['name'] ?? '', 500),
+        sanitize($data['slug'] ?? '', 500),
         $data['description'] ?? '',
-        $data['shortDescription'] ?? null,
-        $data['price'] ?? 0,
-        $data['originalPrice'] ?? null,
+        $data['shortDescription'] ?? $data['short_description'] ?? null,
+        floatval($data['price'] ?? 0),
+        isset($data['originalPrice']) ? floatval($data['originalPrice']) : (isset($data['original_price']) ? floatval($data['original_price']) : null),
         json_encode($data['images'] ?? [], JSON_UNESCAPED_UNICODE),
+        json_encode($data['media'] ?? [], JSON_UNESCAPED_UNICODE),
         $data['category'] ?? '',
-        $data['categorySlug'] ?? '',
-        $data['stock'] ?? 0,
+        $data['categorySlug'] ?? $data['category_slug'] ?? '',
+        intval($data['categoryId'] ?? $data['category_id'] ?? 0) ?: null,
+        intval($data['stock'] ?? 0),
         $data['sku'] ?? null,
-        $data['isFeatured'] ?? 0,
-        $data['isTrending'] ?? 0,
-        $data['isBestSeller'] ?? 0,
-        $data['isNewArrival'] ?? 0,
-        $data['isFlashSale'] ?? 0,
-        $data['flashSaleEndDate'] ?? null,
+        intval($data['isFeatured'] ?? $data['is_featured'] ?? 0),
+        intval($data['isTrending'] ?? $data['is_trending'] ?? 0),
+        intval($data['isBestSeller'] ?? $data['is_best_seller'] ?? 0),
+        intval($data['isNewArrival'] ?? $data['is_new_arrival'] ?? 0),
+        intval($data['isFlashSale'] ?? $data['is_flash_sale'] ?? 0),
+        $data['flashSaleEndDate'] ?? $data['flash_sale_end_date'] ?? null,
         json_encode($data['tags'] ?? [], JSON_UNESCAPED_UNICODE),
         json_encode($data['variants'] ?? null, JSON_UNESCAPED_UNICODE),
         json_encode($data['specifications'] ?? null, JSON_UNESCAPED_UNICODE),
-        json_encode($data['media'] ?? [], JSON_UNESCAPED_UNICODE),
     ]);
+
+    serverLog("Product created: " . ($data['name'] ?? 'unnamed'));
     jsonResponse(['success' => true, 'id' => $pdo->lastInsertId()], 201);
 }
 
+// ─── PUT: Update product (Admin only) ───
 if ($method === 'PUT') {
+    requireAdmin();
     $data = getInput();
-    $id = $data['id'] ?? 0;
-    if (!$id) jsonResponse(['error' => 'id required'], 400);
-    
-    $allowed = ['name','slug','description','short_description','price','original_price','category','category_slug','stock','sku','is_featured','is_trending','is_best_seller','is_new_arrival','is_flash_sale','flash_sale_end_date'];
+    $id = intval($data['id'] ?? 0);
+    if (!$id) logAndError('Product id is required', 400);
+
+    $allowed = ['name','slug','description','short_description','price','original_price','category','category_slug','category_id','stock','sku','is_featured','is_trending','is_best_seller','is_new_arrival','is_flash_sale','flash_sale_end_date'];
     $fields = [];
     $params = [];
-    
+
     $camelMap = [
         'shortDescription' => 'short_description', 'originalPrice' => 'original_price',
-        'categorySlug' => 'category_slug', 'isFeatured' => 'is_featured',
-        'isTrending' => 'is_trending', 'isBestSeller' => 'is_best_seller',
-        'isNewArrival' => 'is_new_arrival', 'isFlashSale' => 'is_flash_sale',
-        'flashSaleEndDate' => 'flash_sale_end_date',
+        'categorySlug' => 'category_slug', 'categoryId' => 'category_id',
+        'isFeatured' => 'is_featured', 'isTrending' => 'is_trending',
+        'isBestSeller' => 'is_best_seller', 'isNewArrival' => 'is_new_arrival',
+        'isFlashSale' => 'is_flash_sale', 'flashSaleEndDate' => 'flash_sale_end_date',
     ];
-    
+
     foreach ($data as $k => $v) {
         $col = $camelMap[$k] ?? $k;
         if (in_array($col, $allowed)) { $fields[] = "$col = ?"; $params[] = $v; }
@@ -87,16 +140,22 @@ if ($method === 'PUT') {
     if (isset($data['variants'])) { $fields[] = "variants = ?"; $params[] = json_encode($data['variants'], JSON_UNESCAPED_UNICODE); }
     if (isset($data['specifications'])) { $fields[] = "specifications = ?"; $params[] = json_encode($data['specifications'], JSON_UNESCAPED_UNICODE); }
     if (isset($data['media'])) { $fields[] = "media = ?"; $params[] = json_encode($data['media'], JSON_UNESCAPED_UNICODE); }
+
+    if (empty($fields)) logAndError('No fields to update', 400);
     
-    if (empty($fields)) jsonResponse(['error' => 'No fields'], 400);
     $params[] = $id;
     $pdo->prepare("UPDATE products SET " . implode(', ', $fields) . " WHERE id = ?")->execute($params);
+    serverLog("Product updated: ID=$id");
     jsonResponse(['success' => true]);
 }
 
+// ─── DELETE: Remove product (Admin only) ───
 if ($method === 'DELETE') {
-    $id = $_GET['id'] ?? 0;
-    if (!$id) jsonResponse(['error' => 'id required'], 400);
+    requireAdmin();
+    $id = intval($_GET['id'] ?? 0);
+    if (!$id) logAndError('Product id is required', 400);
+    
     $pdo->prepare("DELETE FROM products WHERE id = ?")->execute([$id]);
+    serverLog("Product deleted: ID=$id");
     jsonResponse(['success' => true]);
 }
