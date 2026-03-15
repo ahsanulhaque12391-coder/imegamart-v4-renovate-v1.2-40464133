@@ -10,7 +10,7 @@ export default function AdminCategories() {
   const [cats, setCats] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [editCat, setEditCat] = useState<ApiCategory | null>(null);
+  const [editCat, setEditCat] = useState<Category | null>(null);
   const [formData, setFormData] = useState({ name: '', slug: '', sortOrder: 1 });
   const { toast } = useToast();
 
