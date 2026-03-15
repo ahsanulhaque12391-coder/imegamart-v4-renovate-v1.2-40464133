@@ -61,7 +61,7 @@ export default function AdminCategories() {
     }
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string | number) => {
     if (!confirm('এই ক্যাটাগরি মুছে ফেলবেন?')) return;
     try {
       await deleteCategoryApi(id);
