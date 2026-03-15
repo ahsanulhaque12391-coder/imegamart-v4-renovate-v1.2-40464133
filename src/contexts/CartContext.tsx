@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import type { CartItem, Product, Coupon } from '@/types';
-import { coupons as allCoupons, siteContent } from '@/data/mockData';
+import type { CartItem, Product, Coupon, DeliveryCharges } from '@/types';
+import { getCoupons, getDeliveryCharges } from '@/services/api';
 import { isDhakaDistrict } from '@/lib/districts';
 import { trackRemoveFromCart } from '@/lib/pixelEvents';
 
@@ -21,10 +21,8 @@ interface CartContextType {
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
-
 const CART_KEY = 'imegamart_cart';
 
-// Helper to match cart items by product id + variant
 function matchItem(item: CartItem, productId: string, variant?: { size?: string; color?: string }): boolean {
   if (item.product.id !== productId) return false;
   if (!variant) return true;
@@ -33,17 +31,20 @@ function matchItem(item: CartItem, productId: string, variant?: { size?: string;
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(CART_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch { return []; }
+    try { const saved = localStorage.getItem(CART_KEY); return saved ? JSON.parse(saved) : []; } catch { return []; }
   });
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [deliveryChargesData, setDeliveryChargesData] = useState<DeliveryCharges>({ insideDhaka: 60, outsideDhaka: 120, freeDeliveryMinAmount: 2000 });
+
+  // Load coupons and delivery charges from API
+  useEffect(() => {
+    getCoupons().then(setCoupons).catch(() => {});
+    getDeliveryCharges().then(setDeliveryChargesData).catch(() => {});
+  }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(CART_KEY, JSON.stringify(items));
-    } catch { /* quota exceeded — silently fail */ }
+    try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch {}
   }, [items]);
 
   const addToCart = useCallback((product: Product, quantity = 1, variant?: { size?: string; color?: string }) => {
@@ -60,12 +61,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const removeFromCart = useCallback((productId: string, variant?: { size?: string; color?: string }) => {
     setItems(prev => {
       const item = prev.find(i => matchItem(i, productId, variant));
-      if (item) {
-        trackRemoveFromCart(
-          { id: item.product.id, name: item.product.name, price: item.product.price, category: item.product.category },
-          item.quantity,
-        );
-      }
+      if (item) { trackRemoveFromCart({ id: item.product.id, name: item.product.name, price: item.product.price, category: item.product.category }, item.quantity); }
       return prev.filter(i => !matchItem(i, productId, variant));
     });
   }, []);
@@ -80,7 +76,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
 
   const applyCoupon = useCallback((code: string): string | null => {
-    const coupon = allCoupons.find(c => c.code.toUpperCase() === code.toUpperCase());
+    const coupon = coupons.find(c => c.code.toUpperCase() === code.toUpperCase());
     if (!coupon) return 'কুপন কোড সঠিক নয়';
     if (!coupon.isActive) return 'এই কুপন নিষ্ক্রিয়';
     const now = new Date();
@@ -89,26 +85,22 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) return 'কুপনের ব্যবহার সীমা পূর্ণ';
     setAppliedCoupon(coupon);
     return null;
-  }, [subtotal]);
+  }, [coupons, subtotal]);
 
   const removeCoupon = useCallback(() => setAppliedCoupon(null), []);
 
   const couponDiscount = appliedCoupon
     ? appliedCoupon.type === 'percentage'
       ? Math.min(subtotal * appliedCoupon.value / 100, appliedCoupon.maxDiscount || Infinity)
-      : Math.min(appliedCoupon.value, subtotal) // Fixed discount capped at subtotal
+      : Math.min(appliedCoupon.value, subtotal)
     : 0;
 
   const getDeliveryCharge = useCallback((district: string) => {
-    const charges = siteContent.deliveryCharges;
-    if (charges.freeDeliveryMinAmount && subtotal >= charges.freeDeliveryMinAmount) return 0;
-    return isDhakaDistrict(district) ? charges.insideDhaka : charges.outsideDhaka;
-  }, [subtotal]);
+    if (deliveryChargesData.freeDeliveryMinAmount && subtotal >= deliveryChargesData.freeDeliveryMinAmount) return 0;
+    return isDhakaDistrict(district) ? deliveryChargesData.insideDhaka : deliveryChargesData.outsideDhaka;
+  }, [subtotal, deliveryChargesData]);
 
-  const total = useCallback((district: string) => {
-    const t = subtotal - couponDiscount + getDeliveryCharge(district);
-    return Math.max(0, t); // Never negative
-  }, [subtotal, couponDiscount, getDeliveryCharge]);
+  const total = useCallback((district: string) => Math.max(0, subtotal - couponDiscount + getDeliveryCharge(district)), [subtotal, couponDiscount, getDeliveryCharge]);
 
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
 

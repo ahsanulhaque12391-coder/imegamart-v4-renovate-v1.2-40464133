@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { categories as mockCategories } from '@/data/mockData';
 import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ImageUpload from '@/components/ui/image-upload';
-import { fetchProducts, createProduct, updateProduct, deleteProduct, fetchCategories } from '@/lib/api';
+import { getProducts, createProduct, updateProduct, deleteProduct, getCategories } from '@/services/api';
 import { toast } from 'sonner';
 import type { Product, ProductMedia } from '@/types';
 
@@ -118,14 +117,13 @@ export default function AdminProducts() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [prods, cats] = await Promise.all([fetchProducts(), fetchCategories()]);
+      const [prods, cats] = await Promise.all([getProducts(), getCategories()]);
       setProductList(prods.map(mapApiProduct));
-      setCategoryList(cats.length > 0 ? cats.map(c => ({ name: c.name, slug: c.slug })) : mockCategories.map(c => ({ name: c.name, slug: c.slug })));
-    } catch {
-      // Fallback to mock data in preview
-      const { products, categories } = await import('@/data/mockData');
-      setProductList(products);
-      setCategoryList(categories.map(c => ({ name: c.name, slug: c.slug })));
+      setCategoryList(cats.map(c => ({ name: c.name, slug: c.slug })));
+    } catch (err) {
+      console.error('Failed to load products:', err);
+      setProductList([]);
+      setCategoryList([]);
     }
     setLoading(false);
   }, []);

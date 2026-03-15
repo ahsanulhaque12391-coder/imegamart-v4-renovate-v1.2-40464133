@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, Edit2, Trash2, X, Copy, Check, Save, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { fetchSettings, saveSetting } from '@/lib/api';
-import { coupons as mockCoupons } from '@/data/mockData';
+import { getCoupons, saveCoupons as saveCouponsApi } from '@/services/api';
 import { toast } from 'sonner';
 import type { Coupon } from '@/types';
 
@@ -31,17 +30,11 @@ export default function AdminCoupons() {
   const loadCoupons = useCallback(async () => {
     setLoading(true);
     try {
-      const settings = await fetchSettings();
-      if (settings.coupons) {
-        const parsed = typeof settings.coupons === 'string' ? JSON.parse(settings.coupons) : settings.coupons;
-        if (Array.isArray(parsed) && parsed.length > 0) { setCoupons(parsed); setLoading(false); return; }
-      }
-    } catch {}
-    try {
-      const local = JSON.parse(localStorage.getItem('imegamart_coupons') || 'null');
-      if (Array.isArray(local) && local.length > 0) { setCoupons(local); setLoading(false); return; }
-    } catch {}
-    setCoupons(mockCoupons);
+      const data = await getCoupons();
+      setCoupons(data);
+    } catch {
+      setCoupons([]);
+    }
     setLoading(false);
   }, []);
 
@@ -49,8 +42,7 @@ export default function AdminCoupons() {
 
   const saveCoupons = async (updated: Coupon[]) => {
     setSaving(true);
-    try { await saveSetting('coupons', JSON.stringify(updated)); } catch {}
-    localStorage.setItem('imegamart_coupons', JSON.stringify(updated));
+    try { await saveCouponsApi(updated); } catch {}
     setCoupons(updated);
     setSaving(false);
   };

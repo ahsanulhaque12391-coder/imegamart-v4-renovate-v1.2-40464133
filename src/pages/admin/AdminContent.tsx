@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
-import { siteContent, reviews as mockReviews } from '@/data/mockData';
 import { Button } from '@/components/ui/button';
 import { Save, Plus, Trash2, Star, X, Loader2 } from 'lucide-react';
 import ImageUpload from '@/components/ui/image-upload';
-import { fetchSettings, saveSetting } from '@/lib/api';
+import { getSettings, saveSetting, getReviews as fetchReviewsApi, saveReviews as saveReviewsApi } from '@/services/api';
 import { toast } from 'sonner';
 import type { Review, HeroSlide, SiteContent } from '@/types';
 

@@ -1,22 +1,23 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, X, GripVertical, Image, Save, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { fetchCategories, createCategory, updateCategoryApi, deleteCategoryApi, type ApiCategory } from '@/lib/api';
+import { getCategories, createCategory, updateCategory as updateCategoryApi, deleteCategory as deleteCategoryApi } from '@/services/api';
+import type { Category } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import ImageUpload from '@/components/ui/image-upload';
 
 export default function AdminCategories() {
-  const [cats, setCats] = useState<ApiCategory[]>([]);
+  const [cats, setCats] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [editCat, setEditCat] = useState<ApiCategory | null>(null);
+  const [editCat, setEditCat] = useState<Category | null>(null);
   const [formData, setFormData] = useState({ name: '', slug: '', sortOrder: 1 });
   const { toast } = useToast();
 
   const loadCategories = async () => {
     setLoading(true);
     try {
-      const data = await fetchCategories();
+      const data = await getCategories();
       setCats(data);
     } catch (err: any) {
       toast({ title: 'Error loading categories', description: err.message, variant: 'destructive' });
@@ -33,9 +34,9 @@ export default function AdminCategories() {
     setShowForm(true);
   };
 
-  const openEditForm = (c: ApiCategory) => {
+  const openEditForm = (c: Category) => {
     setEditCat(c);
-    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sort_order });
+    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sortOrder });
     setShowForm(true);
   };
 
@@ -64,7 +65,7 @@ export default function AdminCategories() {
     if (!confirm('এই ক্যাটাগরি মুছে ফেলবেন?')) return;
     try {
       await deleteCategoryApi(id);
-      setCats(prev => prev.filter(c => c.id !== id));
+      setCats(prev => prev.filter(c => String(c.id) !== String(id)));
       toast({ title: 'ক্যাটাগরি মুছে ফেলা হয়েছে' });
     } catch (err: any) {
       toast({ title: 'Error', description: err.message, variant: 'destructive' });
@@ -88,8 +89,8 @@ export default function AdminCategories() {
             <div className="flex items-center gap-3">
               <GripVertical className="w-4 h-4 text-muted-foreground/40 cursor-grab shrink-0" />
               <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center shrink-0 overflow-hidden">
-                {c.image_url ? (
-                  <img src={c.image_url} alt={c.name} className="w-full h-full object-cover" />
+              {c.image ? (
+                  <img src={c.image} alt={c.name} className="w-full h-full object-cover" />
                 ) : (
                   <span className="text-sm">📦</span>
                 )}
