@@ -5,6 +5,7 @@
  */
 
 import type { Product, Category, Coupon, Review, HeroSlide, DeliveryCharges, ContactInfo } from '@/types';
+import { demoProducts, demoCategories, demoHeroSlides, demoReviews, demoTrustBar, demoFlashSaleConfig } from '@/lib/demoData';
 
 const API_BASE = '/api';
 
@@ -71,13 +72,22 @@ function mapApiCategory(c: any): Category {
 // ─── Products ───
 
 export async function getProducts(opts?: { category?: string; search?: string; slug?: string }): Promise<Product[]> {
-  const params = new URLSearchParams();
-  if (opts?.category) params.set('category', opts.category);
-  if (opts?.search) params.set('search', opts.search);
-  if (opts?.slug) params.set('slug', opts.slug);
-  const res = await apiCall<any>(`products.php?${params}`);
-  const data = Array.isArray(res) ? res : (res.data || []);
-  return data.map(mapApiProduct);
+  try {
+    const params = new URLSearchParams();
+    if (opts?.category) params.set('category', opts.category);
+    if (opts?.search) params.set('search', opts.search);
+    if (opts?.slug) params.set('slug', opts.slug);
+    const res = await apiCall<any>(`products.php?${params}`);
+    const data = Array.isArray(res) ? res : (res.data || []);
+    return data.map(mapApiProduct);
+  } catch {
+    // Fallback to demo data when backend unavailable
+    let products = demoProducts;
+    if (opts?.category) products = products.filter(p => p.categorySlug === opts.category);
+    if (opts?.search) products = products.filter(p => p.name.toLowerCase().includes(opts.search!.toLowerCase()));
+    if (opts?.slug) products = products.filter(p => p.slug === opts.slug);
+    return products;
+  }
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
@@ -100,8 +110,12 @@ export async function deleteProduct(id: number | string): Promise<any> {
 // ─── Categories ───
 
 export async function getCategories(): Promise<Category[]> {
-  const raw = await apiCall<any[]>('categories.php');
-  return raw.map(mapApiCategory);
+  try {
+    const raw = await apiCall<any[]>('categories.php');
+    return raw.map(mapApiCategory);
+  } catch {
+    return demoCategories;
+  }
 }
 
 export async function createCategory(data: Record<string, any>): Promise<any> {
@@ -216,10 +230,14 @@ export async function saveSetting(key: string, value: any): Promise<any> {
 // ─── Convenience Settings Getters ───
 
 export async function getHeroSlides(): Promise<HeroSlide[]> {
-  const settings = await getSettings();
-  const slides = settings.hero_slides;
-  if (typeof slides === 'string') return JSON.parse(slides);
-  return Array.isArray(slides) ? slides : [];
+  try {
+    const settings = await getSettings();
+    const slides = settings.hero_slides;
+    if (typeof slides === 'string') return JSON.parse(slides);
+    return Array.isArray(slides) ? slides : demoHeroSlides;
+  } catch {
+    return demoHeroSlides;
+  }
 }
 
 export async function getDeliveryCharges(): Promise<DeliveryCharges> {
@@ -237,21 +255,24 @@ export async function getContactInfo(): Promise<ContactInfo> {
 }
 
 export async function getFlashSaleConfig(): Promise<{ title: string; endDate: string; isActive: boolean } | null> {
-  const settings = await getSettings();
-  const fs = settings.flash_sale;
-  return typeof fs === 'string' ? JSON.parse(fs) : (fs || null);
+  try {
+    const settings = await getSettings();
+    const fs = settings.flash_sale;
+    return typeof fs === 'string' ? JSON.parse(fs) : (fs || demoFlashSaleConfig);
+  } catch {
+    return demoFlashSaleConfig;
+  }
 }
 
 export async function getTrustBarItems(): Promise<{ icon: string; text: string }[]> {
-  const settings = await getSettings();
-  const tb = settings.trust_bar;
-  const parsed = typeof tb === 'string' ? JSON.parse(tb) : tb;
-  return Array.isArray(parsed) ? parsed : [
-    { icon: 'Truck', text: 'দ্রুত ডেলিভারি' },
-    { icon: 'Banknote', text: 'ক্যাশ অন ডেলিভারি' },
-    { icon: 'RefreshCw', text: 'সহজ রিটার্ন' },
-    { icon: 'Star', text: '৪.৮+ রেটিং' },
-  ];
+  try {
+    const settings = await getSettings();
+    const tb = settings.trust_bar;
+    const parsed = typeof tb === 'string' ? JSON.parse(tb) : tb;
+    return Array.isArray(parsed) ? parsed : demoTrustBar;
+  } catch {
+    return demoTrustBar;
+  }
 }
 
 export async function getCoupons(): Promise<Coupon[]> {
@@ -276,9 +297,13 @@ export async function deleteCoupon(id: number | string): Promise<any> {
 }
 
 export async function getReviews(): Promise<Review[]> {
-  const settings = await getSettings();
-  const r = settings.customer_reviews;
-  return Array.isArray(r) ? r : [];
+  try {
+    const settings = await getSettings();
+    const r = settings.customer_reviews;
+    return Array.isArray(r) ? r : demoReviews;
+  } catch {
+    return demoReviews;
+  }
 }
 
 // ─── File Upload ───
