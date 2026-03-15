@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, Edit2, Trash2, X, Copy, Check, Save, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { fetchSettings, saveSetting } from '@/lib/api';
-import { coupons as mockCoupons } from '@/data/mockData';
+import { getCoupons, saveCoupons as saveCouponsApi } from '@/services/api';
 import { toast } from 'sonner';
 import type { Coupon } from '@/types';
 
