@@ -236,7 +236,7 @@ export default function AdminOrders() {
                 <h4 className="text-xs font-medium text-muted-foreground uppercase">Product</h4>
                 <p className="text-sm">{selectedOrder.product_name}</p>
                 <p className="text-sm text-muted-foreground">Qty: {selectedOrder.quantity}</p>
-                {selectedOrder.variant && <p className="text-sm text-muted-foreground">Variant: {selectedOrder.variant}</p>}
+                {(selectedOrder as any).variant && <p className="text-sm text-muted-foreground">Variant: {(selectedOrder as any).variant}</p>}
               </div>
 
               <div className="border rounded-lg p-3 space-y-1.5">
