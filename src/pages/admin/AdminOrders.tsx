@@ -233,10 +233,18 @@ export default function AdminOrders() {
               </div>
 
               <div className="border rounded-lg p-3 space-y-1.5">
-                <h4 className="text-xs font-medium text-muted-foreground uppercase">Product</h4>
-                <p className="text-sm">{selectedOrder.product_name}</p>
-                <p className="text-sm text-muted-foreground">Qty: {selectedOrder.quantity}</p>
-                {(selectedOrder as any).variant && <p className="text-sm text-muted-foreground">Variant: {(selectedOrder as any).variant}</p>}
+                <h4 className="text-xs font-medium text-muted-foreground uppercase">Products</h4>
+                {selectedOrder.items && selectedOrder.items.length > 0 ? (
+                  selectedOrder.items.map((item, idx) => (
+                    <div key={idx} className="text-sm">
+                      <p className="font-medium">{item.product_name}</p>
+                      <p className="text-muted-foreground">Qty: {item.quantity} × ৳{Number(item.price).toLocaleString()}</p>
+                      {item.variant && <p className="text-muted-foreground text-xs">Variant: {item.variant}</p>}
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground">No items data</p>
+                )}
               </div>
 
               <div className="border rounded-lg p-3 space-y-1.5">

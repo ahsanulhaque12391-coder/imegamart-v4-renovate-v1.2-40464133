@@ -56,23 +56,32 @@ export default function AdminCoupons() {
 
   const handleSave = async () => {
     if (!form.code.trim()) { toast.error('কুপন কোড আবশ্যক'); return; }
-    const coupon: Coupon = {
-      id: editCoupon?.id || `cpn_${Date.now()}`,
-      ...form,
-      code: form.code.toUpperCase().trim(),
-    };
-    const updated = editCoupon
-      ? coupons.map(c => c.id === editCoupon.id ? coupon : c)
-      : [...coupons, coupon];
-    await saveCoupons(updated);
-    setShowForm(false);
-    toast.success(editCoupon ? 'কুপন আপডেট হয়েছে' : 'কুপন যোগ হয়েছে');
+    setSaving(true);
+    try {
+      if (editCoupon) {
+        await updateCoupon(editCoupon.id, { ...form, code: form.code.toUpperCase().trim() });
+        toast.success('কুপন আপডেট হয়েছে');
+      } else {
+        await createCoupon({ ...form, code: form.code.toUpperCase().trim() });
+        toast.success('কুপন যোগ হয়েছে');
+      }
+      setShowForm(false);
+      loadCoupons();
+    } catch (err: any) {
+      toast.error(err.message || 'সেভ করতে সমস্যা হয়েছে');
+    }
+    setSaving(false);
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm('এই কুপন মুছে ফেলতে চান?')) return;
-    await saveCoupons(coupons.filter(c => c.id !== id));
-    toast.success('কুপন মুছে ফেলা হয়েছে');
+    try {
+      await deleteCouponApi(id);
+      toast.success('কুপন মুছে ফেলা হয়েছে');
+      loadCoupons();
+    } catch (err: any) {
+      toast.error(err.message || 'মুছতে সমস্যা হয়েছে');
+    }
   };
 
   const toggleActive = async (id: string) => {
