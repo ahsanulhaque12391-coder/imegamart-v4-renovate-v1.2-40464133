@@ -110,8 +110,12 @@ export async function deleteProduct(id: number | string): Promise<any> {
 // ─── Categories ───
 
 export async function getCategories(): Promise<Category[]> {
-  const raw = await apiCall<any[]>('categories.php');
-  return raw.map(mapApiCategory);
+  try {
+    const raw = await apiCall<any[]>('categories.php');
+    return raw.map(mapApiCategory);
+  } catch {
+    return demoCategories;
+  }
 }
 
 export async function createCategory(data: Record<string, any>): Promise<any> {
