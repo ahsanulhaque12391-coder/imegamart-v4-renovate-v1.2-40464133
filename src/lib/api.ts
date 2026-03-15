@@ -1,6 +1,5 @@
 /**
- * API Service — connects React frontend to PHP/MySQL backend
- * Re-exports from services/api.ts for backward compatibility
+ * API Service — re-exports from services/api.ts for backward compatibility
  */
 export {
   adminLogin,
