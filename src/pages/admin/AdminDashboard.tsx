@@ -22,24 +22,25 @@ const statusLabels: Record<string, string> = {
 
 export default function AdminDashboard() {
   const [orders, setOrders] = useState<ApiOrder[]>([]);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadOrders();
-  }, []);
+  useEffect(() => { loadData(); }, []);
 
-  const loadOrders = async () => {
+  const loadData = async () => {
     setLoading(true);
     try {
-      const data = await fetchOrders();
-      setOrders(data);
+      const [ordersData, productsData] = await Promise.all([getOrders(), getProducts()]);
+      setOrders(ordersData);
+      setAllProducts(productsData);
     } catch {
       setOrders([]);
+      setAllProducts([]);
     }
     setLoading(false);
   };
 
-  const lowStock = products.filter(p => p.stock > 0 && p.stock < 5);
+  const lowStock = allProducts.filter(p => p.stock > 0 && p.stock < 5);
   const totalRevenue = orders.reduce((s, o) => s + Number(o.total), 0);
   const pendingOrders = orders.filter(o => o.status === 'pending').length;
 
