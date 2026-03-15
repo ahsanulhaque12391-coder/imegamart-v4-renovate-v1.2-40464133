@@ -1,16 +1,16 @@
-import { useState, useEffect } from 'react';
+import { forwardRef } from 'react';
 import { Star, CheckCircle, Quote } from 'lucide-react';
 import { useReviews } from '@/hooks/useSettings';
 import type { Review } from '@/types';
 
-export default function CustomerReviews() {
+const CustomerReviews = forwardRef<HTMLElement>(function CustomerReviews(_, ref) {
   const { data: reviewsList = [] } = useReviews();
   const topReviews = reviewsList.slice(0, 3);
 
   if (topReviews.length === 0) return null;
 
   return (
-    <section className="section-padding bg-secondary/30">
+    <section ref={ref} className="section-padding bg-secondary/30">
       <div className="container">
         <div className="text-center mb-5 md:mb-6">
           <h2>💬 কাস্টমার রিভিউ</h2>
@@ -39,4 +39,6 @@ export default function CustomerReviews() {
       </div>
     </section>
   );
-}
+});
+
+export default CustomerReviews;

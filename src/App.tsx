@@ -42,7 +42,18 @@ const AdminFraudChecker = lazy(() => import('./pages/admin/AdminFraudChecker'));
 const AdminContent = lazy(() => import('./pages/admin/AdminContent'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 
-const queryClient = new QueryClient();
+// Optimized QueryClient with deduplication & caching
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60_000, // 5 min default
+      gcTime: 10 * 60_000, // 10 min garbage collection
+      refetchOnWindowFocus: false,
+      retry: 1,
+      refetchOnMount: false, // prevents duplicate requests
+    },
+  },
+});
 
 function PageLoader() {
   return (
