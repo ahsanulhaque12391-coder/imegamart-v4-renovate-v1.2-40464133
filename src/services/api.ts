@@ -5,6 +5,7 @@
  */
 
 import type { Product, Category, Coupon, Review, HeroSlide, DeliveryCharges, ContactInfo } from '@/types';
+import { demoProducts, demoCategories, demoHeroSlides, demoReviews, demoTrustBar, demoFlashSaleConfig } from '@/lib/demoData';
 
 const API_BASE = '/api';
 
