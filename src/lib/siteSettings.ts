@@ -6,13 +6,6 @@ export interface PaymentSettings {
   nagadChargeFlat: number;
 }
 
-export interface SheetsSyncConfig {
-  appScriptUrl: string;
-  enabled: boolean;
-  lastSyncAt: string;
-  autoSyncIntervalHours: number;
-}
-
 export interface SiteSettings {
   siteName: string;
   siteTagline: string;
@@ -21,7 +14,6 @@ export interface SiteSettings {
   categoryImages: Record<string, string>;
   payment: PaymentSettings;
   whatsappUrl: string;
-  sheetsSync: SheetsSyncConfig;
 }
 
 const defaults: SiteSettings = {
@@ -36,12 +28,6 @@ const defaults: SiteSettings = {
     nagadChargeFlat: 11.49,
   },
   whatsappUrl: 'https://wa.me/8801700000000',
-  sheetsSync: {
-    appScriptUrl: '',
-    enabled: false,
-    lastSyncAt: '',
-    autoSyncIntervalHours: 5,
-  },
 };
 
 export function getSiteSettings(): SiteSettings {
@@ -53,7 +39,6 @@ export function getSiteSettings(): SiteSettings {
       ...defaults,
       ...parsed,
       payment: { ...defaults.payment, ...(parsed.payment || {}) },
-      sheetsSync: { ...defaults.sheetsSync, ...(parsed.sheetsSync || {}) },
     };
   } catch {
     return defaults;

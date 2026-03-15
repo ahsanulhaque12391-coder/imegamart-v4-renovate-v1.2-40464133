@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import HeroCarousel from '@/components/home/HeroCarousel';
 import TrustBar from '@/components/home/TrustBar';
@@ -6,17 +7,17 @@ import FlashSale from '@/components/home/FlashSale';
 import ProductSection from '@/components/home/ProductSection';
 import CustomerReviews from '@/components/home/CustomerReviews';
 import Newsletter from '@/components/home/Newsletter';
-import { useProducts } from '@/hooks/useProducts';
+import { useFeaturedProducts, useTrendingProducts, useBestSellers, useNewArrivals } from '@/hooks/useProducts';
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
 import LazySection from '@/components/ui/lazy-section';
 
-export default function HomePage() {
-  const { data: products = [] } = useProducts();
+const MemoProductSection = memo(ProductSection);
 
-  const featured = products.filter(p => p.isFeatured);
-  const trending = products.filter(p => p.isTrending);
-  const bestSellers = products.filter(p => p.isBestSeller);
-  const newArrivals = products.filter(p => p.isNewArrival);
+export default function HomePage() {
+  const { data: featured = [] } = useFeaturedProducts();
+  const { data: trending = [] } = useTrendingProducts();
+  const { data: bestSellers = [] } = useBestSellers();
+  const { data: newArrivals = [] } = useNewArrivals();
 
   return (
     <>
@@ -38,19 +39,19 @@ export default function HomePage() {
         </LazySection>
 
         <LazySection minHeight="400px">
-          <ProductSection title="⭐ ফিচার্ড পণ্য" products={featured} viewAllLink="/shop" />
+          <MemoProductSection title="⭐ ফিচার্ড পণ্য" products={featured} viewAllLink="/shop" />
         </LazySection>
 
         <LazySection minHeight="300px">
-          <ProductSection title="🔥 ট্রেন্ডিং" products={trending} viewAllLink="/shop" scrollable />
+          <MemoProductSection title="🔥 ট্রেন্ডিং" products={trending} viewAllLink="/shop" scrollable />
         </LazySection>
 
         <LazySection minHeight="400px">
-          <ProductSection title="🏆 বেস্ট সেলার" products={bestSellers} viewAllLink="/shop" />
+          <MemoProductSection title="🏆 বেস্ট সেলার" products={bestSellers} viewAllLink="/shop" />
         </LazySection>
 
         <LazySection minHeight="400px">
-          <ProductSection title="🆕 নতুন এসেছে" products={newArrivals} viewAllLink="/shop" />
+          <MemoProductSection title="🆕 নতুন এসেছে" products={newArrivals} viewAllLink="/shop" />
         </LazySection>
 
         <LazySection minHeight="200px">

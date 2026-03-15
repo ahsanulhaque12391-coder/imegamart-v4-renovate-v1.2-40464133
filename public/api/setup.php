@@ -1,7 +1,7 @@
 <?php
 /**
  * Database Setup / Installer
- * Creates all tables, indexes, foreign keys, and seeds default data.
+ * Creates all tables, indexes, foreign keys, and seeds default data + demo content.
  * Protected: only runs when tables don't exist OR valid setup key provided.
  */
 require_once __DIR__ . '/config.php';
@@ -18,7 +18,6 @@ try {
 }
 
 if ($installed) {
-    // Require setup key to re-run
     $providedKey = $_GET['key'] ?? '';
     $requiredKey = defined('SETUP_KEY') ? SETUP_KEY : '';
     
@@ -44,6 +43,7 @@ $queries = [
         product_count INT DEFAULT 0,
         is_active TINYINT(1) DEFAULT 1,
         sort_order INT DEFAULT 0,
+        is_demo TINYINT(1) DEFAULT 0,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 
@@ -73,10 +73,12 @@ $queries = [
         tags TEXT DEFAULT NULL,
         variants TEXT DEFAULT NULL,
         specifications TEXT DEFAULT NULL,
+        is_demo TINYINT(1) DEFAULT 0,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         INDEX idx_category_slug (category_slug),
         INDEX idx_category_id (category_id),
+        INDEX idx_slug (slug),
         INDEX idx_is_featured (is_featured),
         INDEX idx_is_flash_sale (is_flash_sale)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
@@ -148,6 +150,7 @@ $queries = [
         valid_from DATETIME NOT NULL,
         valid_to DATETIME NOT NULL,
         is_active TINYINT(1) DEFAULT 1,
+        is_demo TINYINT(1) DEFAULT 0,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_code (code),
         INDEX idx_active (is_active, valid_from, valid_to)
@@ -161,6 +164,7 @@ $queries = [
         comment TEXT,
         is_verified TINYINT(1) DEFAULT 0,
         is_approved TINYINT(1) DEFAULT 1,
+        is_demo TINYINT(1) DEFAULT 0,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
         INDEX idx_product_id (product_id),
@@ -188,18 +192,6 @@ $queries = [
         name VARCHAR(200) DEFAULT 'Admin',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
-
-    'hero_slides' => "CREATE TABLE IF NOT EXISTS hero_slides (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        title VARCHAR(500) DEFAULT NULL,
-        subtitle VARCHAR(500) DEFAULT NULL,
-        image_url TEXT NOT NULL,
-        cta_text VARCHAR(200) DEFAULT NULL,
-        cta_link VARCHAR(500) DEFAULT NULL,
-        is_active TINYINT(1) DEFAULT 1,
-        sort_order INT DEFAULT 0,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 ];
 
 foreach ($queries as $table => $sql) {
@@ -215,9 +207,13 @@ foreach ($queries as $table => $sql) {
 $alterQueries = [
     "ALTER TABLE products ADD COLUMN IF NOT EXISTS category_id INT DEFAULT NULL AFTER category_slug",
     "ALTER TABLE products ADD COLUMN IF NOT EXISTS media TEXT DEFAULT NULL AFTER specifications",
+    "ALTER TABLE products ADD COLUMN IF NOT EXISTS is_demo TINYINT(1) DEFAULT 0",
     "ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount DECIMAL(10,2) DEFAULT 0 AFTER delivery",
     "ALTER TABLE orders ADD COLUMN IF NOT EXISTS coupon_code VARCHAR(50) DEFAULT NULL AFTER payment_txn_id",
     "ALTER TABLE orders ADD COLUMN IF NOT EXISTS notes TEXT DEFAULT NULL AFTER courier_name",
+    "ALTER TABLE categories ADD COLUMN IF NOT EXISTS is_demo TINYINT(1) DEFAULT 0",
+    "ALTER TABLE coupons ADD COLUMN IF NOT EXISTS is_demo TINYINT(1) DEFAULT 0",
+    "ALTER TABLE reviews ADD COLUMN IF NOT EXISTS is_demo TINYINT(1) DEFAULT 0",
 ];
 
 foreach ($alterQueries as $sql) {
@@ -238,7 +234,7 @@ try {
     $results[] = ['seed' => 'admin_user', 'status' => 'error', 'error' => $e->getMessage()];
 }
 
-// ─── Seed Default Categories ───
+// ─── Seed Demo Categories ───
 try {
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM categories");
     $stmt->execute();
@@ -253,7 +249,7 @@ try {
             ['গ্রোসারি', 'grocery', 'ShoppingBasket', 7],
             ['বেবি & কিডস', 'baby-kids', 'Baby', 8],
         ];
-        $stmt = $pdo->prepare("INSERT INTO categories (name, slug, icon, sort_order, is_active) VALUES (?, ?, ?, ?, 1)");
+        $stmt = $pdo->prepare("INSERT INTO categories (name, slug, icon, sort_order, is_active, is_demo) VALUES (?, ?, ?, ?, 1, 1)");
         foreach ($cats as $c) { $stmt->execute($c); }
         $results[] = ['seed' => 'categories', 'status' => 'created'];
     }
@@ -261,9 +257,116 @@ try {
     $results[] = ['seed' => 'categories', 'status' => 'error', 'error' => $e->getMessage()];
 }
 
+// ─── Seed Demo Products ───
+try {
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM products");
+    $stmt->execute();
+    if ($stmt->fetchColumn() == 0) {
+        $demoProducts = [
+            ['name' => 'ওয়্যারলেস ব্লুটুথ ইয়ারবাড', 'slug' => 'wireless-bluetooth-earbuds', 'description' => 'হাই-কোয়ালিটি সাউন্ড, লং ব্যাটারি লাইফ, নয়েজ ক্যান্সেলেশন সহ প্রিমিয়াম ইয়ারবাড।', 'short_description' => 'প্রিমিয়াম সাউন্ড কোয়ালিটি', 'price' => 1299, 'original_price' => 2499, 'category' => 'ইলেকট্রনিক্স', 'category_slug' => 'electronics', 'stock' => 50, 'sku' => 'EAR-001', 'is_featured' => 1, 'is_trending' => 1, 'is_new_arrival' => 1, 'rating' => 4.5, 'review_count' => 128, 'tags' => '["earbuds","bluetooth","wireless"]'],
+            ['name' => 'স্মার্ট ওয়াচ ফিটনেস ট্র্যাকার', 'slug' => 'smart-watch-fitness-tracker', 'description' => 'হার্ট রেট মনিটর, স্টেপ কাউন্টার, স্লিপ ট্র্যাকিং সহ স্মার্ট ওয়াচ।', 'short_description' => 'ফিটনেস ট্র্যাকিং ওয়াচ', 'price' => 1899, 'original_price' => 3500, 'category' => 'ইলেকট্রনিক্স', 'category_slug' => 'electronics', 'stock' => 35, 'sku' => 'WAT-001', 'is_featured' => 1, 'is_best_seller' => 1, 'rating' => 4.3, 'review_count' => 89, 'tags' => '["watch","fitness","smart"]'],
+            ['name' => 'কটন প্রিমিয়াম পোলো শার্ট', 'slug' => 'cotton-premium-polo-shirt', 'description' => '১০০% কটন, কমফর্টেবল ফিট, সব সিজনে পরা যায়।', 'short_description' => 'প্রিমিয়াম কটন পোলো', 'price' => 599, 'original_price' => 999, 'category' => 'ফ্যাশন', 'category_slug' => 'fashion', 'stock' => 100, 'sku' => 'SHT-001', 'is_featured' => 1, 'is_trending' => 1, 'rating' => 4.7, 'review_count' => 234, 'tags' => '["shirt","polo","cotton"]'],
+            ['name' => 'স্টেইনলেস স্টিল ওয়াটার বটল', 'slug' => 'stainless-steel-water-bottle', 'description' => 'ডাবল ওয়াল ইনসুলেটেড, ২৪ ঘণ্টা ঠান্ডা/গরম রাখে।', 'short_description' => 'ইনসুলেটেড ওয়াটার বটল', 'price' => 450, 'original_price' => 850, 'category' => 'হোম & কিচেন', 'category_slug' => 'home-kitchen', 'stock' => 75, 'sku' => 'BTL-001', 'is_best_seller' => 1, 'is_new_arrival' => 1, 'rating' => 4.6, 'review_count' => 156, 'tags' => '["bottle","steel","kitchen"]'],
+            ['name' => 'ফেস ওয়াশ ক্লিনজার সেট', 'slug' => 'face-wash-cleanser-set', 'description' => 'ন্যাচারাল ইনগ্রেডিয়েন্ট, সব স্কিন টাইপের জন্য উপযোগী।', 'short_description' => 'ন্যাচারাল স্কিনকেয়ার', 'price' => 350, 'original_price' => 650, 'category' => 'বিউটি', 'category_slug' => 'beauty', 'stock' => 60, 'sku' => 'BEA-001', 'is_trending' => 1, 'is_new_arrival' => 1, 'rating' => 4.4, 'review_count' => 67, 'tags' => '["skincare","facewash","beauty"]'],
+            ['name' => 'যোগা ম্যাট অ্যান্টি-স্লিপ', 'slug' => 'yoga-mat-anti-slip', 'description' => 'ননস্লিপ সারফেস, ১০মিমি থিক, ক্যারি স্ট্র্যাপ সহ।', 'short_description' => 'প্রিমিয়াম যোগা ম্যাট', 'price' => 799, 'original_price' => 1500, 'category' => 'স্পোর্টস', 'category_slug' => 'sports', 'stock' => 40, 'sku' => 'SPT-001', 'is_best_seller' => 1, 'rating' => 4.8, 'review_count' => 92, 'tags' => '["yoga","mat","fitness"]'],
+            ['name' => 'LED ডেস্ক ল্যাম্প রিচার্জেবল', 'slug' => 'led-desk-lamp-rechargeable', 'description' => '৩ ব্রাইটনেস লেভেল, USB চার্জিং, আই-কেয়ার টেকনোলজি।', 'short_description' => 'রিচার্জেবল ডেস্ক ল্যাম্প', 'price' => 699, 'original_price' => 1200, 'category' => 'হোম & কিচেন', 'category_slug' => 'home-kitchen', 'stock' => 45, 'sku' => 'LMP-001', 'is_flash_sale' => 1, 'is_featured' => 1, 'rating' => 4.2, 'review_count' => 45, 'tags' => '["lamp","led","desk"]'],
+            ['name' => 'পোর্টেবল ব্লুটুথ স্পিকার', 'slug' => 'portable-bluetooth-speaker', 'description' => 'ওয়াটারপ্রুফ, ১২ ঘণ্টা ব্যাটারি, পাওয়ারফুল বেস।', 'short_description' => 'ওয়াটারপ্রুফ স্পিকার', 'price' => 999, 'original_price' => 1999, 'category' => 'ইলেকট্রনিক্স', 'category_slug' => 'electronics', 'stock' => 30, 'sku' => 'SPK-001', 'is_flash_sale' => 1, 'is_trending' => 1, 'rating' => 4.6, 'review_count' => 178, 'tags' => '["speaker","bluetooth","waterproof"]'],
+        ];
+
+        $stmt = $pdo->prepare("INSERT INTO products (name, slug, description, short_description, price, original_price, images, category, category_slug, stock, sku, is_featured, is_trending, is_best_seller, is_new_arrival, is_flash_sale, rating, review_count, tags, is_demo) VALUES (?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)");
+        foreach ($demoProducts as $p) {
+            $stmt->execute([
+                $p['name'], $p['slug'], $p['description'], $p['short_description'],
+                $p['price'], $p['original_price'], $p['category'], $p['category_slug'],
+                $p['stock'], $p['sku'],
+                $p['is_featured'] ?? 0, $p['is_trending'] ?? 0, $p['is_best_seller'] ?? 0,
+                $p['is_new_arrival'] ?? 0, $p['is_flash_sale'] ?? 0,
+                $p['rating'], $p['review_count'], $p['tags'],
+            ]);
+        }
+
+        // Set flash_sale_end_date for flash sale products
+        $pdo->exec("UPDATE products SET flash_sale_end_date = DATE_ADD(NOW(), INTERVAL 7 DAY) WHERE is_flash_sale = 1 AND is_demo = 1");
+
+        $results[] = ['seed' => 'demo_products', 'status' => 'created', 'count' => count($demoProducts)];
+    }
+} catch (PDOException $e) {
+    $results[] = ['seed' => 'demo_products', 'status' => 'error', 'error' => $e->getMessage()];
+}
+
+// ─── Seed Demo Settings (hero slides, trust bar, flash sale, reviews) ───
+try {
+    $demoSettings = [
+        'hero_slides' => json_encode([
+            ['id' => 'demo-1', 'image' => 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1920&q=80', 'title' => 'মেগা সেল শুরু হয়েছে!', 'subtitle' => 'সব পণ্যে ৫০% পর্যন্ত ছাড়। সীমিত সময়ের জন্য অফার।', 'ctaText' => 'এখনই কিনুন', 'ctaLink' => '/shop', 'isActive' => true],
+            ['id' => 'demo-2', 'image' => 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1920&q=80', 'title' => 'নতুন কালেকশন', 'subtitle' => 'ট্রেন্ডি ফ্যাশন আইটেম এখন স্টকে আছে।', 'ctaText' => 'শপ করুন', 'ctaLink' => '/shop?cat=fashion', 'isActive' => true],
+            ['id' => 'demo-3', 'image' => 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=1920&q=80', 'title' => 'ফ্রি ডেলিভারি', 'subtitle' => '৳২০০০+ অর্ডারে সারাদেশে ফ্রি ডেলিভারি।', 'ctaText' => 'বিস্তারিত দেখুন', 'ctaLink' => '/shipping-policy', 'isActive' => true],
+        ], JSON_UNESCAPED_UNICODE),
+
+        'trust_bar' => json_encode([
+            ['icon' => 'Truck', 'text' => 'দ্রুত ডেলিভারি'],
+            ['icon' => 'Banknote', 'text' => 'ক্যাশ অন ডেলিভারি'],
+            ['icon' => 'RefreshCw', 'text' => 'সহজ রিটার্ন'],
+            ['icon' => 'Star', 'text' => '৪.৮+ রেটিং'],
+        ], JSON_UNESCAPED_UNICODE),
+
+        'flash_sale' => json_encode([
+            'title' => '⚡ ফ্ল্যাশ সেল',
+            'endDate' => date('Y-m-d\TH:i:s', strtotime('+7 days')),
+            'isActive' => true,
+        ], JSON_UNESCAPED_UNICODE),
+
+        'customer_reviews' => json_encode([
+            ['id' => 'rev-1', 'productId' => '', 'customerName' => 'আহমেদ হাসান', 'rating' => 5, 'comment' => 'অনেক ভালো প্রোডাক্ট পেয়েছি। ডেলিভারি খুব দ্রুত হয়েছে। আবার অর্ডার করবো।', 'isVerified' => true, 'createdAt' => date('c')],
+            ['id' => 'rev-2', 'productId' => '', 'customerName' => 'ফাতেমা আক্তার', 'rating' => 5, 'comment' => 'কোয়ালিটি অসাধারণ! দামও অন্যদের তুলনায় অনেক কম। সবাইকে রিকমেন্ড করছি।', 'isVerified' => true, 'createdAt' => date('c')],
+            ['id' => 'rev-3', 'productId' => '', 'customerName' => 'করিম উদ্দিন', 'rating' => 4, 'comment' => 'প্যাকেজিং খুব ভালো ছিল। প্রোডাক্ট হুবহু ছবির মতোই। ধন্যবাদ I Mega Mart!', 'isVerified' => true, 'createdAt' => date('c')],
+        ], JSON_UNESCAPED_UNICODE),
+
+        'delivery_charges' => json_encode([
+            'insideDhaka' => 60,
+            'outsideDhaka' => 120,
+            'freeDeliveryMinAmount' => 2000,
+        ], JSON_UNESCAPED_UNICODE),
+
+        'contact_info' => json_encode([
+            'phone' => '+880 1700-000000',
+            'email' => 'info@immbd.com',
+            'address' => 'ঢাকা, বাংলাদেশ',
+            'whatsapp' => '8801700000000',
+        ], JSON_UNESCAPED_UNICODE),
+    ];
+
+    // Only seed if settings are empty
+    $existingCount = $pdo->query("SELECT COUNT(*) FROM site_settings")->fetchColumn();
+    if ($existingCount == 0) {
+        $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+        foreach ($demoSettings as $key => $value) {
+            $stmt->execute([$key, $value]);
+        }
+        $results[] = ['seed' => 'demo_settings', 'status' => 'created'];
+    }
+} catch (PDOException $e) {
+    $results[] = ['seed' => 'demo_settings', 'status' => 'error', 'error' => $e->getMessage()];
+}
+
+// ─── Seed Demo Coupons ───
+try {
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM coupons");
+    $stmt->execute();
+    if ($stmt->fetchColumn() == 0) {
+        $pdo->prepare("INSERT INTO coupons (code, type, value, min_order_amount, max_discount, usage_limit, valid_from, valid_to, is_active, is_demo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1)")
+            ->execute(['WELCOME10', 'percentage', 10, 500, 200, 100, date('Y-m-d H:i:s'), date('Y-m-d H:i:s', strtotime('+90 days'))]);
+        $pdo->prepare("INSERT INTO coupons (code, type, value, min_order_amount, max_discount, usage_limit, valid_from, valid_to, is_active, is_demo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1)")
+            ->execute(['SAVE50', 'fixed', 50, 300, null, 50, date('Y-m-d H:i:s'), date('Y-m-d H:i:s', strtotime('+30 days'))]);
+        $results[] = ['seed' => 'demo_coupons', 'status' => 'created'];
+    }
+} catch (PDOException $e) {
+    $results[] = ['seed' => 'demo_coupons', 'status' => 'error', 'error' => $e->getMessage()];
+}
+
 serverLog('Setup completed successfully');
 jsonResponse([
     'success' => true,
-    'message' => '✅ Installation complete! All tables created.',
+    'message' => '✅ Installation complete! All tables created with demo data.',
     'results' => $results,
 ]);

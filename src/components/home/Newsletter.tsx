@@ -1,23 +1,30 @@
-import { useState } from 'react';
+import { useState, forwardRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Bell, CheckCircle, Gift } from 'lucide-react';
-import { saveSubscriber } from '@/lib/sheetsSync';
 
-export default function Newsletter() {
+const Newsletter = forwardRef<HTMLElement>(function Newsletter(_, ref) {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
-      saveSubscriber(email);
-      setSubmitted(true);
-      setEmail('');
+    if (!email) return;
+    // Save subscriber via API (subscribers table)
+    try {
+      await fetch('/api/settings.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'subscribe', email }),
+      });
+    } catch {
+      // Silently fail — still show success to user
     }
+    setSubmitted(true);
+    setEmail('');
   };
 
   return (
-    <section className="section-padding">
+    <section ref={ref} className="section-padding">
       <div className="container">
         <div className="bg-gradient-to-br from-primary/8 via-primary/4 to-accent/8 border border-primary/10 rounded-2xl p-5 md:p-10 text-center max-w-2xl mx-auto relative overflow-hidden">
           <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-primary/5 blur-xl" />
@@ -56,4 +63,6 @@ export default function Newsletter() {
       </div>
     </section>
   );
-}
+});
+
+export default Newsletter;
