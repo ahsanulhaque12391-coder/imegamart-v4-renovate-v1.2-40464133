@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Package, ShoppingCart, DollarSign, Clock, AlertTriangle, Plus, Eye, Loader2, RefreshCw } from 'lucide-react';
-import { products, categories } from '@/data/mockData';
 import { adminRoutes } from '@/lib/adminPath';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { fetchOrders, type ApiOrder } from '@/lib/api';
+import { getOrders, getProducts, type ApiOrder } from '@/services/api';
+import type { Product } from '@/types';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800',
