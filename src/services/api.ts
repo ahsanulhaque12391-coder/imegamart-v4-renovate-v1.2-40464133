@@ -255,9 +255,13 @@ export async function getContactInfo(): Promise<ContactInfo> {
 }
 
 export async function getFlashSaleConfig(): Promise<{ title: string; endDate: string; isActive: boolean } | null> {
-  const settings = await getSettings();
-  const fs = settings.flash_sale;
-  return typeof fs === 'string' ? JSON.parse(fs) : (fs || null);
+  try {
+    const settings = await getSettings();
+    const fs = settings.flash_sale;
+    return typeof fs === 'string' ? JSON.parse(fs) : (fs || demoFlashSaleConfig);
+  } catch {
+    return demoFlashSaleConfig;
+  }
 }
 
 export async function getTrustBarItems(): Promise<{ icon: string; text: string }[]> {
