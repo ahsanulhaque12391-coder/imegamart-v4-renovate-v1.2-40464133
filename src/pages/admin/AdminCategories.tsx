@@ -34,9 +34,9 @@ export default function AdminCategories() {
     setShowForm(true);
   };
 
-  const openEditForm = (c: ApiCategory) => {
+  const openEditForm = (c: Category) => {
     setEditCat(c);
-    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sort_order });
+    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sortOrder });
     setShowForm(true);
   };
 
