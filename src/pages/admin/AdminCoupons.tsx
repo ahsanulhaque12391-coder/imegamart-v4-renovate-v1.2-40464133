@@ -85,7 +85,12 @@ export default function AdminCoupons() {
   };
 
   const toggleActive = async (id: string) => {
-    await saveCoupons(coupons.map(c => c.id === id ? { ...c, isActive: !c.isActive } : c));
+    const coupon = coupons.find(c => c.id === id);
+    if (!coupon) return;
+    try {
+      await updateCoupon(id, { isActive: coupon.isActive ? 0 : 1 });
+      loadCoupons();
+    } catch {}
   };
 
   const copyCode = (code: string, id: string) => {

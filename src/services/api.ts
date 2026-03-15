@@ -263,6 +263,18 @@ export async function getCoupons(): Promise<Coupon[]> {
   }
 }
 
+export async function createCoupon(data: Record<string, any>): Promise<any> {
+  return apiCall('coupons.php', { method: 'POST', body: JSON.stringify(data) });
+}
+
+export async function updateCoupon(id: number | string, data: Record<string, any>): Promise<any> {
+  return apiCall('coupons.php', { method: 'PUT', body: JSON.stringify({ id, ...data }) });
+}
+
+export async function deleteCoupon(id: number | string): Promise<any> {
+  return apiCall(`coupons.php?id=${id}`, { method: 'DELETE' });
+}
+
 export async function getReviews(): Promise<Review[]> {
   const settings = await getSettings();
   const r = settings.customer_reviews;
