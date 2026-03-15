@@ -261,15 +261,14 @@ export async function getFlashSaleConfig(): Promise<{ title: string; endDate: st
 }
 
 export async function getTrustBarItems(): Promise<{ icon: string; text: string }[]> {
-  const settings = await getSettings();
-  const tb = settings.trust_bar;
-  const parsed = typeof tb === 'string' ? JSON.parse(tb) : tb;
-  return Array.isArray(parsed) ? parsed : [
-    { icon: 'Truck', text: 'দ্রুত ডেলিভারি' },
-    { icon: 'Banknote', text: 'ক্যাশ অন ডেলিভারি' },
-    { icon: 'RefreshCw', text: 'সহজ রিটার্ন' },
-    { icon: 'Star', text: '৪.৮+ রেটিং' },
-  ];
+  try {
+    const settings = await getSettings();
+    const tb = settings.trust_bar;
+    const parsed = typeof tb === 'string' ? JSON.parse(tb) : tb;
+    return Array.isArray(parsed) ? parsed : demoTrustBar;
+  } catch {
+    return demoTrustBar;
+  }
 }
 
 export async function getCoupons(): Promise<Coupon[]> {
