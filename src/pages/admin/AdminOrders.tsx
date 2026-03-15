@@ -180,7 +180,7 @@ export default function AdminOrders() {
                     <td className="px-4 py-2.5 font-mono font-medium">{order.order_id}</td>
                     <td className="px-4 py-2.5">{order.customer_name}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">{order.customer_phone}</td>
-                    <td className="px-4 py-2.5 text-muted-foreground max-w-[200px] truncate">{order.product_name}</td>
+                    <td className="px-4 py-2.5 text-muted-foreground max-w-[200px] truncate">{order.items?.map(i => i.product_name).join(', ') || '—'}</td>
                     <td className="px-4 py-2.5 font-medium">৳{Number(order.total).toLocaleString()}</td>
                     <td className="px-4 py-2.5"><span className="text-xs uppercase font-medium">{order.payment}</span></td>
                     <td className="px-4 py-2.5">
