@@ -230,10 +230,14 @@ export async function saveSetting(key: string, value: any): Promise<any> {
 // ─── Convenience Settings Getters ───
 
 export async function getHeroSlides(): Promise<HeroSlide[]> {
-  const settings = await getSettings();
-  const slides = settings.hero_slides;
-  if (typeof slides === 'string') return JSON.parse(slides);
-  return Array.isArray(slides) ? slides : [];
+  try {
+    const settings = await getSettings();
+    const slides = settings.hero_slides;
+    if (typeof slides === 'string') return JSON.parse(slides);
+    return Array.isArray(slides) ? slides : demoHeroSlides;
+  } catch {
+    return demoHeroSlides;
+  }
 }
 
 export async function getDeliveryCharges(): Promise<DeliveryCharges> {
