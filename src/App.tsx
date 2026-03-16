@@ -118,6 +118,7 @@ const App = () => (
                   <Route path="/shipping-policy" element={<PublicLayout><ShippingPolicy /></PublicLayout>} />
                   <Route path="/return-policy" element={<PublicLayout><ReturnPolicy /></PublicLayout>} />
                   <Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
+                  <Route path="/bkash/callback" element={<PublicLayout><BkashCallback /></PublicLayout>} />
 
                   {/* Admin routes */}
                   <Route path={`${ADMIN_PATH}/login`} element={<AdminLogin />} />
