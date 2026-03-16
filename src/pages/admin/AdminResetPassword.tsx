@@ -130,8 +130,9 @@ export default function AdminResetPassword() {
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Confirm Password</label>
+                <label htmlFor="reset-confirm-pass" className="text-sm font-medium mb-1 block">Confirm Password</label>
                 <input
+                  id="reset-confirm-pass"
                   type="password"
                   value={confirmPassword}
                   onChange={e => setConfirmPassword(e.target.value)}
