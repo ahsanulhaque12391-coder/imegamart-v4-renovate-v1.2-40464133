@@ -120,6 +120,7 @@ const App = () => (
                   {/* Admin routes */}
                   <Route path={`${ADMIN_PATH}/login`} element={<AdminLogin />} />
                   <Route path={`${ADMIN_PATH}/forgot-password`} element={<AdminForgotPassword />} />
+                  <Route path={`${ADMIN_PATH}/reset-password`} element={<AdminResetPassword />} />
                   <Route path={ADMIN_PATH} element={<AdminGuard><AdminLayout /></AdminGuard>}>
                     <Route index element={<AdminDashboard />} />
                     <Route path="products" element={<AdminProducts />} />
@@ -130,6 +131,8 @@ const App = () => (
                     <Route path="fraud" element={<AdminFraudChecker />} />
                     <Route path="content" element={<AdminContent />} />
                     <Route path="settings" element={<AdminSettings />} />
+                    <Route path="system-monitor" element={<AdminSystemMonitor />} />
+                    <Route path="backups" element={<AdminBackups />} />
                   </Route>
 
                   {/* 404 */}

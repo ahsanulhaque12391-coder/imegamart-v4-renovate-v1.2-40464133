@@ -7,6 +7,7 @@ import { getSiteSettings } from '@/lib/siteSettings';
 import {
   LayoutDashboard, Package, ShoppingCart, FolderOpen, Ticket,
   Truck, ShieldAlert, FileText, Settings, LogOut, Menu, X,
+  Activity, HardDrive,
 } from 'lucide-react';
 
 const navItems = [
@@ -18,6 +19,8 @@ const navItems = [
   { label: 'Courier', icon: Truck, href: adminRoutes.courier },
   { label: 'Fraud Checker', icon: ShieldAlert, href: adminRoutes.fraud },
   { label: 'Content', icon: FileText, href: adminRoutes.content },
+  { label: 'System Monitor', icon: Activity, href: adminRoutes.systemMonitor },
+  { label: 'Backups', icon: HardDrive, href: adminRoutes.backups },
   { label: 'Settings', icon: Settings, href: adminRoutes.settings },
 ];
 
