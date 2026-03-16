@@ -11,6 +11,7 @@ export const adminRoutes = {
   coupons: `${ADMIN_PATH}/coupons`,
   courier: `${ADMIN_PATH}/courier`,
   payments: `${ADMIN_PATH}/payments`,
+  content: `${ADMIN_PATH}/content`,
   fraud: `${ADMIN_PATH}/fraud`,
   tracking: `${ADMIN_PATH}/tracking`,
   settings: `${ADMIN_PATH}/settings`,
