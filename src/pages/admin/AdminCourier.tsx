@@ -128,14 +128,17 @@ export default function AdminCourier() {
     { key: 'delivery' as const, label: 'Delivery Charges', icon: CheckCircle2 },
   ];
 
-  const InputField = ({ label, value, onChange, type = 'text', placeholder = '', mono = false, hint = '' }: any) => (
-    <div>
-      <label className="text-sm font-medium mb-1 block">{label}</label>
-      <input type={type} value={value} onChange={e => onChange(e.target.value)}
-        className={`w-full px-3 py-2 text-sm border rounded-lg bg-background ${mono ? 'font-mono text-xs' : ''}`} placeholder={placeholder} />
-      {hint && <p className="text-[11px] text-muted-foreground mt-1">{hint}</p>}
-    </div>
-  );
+  const InputField = ({ label, value, onChange, type = 'text', placeholder = '', mono = false, hint = '' }: any) => {
+    const inputId = `courier-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    return (
+      <div>
+        <label htmlFor={inputId} className="text-sm font-medium mb-1 block">{label}</label>
+        <input id={inputId} type={type} value={value} onChange={e => onChange(e.target.value)}
+          className={`w-full px-3 py-2 text-sm border rounded-lg bg-background ${mono ? 'font-mono text-xs' : ''}`} placeholder={placeholder} />
+        {hint && <p className="text-[11px] text-muted-foreground mt-1">{hint}</p>}
+      </div>
+    );
+  };
 
   const Toggle = ({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) => (
     <label className="flex items-center gap-2 cursor-pointer">
@@ -265,8 +268,8 @@ export default function AdminCourier() {
 
             <div className="space-y-2.5">
               <div>
-                <label className="text-sm font-medium mb-1 block">Mode</label>
-                <select value={bkashMode} onChange={e => setBkashMode(e.target.value as 'live' | 'sandbox')}
+                <label htmlFor="bkash-mode" className="text-sm font-medium mb-1 block">Mode</label>
+                <select id="bkash-mode" value={bkashMode} onChange={e => setBkashMode(e.target.value as 'live' | 'sandbox')}
                   className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
                   <option value="live">🟢 Live (Production)</option>
                   <option value="sandbox">🟡 Sandbox (Testing)</option>

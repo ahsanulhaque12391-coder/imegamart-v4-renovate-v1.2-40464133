@@ -53,7 +53,8 @@ const Newsletter = forwardRef<HTMLElement>(function Newsletter(_, ref) {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="আপনার ইমেইল দিন"
+                <label htmlFor="newsletter-email" className="sr-only">আপনার ইমেইল</label>
+                <input id="newsletter-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="আপনার ইমেইল দিন"
                   className="flex-1 px-4 py-2.5 text-sm border rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-primary/20" required />
                 <Button type="submit" className="rounded-xl px-6">সাবস্ক্রাইব</Button>
               </form>

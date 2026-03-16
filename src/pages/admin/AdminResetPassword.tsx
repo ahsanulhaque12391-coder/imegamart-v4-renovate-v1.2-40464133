@@ -111,9 +111,10 @@ export default function AdminResetPassword() {
           {step === 'newpass' && (
             <form onSubmit={handleReset} className="space-y-3">
               <div>
-                <label className="text-sm font-medium mb-1 block">New Password</label>
+                <label htmlFor="reset-new-pass" className="text-sm font-medium mb-1 block">New Password</label>
                 <div className="relative">
                   <input
+                    id="reset-new-pass"
                     type={showPassword ? 'text' : 'password'}
                     value={newPassword}
                     onChange={e => setNewPassword(e.target.value)}
@@ -123,14 +124,16 @@ export default function AdminResetPassword() {
                     required
                   />
                   <button type="button" onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Confirm Password</label>
+                <label htmlFor="reset-confirm-pass" className="text-sm font-medium mb-1 block">Confirm Password</label>
                 <input
+                  id="reset-confirm-pass"
                   type="password"
                   value={confirmPassword}
                   onChange={e => setConfirmPassword(e.target.value)}

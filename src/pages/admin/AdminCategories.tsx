@@ -118,8 +118,8 @@ export default function AdminCategories() {
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-sm font-medium mb-1 block">Name</label>
-                <input value={formData.name}
+                <label htmlFor="cat-name" className="text-sm font-medium mb-1 block">Name</label>
+                <input id="cat-name" value={formData.name}
                   onChange={e => {
                     const name = e.target.value;
                     setFormData(f => ({ ...f, name, slug: !editCat ? name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : f.slug }));
@@ -127,13 +127,13 @@ export default function AdminCategories() {
                   className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Category name" />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Slug</label>
-                <input value={formData.slug} onChange={e => setFormData(f => ({ ...f, slug: e.target.value }))}
+                <label htmlFor="cat-slug" className="text-sm font-medium mb-1 block">Slug</label>
+                <input id="cat-slug" value={formData.slug} onChange={e => setFormData(f => ({ ...f, slug: e.target.value }))}
                   className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="category-slug" />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Sort Order</label>
-                <input type="number" value={formData.sortOrder} onChange={e => setFormData(f => ({ ...f, sortOrder: parseInt(e.target.value) || 1 }))}
+                <label htmlFor="cat-sort" className="text-sm font-medium mb-1 block">Sort Order</label>
+                <input id="cat-sort" type="number" value={formData.sortOrder} onChange={e => setFormData(f => ({ ...f, sortOrder: parseInt(e.target.value) || 1 }))}
                   className="w-full px-3 py-2 text-sm border rounded-lg" />
               </div>
               <div className="flex gap-2 pt-2">

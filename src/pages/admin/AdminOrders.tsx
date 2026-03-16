@@ -149,10 +149,12 @@ export default function AdminOrders() {
           <div className="flex gap-3 flex-wrap">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by order #, name, phone..."
+              <label htmlFor="order-search" className="sr-only">Search orders</label>
+              <input id="order-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by order #, name, phone..."
                 className="w-full pl-9 pr-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
             </div>
             <select value={sortOrder} onChange={e => setSortOrder(e.target.value as 'newest' | 'oldest')}
+              aria-label="Sort order"
               className="px-3 py-2 text-sm border rounded-lg bg-background shrink-0">
               <option value="newest">নতুন আগে</option>
               <option value="oldest">পুরাতন আগে</option>

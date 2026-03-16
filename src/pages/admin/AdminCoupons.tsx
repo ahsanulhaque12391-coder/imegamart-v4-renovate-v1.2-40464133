@@ -109,6 +109,7 @@ export default function AdminCoupons() {
         <h2 className="text-xl font-heading font-bold">Coupons ({coupons.length})</h2>
         <div className="flex items-center gap-2">
           <select value={sortOrder} onChange={e => setSortOrder(e.target.value as 'newest' | 'oldest')}
+            aria-label="Sort coupons"
             className="px-3 py-2 text-sm border rounded-lg bg-background">
             <option value="newest">মেয়াদ: নতুন আগে</option>
             <option value="oldest">মেয়াদ: পুরাতন আগে</option>
@@ -174,53 +175,53 @@ export default function AdminCoupons() {
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-sm font-medium mb-1 block">Code</label>
-                <input value={form.code} onChange={e => setForm(f => ({ ...f, code: e.target.value }))}
+                <label htmlFor="coupon-code" className="text-sm font-medium mb-1 block">Code</label>
+                <input id="coupon-code" value={form.code} onChange={e => setForm(f => ({ ...f, code: e.target.value }))}
                   className="w-full px-3 py-2 text-sm border rounded-lg font-mono uppercase" placeholder="SAVE20" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Type</label>
-                  <select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value as 'percentage' | 'fixed' }))}
+                  <label htmlFor="coupon-type" className="text-sm font-medium mb-1 block">Type</label>
+                  <select id="coupon-type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value as 'percentage' | 'fixed' }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
                     <option value="percentage">Percentage</option>
                     <option value="fixed">Fixed Amount</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Value</label>
-                  <input type="number" value={form.value} onChange={e => setForm(f => ({ ...f, value: parseFloat(e.target.value) || 0 }))}
+                  <label htmlFor="coupon-value" className="text-sm font-medium mb-1 block">Value</label>
+                  <input id="coupon-value" type="number" value={form.value} onChange={e => setForm(f => ({ ...f, value: parseFloat(e.target.value) || 0 }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Min Order (৳)</label>
-                  <input type="number" value={form.minOrderAmount || ''} onChange={e => setForm(f => ({ ...f, minOrderAmount: parseFloat(e.target.value) || 0 }))}
+                  <label htmlFor="coupon-min" className="text-sm font-medium mb-1 block">Min Order (৳)</label>
+                  <input id="coupon-min" type="number" value={form.minOrderAmount || ''} onChange={e => setForm(f => ({ ...f, minOrderAmount: parseFloat(e.target.value) || 0 }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Usage Limit</label>
-                  <input type="number" value={form.usageLimit || ''} onChange={e => setForm(f => ({ ...f, usageLimit: parseInt(e.target.value) || undefined }))}
+                  <label htmlFor="coupon-limit" className="text-sm font-medium mb-1 block">Usage Limit</label>
+                  <input id="coupon-limit" type="number" value={form.usageLimit || ''} onChange={e => setForm(f => ({ ...f, usageLimit: parseInt(e.target.value) || undefined }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Valid From</label>
-                  <input type="date" value={form.validFrom} onChange={e => setForm(f => ({ ...f, validFrom: e.target.value }))}
+                  <label htmlFor="coupon-from" className="text-sm font-medium mb-1 block">Valid From</label>
+                  <input id="coupon-from" type="date" value={form.validFrom} onChange={e => setForm(f => ({ ...f, validFrom: e.target.value }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Valid To</label>
-                  <input type="date" value={form.validTo} onChange={e => setForm(f => ({ ...f, validTo: e.target.value }))}
+                  <label htmlFor="coupon-to" className="text-sm font-medium mb-1 block">Valid To</label>
+                  <input id="coupon-to" type="date" value={form.validTo} onChange={e => setForm(f => ({ ...f, validTo: e.target.value }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" />
                 </div>
               </div>
               {form.type === 'percentage' && (
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Max Discount (৳)</label>
-                  <input type="number" value={form.maxDiscount || ''} onChange={e => setForm(f => ({ ...f, maxDiscount: parseFloat(e.target.value) || undefined }))}
+                  <label htmlFor="coupon-max-disc" className="text-sm font-medium mb-1 block">Max Discount (৳)</label>
+                  <input id="coupon-max-disc" type="number" value={form.maxDiscount || ''} onChange={e => setForm(f => ({ ...f, maxDiscount: parseFloat(e.target.value) || undefined }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Optional" />
                 </div>
               )}

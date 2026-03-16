@@ -58,23 +58,23 @@ export default function AdminSettings() {
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <h3 className="text-sm font-heading font-bold">Change Password</h3>
             <div>
-              <label className="text-sm font-medium mb-1 block">Current Password</label>
+              <label htmlFor="settings-current-pass" className="text-sm font-medium mb-1 block">Current Password</label>
               <div className="relative">
-                <input type={showPassword ? 'text' : 'password'} value={currentPass} onChange={e => setCurrentPass(e.target.value)}
+                <input id="settings-current-pass" type={showPassword ? 'text' : 'password'} value={currentPass} onChange={e => setCurrentPass(e.target.value)}
                   className="w-full px-3 py-2 text-sm border rounded-lg pr-10 bg-background" />
-                <button onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                <button onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">New Password</label>
-              <input type="password" value={newPass} onChange={e => setNewPass(e.target.value)}
+              <label htmlFor="settings-new-pass" className="text-sm font-medium mb-1 block">New Password</label>
+              <input id="settings-new-pass" type="password" value={newPass} onChange={e => setNewPass(e.target.value)}
                 className="w-full px-3 py-2 text-sm border rounded-lg bg-background" />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Confirm New Password</label>
-              <input type="password" value={confirmPass} onChange={e => setConfirmPass(e.target.value)}
+              <label htmlFor="settings-confirm-pass" className="text-sm font-medium mb-1 block">Confirm New Password</label>
+              <input id="settings-confirm-pass" type="password" value={confirmPass} onChange={e => setConfirmPass(e.target.value)}
                 className="w-full px-3 py-2 text-sm border rounded-lg bg-background" />
             </div>
             <Button size="sm" disabled={changingPass} onClick={async () => {
@@ -99,8 +99,8 @@ export default function AdminSettings() {
 
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <h3 className="text-sm font-heading font-bold">Site Settings</h3>
-            <div><label className="text-sm font-medium mb-1 block">Site Title</label><input defaultValue="I Mega Mart" className="w-full px-3 py-2 text-sm border rounded-lg bg-background" /></div>
-            <div><label className="text-sm font-medium mb-1 block">Meta Description</label><textarea defaultValue="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" rows={2} className="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-background" /></div>
+            <div><label htmlFor="site-title" className="text-sm font-medium mb-1 block">Site Title</label><input id="site-title" defaultValue="I Mega Mart" className="w-full px-3 py-2 text-sm border rounded-lg bg-background" /></div>
+            <div><label htmlFor="site-meta" className="text-sm font-medium mb-1 block">Meta Description</label><textarea id="site-meta" defaultValue="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" rows={2} className="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-background" /></div>
             <Button size="sm"><Save className="w-4 h-4 mr-1" /> Save</Button>
           </div>
 
@@ -118,13 +118,13 @@ export default function AdminSettings() {
             <h3 className="text-sm font-heading font-bold">সাইটের নাম ও ট্যাগলাইন</h3>
             <p className="text-xs text-muted-foreground">এই নাম হেডার, অ্যাডমিন প্যানেল ও লগইন পেজে দেখাবে।</p>
             <div>
-              <label className="text-sm font-medium mb-1 block">সাইটের নাম</label>
-              <input value={branding.siteName} onChange={e => setBranding({ ...branding, siteName: e.target.value })}
+              <label htmlFor="brand-name" className="text-sm font-medium mb-1 block">সাইটের নাম</label>
+              <input id="brand-name" value={branding.siteName} onChange={e => setBranding({ ...branding, siteName: e.target.value })}
                 className="w-full px-3 py-2 text-sm border rounded-lg bg-background" placeholder="যেমন: Desi Haat" />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">ট্যাগলাইন / সাবটাইটেল</label>
-              <input value={branding.siteTagline} onChange={e => setBranding({ ...branding, siteTagline: e.target.value })}
+              <label htmlFor="brand-tagline" className="text-sm font-medium mb-1 block">ট্যাগলাইন / সাবটাইটেল</label>
+              <input id="brand-tagline" value={branding.siteTagline} onChange={e => setBranding({ ...branding, siteTagline: e.target.value })}
                 className="w-full px-3 py-2 text-sm border rounded-lg bg-background" placeholder="যেমন: Desi Haat Administration" />
             </div>
           </div>
@@ -167,8 +167,9 @@ export default function AdminSettings() {
               <h3 className="text-sm font-heading font-bold">WhatsApp Live Button</h3>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">WhatsApp URL</label>
+              <label htmlFor="whatsapp-url" className="text-sm font-medium mb-1 block">WhatsApp URL</label>
               <input
+                id="whatsapp-url"
                 value={branding.whatsappUrl}
                 onChange={e => setBranding({ ...branding, whatsappUrl: e.target.value })}
                 className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background"
@@ -192,8 +193,9 @@ export default function AdminSettings() {
             </div>
             <p className="text-xs text-muted-foreground">bKash/Nagad Send Money এর জন্য যে নম্বরটি কাস্টমারদের দেখানো হবে।</p>
             <div>
-              <label className="text-sm font-medium mb-1 block">পেমেন্ট নম্বর</label>
+              <label htmlFor="payment-number" className="text-sm font-medium mb-1 block">পেমেন্ট নম্বর</label>
               <input
+                id="payment-number"
                 value={branding.payment.paymentNumber}
                 onChange={e => setBranding({ ...branding, payment: { ...branding.payment, paymentNumber: e.target.value } })}
                 className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background"
@@ -205,8 +207,9 @@ export default function AdminSettings() {
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <h3 className="text-sm font-heading font-bold">📱 bKash চার্জ</h3>
             <div>
-              <label className="text-sm font-medium mb-1 block">চার্জ (%)</label>
+              <label htmlFor="bkash-charge" className="text-sm font-medium mb-1 block">চার্জ (%)</label>
               <input
+                id="bkash-charge"
                 type="number" step="0.01"
                 value={branding.payment.bkashChargePercent}
                 onChange={e => setBranding({ ...branding, payment: { ...branding.payment, bkashChargePercent: parseFloat(e.target.value) || 0 } })}
@@ -219,8 +222,9 @@ export default function AdminSettings() {
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <h3 className="text-sm font-heading font-bold">📱 Nagad চার্জ</h3>
             <div>
-              <label className="text-sm font-medium mb-1 block">চার্জ (৳)</label>
+              <label htmlFor="nagad-charge" className="text-sm font-medium mb-1 block">চার্জ (৳)</label>
               <input
+                id="nagad-charge"
                 type="number" step="0.01"
                 value={branding.payment.nagadChargeFlat}
                 onChange={e => setBranding({ ...branding, payment: { ...branding.payment, nagadChargeFlat: parseFloat(e.target.value) || 0 } })}
@@ -250,8 +254,8 @@ export default function AdminSettings() {
               </label>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Pixel ID</label>
-              <input value={tracking.fbPixelId} onChange={e => setTracking({ ...tracking, fbPixelId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. 123456789012345" />
+              <label htmlFor="fb-pixel" className="text-sm font-medium mb-1 block">Pixel ID</label>
+              <input id="fb-pixel" value={tracking.fbPixelId} onChange={e => setTracking({ ...tracking, fbPixelId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. 123456789012345" />
             </div>
           </div>
 
@@ -267,8 +271,8 @@ export default function AdminSettings() {
               </label>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Container ID</label>
-              <input value={tracking.gtmId} onChange={e => setTracking({ ...tracking, gtmId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. GTM-XXXXXXX" />
+              <label htmlFor="gtm-id" className="text-sm font-medium mb-1 block">Container ID</label>
+              <input id="gtm-id" value={tracking.gtmId} onChange={e => setTracking({ ...tracking, gtmId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. GTM-XXXXXXX" />
             </div>
           </div>
 
@@ -284,8 +288,8 @@ export default function AdminSettings() {
               </label>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Measurement ID</label>
-              <input value={tracking.ga4Id} onChange={e => setTracking({ ...tracking, ga4Id: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. G-XXXXXXXXXX" />
+              <label htmlFor="ga4-id" className="text-sm font-medium mb-1 block">Measurement ID</label>
+              <input id="ga4-id" value={tracking.ga4Id} onChange={e => setTracking({ ...tracking, ga4Id: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. G-XXXXXXXXXX" />
             </div>
           </div>
 

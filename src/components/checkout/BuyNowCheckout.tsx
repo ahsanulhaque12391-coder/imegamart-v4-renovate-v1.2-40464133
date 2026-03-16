@@ -230,7 +230,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
           <h2 className="font-heading font-bold text-base flex-1">
             {step === 'success' ? '✅ অর্ডার সফল!' : step === 'payment' ? `💳 ${paymentLabel} পেমেন্ট` : '⚡ এখনই কিনুন'}
           </h2>
-          <button onClick={handleClose}><X className="w-5 h-5" /></button>
+          <button onClick={handleClose} aria-label="বন্ধ করুন"><X className="w-5 h-5" /></button>
         </div>
 
         {step === 'success' ? (
@@ -330,17 +330,20 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
             {/* Form */}
             <div className="space-y-2.5">
               <div>
-                <input value={form.name} onChange={e => handleChange('name', e.target.value)}
+                <label htmlFor="buynow-name" className="sr-only">আপনার নাম</label>
+                <input id="buynow-name" value={form.name} onChange={e => handleChange('name', e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />
                 {errors.name && <p className="text-xs text-destructive mt-0.5">{errors.name}</p>}
               </div>
               <div>
-                <input type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)}
+                <label htmlFor="buynow-phone" className="sr-only">ফোন নম্বর</label>
+                <input id="buynow-phone" type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
                 {errors.phone && <p className="text-xs text-destructive mt-0.5">{errors.phone}</p>}
               </div>
               <div>
-                <select value={form.district} onChange={e => handleChange('district', e.target.value)}
+                <label htmlFor="buynow-district" className="sr-only">জেলা</label>
+                <select id="buynow-district" value={form.district} onChange={e => handleChange('district', e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-background">
                   <option value="">জেলা নির্বাচন করুন *</option>
                   {ALL_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}

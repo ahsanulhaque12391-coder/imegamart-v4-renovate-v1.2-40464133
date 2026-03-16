@@ -171,7 +171,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
         {/* Header */}
         <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
           <h2 className="font-heading font-bold">{success ? 'অর্ডার সফল!' : 'অর্ডার করুন'}</h2>
-          <button onClick={() => { setSuccess(false); onClose(); }}><X className="w-5 h-5" /></button>
+          <button onClick={() => { setSuccess(false); onClose(); }} aria-label="বন্ধ করুন"><X className="w-5 h-5" /></button>
         </div>
 
         {success ? (
@@ -226,17 +226,20 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <input type="text" name="website_url" value={honeypot} onChange={e => setHoneypot(e.target.value)}
                 className="absolute -left-[9999px] opacity-0 h-0 w-0" tabIndex={-1} autoComplete="off" aria-hidden="true" />
               <div>
-                <input value={form.name} onChange={e => handleChange('name', e.target.value)}
+                <label htmlFor="checkout-name" className="sr-only">আপনার নাম</label>
+                <input id="checkout-name" value={form.name} onChange={e => handleChange('name', e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />
                 {errors.name && <p className="text-xs text-destructive mt-0.5">{errors.name}</p>}
               </div>
               <div>
-                <input type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)}
+                <label htmlFor="checkout-phone" className="sr-only">ফোন নম্বর</label>
+                <input id="checkout-phone" type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
                 {errors.phone && <p className="text-xs text-destructive mt-0.5">{errors.phone}</p>}
               </div>
               <div>
-                <select value={form.district} onChange={e => handleChange('district', e.target.value)}
+                <label htmlFor="checkout-district" className="sr-only">জেলা</label>
+                <select id="checkout-district" value={form.district} onChange={e => handleChange('district', e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-background">
                   <option value="">জেলা নির্বাচন করুন *</option>
                   {ALL_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
@@ -244,7 +247,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
                 {errors.district && <p className="text-xs text-destructive mt-0.5">{errors.district}</p>}
               </div>
               <div>
-                <textarea value={form.address} onChange={e => handleChange('address', e.target.value)} rows={2}
+                <label htmlFor="checkout-address" className="sr-only">ঠিকানা</label>
+                <textarea id="checkout-address" value={form.address} onChange={e => handleChange('address', e.target.value)} rows={2}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" placeholder="সম্পূর্ণ ঠিকানা * (বাসা, রোড, এলাকা)" />
                 {errors.address && <p className="text-xs text-destructive mt-0.5">{errors.address}</p>}
               </div>

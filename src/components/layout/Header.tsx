@@ -71,7 +71,8 @@ export default function Header() {
         <form onSubmit={handleSearch} className="flex-1 max-w-md hidden md:block">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input type="text" placeholder="পণ্য খুঁজুন..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+            <label htmlFor="desktop-search" className="sr-only">পণ্য খুঁজুন</label>
+            <input id="desktop-search" type="text" placeholder="পণ্য খুঁজুন..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2 text-sm border rounded-full bg-secondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
           </div>
         </form>
@@ -90,7 +91,8 @@ export default function Header() {
         <form onSubmit={handleSearch} className="p-3">
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input type="text" placeholder="পণ্য খুঁজুন..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+            <label htmlFor="mobile-search" className="sr-only">পণ্য খুঁজুন</label>
+            <input id="mobile-search" type="text" placeholder="পণ্য খুঁজুন..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 text-sm border rounded-full bg-secondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20" autoFocus={searchOpen} />
           </div>
         </form>

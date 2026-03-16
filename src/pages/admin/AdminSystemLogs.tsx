@@ -106,7 +106,8 @@ export default function AdminSystemLogs() {
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input value={search} onChange={e => setSearch(e.target.value)}
+            <label htmlFor="log-search" className="sr-only">Search logs</label>
+            <input id="log-search" value={search} onChange={e => setSearch(e.target.value)}
               className="w-full pl-9 pr-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
               placeholder="Search logs..." />
           </div>

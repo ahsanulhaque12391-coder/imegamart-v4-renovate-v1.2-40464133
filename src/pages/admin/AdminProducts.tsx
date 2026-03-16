@@ -256,15 +256,18 @@ export default function AdminProducts() {
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..."
+          <label htmlFor="product-search" className="sr-only">Search products</label>
+          <input id="product-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..."
             className="w-full pl-9 pr-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
         </div>
         <select value={catFilter} onChange={e => setCatFilter(e.target.value)}
+          aria-label="Filter by category"
           className="px-3 py-2.5 text-sm border rounded-lg bg-card">
           <option value="">All Categories</option>
           {categoryList.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>
         <select value={sortOrder} onChange={e => setSortOrder(e.target.value as any)}
+          aria-label="Sort order"
           className="px-3 py-2.5 text-sm border rounded-lg bg-card">
           <option value="newest">নতুন আগে</option>
           <option value="oldest">পুরাতন আগে</option>
@@ -352,30 +355,30 @@ export default function AdminProducts() {
             <div className="space-y-4">
               <div className="grid md:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Name</label>
-                  <input value={formData.name} onChange={e => updateField('name', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Product name" />
+                  <label htmlFor="prod-name" className="text-xs font-medium mb-1.5 block text-muted-foreground">Name</label>
+                  <input id="prod-name" value={formData.name} onChange={e => updateField('name', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Product name" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Slug</label>
-                  <input value={formData.slug} onChange={e => updateField('slug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="product-slug" />
+                  <label htmlFor="prod-slug" className="text-xs font-medium mb-1.5 block text-muted-foreground">Slug</label>
+                  <input id="prod-slug" value={formData.slug} onChange={e => updateField('slug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="product-slug" />
                 </div>
               </div>
               <div>
-                <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Description</label>
-                <textarea value={formData.description} onChange={e => updateField('description', e.target.value)} rows={3} className="w-full px-3.5 py-2.5 text-sm border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                <label htmlFor="prod-desc" className="text-xs font-medium mb-1.5 block text-muted-foreground">Description</label>
+                <textarea id="prod-desc" value={formData.description} onChange={e => updateField('description', e.target.value)} rows={3} className="w-full px-3.5 py-2.5 text-sm border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Price (৳)</label>
-                  <input type="number" value={formData.price} onChange={e => updateField('price', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                  <label htmlFor="prod-price" className="text-xs font-medium mb-1.5 block text-muted-foreground">Price (৳)</label>
+                  <input id="prod-price" type="number" value={formData.price} onChange={e => updateField('price', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Original Price</label>
-                  <input type="number" value={formData.originalPrice} onChange={e => updateField('originalPrice', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                  <label htmlFor="prod-orig-price" className="text-xs font-medium mb-1.5 block text-muted-foreground">Original Price</label>
+                  <input id="prod-orig-price" type="number" value={formData.originalPrice} onChange={e => updateField('originalPrice', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Stock</label>
-                  <input type="number" value={formData.stock} onChange={e => updateField('stock', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                  <label htmlFor="prod-stock" className="text-xs font-medium mb-1.5 block text-muted-foreground">Stock</label>
+                  <input id="prod-stock" type="number" value={formData.stock} onChange={e => updateField('stock', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
               </div>
               <div>
@@ -419,6 +422,7 @@ export default function AdminProducts() {
                       value={newVideoUrl}
                       onChange={e => { setNewVideoUrl(e.target.value); setVideoError(''); }}
                       placeholder="YouTube, Vimeo, or MP4 URL..."
+                      aria-label="Video URL"
                       className="w-full pl-8 pr-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
                       onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addVideo())}
                     />
@@ -438,14 +442,14 @@ export default function AdminProducts() {
 
               <div className="grid md:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Category</label>
-                  <select value={formData.categorySlug} onChange={e => updateField('categorySlug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg bg-card focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                  <label htmlFor="prod-category" className="text-xs font-medium mb-1.5 block text-muted-foreground">Category</label>
+                  <select id="prod-category" value={formData.categorySlug} onChange={e => updateField('categorySlug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg bg-card focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
                     {categoryList.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">SKU</label>
-                  <input value={formData.sku} onChange={e => updateField('sku', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="SKU-001" />
+                  <label htmlFor="prod-sku" className="text-xs font-medium mb-1.5 block text-muted-foreground">SKU</label>
+                  <input id="prod-sku" value={formData.sku} onChange={e => updateField('sku', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="SKU-001" />
                 </div>
               </div>
               <div className="flex flex-wrap gap-4 pt-3">
