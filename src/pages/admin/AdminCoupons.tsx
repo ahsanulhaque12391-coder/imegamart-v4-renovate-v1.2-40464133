@@ -181,16 +181,16 @@ export default function AdminCoupons() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Type</label>
-                  <select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value as 'percentage' | 'fixed' }))}
+                  <label htmlFor="coupon-type" className="text-sm font-medium mb-1 block">Type</label>
+                  <select id="coupon-type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value as 'percentage' | 'fixed' }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
                     <option value="percentage">Percentage</option>
                     <option value="fixed">Fixed Amount</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Value</label>
-                  <input type="number" value={form.value} onChange={e => setForm(f => ({ ...f, value: parseFloat(e.target.value) || 0 }))}
+                  <label htmlFor="coupon-value" className="text-sm font-medium mb-1 block">Value</label>
+                  <input id="coupon-value" type="number" value={form.value} onChange={e => setForm(f => ({ ...f, value: parseFloat(e.target.value) || 0 }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" />
                 </div>
               </div>
