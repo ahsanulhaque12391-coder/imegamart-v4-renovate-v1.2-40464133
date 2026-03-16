@@ -68,13 +68,13 @@ export default function AdminSettings() {
               </div>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">New Password</label>
-              <input type="password" value={newPass} onChange={e => setNewPass(e.target.value)}
+              <label htmlFor="settings-new-pass" className="text-sm font-medium mb-1 block">New Password</label>
+              <input id="settings-new-pass" type="password" value={newPass} onChange={e => setNewPass(e.target.value)}
                 className="w-full px-3 py-2 text-sm border rounded-lg bg-background" />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Confirm New Password</label>
-              <input type="password" value={confirmPass} onChange={e => setConfirmPass(e.target.value)}
+              <label htmlFor="settings-confirm-pass" className="text-sm font-medium mb-1 block">Confirm New Password</label>
+              <input id="settings-confirm-pass" type="password" value={confirmPass} onChange={e => setConfirmPass(e.target.value)}
                 className="w-full px-3 py-2 text-sm border rounded-lg bg-background" />
             </div>
             <Button size="sm" disabled={changingPass} onClick={async () => {
