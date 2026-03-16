@@ -111,9 +111,10 @@ export default function AdminResetPassword() {
           {step === 'newpass' && (
             <form onSubmit={handleReset} className="space-y-3">
               <div>
-                <label className="text-sm font-medium mb-1 block">New Password</label>
+                <label htmlFor="reset-new-pass" className="text-sm font-medium mb-1 block">New Password</label>
                 <div className="relative">
                   <input
+                    id="reset-new-pass"
                     type={showPassword ? 'text' : 'password'}
                     value={newPassword}
                     onChange={e => setNewPassword(e.target.value)}
