@@ -222,8 +222,9 @@ export default function AdminSettings() {
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <h3 className="text-sm font-heading font-bold">📱 Nagad চার্জ</h3>
             <div>
-              <label className="text-sm font-medium mb-1 block">চার্জ (৳)</label>
+              <label htmlFor="nagad-charge" className="text-sm font-medium mb-1 block">চার্জ (৳)</label>
               <input
+                id="nagad-charge"
                 type="number" step="0.01"
                 value={branding.payment.nagadChargeFlat}
                 onChange={e => setBranding({ ...branding, payment: { ...branding.payment, nagadChargeFlat: parseFloat(e.target.value) || 0 } })}
