@@ -133,6 +133,7 @@ const App = () => (
                     <Route path="content" element={<AdminContent />} />
                     <Route path="settings" element={<AdminSettings />} />
                     <Route path="system-monitor" element={<AdminSystemMonitor />} />
+                    <Route path="system-logs" element={<AdminSystemLogs />} />
                     <Route path="backups" element={<AdminBackups />} />
                   </Route>
 
