@@ -208,13 +208,13 @@ export default function AdminCoupons() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Valid From</label>
-                  <input type="date" value={form.validFrom} onChange={e => setForm(f => ({ ...f, validFrom: e.target.value }))}
+                  <label htmlFor="coupon-from" className="text-sm font-medium mb-1 block">Valid From</label>
+                  <input id="coupon-from" type="date" value={form.validFrom} onChange={e => setForm(f => ({ ...f, validFrom: e.target.value }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Valid To</label>
-                  <input type="date" value={form.validTo} onChange={e => setForm(f => ({ ...f, validTo: e.target.value }))}
+                  <label htmlFor="coupon-to" className="text-sm font-medium mb-1 block">Valid To</label>
+                  <input id="coupon-to" type="date" value={form.validTo} onChange={e => setForm(f => ({ ...f, validTo: e.target.value }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" />
                 </div>
               </div>
