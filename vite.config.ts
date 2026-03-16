@@ -24,9 +24,19 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 600,
     // Enable CSS code splitting
     cssCodeSplit: true,
-    // Avoid aggressive minification/chunk transforms that can trigger TDZ errors on some hosts
-    minify: false,
-    // Target modern browsers for smaller output while keeping compatibility
+    // Use esbuild minification (fast, safe, avoids terser TDZ issues)
+    minify: 'esbuild',
+    // Target modern browsers for smaller output
     target: 'es2020',
+    rollupOptions: {
+      output: {
+        // Manual chunks for optimal caching
+        manualChunks: {
+          vendor: ['react', 'react-dom'],
+          router: ['react-router-dom'],
+          ui: ['@radix-ui/react-dialog', '@radix-ui/react-tooltip', '@radix-ui/react-popover'],
+        },
+      },
+    },
   },
 }));
