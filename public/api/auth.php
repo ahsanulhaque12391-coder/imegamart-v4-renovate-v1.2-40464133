@@ -18,6 +18,16 @@ if ($method !== 'POST') {
 $data = getInput();
 $action = $data['action'] ?? '';
 
+function handleAuthDbError(PDOException $e): void {
+    $message = $e->getMessage();
+    if ($e->getCode() === '42S02' || stripos($message, 'Base table or view not found') !== false || stripos($message, "doesn't exist") !== false) {
+        logAndError('System not initialized. Please run setup first.', 503, 'ERROR');
+    }
+
+    serverLog('Auth DB error: ' . $message, 'ERROR');
+    logAndError('Authentication service unavailable', 500, 'ERROR');
+}
+
 // ─── Login ───
 if ($action === 'login') {
     rateLimit('login', 5, 300);
@@ -37,9 +47,13 @@ if ($action === 'login') {
         logAndError("Account locked. Try again in {$remaining} minutes.", 429);
     }
 
-    $stmt = $pdo->prepare("SELECT id, email, name, password_hash FROM admin_users WHERE email = ?");
-    $stmt->execute([$email]);
-    $user = $stmt->fetch();
+    try {
+        $stmt = $pdo->prepare("SELECT id, email, name, password_hash FROM admin_users WHERE email = ?");
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
+    } catch (PDOException $e) {
+        handleAuthDbError($e);
+    }
 
     if (!$user || !password_verify($password, $user['password_hash'])) {
         serverLog("Failed login attempt for: $email", 'WARNING');
@@ -102,9 +116,13 @@ if ($action === 'verify') {
         jsonResponse(['valid' => $cached['valid'], 'userId' => $cached['userId'] ?? null]);
     }
 
-    $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
-    $stmt->execute(["auth_token_$token"]);
-    $row = $stmt->fetch();
+    try {
+        $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
+        $stmt->execute(["auth_token_$token"]);
+        $row = $stmt->fetch();
+    } catch (PDOException $e) {
+        handleAuthDbError($e);
+    }
 
     if (!$row) {
         cacheSet("auth:token:$token", ['valid' => false], 300);
@@ -140,9 +158,13 @@ if ($action === 'change_password') {
     }
 
     // Verify token
-    $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
-    $stmt->execute(["auth_token_$token"]);
-    $row = $stmt->fetch();
+    try {
+        $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
+        $stmt->execute(["auth_token_$token"]);
+        $row = $stmt->fetch();
+    } catch (PDOException $e) {
+        handleAuthDbError($e);
+    }
     if (!$row) logAndError('Unauthorized', 401);
 
     $tokenData = json_decode($row['setting_value'], true);
@@ -150,9 +172,13 @@ if ($action === 'change_password') {
     $userId = $tokenData['userId'];
 
     // Verify current password
-    $stmt = $pdo->prepare("SELECT id, password_hash FROM admin_users WHERE id = ?");
-    $stmt->execute([$userId]);
-    $user = $stmt->fetch();
+    try {
+        $stmt = $pdo->prepare("SELECT id, password_hash FROM admin_users WHERE id = ?");
+        $stmt->execute([$userId]);
+        $user = $stmt->fetch();
+    } catch (PDOException $e) {
+        handleAuthDbError($e);
+    }
 
     if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
         logAndError('Current password is incorrect', 400);
