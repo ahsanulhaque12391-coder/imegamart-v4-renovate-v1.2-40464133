@@ -1,6 +1,6 @@
 <?php
 /**
- * Database & Application Configuration — Performance Optimized
+ * Database & Application Configuration — Enterprise Hardened
  * 
  * SECURITY: Create a config.local.php file with your real credentials.
  */
@@ -21,19 +21,31 @@ if (file_exists($localConfig)) {
 // Load utilities
 require_once __DIR__ . '/utils/logger.php';
 
+// ── Security Headers (applied to ALL API responses) ──
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('X-XSS-Protection: 1; mode=block');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+header('Cache-Control: no-store, no-cache, must-revalidate');
+
 // CORS Headers
 $allowedOrigin = defined('SITE_DOMAIN') && SITE_DOMAIN !== '*' ? SITE_DOMAIN : '*';
 header("Access-Control-Allow-Origin: $allowedOrigin");
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization');
+header('Access-Control-Allow-Headers: Content-Type, Authorization, X-CSRF-Token');
+header('Access-Control-Allow-Credentials: true');
 header('Content-Type: application/json; charset=utf-8');
 
 // Preflight — respond immediately
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    header('Access-Control-Max-Age: 86400'); // Cache preflight for 24h
-    http_response_code(204); // No Content (faster than 200)
+    header('Access-Control-Max-Age: 86400');
+    http_response_code(204);
     exit;
 }
+
+// ── Hide PHP version ──
+header_remove('X-Powered-By');
 
 function getDB(): PDO {
     static $pdo = null;
@@ -48,12 +60,11 @@ function getDB(): PDO {
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE  => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES    => false,
-                PDO::ATTR_PERSISTENT          => true,  // Connection pooling
+                PDO::ATTR_PERSISTENT          => true,
                 PDO::MYSQL_ATTR_FOUND_ROWS    => true,
             ]
         );
         
-        // Optimize MySQL session for read-heavy workload
         $pdo->exec("SET SESSION sql_mode='STRICT_TRANS_TABLES,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
         $pdo->exec("SET SESSION group_concat_max_len = 1000000");
         
@@ -61,7 +72,8 @@ function getDB(): PDO {
     } catch (PDOException $e) {
         serverLog('Database connection failed: ' . $e->getMessage(), 'CRITICAL');
         http_response_code(500);
-        echo json_encode(['success' => false, 'error' => 'Database connection failed']);
+        // Don't leak DB error details in production
+        echo json_encode(['success' => false, 'error' => 'Service temporarily unavailable']);
         exit;
     }
 }
@@ -74,6 +86,7 @@ function jsonResponse($data, int $code = 200): void {
 
 function getInput(): array {
     $raw = file_get_contents('php://input');
+    if (empty($raw)) return [];
     $data = json_decode($raw, true);
     if (!is_array($data)) return [];
     return $data;
@@ -82,6 +95,20 @@ function getInput(): array {
 function sanitize(string $value, int $maxLen = 500): string {
     $value = trim($value);
     $value = strip_tags($value);
-    $value = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    $value = htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     return mb_substr($value, 0, $maxLen);
+}
+
+/**
+ * Deep sanitize all string values in an array recursively
+ */
+function sanitizeArray(array $data, int $maxLen = 500): array {
+    foreach ($data as $key => $value) {
+        if (is_string($value)) {
+            $data[$key] = sanitize($value, $maxLen);
+        } elseif (is_array($value)) {
+            $data[$key] = sanitizeArray($value, $maxLen);
+        }
+    }
+    return $data;
 }

@@ -1,21 +1,21 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  Server, Database, HardDrive, Activity, RefreshCw, Cpu,
-  MemoryStick, Image, ShoppingCart, Clock
-} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { RefreshCw, Database, Server, HardDrive, ShieldCheck, Activity, TrendingUp, Clock } from 'lucide-react';
 
 interface HealthData {
   status: string;
   timestamp: string;
-  database?: { status: string; ping_ms: number; tables?: Record<string, number | string> };
-  cache?: { driver: string; stats?: any; ping_ms?: number };
-  php?: { version: string; memory_limit: string; max_upload: string; max_post: string; opcache: string; gd: string; webp_support: string };
-  storage?: { product_images: number };
-  server?: { software: string; is_litespeed: boolean };
+  database?: { status: string; ping_ms?: number; tables?: Record<string, number | string> };
+  cache?: { driver: string; ping_ms?: number; stats?: Record<string, any> };
+  php?: Record<string, string>;
+  storage?: { product_images: number; total_size: string };
+  disk?: { free: string; total: string; used_percent: number };
+  server?: { software: string; is_litespeed: boolean; server_time: string };
+  orders_today?: { count: number; revenue: number };
+  security?: Record<string, boolean>;
 }
 
 export default function AdminSystemMonitor() {
@@ -29,12 +29,14 @@ export default function AdminSystemMonitor() {
     try {
       setLoading(true);
       const res = await fetch('/api/health.php');
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) throw new Error('Backend not available');
       const json = await res.json();
       setData(json);
       setError('');
       setLastRefresh(new Date());
-    } catch {
-      setError('Failed to fetch system status');
+    } catch (err: any) {
+      setError(err.message || 'Failed to fetch health data');
     } finally {
       setLoading(false);
     }
@@ -42,199 +44,118 @@ export default function AdminSystemMonitor() {
 
   useEffect(() => { fetchHealth(); }, [fetchHealth]);
 
-  // Auto-refresh every 30 seconds
   useEffect(() => {
     if (!autoRefresh) return;
     const interval = setInterval(fetchHealth, 30000);
     return () => clearInterval(interval);
   }, [autoRefresh, fetchHealth]);
 
-  const StatusBadge = ({ status }: { status: string }) => (
-    <Badge variant={status === 'ok' || status === 'connected' ? 'default' : 'destructive'}
-      className={status === 'ok' || status === 'connected' ? 'bg-green-600 hover:bg-green-700' : ''}>
-      {status}
+  const StatusBadge = ({ ok }: { ok: boolean }) => (
+    <Badge variant={ok ? 'default' : 'destructive'} className={ok ? 'bg-emerald-500/10 text-emerald-600 border-emerald-200' : ''}>
+      {ok ? '✓ OK' : '✗ Error'}
     </Badge>
   );
 
   return (
     <>
-      <Helmet><title>System Monitor | Admin</title></Helmet>
-
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between flex-wrap gap-3">
+      <Helmet><title>System Monitor | Admin</title><meta name="robots" content="noindex, nofollow" /></Helmet>
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h1 className="!text-xl font-heading font-bold flex items-center gap-2">
-              <Activity className="w-5 h-5 text-primary" /> System Monitor
-            </h1>
-            <p className="text-xs text-muted-foreground mt-1">
-              Last updated: {lastRefresh.toLocaleTimeString()} • Auto-refresh: {autoRefresh ? 'ON (30s)' : 'OFF'}
-            </p>
+            <h1 className="text-lg font-heading font-bold flex items-center gap-2"><Activity className="w-5 h-5 text-primary" /> System Monitor</h1>
+            <p className="text-xs text-muted-foreground">Last: {lastRefresh.toLocaleTimeString()} • Auto: {autoRefresh ? 'ON (30s)' : 'OFF'}</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => setAutoRefresh(!autoRefresh)}>
-              {autoRefresh ? 'Pause' : 'Resume'}
-            </Button>
-            <Button size="sm" onClick={fetchHealth} disabled={loading}>
-              <RefreshCw className={`w-4 h-4 mr-1 ${loading ? 'animate-spin' : ''}`} />
-              Refresh
-            </Button>
+            <Button variant="outline" size="sm" onClick={() => setAutoRefresh(!autoRefresh)}><Clock className="w-3.5 h-3.5 mr-1" /> {autoRefresh ? 'Stop' : 'Start'}</Button>
+            <Button size="sm" onClick={fetchHealth} disabled={loading}><RefreshCw className={`w-3.5 h-3.5 mr-1 ${loading ? 'animate-spin' : ''}`} /> Refresh</Button>
           </div>
         </div>
 
-        {error && <p className="text-sm text-destructive bg-destructive/10 rounded-lg p-3">{error}</p>}
+        {error && <Card className="border-destructive/50"><CardContent className="p-4 text-sm text-destructive">⚠️ {error}</CardContent></Card>}
 
         {data && (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {/* System Status */}
+          <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Server className="w-4 h-4 text-primary" /> System Status
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2.5">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-muted-foreground">Overall</span>
-                  <StatusBadge status={data.status} />
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-muted-foreground">Server</span>
-                  <span className="text-xs font-medium">{data.server?.software || 'Unknown'}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-muted-foreground">LiteSpeed</span>
-                  <Badge variant={data.server?.is_litespeed ? 'default' : 'secondary'} className={data.server?.is_litespeed ? 'bg-green-600' : ''}>
-                    {data.server?.is_litespeed ? 'Yes' : 'No'}
-                  </Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-muted-foreground">Timestamp</span>
-                  <span className="text-xs">{new Date(data.timestamp).toLocaleString()}</span>
-                </div>
+              <CardHeader className="p-4 pb-2"><CardTitle className="text-sm flex items-center gap-2"><Server className="w-4 h-4" /> Server</CardTitle></CardHeader>
+              <CardContent className="p-4 pt-0 space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-muted-foreground">Status</span><StatusBadge ok={data.status === 'ok'} /></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Software</span><span className="text-xs font-mono truncate max-w-[150px]">{data.server?.software?.substring(0, 30) || 'N/A'}</span></div>
+                {data.server?.is_litespeed && <div className="flex justify-between"><span className="text-muted-foreground">LiteSpeed</span><Badge className="bg-blue-500/10 text-blue-600 border-blue-200">Active</Badge></div>}
+                <div className="flex justify-between"><span className="text-muted-foreground">Time</span><span className="text-xs">{data.server?.server_time || 'N/A'}</span></div>
               </CardContent>
             </Card>
 
-            {/* PHP Info */}
             <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-primary" /> PHP Environment
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2.5">
-                {data.php && Object.entries(data.php).map(([key, val]) => (
-                  <div key={key} className="flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground">{key.replace(/_/g, ' ')}</span>
-                    <span className="text-xs font-medium">{String(val)}</span>
-                  </div>
+              <CardHeader className="p-4 pb-2"><CardTitle className="text-sm">🐘 PHP</CardTitle></CardHeader>
+              <CardContent className="p-4 pt-0 space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-muted-foreground">Version</span><span className="font-mono text-xs">{data.php?.version || 'N/A'}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Memory</span><span>{data.php?.memory_usage} / {data.php?.memory_limit}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">OPcache</span><StatusBadge ok={data.php?.opcache === 'enabled'} /></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">WebP</span><StatusBadge ok={data.php?.webp_support === 'yes'} /></div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="p-4 pb-2"><CardTitle className="text-sm flex items-center gap-2"><Database className="w-4 h-4" /> Database</CardTitle></CardHeader>
+              <CardContent className="p-4 pt-0 space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-muted-foreground">Connection</span><StatusBadge ok={data.database?.status === 'connected'} /></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Ping</span><span className="font-mono text-xs">{data.database?.ping_ms ?? 'N/A'} ms</span></div>
+                {data.database?.tables && Object.entries(data.database.tables).map(([t, c]) => (
+                  <div key={t} className="flex justify-between"><span className="text-muted-foreground capitalize">{t}</span><span>{c}</span></div>
                 ))}
               </CardContent>
             </Card>
 
-            {/* Database */}
             <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Database className="w-4 h-4 text-primary" /> Database
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2.5">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-muted-foreground">Status</span>
-                  <StatusBadge status={data.database?.status || 'unknown'} />
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-muted-foreground">Ping</span>
-                  <span className="text-xs font-mono font-medium">{data.database?.ping_ms ?? '—'} ms</span>
-                </div>
-                {data.database?.tables && (
-                  <div className="border-t pt-2 mt-2 space-y-1.5">
-                    <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Table Rows</p>
-                    {Object.entries(data.database.tables).map(([table, count]) => (
-                      <div key={table} className="flex justify-between items-center">
-                        <span className="text-xs text-muted-foreground">{table}</span>
-                        <span className="text-xs font-mono">{String(count)}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+              <CardHeader className="p-4 pb-2"><CardTitle className="text-sm">⚡ Cache</CardTitle></CardHeader>
+              <CardContent className="p-4 pt-0 space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-muted-foreground">Driver</span><Badge variant="outline" className="capitalize">{data.cache?.driver || 'none'}</Badge></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Ping</span><span className="font-mono text-xs">{data.cache?.ping_ms ?? 'N/A'} ms</span></div>
               </CardContent>
             </Card>
 
-            {/* Cache */}
             <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <MemoryStick className="w-4 h-4 text-primary" /> Cache
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2.5">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-muted-foreground">Driver</span>
-                  <Badge variant="outline" className="font-mono text-xs">{data.cache?.driver || 'none'}</Badge>
-                </div>
-                {data.cache?.ping_ms !== undefined && (
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground">R/W Speed</span>
-                    <span className="text-xs font-mono">{data.cache.ping_ms} ms</span>
-                  </div>
-                )}
-                {data.cache?.stats && typeof data.cache.stats === 'object' && 
-                  Object.entries(data.cache.stats).map(([k, v]) => (
-                    <div key={k} className="flex justify-between items-center">
-                      <span className="text-xs text-muted-foreground">{k}</span>
-                      <span className="text-xs font-mono">{String(v)}</span>
+              <CardHeader className="p-4 pb-2"><CardTitle className="text-sm flex items-center gap-2"><HardDrive className="w-4 h-4" /> Storage</CardTitle></CardHeader>
+              <CardContent className="p-4 pt-0 space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-muted-foreground">Images</span><span>{data.storage?.product_images ?? 0} ({data.storage?.total_size ?? '0 MB'})</span></div>
+                {data.disk && (
+                  <>
+                    <div className="flex justify-between"><span className="text-muted-foreground">Disk</span><span>{data.disk.free} free / {data.disk.total}</span></div>
+                    <div className="w-full bg-secondary rounded-full h-2">
+                      <div className={`h-2 rounded-full ${data.disk.used_percent > 90 ? 'bg-destructive' : data.disk.used_percent > 70 ? 'bg-warning' : 'bg-primary'}`}
+                        style={{ width: `${Math.min(data.disk.used_percent, 100)}%` }} />
                     </div>
-                  ))
-                }
+                  </>
+                )}
               </CardContent>
             </Card>
 
-            {/* Storage */}
             <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Image className="w-4 h-4 text-primary" /> Storage
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2.5">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-muted-foreground">Product Images</span>
-                  <span className="text-xs font-mono font-medium">{data.storage?.product_images ?? 0}</span>
+              <CardHeader className="p-4 pb-2"><CardTitle className="text-sm flex items-center gap-2"><TrendingUp className="w-4 h-4" /> Today</CardTitle></CardHeader>
+              <CardContent className="p-4 pt-0 space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-muted-foreground">Orders</span><span className="font-bold text-lg">{data.orders_today?.count ?? 0}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Revenue</span><span className="font-bold text-primary">৳{(data.orders_today?.revenue ?? 0).toLocaleString()}</span></div>
+              </CardContent>
+            </Card>
+
+            <Card className="sm:col-span-2 lg:col-span-3">
+              <CardHeader className="p-4 pb-2"><CardTitle className="text-sm flex items-center gap-2"><ShieldCheck className="w-4 h-4" /> Security</CardTitle></CardHeader>
+              <CardContent className="p-4 pt-0">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                  {data.security && Object.entries(data.security).map(([key, value]) => (
+                    <div key={key} className="flex items-center gap-2 text-xs">
+                      <span className={value ? 'text-emerald-500' : 'text-destructive'}>{value ? '✓' : '✗'}</span>
+                      <span className="text-muted-foreground capitalize">{key.replace(/_/g, ' ')}</span>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
-
-            {/* Quick Stats from DB */}
-            {data.database?.tables && (
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm flex items-center gap-2">
-                    <ShoppingCart className="w-4 h-4 text-primary" /> Quick Stats
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2.5">
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground">Total Products</span>
-                    <span className="text-xs font-bold">{data.database.tables.products ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground">Total Orders</span>
-                    <span className="text-xs font-bold">{data.database.tables.orders ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground">Total Customers</span>
-                    <span className="text-xs font-bold">{data.database.tables.customers ?? 0}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs text-muted-foreground">Active Coupons</span>
-                    <span className="text-xs font-bold">{data.database.tables.coupons ?? 0}</span>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
           </div>
+        )}
+
+        {!data && !error && loading && (
+          <div className="flex items-center justify-center py-20"><RefreshCw className="w-6 h-6 animate-spin text-muted-foreground" /></div>
         )}
       </div>
     </>
