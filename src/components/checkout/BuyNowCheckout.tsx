@@ -409,8 +409,8 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               <div className="flex justify-between font-heading font-bold text-base border-t pt-1.5"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
 
-            <Button className="w-full h-11" onClick={handleFormSubmit} disabled={loading || fraudRecord?.isBlacklisted}>
-              {loading ? 'অর্ডার হচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 ব্লক করা আছে' : payment === 'cod' ? '✅ অর্ডার নিশ্চিত করুন' : `➡️ ${payment === 'bkash' ? 'bKash' : 'Nagad'} পেমেন্টে যান`}
+            <Button className="w-full h-11" onClick={handleFormSubmit} disabled={loading || bkashLoading || fraudRecord?.isBlacklisted}>
+              {loading ? 'অর্ডার হচ্ছে...' : bkashLoading ? '🔄 bKash এ যাচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 ব্লক করা আছে' : payment === 'cod' ? '✅ অর্ডার নিশ্চিত করুন' : payment === 'bkash' ? '💳 bKash দিয়ে পে করুন' : `➡️ Nagad পেমেন্টে যান`}
             </Button>
           </div>
         )}
