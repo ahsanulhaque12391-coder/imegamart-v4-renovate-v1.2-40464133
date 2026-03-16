@@ -1,0 +1,233 @@
+<?php
+/**
+ * Payment Gateway API — bKash Tokenized Checkout
+ * 
+ * POST actions: save_settings, create_payment, execute_payment, query_payment, callback
+ * GET: Returns payment settings (admin only)
+ */
+require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../middleware/auth.php';
+require_once __DIR__ . '/bKashCheckout.php';
+
+$pdo = getDB();
+$method = $_SERVER['REQUEST_METHOD'];
+
+// ─── GET: Payment gateway settings ───
+if ($method === 'GET') {
+    requireAdmin();
+    
+    try {
+        $stmt = $pdo->prepare("SELECT * FROM payment_settings");
+        $result = [];
+        foreach ($stmt->execute() ? $stmt->fetchAll() : [] as $row) {
+            $creds = json_decode($row['credentials'], true) ?: [];
+            // Mask secrets
+            foreach ($creds as $k => $v) {
+                if (in_array($k, ['app_secret', 'password'])) {
+                    $creds[$k] = $v ? str_repeat('•', 8) : '';
+                }
+            }
+            $result[$row['gateway_name']] = [
+                'enabled' => (bool)$row['is_enabled'],
+                'credentials' => $creds,
+                'is_default' => (bool)$row['is_default'],
+                'mode' => $row['mode'] ?? 'live',
+            ];
+        }
+        jsonResponse(['success' => true, 'data' => $result]);
+    } catch (PDOException $e) {
+        jsonResponse(['success' => true, 'data' => []]);
+    }
+}
+
+// ─── POST: Payment operations ───
+if ($method === 'POST') {
+    $data = getInput();
+    $action = $data['action'] ?? '';
+    
+    switch ($action) {
+        case 'save_settings':
+            requireAdmin();
+            $gateway = sanitize($data['gateway_name'] ?? '', 50);
+            $credentials = $data['credentials'] ?? [];
+            $enabled = (bool)($data['enabled'] ?? false);
+            $isDefault = (bool)($data['is_default'] ?? false);
+            $mode = sanitize($data['mode'] ?? 'live', 20);
+            
+            if (!$gateway || !in_array($gateway, ['bkash', 'cod', 'nagad'])) {
+                logAndError('Invalid gateway name', 400);
+            }
+
+            // Preserve masked secrets
+            try {
+                $stmt = $pdo->prepare("SELECT credentials FROM payment_settings WHERE gateway_name = ?");
+                $stmt->execute([$gateway]);
+                $existing = json_decode($stmt->fetchColumn() ?: '{}', true);
+                foreach ($credentials as $key => $value) {
+                    if ($value === str_repeat('•', 8) && !empty($existing[$key])) {
+                        $credentials[$key] = $existing[$key];
+                    }
+                }
+            } catch (PDOException $e) { /* first time */ }
+
+            try {
+                if ($isDefault) {
+                    $pdo->exec("UPDATE payment_settings SET is_default = 0");
+                }
+                
+                $stmt = $pdo->prepare("INSERT INTO payment_settings (gateway_name, credentials, is_enabled, is_default, mode) 
+                    VALUES (?, ?, ?, ?, ?) 
+                    ON DUPLICATE KEY UPDATE credentials = VALUES(credentials), is_enabled = VALUES(is_enabled), is_default = VALUES(is_default), mode = VALUES(mode)");
+                $stmt->execute([$gateway, json_encode($credentials), $enabled ? 1 : 0, $isDefault ? 1 : 0, $mode]);
+                
+                serverLog("Payment settings saved: $gateway");
+                jsonResponse(['success' => true, 'message' => 'Settings saved']);
+            } catch (PDOException $e) {
+                logAndError('Failed to save: ' . $e->getMessage(), 500);
+            }
+            break;
+
+        case 'create_payment':
+            // Public — customer initiates payment
+            $amount = floatval($data['amount'] ?? 0);
+            $orderId = sanitize($data['order_id'] ?? '', 50);
+            $callbackURL = sanitize($data['callback_url'] ?? '', 500);
+            
+            if ($amount <= 0) logAndError('Invalid amount', 400);
+            if (!$orderId) logAndError('order_id required', 400);
+            if (!$callbackURL) logAndError('callback_url required', 400);
+            
+            $bkash = getBkashInstance($pdo);
+            if (!$bkash) logAndError('bKash not configured', 400);
+            
+            try {
+                $result = $bkash->createPayment($amount, $orderId, $callbackURL);
+                jsonResponse(['success' => true, 'data' => $result]);
+            } catch (Exception $e) {
+                jsonResponse(['success' => false, 'error' => $e->getMessage()], 400);
+            }
+            break;
+
+        case 'execute_payment':
+            // Called after customer completes bKash flow
+            $paymentID = sanitize($data['paymentID'] ?? '', 100);
+            if (!$paymentID) logAndError('paymentID required', 400);
+            
+            $bkash = getBkashInstance($pdo);
+            if (!$bkash) logAndError('bKash not configured', 400);
+            
+            try {
+                $result = $bkash->executePayment($paymentID);
+                
+                // Verify successful transaction
+                if (($result['statusCode'] ?? '') === '0000' && ($result['transactionStatus'] ?? '') === 'Completed') {
+                    // Update payment_transactions
+                    $pdo->prepare("UPDATE payment_transactions SET status = 'completed', trx_id = ?, amount = ?, payer_reference = ?, raw_response = ? WHERE payment_id = ?")
+                        ->execute([
+                            $result['trxID'] ?? '',
+                            $result['amount'] ?? 0,
+                            $result['payerReference'] ?? '',
+                            json_encode($result),
+                            $paymentID,
+                        ]);
+                    
+                    // Update order payment status
+                    $stmt = $pdo->prepare("SELECT order_id FROM payment_transactions WHERE payment_id = ?");
+                    $stmt->execute([$paymentID]);
+                    $orderId = $stmt->fetchColumn();
+                    if ($orderId) {
+                        $pdo->prepare("UPDATE orders SET payment = 'bkash', payment_txn_id = ?, status = 'confirmed' WHERE order_id = ?")
+                            ->execute([$result['trxID'] ?? '', $orderId]);
+                    }
+                    
+                    serverLog("bKash payment completed: $paymentID, TrxID: " . ($result['trxID'] ?? ''));
+                    jsonResponse(['success' => true, 'data' => $result]);
+                } else {
+                    $pdo->prepare("UPDATE payment_transactions SET status = 'failed', raw_response = ? WHERE payment_id = ?")
+                        ->execute([json_encode($result), $paymentID]);
+                    
+                    jsonResponse(['success' => false, 'error' => $result['statusMessage'] ?? 'Payment failed', 'data' => $result], 400);
+                }
+            } catch (Exception $e) {
+                jsonResponse(['success' => false, 'error' => $e->getMessage()], 400);
+            }
+            break;
+
+        case 'query_payment':
+            requireAdmin();
+            $paymentID = sanitize($data['paymentID'] ?? '', 100);
+            if (!$paymentID) logAndError('paymentID required', 400);
+            
+            $bkash = getBkashInstance($pdo);
+            if (!$bkash) logAndError('bKash not configured', 400);
+            
+            try {
+                $result = $bkash->queryPayment($paymentID);
+                jsonResponse(['success' => true, 'data' => $result]);
+            } catch (Exception $e) {
+                jsonResponse(['success' => false, 'error' => $e->getMessage()], 400);
+            }
+            break;
+
+        case 'callback':
+            // bKash callback handler
+            $paymentID = sanitize($data['paymentID'] ?? $_GET['paymentID'] ?? '', 100);
+            $status = sanitize($data['status'] ?? $_GET['status'] ?? '', 50);
+            
+            if ($status === 'success' && $paymentID) {
+                // Execute the payment
+                $bkash = getBkashInstance($pdo);
+                if ($bkash) {
+                    try {
+                        $result = $bkash->executePayment($paymentID);
+                        if (($result['statusCode'] ?? '') === '0000') {
+                            $pdo->prepare("UPDATE payment_transactions SET status = 'completed', trx_id = ?, amount = ?, raw_response = ? WHERE payment_id = ?")
+                                ->execute([$result['trxID'] ?? '', $result['amount'] ?? 0, json_encode($result), $paymentID]);
+                            
+                            jsonResponse(['success' => true, 'message' => 'Payment completed', 'data' => $result]);
+                        }
+                    } catch (Exception $e) { /* fall through */ }
+                }
+            }
+            
+            // Failed or cancelled
+            if ($paymentID) {
+                $pdo->prepare("UPDATE payment_transactions SET status = ? WHERE payment_id = ?")
+                    ->execute([$status === 'cancel' ? 'cancelled' : 'failed', $paymentID]);
+            }
+            
+            jsonResponse(['success' => false, 'error' => 'Payment ' . ($status ?: 'failed')], 400);
+            break;
+
+        default:
+            logAndError('Invalid action', 400);
+    }
+}
+
+function getBkashInstance(PDO $pdo): ?BkashCheckout {
+    try {
+        $stmt = $pdo->prepare("SELECT * FROM payment_settings WHERE gateway_name = 'bkash' AND is_enabled = 1");
+        $stmt->execute();
+        $row = $stmt->fetch();
+        if (!$row) return null;
+        
+        $creds = json_decode($row['credentials'], true) ?: [];
+        if (empty($creds['app_key'])) return null;
+        
+        // Set base URL based on mode
+        if (($row['mode'] ?? 'live') === 'sandbox') {
+            $creds['base_url'] = 'https://tokenized.sandbox.bka.sh/v1.2.0-beta';
+        } else {
+            $creds['base_url'] = $creds['base_url'] ?? 'https://tokenized.pay.bka.sh/v1.2.0-beta';
+        }
+        
+        return new BkashCheckout($pdo, $creds);
+    } catch (PDOException $e) {
+        return null;
+    }
+}
+
+function logAndError(string $msg, int $code = 400): void {
+    serverLog("Payment API: $msg", 'ERROR');
+    jsonResponse(['success' => false, 'error' => $msg], $code);
+}

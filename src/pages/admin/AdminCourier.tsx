@@ -1,69 +1,161 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Save, Truck, Package, CheckCircle2, AlertTriangle, Wifi, RefreshCw } from 'lucide-react';
-import { getCourierConfig, saveCourierConfig, type CourierConfig } from '@/lib/courierConfig';
+import { Save, Truck, Package, CheckCircle2, AlertTriangle, Wifi, RefreshCw, CreditCard, Loader2, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
+const API_BASE = '/api';
+function getAuthHeaders(): Record<string, string> {
+  const token = localStorage.getItem('admin_token');
+  return token ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+}
+
+async function courierApi(body: Record<string, any>) {
+  const res = await fetch(`${API_BASE}/courier/courier.php`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(body) });
+  return res.json();
+}
+
+async function paymentApi(body: Record<string, any>) {
+  const res = await fetch(`${API_BASE}/courier/payment.php`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(body) });
+  return res.json();
+}
+
+type Tab = 'pathao' | 'steadfast' | 'bkash' | 'delivery';
+
+interface CourierCreds {
+  client_id: string; client_secret: string; username: string; password: string; base_url: string;
+}
+interface SteadfastCreds {
+  api_key: string; secret_key: string; base_url: string;
+}
+interface BkashCreds {
+  app_key: string; app_secret: string; username: string; password: string; base_url: string;
+}
+
 export default function AdminCourier() {
-  const [config, setConfig] = useState<CourierConfig>(getCourierConfig);
-  const [activeTab, setActiveTab] = useState<'pathao' | 'steadfast' | 'settings'>('pathao');
-  const [testingPathao, setTestingPathao] = useState(false);
-  const [testingSteadfast, setTestingSteadfast] = useState(false);
+  const [activeTab, setActiveTab] = useState<Tab>('pathao');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState('');
   const { toast } = useToast();
 
-  const handleSave = () => {
-    saveCourierConfig(config);
-    toast({ title: '✅ সেটিংস সেভ হয়েছে', description: 'কুরিয়ার কনফিগারেশন আপডেট হয়েছে।' });
+  // Pathao
+  const [pathaoEnabled, setPathaoEnabled] = useState(false);
+  const [pathaoDefault, setPathaoDefault] = useState(false);
+  const [pathaoCreds, setPathaoCreds] = useState<CourierCreds>({ client_id: '', client_secret: '', username: '', password: '', base_url: 'https://api-hermes.pathao.com/aladdin/api/v1' });
+
+  // Steadfast
+  const [steadfastEnabled, setSteadfastEnabled] = useState(false);
+  const [steadfastDefault, setSteadfastDefault] = useState(false);
+  const [steadfastCreds, setSteadfastCreds] = useState<SteadfastCreds>({ api_key: '', secret_key: '', base_url: 'https://portal.packzy.com/api/v1' });
+
+  // bKash
+  const [bkashEnabled, setBkashEnabled] = useState(false);
+  const [bkashMode, setBkashMode] = useState<'live' | 'sandbox'>('live');
+  const [bkashCreds, setBkashCreds] = useState<BkashCreds>({ app_key: '', app_secret: '', username: '', password: '', base_url: 'https://tokenized.pay.bka.sh/v1.2.0-beta' });
+
+  // Delivery charges
+  const [deliveryCharges, setDeliveryCharges] = useState({ insideDhaka: 60, outsideDhaka: 120, suburbDhaka: 80, freeDeliveryMinAmount: 2000 });
+
+  useEffect(() => { loadSettings(); }, []);
+
+  const loadSettings = async () => {
+    setLoading(true);
+    try {
+      const [courierRes, paymentRes] = await Promise.all([
+        fetch(`${API_BASE}/courier/courier.php`, { headers: getAuthHeaders() }).then(r => r.json()),
+        fetch(`${API_BASE}/courier/payment.php`, { headers: getAuthHeaders() }).then(r => r.json()),
+      ]);
+
+      if (courierRes?.data?.pathao) {
+        const p = courierRes.data.pathao;
+        setPathaoEnabled(p.enabled);
+        setPathaoDefault(p.is_default);
+        setPathaoCreds(prev => ({ ...prev, ...p.credentials }));
+      }
+      if (courierRes?.data?.steadfast) {
+        const s = courierRes.data.steadfast;
+        setSteadfastEnabled(s.enabled);
+        setSteadfastDefault(s.is_default);
+        setSteadfastCreds(prev => ({ ...prev, ...s.credentials }));
+      }
+      if (paymentRes?.data?.bkash) {
+        const b = paymentRes.data.bkash;
+        setBkashEnabled(b.enabled);
+        setBkashMode((b.mode as 'live' | 'sandbox') || 'live');
+        setBkashCreds(prev => ({ ...prev, ...b.credentials }));
+      }
+    } catch { /* first time — no settings yet */ }
+    setLoading(false);
   };
 
-  const testPathao = async () => {
-    // Save first so the API module picks up latest config
-    saveCourierConfig(config);
-    setTestingPathao(true);
-    try {
-      const { clearPathaoToken, getPathaoToken } = await import('@/lib/pathaoApi');
-      // Clear old token to force fresh auth
-      clearPathaoToken();
-      await getPathaoToken();
-      toast({ title: '✅ Pathao সংযুক্ত!', description: 'টোকেন সফলভাবে পাওয়া গেছে।' });
-    } catch (err: any) {
-      toast({
-        title: '❌ Pathao সংযোগ ব্যর্থ',
-        description: err.message || 'অজানা ত্রুটি',
-        variant: 'destructive',
-      });
+  const saveCourierSettings = async (name: string, credentials: any, enabled: boolean, isDefault: boolean) => {
+    setSaving(true);
+    const res = await courierApi({ action: 'save_settings', courier_name: name, credentials, enabled, is_default: isDefault });
+    setSaving(false);
+    if (res.success) {
+      toast({ title: '✅ সেভ হয়েছে', description: `${name} সেটিংস আপডেট হয়েছে।` });
+    } else {
+      toast({ title: '❌ ত্রুটি', description: res.error, variant: 'destructive' });
     }
-    setTestingPathao(false);
   };
 
-  const testSteadfast = async () => {
-    // Save first so the API module picks up latest config
-    saveCourierConfig(config);
-    setTestingSteadfast(true);
-    try {
-      const { steadfastGetBalance } = await import('@/lib/steadfastApi');
-      const res = await steadfastGetBalance();
-      const balance = res?.data?.current_balance ?? res?.current_balance ?? 'N/A';
-      toast({ title: '✅ Steadfast সংযুক্ত!', description: `ব্যালেন্স: ৳${balance}` });
-    } catch (err: any) {
-      toast({
-        title: '❌ Steadfast সংযোগ ব্যর্থ',
-        description: err.message || 'অজানা ত্রুটি',
-        variant: 'destructive',
-      });
+  const savePaymentSettings = async (name: string, credentials: any, enabled: boolean, mode: string) => {
+    setSaving(true);
+    const res = await paymentApi({ action: 'save_settings', gateway_name: name, credentials, enabled, mode });
+    setSaving(false);
+    if (res.success) {
+      toast({ title: '✅ সেভ হয়েছে', description: `${name} পেমেন্ট সেটিংস আপডেট হয়েছে।` });
+    } else {
+      toast({ title: '❌ ত্রুটি', description: res.error, variant: 'destructive' });
     }
-    setTestingSteadfast(false);
+  };
+
+  const testConnection = async (name: string) => {
+    setTesting(name);
+    const res = await courierApi({ action: 'test_connection', courier_name: name });
+    setTesting('');
+    if (res.success) {
+      toast({ title: `✅ ${name} সংযুক্ত!`, description: res.message || 'Connection successful' });
+    } else {
+      toast({ title: `❌ ${name} সংযোগ ব্যর্থ`, description: res.error, variant: 'destructive' });
+    }
   };
 
   const tabs = [
     { key: 'pathao' as const, label: 'Pathao', icon: Truck },
     { key: 'steadfast' as const, label: 'Steadfast', icon: Package },
-    { key: 'settings' as const, label: 'General', icon: CheckCircle2 },
+    { key: 'bkash' as const, label: 'bKash', icon: CreditCard },
+    { key: 'delivery' as const, label: 'Delivery Charges', icon: CheckCircle2 },
   ];
+
+  const InputField = ({ label, value, onChange, type = 'text', placeholder = '', mono = false, hint = '' }: any) => (
+    <div>
+      <label className="text-sm font-medium mb-1 block">{label}</label>
+      <input type={type} value={value} onChange={e => onChange(e.target.value)}
+        className={`w-full px-3 py-2 text-sm border rounded-lg bg-background ${mono ? 'font-mono text-xs' : ''}`} placeholder={placeholder} />
+      {hint && <p className="text-[11px] text-muted-foreground mt-1">{hint}</p>}
+    </div>
+  );
+
+  const Toggle = ({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) => (
+    <label className="flex items-center gap-2 cursor-pointer">
+      <div className="relative inline-flex items-center">
+        <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} className="sr-only peer" />
+        <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
+      </div>
+      <span className="text-sm font-medium">{label}</span>
+    </label>
+  );
+
+  if (loading) {
+    return <div className="flex items-center justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>;
+  }
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <h2 className="text-xl font-heading font-bold">Courier Integration</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-heading font-bold !mb-0">Courier & Payment Integration</h2>
+      </div>
 
       <div className="flex gap-1 overflow-x-auto scrollbar-hide border-b">
         {tabs.map(t => (
@@ -74,155 +166,164 @@ export default function AdminCourier() {
         ))}
       </div>
 
+      {/* ─── Pathao ─── */}
       {activeTab === 'pathao' && (
-        <>
+        <div className="space-y-4">
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Truck className="w-5 h-5 text-primary" />
                 <h3 className="text-sm font-heading font-bold">Pathao Courier</h3>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" checked={config.pathao.enabled}
-                  onChange={e => setConfig({ ...config, pathao: { ...config.pathao, enabled: e.target.checked } })}
-                  className="sr-only peer" />
-                <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
-              </label>
+              <Toggle checked={pathaoEnabled} onChange={setPathaoEnabled} label="" />
             </div>
-            <p className="text-xs text-muted-foreground">Pathao Merchant API (OAuth2 Password Grant) — অটো টোকেন রিফ্রেশ সাপোর্ট সহ।</p>
+            <p className="text-xs text-muted-foreground">OAuth2 Password Grant — সার্ভার-সাইড টোকেন ম্যানেজমেন্ট ও অটো রিফ্রেশ।</p>
 
             <div className="space-y-2.5">
-              <div>
-                <label className="text-sm font-medium mb-1 block">Client ID</label>
-                <input value={config.pathao.clientId} onChange={e => setConfig({ ...config, pathao: { ...config.pathao, clientId: e.target.value } })}
-                  className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="Pathao Merchant Panel থেকে পাবেন" />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">Client Secret</label>
-                <input type="password" value={config.pathao.clientSecret} onChange={e => setConfig({ ...config, pathao: { ...config.pathao, clientSecret: e.target.value } })}
-                  className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="••••••••" />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">Username (Email)</label>
-                <input value={config.pathao.username} onChange={e => setConfig({ ...config, pathao: { ...config.pathao, username: e.target.value } })}
-                  className="w-full px-3 py-2 text-sm border rounded-lg bg-background" placeholder="merchant@example.com" />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">Password</label>
-                <input type="password" value={config.pathao.password} onChange={e => setConfig({ ...config, pathao: { ...config.pathao, password: e.target.value } })}
-                  className="w-full px-3 py-2 text-sm border rounded-lg bg-background" placeholder="••••••••" />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">API Base URL</label>
-                <input value={config.pathao.baseUrl} onChange={e => setConfig({ ...config, pathao: { ...config.pathao, baseUrl: e.target.value } })}
-                  className="w-full px-3 py-2 text-sm border rounded-lg font-mono text-xs bg-background" />
-                <p className="text-[11px] text-muted-foreground mt-1">
-                  Production: <code className="bg-secondary px-1 rounded">https://api-hermes.pathao.com/aladdin/api/v1</code>
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Staging: <code className="bg-secondary px-1 rounded">https://hermes-api.p-stageenv.xyz/aladdin/api/v1</code>
-                </p>
-              </div>
+              <InputField label="Client ID" value={pathaoCreds.client_id} onChange={(v: string) => setPathaoCreds(p => ({ ...p, client_id: v }))} placeholder="Pathao Merchant Panel থেকে পাবেন" mono />
+              <InputField label="Client Secret" value={pathaoCreds.client_secret} onChange={(v: string) => setPathaoCreds(p => ({ ...p, client_secret: v }))} type="password" placeholder="••••••••" mono />
+              <InputField label="Username (Email)" value={pathaoCreds.username} onChange={(v: string) => setPathaoCreds(p => ({ ...p, username: v }))} placeholder="merchant@example.com" />
+              <InputField label="Password" value={pathaoCreds.password} onChange={(v: string) => setPathaoCreds(p => ({ ...p, password: v }))} type="password" />
+              <InputField label="API Base URL" value={pathaoCreds.base_url} onChange={(v: string) => setPathaoCreds(p => ({ ...p, base_url: v }))} mono
+                hint="Production: https://api-hermes.pathao.com/aladdin/api/v1" />
+              <Toggle checked={pathaoDefault} onChange={v => { setPathaoDefault(v); if (v) setSteadfastDefault(false); }} label="ডিফল্ট কুরিয়ার" />
             </div>
 
             <div className="flex gap-2 pt-1">
-              <Button size="sm" variant="outline" onClick={testPathao} disabled={testingPathao || !config.pathao.clientId}>
-                {testingPathao ? <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Wifi className="w-3.5 h-3.5 mr-1" />}
-                {testingPathao ? 'টেস্ট হচ্ছে...' : 'কানেকশন টেস্ট'}
+              <Button size="sm" variant="outline" onClick={() => testConnection('pathao')} disabled={testing === 'pathao' || !pathaoCreds.client_id}>
+                {testing === 'pathao' ? <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Wifi className="w-3.5 h-3.5 mr-1" />}
+                {testing === 'pathao' ? 'টেস্ট হচ্ছে...' : 'কানেকশন টেস্ট'}
+              </Button>
+              <Button size="sm" onClick={() => saveCourierSettings('pathao', pathaoCreds, pathaoEnabled, pathaoDefault)} disabled={saving}>
+                <Save className="w-3.5 h-3.5 mr-1" /> সেভ
               </Button>
             </div>
           </div>
 
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-1.5">
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
             <p className="text-xs text-amber-800 flex items-start gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span><strong>Credentials কোথায় পাবেন:</strong> <a href="https://merchant.pathao.com" target="_blank" rel="noopener noreferrer" className="underline font-medium">Pathao Merchant Panel</a> → Developer API → Merchant API Credentials</span>
             </p>
-            <p className="text-[11px] text-amber-700 ml-5">
-              • টোকেন অটো রিফ্রেশ হয় — ম্যানুয়ালি করতে হবে না<br />
-              • Cancel Order API Pathao তে সরাসরি নেই — Merchant Panel থেকে করতে হবে
-            </p>
           </div>
-        </>
+        </div>
       )}
 
+      {/* ─── Steadfast ─── */}
       {activeTab === 'steadfast' && (
-        <>
+        <div className="space-y-4">
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Package className="w-5 h-5 text-primary" />
                 <h3 className="text-sm font-heading font-bold">Steadfast Courier</h3>
               </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" checked={config.steadfast.enabled}
-                  onChange={e => setConfig({ ...config, steadfast: { ...config.steadfast, enabled: e.target.checked } })}
-                  className="sr-only peer" />
-                <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
-              </label>
+              <Toggle checked={steadfastEnabled} onChange={setSteadfastEnabled} label="" />
             </div>
-            <p className="text-xs text-muted-foreground">Steadfast API (Api-Key + Secret-Key auth) — Fraud Check সাপোর্ট সহ।</p>
+            <p className="text-xs text-muted-foreground">API Key + Secret Key হেডার authentication — সার্ভার-সাইড প্রক্সি।</p>
 
             <div className="space-y-2.5">
-              <div>
-                <label className="text-sm font-medium mb-1 block">API Key</label>
-                <input value={config.steadfast.apiKey} onChange={e => setConfig({ ...config, steadfast: { ...config.steadfast, apiKey: e.target.value } })}
-                  className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="Steadfast Portal থেকে পাবেন" />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">Secret Key</label>
-                <input type="password" value={config.steadfast.secretKey} onChange={e => setConfig({ ...config, steadfast: { ...config.steadfast, secretKey: e.target.value } })}
-                  className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="••••••••" />
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-1 block">API Base URL</label>
-                <input value={config.steadfast.baseUrl} onChange={e => setConfig({ ...config, steadfast: { ...config.steadfast, baseUrl: e.target.value } })}
-                  className="w-full px-3 py-2 text-sm border rounded-lg font-mono text-xs bg-background" />
-                <p className="text-[11px] text-muted-foreground mt-1">
-                  Default: <code className="bg-secondary px-1 rounded">https://portal.packzy.com/api/v1</code>
-                </p>
-              </div>
+              <InputField label="API Key" value={steadfastCreds.api_key} onChange={(v: string) => setSteadfastCreds(p => ({ ...p, api_key: v }))} placeholder="Steadfast Portal থেকে পাবেন" mono />
+              <InputField label="Secret Key" value={steadfastCreds.secret_key} onChange={(v: string) => setSteadfastCreds(p => ({ ...p, secret_key: v }))} type="password" mono />
+              <InputField label="API Base URL" value={steadfastCreds.base_url} onChange={(v: string) => setSteadfastCreds(p => ({ ...p, base_url: v }))} mono
+                hint="Default: https://portal.packzy.com/api/v1" />
+              <Toggle checked={steadfastDefault} onChange={v => { setSteadfastDefault(v); if (v) setPathaoDefault(false); }} label="ডিফল্ট কুরিয়ার" />
             </div>
 
             <div className="flex gap-2 pt-1">
-              <Button size="sm" variant="outline" onClick={testSteadfast} disabled={testingSteadfast || !config.steadfast.apiKey}>
-                {testingSteadfast ? <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Wifi className="w-3.5 h-3.5 mr-1" />}
-                {testingSteadfast ? 'টেস্ট হচ্ছে...' : 'কানেকশন টেস্ট'}
+              <Button size="sm" variant="outline" onClick={() => testConnection('steadfast')} disabled={testing === 'steadfast' || !steadfastCreds.api_key}>
+                {testing === 'steadfast' ? <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Wifi className="w-3.5 h-3.5 mr-1" />}
+                {testing === 'steadfast' ? 'টেস্ট হচ্ছে...' : 'কানেকশন টেস্ট'}
+              </Button>
+              <Button size="sm" onClick={() => saveCourierSettings('steadfast', steadfastCreds, steadfastEnabled, steadfastDefault)} disabled={saving}>
+                <Save className="w-3.5 h-3.5 mr-1" /> সেভ
               </Button>
             </div>
           </div>
 
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-1.5">
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
             <p className="text-xs text-amber-800 flex items-start gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span><strong>Credentials কোথায় পাবেন:</strong> <a href="https://portal.packzy.com" target="_blank" rel="noopener noreferrer" className="underline font-medium">Steadfast Portal</a> → Settings → API</span>
             </p>
-            <p className="text-[11px] text-amber-700 ml-5">
-              • সর্বোচ্চ ৫০০টি অর্ডার একবারে (Bulk Create)<br />
-              • ফোন নম্বর ভ্যালিডেশন অটো হয় (01XXXXXXXXX)<br />
-              • Fraud Check API সাপোর্টেড
-            </p>
           </div>
-        </>
-      )}
-
-      {activeTab === 'settings' && (
-        <div className="bg-background border rounded-lg p-4 space-y-3">
-          <h3 className="text-sm font-heading font-bold">ডিফল্ট কুরিয়ার</h3>
-          <p className="text-xs text-muted-foreground">অর্ডার তৈরির সময় কোন কুরিয়ার সার্ভিস ব্যবহার হবে।</p>
-          <select value={config.defaultCourier}
-            onChange={e => setConfig({ ...config, defaultCourier: e.target.value as CourierConfig['defaultCourier'] })}
-            className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
-            <option value="none">ম্যানুয়াল সিলেকশন</option>
-            <option value="pathao" disabled={!config.pathao.enabled}>Pathao</option>
-            <option value="steadfast" disabled={!config.steadfast.enabled}>Steadfast</option>
-          </select>
         </div>
       )}
 
-      <Button onClick={handleSave} className="w-full sm:w-auto">
-        <Save className="w-4 h-4 mr-1" /> সেটিংস সেভ করুন
-      </Button>
+      {/* ─── bKash ─── */}
+      {activeTab === 'bkash' && (
+        <div className="space-y-4">
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-primary" />
+                <h3 className="text-sm font-heading font-bold">bKash Payment Gateway</h3>
+              </div>
+              <Toggle checked={bkashEnabled} onChange={setBkashEnabled} label="" />
+            </div>
+            <p className="text-xs text-muted-foreground">bKash Tokenized Checkout — সার্ভার-সাইড payment verification সহ।</p>
+
+            <div className="space-y-2.5">
+              <div>
+                <label className="text-sm font-medium mb-1 block">Mode</label>
+                <select value={bkashMode} onChange={e => setBkashMode(e.target.value as 'live' | 'sandbox')}
+                  className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
+                  <option value="live">🟢 Live (Production)</option>
+                  <option value="sandbox">🟡 Sandbox (Testing)</option>
+                </select>
+              </div>
+              <InputField label="App Key" value={bkashCreds.app_key} onChange={(v: string) => setBkashCreds(p => ({ ...p, app_key: v }))} mono placeholder="bKash Merchant থেকে পাবেন" />
+              <InputField label="App Secret" value={bkashCreds.app_secret} onChange={(v: string) => setBkashCreds(p => ({ ...p, app_secret: v }))} type="password" mono />
+              <InputField label="Username" value={bkashCreds.username} onChange={(v: string) => setBkashCreds(p => ({ ...p, username: v }))} placeholder="bKash API Username" />
+              <InputField label="Password" value={bkashCreds.password} onChange={(v: string) => setBkashCreds(p => ({ ...p, password: v }))} type="password" />
+            </div>
+
+            <Button size="sm" onClick={() => savePaymentSettings('bkash', bkashCreds, bkashEnabled, bkashMode)} disabled={saving}>
+              <Save className="w-3.5 h-3.5 mr-1" /> সেভ
+            </Button>
+          </div>
+
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-1">
+            <p className="text-xs text-blue-800 flex items-start gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span><strong>bKash Merchant Account প্রয়োজন:</strong> <a href="https://developer.bka.sh" target="_blank" rel="noopener noreferrer" className="underline font-medium">bKash Developer Portal</a> থেকে API credentials পাবেন।</span>
+            </p>
+            <p className="text-[11px] text-blue-700 ml-5">
+              • Tokenized Checkout flow ব্যবহার হচ্ছে — সবচেয়ে সিকিউর<br/>
+              • Payment verification সার্ভার-সাইডে হয়<br/>
+              • SSL certificate আবশ্যক (HTTPS)
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Delivery Charges ─── */}
+      {activeTab === 'delivery' && (
+        <div className="space-y-4">
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <h3 className="text-sm font-heading font-bold">ডেলিভারি চার্জ সেটিংস</h3>
+            <p className="text-xs text-muted-foreground">অ্যাডমিন ম্যানুয়ালি ডেলিভারি চার্জ সেট করতে পারবেন। কুরিয়ার API চার্জের উপর এটি priority পাবে।</p>
+
+            <div className="grid grid-cols-2 gap-3">
+              <InputField label="ঢাকা সিটি (৳)" value={deliveryCharges.insideDhaka} onChange={(v: string) => setDeliveryCharges(p => ({ ...p, insideDhaka: Number(v) }))} type="number" />
+              <InputField label="ঢাকা সাবার্ব (৳)" value={deliveryCharges.suburbDhaka} onChange={(v: string) => setDeliveryCharges(p => ({ ...p, suburbDhaka: Number(v) }))} type="number" />
+              <InputField label="ঢাকার বাইরে (৳)" value={deliveryCharges.outsideDhaka} onChange={(v: string) => setDeliveryCharges(p => ({ ...p, outsideDhaka: Number(v) }))} type="number" />
+              <InputField label="ফ্রি ডেলিভারি মিনিমাম (৳)" value={deliveryCharges.freeDeliveryMinAmount} onChange={(v: string) => setDeliveryCharges(p => ({ ...p, freeDeliveryMinAmount: Number(v) }))} type="number" />
+            </div>
+
+            <Button size="sm" onClick={async () => {
+              setSaving(true);
+              try {
+                await fetch(`${API_BASE}/settings.php`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify({ key: 'delivery_charges', value: deliveryCharges }) });
+                toast({ title: '✅ সেভ হয়েছে', description: 'ডেলিভারি চার্জ আপডেট হয়েছে।' });
+              } catch { toast({ title: '❌ ত্রুটি', variant: 'destructive' }); }
+              setSaving(false);
+            }} disabled={saving}>
+              <Save className="w-3.5 h-3.5 mr-1" /> সেভ
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
