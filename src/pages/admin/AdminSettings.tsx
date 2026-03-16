@@ -167,8 +167,9 @@ export default function AdminSettings() {
               <h3 className="text-sm font-heading font-bold">WhatsApp Live Button</h3>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">WhatsApp URL</label>
+              <label htmlFor="whatsapp-url" className="text-sm font-medium mb-1 block">WhatsApp URL</label>
               <input
+                id="whatsapp-url"
                 value={branding.whatsappUrl}
                 onChange={e => setBranding({ ...branding, whatsappUrl: e.target.value })}
                 className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background"
