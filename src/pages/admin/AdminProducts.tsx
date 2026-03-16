@@ -447,8 +447,8 @@ export default function AdminProducts() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">SKU</label>
-                  <input value={formData.sku} onChange={e => updateField('sku', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="SKU-001" />
+                  <label htmlFor="prod-sku" className="text-xs font-medium mb-1.5 block text-muted-foreground">SKU</label>
+                  <input id="prod-sku" value={formData.sku} onChange={e => updateField('sku', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="SKU-001" />
                 </div>
               </div>
               <div className="flex flex-wrap gap-4 pt-3">
