@@ -109,6 +109,7 @@ export default function AdminCoupons() {
         <h2 className="text-xl font-heading font-bold">Coupons ({coupons.length})</h2>
         <div className="flex items-center gap-2">
           <select value={sortOrder} onChange={e => setSortOrder(e.target.value as 'newest' | 'oldest')}
+            aria-label="Sort coupons"
             className="px-3 py-2 text-sm border rounded-lg bg-background">
             <option value="newest">মেয়াদ: নতুন আগে</option>
             <option value="oldest">মেয়াদ: পুরাতন আগে</option>
