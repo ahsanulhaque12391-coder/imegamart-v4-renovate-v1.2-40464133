@@ -37,6 +37,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const [orderId, setOrderId] = useState('');
   const [apiError, setApiError] = useState('');
   const [fraudRecord, setFraudRecord] = useState<FraudRecord | null>(null);
+  const [bkashLoading, setBkashLoading] = useState(false);
   const [codBlocked, setCodBlocked] = useState(false);
   const trackedCheckout = useRef(false);
 
