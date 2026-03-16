@@ -192,6 +192,20 @@ $queries = [
         name VARCHAR(200) DEFAULT 'Admin',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+
+    'admin_password_resets' => "CREATE TABLE IF NOT EXISTS admin_password_resets (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        email VARCHAR(255) NOT NULL,
+        reset_token VARCHAR(128) NOT NULL,
+        reset_code VARCHAR(255) NOT NULL,
+        expires_at DATETIME NOT NULL,
+        attempts INT DEFAULT 0,
+        used TINYINT(1) DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_token (reset_token),
+        INDEX idx_email (email),
+        INDEX idx_expires (expires_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 ];
 
 foreach ($queries as $table => $sql) {

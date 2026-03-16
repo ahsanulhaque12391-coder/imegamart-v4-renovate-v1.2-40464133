@@ -30,6 +30,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 // Admin pages
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 const AdminForgotPassword = lazy(() => import('./pages/admin/AdminForgotPassword'));
+const AdminResetPassword = lazy(() => import('./pages/admin/AdminResetPassword'));
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 const AdminGuard = lazy(() => import('./components/admin/AdminGuard'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
@@ -41,6 +42,8 @@ const AdminCourier = lazy(() => import('./pages/admin/AdminCourier'));
 const AdminFraudChecker = lazy(() => import('./pages/admin/AdminFraudChecker'));
 const AdminContent = lazy(() => import('./pages/admin/AdminContent'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
+const AdminSystemMonitor = lazy(() => import('./pages/admin/AdminSystemMonitor'));
+const AdminBackups = lazy(() => import('./pages/admin/AdminBackups'));
 
 // Optimized QueryClient with deduplication & caching
 const queryClient = new QueryClient({
@@ -117,6 +120,7 @@ const App = () => (
                   {/* Admin routes */}
                   <Route path={`${ADMIN_PATH}/login`} element={<AdminLogin />} />
                   <Route path={`${ADMIN_PATH}/forgot-password`} element={<AdminForgotPassword />} />
+                  <Route path={`${ADMIN_PATH}/reset-password`} element={<AdminResetPassword />} />
                   <Route path={ADMIN_PATH} element={<AdminGuard><AdminLayout /></AdminGuard>}>
                     <Route index element={<AdminDashboard />} />
                     <Route path="products" element={<AdminProducts />} />
@@ -127,6 +131,8 @@ const App = () => (
                     <Route path="fraud" element={<AdminFraudChecker />} />
                     <Route path="content" element={<AdminContent />} />
                     <Route path="settings" element={<AdminSettings />} />
+                    <Route path="system-monitor" element={<AdminSystemMonitor />} />
+                    <Route path="backups" element={<AdminBackups />} />
                   </Route>
 
                   {/* 404 */}

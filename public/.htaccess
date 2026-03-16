@@ -119,6 +119,7 @@ Options -Indexes
 # ── Block access to log directory ──
 <IfModule mod_rewrite.c>
   RewriteRule ^logs/ - [F,L]
+  RewriteRule ^storage/ - [F,L]
 </IfModule>
 
 # ── Keep-Alive for connection reuse ──

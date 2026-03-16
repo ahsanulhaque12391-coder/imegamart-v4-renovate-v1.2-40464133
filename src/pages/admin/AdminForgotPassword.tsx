@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { sendResetCode, verifyResetCode, resetPassword } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { KeyRound, Mail, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -23,12 +22,17 @@ export default function AdminForgotPassword() {
     e.preventDefault();
     setError(''); setLoading(true);
     try {
-      const res = await sendResetCode(email);
-      if (res.success) {
-        setMessage(res.message || 'Code sent!');
+      const res = await fetch('/api/admin/forgot-password.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setMessage(data.message || 'Reset code sent to your email!');
         setStep('code');
       } else {
-        setError(res.error || 'Failed to send code');
+        setError(data.error || 'Failed to send code');
       }
     } catch (err: any) {
       setError(err.message || 'Failed to send code');
@@ -40,12 +44,17 @@ export default function AdminForgotPassword() {
     e.preventDefault();
     setError(''); setLoading(true);
     try {
-      const res = await verifyResetCode(email, code);
-      if (res.success && res.resetToken) {
-        setResetToken(res.resetToken);
+      const res = await fetch('/api/admin/verify-reset.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, code }),
+      });
+      const data = await res.json();
+      if (data.success && data.resetToken) {
+        setResetToken(data.resetToken);
         setStep('newpass');
       } else {
-        setError(res.error || 'Invalid code');
+        setError(data.error || 'Invalid code');
       }
     } catch (err: any) {
       setError(err.message || 'Invalid code');
@@ -58,16 +67,21 @@ export default function AdminForgotPassword() {
     if (newPassword !== confirmPassword) {
       setError('Passwords do not match'); return;
     }
-    if (newPassword.length < 6) {
-      setError('Password must be at least 6 characters'); return;
+    if (newPassword.length < 8) {
+      setError('Password must be at least 8 characters'); return;
     }
     setError(''); setLoading(true);
     try {
-      const res = await resetPassword(resetToken, newPassword);
-      if (res.success) {
+      const res = await fetch('/api/admin/reset-password.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resetToken, newPassword }),
+      });
+      const data = await res.json();
+      if (data.success) {
         setStep('done');
       } else {
-        setError(res.error || 'Failed to reset password');
+        setError(data.error || 'Failed to reset password');
       }
     } catch (err: any) {
       setError(err.message || 'Failed to reset password');
@@ -91,7 +105,7 @@ export default function AdminForgotPassword() {
             <p className="text-xs text-muted-foreground mt-1">
               {step === 'email' && 'Enter your admin email to receive a reset code'}
               {step === 'code' && 'Enter the 6-digit code sent to your email'}
-              {step === 'newpass' && 'Set your new password'}
+              {step === 'newpass' && 'Set your new password (minimum 8 characters)'}
               {step === 'done' && 'Password reset successful!'}
             </p>
           </div>
@@ -117,6 +131,9 @@ export default function AdminForgotPassword() {
           {step === 'code' && (
             <form onSubmit={handleVerifyCode} className="space-y-3">
               {message && <p className="text-xs text-primary bg-primary/10 p-2 rounded">{message}</p>}
+              <p className="text-xs text-muted-foreground">
+                A reset link and 6-digit code has been sent to <strong>{email}</strong>. Check your email (and spam folder).
+              </p>
               <div>
                 <label className="text-sm font-medium mb-1 block">6-Digit Code</label>
                 <div className="relative">
@@ -143,13 +160,13 @@ export default function AdminForgotPassword() {
                 <label className="text-sm font-medium mb-1 block">New Password</label>
                 <input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  placeholder="••••••••" minLength={6} required />
+                  placeholder="Minimum 8 characters" minLength={8} required />
               </div>
               <div>
                 <label className="text-sm font-medium mb-1 block">Confirm Password</label>
                 <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  placeholder="••••••••" minLength={6} required />
+                  placeholder="Re-enter password" minLength={8} required />
               </div>
               {error && <p className="text-xs text-destructive">{error}</p>}
               <Button type="submit" className="w-full" disabled={loading}>

@@ -1,0 +1,67 @@
+<?php
+/**
+ * Reset Password with verified token
+ * POST: { resetToken: string, newPassword: string }
+ */
+require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../middleware/rate_limit.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    jsonResponse(['error' => 'Method not allowed'], 405);
+}
+
+rateLimit('reset_password', 5, 300); // 5 attempts per 5 min
+
+$data = getInput();
+$resetToken = trim($data['resetToken'] ?? '');
+$newPassword = $data['newPassword'] ?? '';
+
+if (!$resetToken) {
+    jsonResponse(['error' => 'Reset token is required'], 400);
+}
+
+if (strlen($newPassword) < 8) {
+    jsonResponse(['error' => 'Password must be at least 8 characters'], 400);
+}
+
+$pdo = getDB();
+
+// Find valid token
+$stmt = $pdo->prepare("SELECT * FROM admin_password_resets WHERE reset_token = ? AND used = 0");
+$stmt->execute([$resetToken]);
+$reset = $stmt->fetch();
+
+if (!$reset) {
+    jsonResponse(['error' => 'Invalid or already used reset token'], 400);
+}
+
+if (strtotime($reset['expires_at']) < time()) {
+    $pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE id = ?")->execute([$reset['id']]);
+    jsonResponse(['error' => 'Reset token has expired. Please start over.'], 400);
+}
+
+// Find admin user
+$stmt = $pdo->prepare("SELECT id FROM admin_users WHERE email = ?");
+$stmt->execute([$reset['email']]);
+$user = $stmt->fetch();
+
+if (!$user) {
+    jsonResponse(['error' => 'Admin account not found'], 400);
+}
+
+// Update password
+$newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+$pdo->prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?")->execute([$newHash, $user['id']]);
+
+// Mark token as used
+$pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE id = ?")->execute([$reset['id']]);
+
+// Invalidate all tokens for this email
+$pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE email = ?")->execute([$reset['email']]);
+
+// Invalidate active sessions (force re-login)
+$pdo->prepare("DELETE FROM site_settings WHERE setting_key LIKE 'auth_token_%'")->execute();
+
+serverLog("Password reset completed for: {$reset['email']} (User ID: {$user['id']})", 'INFO');
+
+jsonResponse(['success' => true, 'message' => 'Password reset successfully. Please login with your new password.']);
