@@ -100,10 +100,10 @@ export default function BkashCallback() {
 
         {(status === 'failed' || status === 'cancelled') && (
           <>
-            <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto">
-              <XCircle className="w-10 h-10 text-red-600" />
+            <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
+              <XCircle className="w-10 h-10 text-destructive" />
             </div>
-            <h2 className="text-lg font-heading font-bold text-red-700">{message}</h2>
+            <h2 className="text-lg font-heading font-bold text-destructive">{message}</h2>
             <div className="flex gap-3">
               <Button variant="outline" className="flex-1" onClick={() => navigate('/')}>হোমে যান</Button>
               <Button className="flex-1" onClick={() => navigate('/cart')}>আবার চেষ্টা করুন</Button>
