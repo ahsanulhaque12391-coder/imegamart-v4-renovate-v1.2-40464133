@@ -364,8 +364,8 @@ export default function AdminProducts() {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Description</label>
-                <textarea value={formData.description} onChange={e => updateField('description', e.target.value)} rows={3} className="w-full px-3.5 py-2.5 text-sm border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                <label htmlFor="prod-desc" className="text-xs font-medium mb-1.5 block text-muted-foreground">Description</label>
+                <textarea id="prod-desc" value={formData.description} onChange={e => updateField('description', e.target.value)} rows={3} className="w-full px-3.5 py-2.5 text-sm border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
