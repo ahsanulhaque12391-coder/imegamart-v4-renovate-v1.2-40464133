@@ -192,7 +192,7 @@ export default function ShopPage() {
                   <div className="flex items-center gap-3">
                     <div className="flex-1">
                       <label className="text-[10px] text-muted-foreground mb-1 block">সর্বনিম্ন</label>
-                      <input type="number" value={priceRange[0]} onChange={e => setPriceRange([Number(e.target.value), priceRange[1]])}
+                      <input id="price-min" type="number" value={priceRange[0]} onChange={e => setPriceRange([Number(e.target.value), priceRange[1]])}
                         className="w-full border rounded-lg px-3 py-2 text-sm bg-secondary/30 focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="৳০" />
                     </div>
                     <span className="text-muted-foreground mt-4">—</span>
