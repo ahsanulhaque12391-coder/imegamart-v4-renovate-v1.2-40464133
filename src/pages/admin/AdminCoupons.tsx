@@ -196,13 +196,13 @@ export default function AdminCoupons() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Min Order (৳)</label>
-                  <input type="number" value={form.minOrderAmount || ''} onChange={e => setForm(f => ({ ...f, minOrderAmount: parseFloat(e.target.value) || 0 }))}
+                  <label htmlFor="coupon-min" className="text-sm font-medium mb-1 block">Min Order (৳)</label>
+                  <input id="coupon-min" type="number" value={form.minOrderAmount || ''} onChange={e => setForm(f => ({ ...f, minOrderAmount: parseFloat(e.target.value) || 0 }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Usage Limit</label>
-                  <input type="number" value={form.usageLimit || ''} onChange={e => setForm(f => ({ ...f, usageLimit: parseInt(e.target.value) || undefined }))}
+                  <label htmlFor="coupon-limit" className="text-sm font-medium mb-1 block">Usage Limit</label>
+                  <input id="coupon-limit" type="number" value={form.usageLimit || ''} onChange={e => setForm(f => ({ ...f, usageLimit: parseInt(e.target.value) || undefined }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" />
                 </div>
               </div>
