@@ -220,8 +220,8 @@ export default function AdminCoupons() {
               </div>
               {form.type === 'percentage' && (
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Max Discount (৳)</label>
-                  <input type="number" value={form.maxDiscount || ''} onChange={e => setForm(f => ({ ...f, maxDiscount: parseFloat(e.target.value) || undefined }))}
+                  <label htmlFor="coupon-max-disc" className="text-sm font-medium mb-1 block">Max Discount (৳)</label>
+                  <input id="coupon-max-disc" type="number" value={form.maxDiscount || ''} onChange={e => setForm(f => ({ ...f, maxDiscount: parseFloat(e.target.value) || undefined }))}
                     className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Optional" />
                 </div>
               )}

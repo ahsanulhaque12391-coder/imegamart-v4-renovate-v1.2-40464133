@@ -422,6 +422,7 @@ export default function AdminProducts() {
                       value={newVideoUrl}
                       onChange={e => { setNewVideoUrl(e.target.value); setVideoError(''); }}
                       placeholder="YouTube, Vimeo, or MP4 URL..."
+                      aria-label="Video URL"
                       className="w-full pl-8 pr-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
                       onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addVideo())}
                     />

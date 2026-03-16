@@ -48,14 +48,14 @@ export default function AdminLogin() {
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="text-sm font-medium mb-1 block">Email</label>
-              <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+              <label htmlFor="admin-email" className="text-sm font-medium mb-1 block">Email</label>
+              <input id="admin-email" type="email" value={email} onChange={e => setEmail(e.target.value)}
                 className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                 placeholder="admin@immbd.com" required disabled={locked} />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Password</label>
-              <input type="password" value={password} onChange={e => setPassword(e.target.value)}
+              <label htmlFor="admin-password" className="text-sm font-medium mb-1 block">Password</label>
+              <input id="admin-password" type="password" value={password} onChange={e => setPassword(e.target.value)}
                 className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                 placeholder="••••••••" required disabled={locked} />
             </div>

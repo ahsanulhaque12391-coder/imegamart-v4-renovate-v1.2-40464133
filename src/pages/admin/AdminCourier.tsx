@@ -268,8 +268,8 @@ export default function AdminCourier() {
 
             <div className="space-y-2.5">
               <div>
-                <label className="text-sm font-medium mb-1 block">Mode</label>
-                <select value={bkashMode} onChange={e => setBkashMode(e.target.value as 'live' | 'sandbox')}
+                <label htmlFor="bkash-mode" className="text-sm font-medium mb-1 block">Mode</label>
+                <select id="bkash-mode" value={bkashMode} onChange={e => setBkashMode(e.target.value as 'live' | 'sandbox')}
                   className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
                   <option value="live">🟢 Live (Production)</option>
                   <option value="sandbox">🟡 Sandbox (Testing)</option>

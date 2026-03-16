@@ -157,14 +157,14 @@ export default function AdminForgotPassword() {
           {step === 'newpass' && (
             <form onSubmit={handleResetPassword} className="space-y-3">
               <div>
-                <label className="text-sm font-medium mb-1 block">New Password</label>
-                <input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)}
+                <label htmlFor="forgot-new-pass" className="text-sm font-medium mb-1 block">New Password</label>
+                <input id="forgot-new-pass" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                   placeholder="Minimum 8 characters" minLength={8} required />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Confirm Password</label>
-                <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
+                <label htmlFor="forgot-confirm-pass" className="text-sm font-medium mb-1 block">Confirm Password</label>
+                <input id="forgot-confirm-pass" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
                   className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                   placeholder="Re-enter password" minLength={8} required />
               </div>

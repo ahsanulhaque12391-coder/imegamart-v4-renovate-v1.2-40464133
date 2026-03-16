@@ -230,7 +230,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
           <h2 className="font-heading font-bold text-base flex-1">
             {step === 'success' ? '✅ অর্ডার সফল!' : step === 'payment' ? `💳 ${paymentLabel} পেমেন্ট` : '⚡ এখনই কিনুন'}
           </h2>
-          <button onClick={handleClose}><X className="w-5 h-5" /></button>
+          <button onClick={handleClose} aria-label="বন্ধ করুন"><X className="w-5 h-5" /></button>
         </div>
 
         {step === 'success' ? (

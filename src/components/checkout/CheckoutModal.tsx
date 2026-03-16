@@ -171,7 +171,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
         {/* Header */}
         <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
           <h2 className="font-heading font-bold">{success ? 'অর্ডার সফল!' : 'অর্ডার করুন'}</h2>
-          <button onClick={() => { setSuccess(false); onClose(); }}><X className="w-5 h-5" /></button>
+          <button onClick={() => { setSuccess(false); onClose(); }} aria-label="বন্ধ করুন"><X className="w-5 h-5" /></button>
         </div>
 
         {success ? (
