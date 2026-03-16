@@ -271,8 +271,8 @@ export default function AdminSettings() {
               </label>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Container ID</label>
-              <input value={tracking.gtmId} onChange={e => setTracking({ ...tracking, gtmId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. GTM-XXXXXXX" />
+              <label htmlFor="gtm-id" className="text-sm font-medium mb-1 block">Container ID</label>
+              <input id="gtm-id" value={tracking.gtmId} onChange={e => setTracking({ ...tracking, gtmId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. GTM-XXXXXXX" />
             </div>
           </div>
 
