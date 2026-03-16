@@ -7,5 +7,5 @@ define('DB_HOST', 'localhost');
 define('DB_NAME', 'immlbdc1_imegamart_db');
 define('DB_USER', 'immlbdc1_ahsanulhridoy229');
 define('DB_PASS', 'c&Nwjc)JZpLo{m@z');
-define('SITE_DOMAIN', 'https://yourdomain.com');
-define('SETUP_KEY', 'change_this_to_a_random_string');
+define('SITE_DOMAIN', 'https://immbd.com');
+define('SETUP_KEY', 'mySecretKey2024xyz');
