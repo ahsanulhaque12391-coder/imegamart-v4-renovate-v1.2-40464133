@@ -31,6 +31,38 @@ if ($installed) {
 
 $results = [];
 
+function columnExists(PDO $pdo, string $table, string $column): bool {
+    try {
+        $stmt = $pdo->prepare("SHOW COLUMNS FROM `$table` LIKE ?");
+        $stmt->execute([$column]);
+        return (bool)$stmt->fetch();
+    } catch (PDOException $e) {
+        return false;
+    }
+}
+
+function indexExists(PDO $pdo, string $table, string $index): bool {
+    try {
+        $stmt = $pdo->prepare("SHOW INDEX FROM `$table` WHERE Key_name = ?");
+        $stmt->execute([$index]);
+        return (bool)$stmt->fetch();
+    } catch (PDOException $e) {
+        return false;
+    }
+}
+
+function ensureColumn(PDO $pdo, string $table, string $column, string $definition): void {
+    if (!columnExists($pdo, $table, $column)) {
+        $pdo->exec("ALTER TABLE `$table` ADD COLUMN $definition");
+    }
+}
+
+function ensureIndex(PDO $pdo, string $table, string $index, string $definition): void {
+    if (!indexExists($pdo, $table, $index)) {
+        $pdo->exec("CREATE INDEX `$index` ON `$table` ($definition)");
+    }
+}
+
 // ─── Core Tables ───
 
 $queries = [

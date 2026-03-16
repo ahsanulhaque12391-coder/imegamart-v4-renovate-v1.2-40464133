@@ -18,6 +18,16 @@ if ($method !== 'POST') {
 $data = getInput();
 $action = $data['action'] ?? '';
 
+function handleAuthDbError(PDOException $e): void {
+    $message = $e->getMessage();
+    if ($e->getCode() === '42S02' || stripos($message, 'Base table or view not found') !== false || stripos($message, "doesn't exist") !== false) {
+        logAndError('System not initialized. Please run setup first.', 503, 'ERROR');
+    }
+
+    serverLog('Auth DB error: ' . $message, 'ERROR');
+    logAndError('Authentication service unavailable', 500, 'ERROR');
+}
+
 // ─── Login ───
 if ($action === 'login') {
     rateLimit('login', 5, 300);
