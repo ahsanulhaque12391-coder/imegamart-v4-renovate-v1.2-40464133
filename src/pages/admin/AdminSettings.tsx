@@ -254,8 +254,8 @@ export default function AdminSettings() {
               </label>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Pixel ID</label>
-              <input value={tracking.fbPixelId} onChange={e => setTracking({ ...tracking, fbPixelId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. 123456789012345" />
+              <label htmlFor="fb-pixel" className="text-sm font-medium mb-1 block">Pixel ID</label>
+              <input id="fb-pixel" value={tracking.fbPixelId} onChange={e => setTracking({ ...tracking, fbPixelId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. 123456789012345" />
             </div>
           </div>
 
