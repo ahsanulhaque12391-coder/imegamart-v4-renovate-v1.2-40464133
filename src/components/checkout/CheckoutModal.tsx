@@ -112,11 +112,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
     trackAddPaymentInfo(orderTotal, payment, ecomItems);
 
-    setLoading(true);
-    setApiError('');
-
     const id = 'IM' + Date.now().toString().slice(-8);
-
     const orderData = {
       orderId: id,
       customerName: sanitizedForm.name,
@@ -139,6 +135,29 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       status: 'pending',
       createdAt: new Date().toISOString(),
     };
+
+    // bKash Pay — redirect to bKash
+    if (payment === 'bkash') {
+      setBkashLoading(true);
+      setApiError('');
+      try {
+        const result = await createBkashPayment(orderTotal, id);
+        if (result.data?.bkashURL) {
+          storePendingOrder(orderData);
+          window.location.href = result.data.bkashURL;
+          return;
+        }
+        throw new Error('bKash URL পাওয়া যায়নি');
+      } catch (err: any) {
+        setApiError(err.message || 'bKash পেমেন্ট শুরু করতে ব্যর্থ');
+        setBkashLoading(false);
+        return;
+      }
+    }
+
+    // COD or Nagad — direct order
+    setLoading(true);
+    setApiError('');
 
     try {
       await createOrderApi(orderData);
