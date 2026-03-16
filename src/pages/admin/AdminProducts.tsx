@@ -369,16 +369,16 @@ export default function AdminProducts() {
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Price (৳)</label>
-                  <input type="number" value={formData.price} onChange={e => updateField('price', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                  <label htmlFor="prod-price" className="text-xs font-medium mb-1.5 block text-muted-foreground">Price (৳)</label>
+                  <input id="prod-price" type="number" value={formData.price} onChange={e => updateField('price', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Original Price</label>
-                  <input type="number" value={formData.originalPrice} onChange={e => updateField('originalPrice', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                  <label htmlFor="prod-orig-price" className="text-xs font-medium mb-1.5 block text-muted-foreground">Original Price</label>
+                  <input id="prod-orig-price" type="number" value={formData.originalPrice} onChange={e => updateField('originalPrice', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Stock</label>
-                  <input type="number" value={formData.stock} onChange={e => updateField('stock', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                  <label htmlFor="prod-stock" className="text-xs font-medium mb-1.5 block text-muted-foreground">Stock</label>
+                  <input id="prod-stock" type="number" value={formData.stock} onChange={e => updateField('stock', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
                 </div>
               </div>
               <div>
