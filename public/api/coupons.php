@@ -1,11 +1,13 @@
 <?php
 /**
- * Coupons API
- * GET: Public — validate coupon code
- * POST/PUT/DELETE: Admin only — manage coupons
+ * Coupons API — Performance Optimized
+ * GET: Public — validate coupon code (cached)
+ * POST/PUT/DELETE: Admin only — with cache invalidation
  */
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware/auth.php';
+require_once __DIR__ . '/middleware/cache.php';
+require_once __DIR__ . '/middleware/rate_limit.php';
 
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -15,20 +17,35 @@ if ($method === 'GET') {
     $code = sanitize($_GET['code'] ?? '', 50);
     
     if ($code) {
-        // Public: validate a specific coupon code
-        $stmt = $pdo->prepare("SELECT * FROM coupons WHERE code = ? AND is_active = 1 AND valid_from <= NOW() AND valid_to >= NOW()");
+        // Public: validate a specific coupon code (rate limited)
+        rateLimit('coupon_check', 20, 60);
+        
+        $cacheKey = "coupon:validate:" . md5(strtoupper($code));
+        $cached = cacheGet($cacheKey);
+        if ($cached !== null) {
+            header('X-Cache: HIT');
+            jsonResponse($cached);
+        }
+
+        $stmt = $pdo->prepare("SELECT code, type, value, min_order_amount, max_discount, usage_limit, used_count, valid_from, valid_to, is_active FROM coupons WHERE code = ? AND is_active = 1 AND valid_from <= NOW() AND valid_to >= NOW()");
         $stmt->execute([strtoupper($code)]);
         $coupon = $stmt->fetch();
         
         if (!$coupon) {
-            jsonResponse(['valid' => false, 'error' => 'Invalid or expired coupon code']);
+            $response = ['valid' => false, 'error' => 'Invalid or expired coupon code'];
+            cacheSet($cacheKey, $response, 60);
+            header('X-Cache: MISS');
+            jsonResponse($response);
         }
         
         if ($coupon['usage_limit'] && $coupon['used_count'] >= $coupon['usage_limit']) {
-            jsonResponse(['valid' => false, 'error' => 'Coupon usage limit reached']);
+            $response = ['valid' => false, 'error' => 'Coupon usage limit reached'];
+            cacheSet($cacheKey, $response, 60);
+            header('X-Cache: MISS');
+            jsonResponse($response);
         }
         
-        jsonResponse([
+        $response = [
             'valid' => true,
             'coupon' => [
                 'code' => $coupon['code'],
@@ -37,12 +54,15 @@ if ($method === 'GET') {
                 'minOrderAmount' => floatval($coupon['min_order_amount']),
                 'maxDiscount' => $coupon['max_discount'] ? floatval($coupon['max_discount']) : null,
             ],
-        ]);
+        ];
+        cacheSet($cacheKey, $response, 120);
+        header('X-Cache: MISS');
+        jsonResponse($response);
     }
 
     // Admin: list all coupons
     requireAdmin();
-    $stmt = $pdo->query("SELECT * FROM coupons ORDER BY created_at DESC");
+    $stmt = $pdo->query("SELECT id, code, type, value, min_order_amount, max_discount, usage_limit, used_count, valid_from, valid_to, is_active, is_demo, created_at FROM coupons ORDER BY created_at DESC");
     jsonResponse($stmt->fetchAll());
 }
 
@@ -66,6 +86,7 @@ if ($method === 'POST') {
         intval($data['isActive'] ?? $data['is_active'] ?? 1),
     ]);
     
+    cacheInvalidate('coupon:');
     serverLog("Coupon created: " . ($data['code'] ?? ''));
     jsonResponse(['success' => true, 'id' => $pdo->lastInsertId()], 201);
 }
@@ -99,6 +120,9 @@ if ($method === 'PUT') {
     if (empty($fields)) logAndError('No fields to update', 400);
     $params[] = $id;
     $pdo->prepare("UPDATE coupons SET " . implode(', ', $fields) . " WHERE id = ?")->execute($params);
+    
+    cacheInvalidate('coupon:');
+    serverLog("Coupon updated: ID=$id");
     jsonResponse(['success' => true]);
 }
 
@@ -109,6 +133,7 @@ if ($method === 'DELETE') {
     if (!$id) logAndError('Coupon id is required', 400);
     
     $pdo->prepare("DELETE FROM coupons WHERE id = ?")->execute([$id]);
+    cacheInvalidate('coupon:');
     serverLog("Coupon deleted: ID=$id");
     jsonResponse(['success' => true]);
 }

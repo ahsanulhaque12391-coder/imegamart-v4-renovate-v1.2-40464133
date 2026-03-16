@@ -1,10 +1,12 @@
 <?php
 /**
- * Authentication API
+ * Authentication API — Performance Optimized
  * Handles login, logout, token verification, password change
+ * Token verification cached to reduce DB hits
  */
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware/rate_limit.php';
+require_once __DIR__ . '/middleware/cache.php';
 
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -18,7 +20,7 @@ $action = $data['action'] ?? '';
 
 // ─── Login ───
 if ($action === 'login') {
-    rateLimit('login', 5, 300); // 5 attempts per 5 minutes
+    rateLimit('login', 5, 300);
     
     $email = sanitize($data['email'] ?? '', 200);
     $password = $data['password'] ?? '';
@@ -27,7 +29,7 @@ if ($action === 'login') {
         logAndError('Email and password required', 400);
     }
 
-    $stmt = $pdo->prepare("SELECT * FROM admin_users WHERE email = ?");
+    $stmt = $pdo->prepare("SELECT id, email, name, password_hash FROM admin_users WHERE email = ?");
     $stmt->execute([$email]);
     $user = $stmt->fetch();
 
@@ -44,6 +46,9 @@ if ($action === 'login') {
     $tokenData = json_encode(['token' => $token, 'userId' => $user['id'], 'expiry' => $expiry]);
     $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
     $stmt->execute(["auth_token_$token", $tokenData, $tokenData]);
+
+    // Cache token for fast verification (23h TTL — before token expiry)
+    cacheSet("auth:token:$token", ['valid' => true, 'userId' => $user['id']], 82800);
 
     // Clean expired tokens (housekeeping)
     try {
@@ -63,18 +68,31 @@ if ($action === 'verify') {
     $token = $data['token'] ?? '';
     if (!$token) jsonResponse(['valid' => false], 401);
 
+    // Check cache first
+    $cached = cacheGet("auth:token:$token");
+    if ($cached !== null) {
+        jsonResponse(['valid' => $cached['valid'], 'userId' => $cached['userId'] ?? null]);
+    }
+
     $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
     $stmt->execute(["auth_token_$token"]);
     $row = $stmt->fetch();
 
-    if (!$row) jsonResponse(['valid' => false], 401);
+    if (!$row) {
+        cacheSet("auth:token:$token", ['valid' => false], 300);
+        jsonResponse(['valid' => false], 401);
+    }
 
     $tokenData = json_decode($row['setting_value'], true);
     if (strtotime($tokenData['expiry']) < time()) {
         $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute(["auth_token_$token"]);
+        cacheDelete("auth:token:$token");
         jsonResponse(['valid' => false, 'error' => 'Token expired'], 401);
     }
 
+    // Cache valid result
+    $ttl = min(82800, strtotime($tokenData['expiry']) - time());
+    cacheSet("auth:token:$token", ['valid' => true, 'userId' => $tokenData['userId']], $ttl);
     jsonResponse(['valid' => true, 'userId' => $tokenData['userId']]);
 }
 
@@ -84,8 +102,8 @@ if ($action === 'change_password') {
     $currentPassword = $data['currentPassword'] ?? '';
     $newPassword = $data['newPassword'] ?? '';
 
-    if (strlen($newPassword) < 6) {
-        logAndError('New password must be at least 6 characters', 400);
+    if (strlen($newPassword) < 8) {
+        logAndError('New password must be at least 8 characters', 400);
     }
 
     // Verify token
@@ -98,7 +116,7 @@ if ($action === 'change_password') {
     $userId = $tokenData['userId'];
 
     // Verify current password
-    $stmt = $pdo->prepare("SELECT * FROM admin_users WHERE id = ?");
+    $stmt = $pdo->prepare("SELECT id, password_hash FROM admin_users WHERE id = ?");
     $stmt->execute([$userId]);
     $user = $stmt->fetch();
 
@@ -118,6 +136,7 @@ if ($action === 'logout') {
     $token = $data['token'] ?? '';
     if ($token) {
         $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute(["auth_token_$token"]);
+        cacheDelete("auth:token:$token");
         serverLog("Admin logout");
     }
     jsonResponse(['success' => true]);

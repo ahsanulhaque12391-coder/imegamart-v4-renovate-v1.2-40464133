@@ -4,8 +4,8 @@
  * Copy this file and fill in your actual database credentials
  */
 define('DB_HOST', 'localhost');
-define('DB_NAME', 'desihaat_desihaat');
-define('DB_USER', 'desihaat_desihaat01');
-define('DB_PASS', '_ebMFU3g8XruMDA');
-define('SITE_DOMAIN', 'https://desihaat.shop');
-define('SETUP_KEY', 'imx9k2v_setup_2026');
+define('DB_NAME', 'your_database_name');
+define('DB_USER', 'your_database_user');
+define('DB_PASS', 'your_database_password');
+define('SITE_DOMAIN', 'https://yourdomain.com');
+define('SETUP_KEY', 'change_this_to_a_random_string');

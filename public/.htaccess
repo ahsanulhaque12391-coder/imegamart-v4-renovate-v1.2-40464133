@@ -49,27 +49,30 @@ AddType font/woff2 .woff2
   ExpiresByType application/json "access plus 0 seconds"
 </IfModule>
 
-# ── Cache-Control Headers ──
+# ── Cache-Control Headers (CDN-Friendly) ──
 <IfModule mod_headers.c>
   # Hashed assets (Vite adds hash to filenames) — immutable
   <FilesMatch "\.[0-9a-f]{8,}\.(js|css|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
   
-  # Product images — long cache with revalidation
+  # Product images — long cache with stale-while-revalidate for CDN
   <If "%{REQUEST_URI} =~ m#^/uploads/#">
     Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
   </If>
   
-  # index.html — always revalidate
+  # index.html — always revalidate (CDN must not cache stale SPA)
   <FilesMatch "^index\.html$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
   
-  # API responses — let PHP control caching
+  # API responses — let PHP control caching, ensure CDN respects it
   <If "%{REQUEST_URI} =~ m#^/api/#">
     Header unset Cache-Control
   </If>
+  
+  # Vary header for CDN — ensures correct content negotiation
+  Header append Vary "Accept-Encoding"
 </IfModule>
 
 # ── Compression — All text-based content ──
@@ -95,17 +98,28 @@ AddType font/woff2 .woff2
 # ── Prevent directory listing ──
 Options -Indexes
 
-# ── Block sensitive files ──
-<FilesMatch "\.(env|log|sql|bak|old|ini|conf|local\.php)$">
+# ── Block sensitive files (credentials, logs, configs) ──
+<FilesMatch "\.(env|log|sql|bak|old|ini|conf)$">
   Order allow,deny
   Deny from all
 </FilesMatch>
+
+# ── Block config.local.php explicitly ──
+<Files "config.local.php">
+  Order allow,deny
+  Deny from all
+</Files>
 
 # ── Block access to cache files ──
 <FilesMatch "\.cache$">
   Order allow,deny
   Deny from all
 </FilesMatch>
+
+# ── Block access to log directory ──
+<IfModule mod_rewrite.c>
+  RewriteRule ^logs/ - [F,L]
+</IfModule>
 
 # ── Keep-Alive for connection reuse ──
 <IfModule mod_headers.c>
