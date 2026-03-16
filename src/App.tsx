@@ -26,6 +26,7 @@ const ShippingPolicy = lazy(() => import('./pages/ShippingPolicy'));
 const ReturnPolicy = lazy(() => import('./pages/ReturnPolicy'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const BkashCallback = lazy(() => import('./pages/BkashCallback'));
 
 // Admin pages
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
