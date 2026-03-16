@@ -26,6 +26,7 @@ const ShippingPolicy = lazy(() => import('./pages/ShippingPolicy'));
 const ReturnPolicy = lazy(() => import('./pages/ReturnPolicy'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const BkashCallback = lazy(() => import('./pages/BkashCallback'));
 
 // Admin pages
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
@@ -117,6 +118,7 @@ const App = () => (
                   <Route path="/shipping-policy" element={<PublicLayout><ShippingPolicy /></PublicLayout>} />
                   <Route path="/return-policy" element={<PublicLayout><ReturnPolicy /></PublicLayout>} />
                   <Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
+                  <Route path="/bkash/callback" element={<PublicLayout><BkashCallback /></PublicLayout>} />
 
                   {/* Admin routes */}
                   <Route path={`${ADMIN_PATH}/login`} element={<AdminLogin />} />
