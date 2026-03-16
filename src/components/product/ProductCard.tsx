@@ -32,7 +32,7 @@ function ProductCard({ product, compact, listId, listName, index }: ProductCardP
 
   return (
     <>
-      <div className="group relative border rounded-xl overflow-hidden bg-card hover:shadow-md transition-shadow duration-200">
+      <div className="group relative border rounded-xl overflow-hidden bg-card hover:shadow-md transition-shadow duration-200 flex flex-col h-full">
         {/* Image */}
         <Link to={`/product/${product.slug}`} onClick={handleSelectItem} className="block relative overflow-hidden bg-secondary">
           <OptimizedImage src={product.images[0]} alt={product.name} widths={[300, 600]} aspectRatio="aspect-square" />
@@ -49,7 +49,7 @@ function ProductCard({ product, compact, listId, listName, index }: ProductCardP
         </Link>
 
         {/* Info */}
-        <div className={compact ? 'p-2.5' : 'p-3'}>
+        <div className={`flex flex-col flex-1 ${compact ? 'p-2.5' : 'p-3'}`}>
           <Link to={`/product/${product.slug}`} onClick={handleSelectItem}>
             <h3 className={`font-medium line-clamp-2 hover:text-primary transition-colors leading-snug mb-1.5 ${compact ? 'text-xs' : 'text-xs md:text-sm'}`}>
               {product.name}
@@ -65,36 +65,40 @@ function ProductCard({ product, compact, listId, listName, index }: ProductCardP
             </div>
           )}
           
-          {/* Price */}
-          <div className="flex items-baseline gap-1.5 mb-2.5">
-            <span className={`font-bold text-primary ${compact ? 'text-sm' : 'text-sm md:text-base'}`}>
-              ৳{product.price.toLocaleString()}
-            </span>
-            {product.originalPrice && (
-              <span className="text-[10px] md:text-xs text-muted-foreground line-through">
-                ৳{product.originalPrice.toLocaleString()}
+          {/* Price — pushed down with mt-auto to align across cards */}
+          <div className="mt-auto">
+            <div className="flex items-baseline gap-1.5 mb-2.5">
+              <span className={`font-bold text-primary ${compact ? 'text-sm' : 'text-sm md:text-base'}`}>
+                ৳{product.price.toLocaleString()}
               </span>
-            )}
-          </div>
+              {product.originalPrice && (
+                <span className="text-[10px] md:text-xs text-muted-foreground line-through">
+                  ৳{product.originalPrice.toLocaleString()}
+                </span>
+              )}
+            </div>
 
-          {/* Actions */}
-          <div className="flex gap-1.5">
-            <button
-              disabled={outOfStock}
-              onClick={(e) => { e.preventDefault(); addToCart(product); }}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 md:h-9 text-[10px] md:text-xs font-medium border rounded-lg hover:bg-secondary transition-colors disabled:opacity-40"
-            >
-              <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden md:inline">কার্ট</span>
-            </button>
-            <button
-              disabled={outOfStock}
-              onClick={(e) => { e.preventDefault(); setBuyNowOpen(true); }}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 md:h-9 text-[10px] md:text-xs font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-40"
-            >
-              <Zap className="w-3.5 h-3.5 shrink-0" />
-              কিনুন
-            </button>
+            {/* Actions */}
+            <div className="flex gap-1.5">
+              <button
+                disabled={outOfStock}
+                onClick={(e) => { e.preventDefault(); addToCart(product); }}
+                aria-label={`${product.name} কার্টে যোগ করুন`}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 md:h-9 text-[10px] md:text-xs font-medium border rounded-lg hover:bg-secondary transition-colors disabled:opacity-40"
+              >
+                <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden md:inline">কার্ট</span>
+              </button>
+              <button
+                disabled={outOfStock}
+                onClick={(e) => { e.preventDefault(); setBuyNowOpen(true); }}
+                aria-label={`${product.name} এখনই কিনুন`}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 md:h-9 text-[10px] md:text-xs font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-40"
+              >
+                <Zap className="w-3.5 h-3.5 shrink-0" />
+                কিনুন
+              </button>
+            </div>
           </div>
         </div>
       </div>
