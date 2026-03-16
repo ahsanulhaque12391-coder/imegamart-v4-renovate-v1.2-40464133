@@ -113,10 +113,10 @@ export default function AdminForgotPassword() {
           {step === 'email' && (
             <form onSubmit={handleSendCode} className="space-y-3">
               <div>
-                <label className="text-sm font-medium mb-1 block">Admin Email</label>
+                <label htmlFor="forgot-email" className="text-sm font-medium mb-1 block">Admin Email</label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input type="email" value={email} onChange={e => setEmail(e.target.value)}
+                  <input id="forgot-email" type="email" value={email} onChange={e => setEmail(e.target.value)}
                     className="w-full pl-10 pr-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                     placeholder="your@email.com" required />
                 </div>
