@@ -288,8 +288,8 @@ export default function AdminSettings() {
               </label>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Measurement ID</label>
-              <input value={tracking.ga4Id} onChange={e => setTracking({ ...tracking, ga4Id: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. G-XXXXXXXXXX" />
+              <label htmlFor="ga4-id" className="text-sm font-medium mb-1 block">Measurement ID</label>
+              <input id="ga4-id" value={tracking.ga4Id} onChange={e => setTracking({ ...tracking, ga4Id: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. G-XXXXXXXXXX" />
             </div>
           </div>
 
