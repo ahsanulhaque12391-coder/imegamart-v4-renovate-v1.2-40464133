@@ -1,6 +1,12 @@
 Options -MultiViews
 RewriteEngine On
 RewriteBase /
+
+# API & uploads — pass through to PHP/files directly
+RewriteRule ^api/ - [L]
+RewriteRule ^uploads/ - [L]
+
+# SPA fallback
 RewriteRule ^index\.html$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
