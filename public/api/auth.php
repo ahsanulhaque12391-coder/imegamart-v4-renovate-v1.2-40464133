@@ -116,9 +116,13 @@ if ($action === 'verify') {
         jsonResponse(['valid' => $cached['valid'], 'userId' => $cached['userId'] ?? null]);
     }
 
-    $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
-    $stmt->execute(["auth_token_$token"]);
-    $row = $stmt->fetch();
+    try {
+        $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
+        $stmt->execute(["auth_token_$token"]);
+        $row = $stmt->fetch();
+    } catch (PDOException $e) {
+        handleAuthDbError($e);
+    }
 
     if (!$row) {
         cacheSet("auth:token:$token", ['valid' => false], 300);
