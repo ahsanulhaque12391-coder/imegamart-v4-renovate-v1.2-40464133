@@ -490,9 +490,17 @@ try {
     $results[] = ['seed' => 'demo_coupons', 'status' => 'error', 'error' => $e->getMessage()];
 }
 
-serverLog('Setup completed successfully');
+$hasErrors = false;
+foreach ($results as $result) {
+    if (($result['status'] ?? '') === 'ERROR' || ($result['status'] ?? '') === 'error') {
+        $hasErrors = true;
+        break;
+    }
+}
+
+serverLog($hasErrors ? 'Setup completed with errors' : 'Setup completed successfully', $hasErrors ? 'WARNING' : 'INFO');
 jsonResponse([
-    'success' => true,
-    'message' => '✅ Installation complete! All tables created with demo data.',
+    'success' => !$hasErrors,
+    'message' => $hasErrors ? '⚠️ Setup completed with some errors. Check results.' : '✅ Installation complete! All tables created with demo data.',
     'results' => $results,
-]);
+], $hasErrors ? 500 : 200);

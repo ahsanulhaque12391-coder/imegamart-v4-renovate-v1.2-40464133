@@ -26,16 +26,27 @@ async function apiCall<T>(endpoint: string, options?: RequestInit): Promise<T> {
   });
 
   const contentType = res.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    throw new Error('Server returned non-JSON response');
-  }
+  const rawBody = await res.text();
+  const isJson = contentType.includes('application/json');
 
-  const body = await res.json();
+  let body: any = null;
+  if (rawBody && isJson) {
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      throw new Error('Server returned invalid JSON');
+    }
+  }
 
   if (!res.ok) {
-    throw new Error(body.error || `API error ${res.status}`);
+    throw new Error(body?.error || (rawBody ? `API error ${res.status}` : 'Server returned empty response'));
   }
-  return body;
+
+  if (!isJson) {
+    throw new Error(rawBody ? 'Server returned non-JSON response' : 'Server returned empty response');
+  }
+
+  return body as T;
 }
 
 // ─── Mappers ───

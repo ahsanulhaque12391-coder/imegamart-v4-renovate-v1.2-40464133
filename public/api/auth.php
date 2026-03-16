@@ -172,9 +172,13 @@ if ($action === 'change_password') {
     $userId = $tokenData['userId'];
 
     // Verify current password
-    $stmt = $pdo->prepare("SELECT id, password_hash FROM admin_users WHERE id = ?");
-    $stmt->execute([$userId]);
-    $user = $stmt->fetch();
+    try {
+        $stmt = $pdo->prepare("SELECT id, password_hash FROM admin_users WHERE id = ?");
+        $stmt->execute([$userId]);
+        $user = $stmt->fetch();
+    } catch (PDOException $e) {
+        handleAuthDbError($e);
+    }
 
     if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
         logAndError('Current password is incorrect', 400);
