@@ -135,10 +135,10 @@ export default function AdminForgotPassword() {
                 A reset link and 6-digit code has been sent to <strong>{email}</strong>. Check your email (and spam folder).
               </p>
               <div>
-                <label className="text-sm font-medium mb-1 block">6-Digit Code</label>
+                <label htmlFor="reset-code" className="text-sm font-medium mb-1 block">6-Digit Code</label>
                 <div className="relative">
                   <ShieldCheck className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input type="text" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  <input id="reset-code" type="text" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     className="w-full pl-10 pr-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 tracking-[0.3em] text-center font-mono text-lg"
                     placeholder="000000" maxLength={6} required />
                 </div>
