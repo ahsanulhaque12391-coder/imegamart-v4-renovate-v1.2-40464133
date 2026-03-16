@@ -111,6 +111,7 @@ export default function ShopPage() {
             <div className="flex items-center gap-2">
               <div className="hidden md:block">
                 <select value={sortBy} onChange={e => setSortBy(e.target.value as SortOption)}
+                  aria-label="পণ্য সাজান"
                   className="text-xs border rounded-lg px-3 py-2 bg-background focus:outline-none focus:ring-2 focus:ring-primary/20">
                   {Object.entries(sortLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </select>
