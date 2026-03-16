@@ -87,10 +87,10 @@ export default function BkashCallback() {
 
         {status === 'success' && (
           <>
-            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto">
-              <CheckCircle className="w-10 h-10 text-green-600" />
+            <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto">
+              <CheckCircle className="w-10 h-10 text-success" />
             </div>
-            <h2 className="text-lg font-heading font-bold text-green-700">{message}</h2>
+            <h2 className="text-lg font-heading font-bold text-success">{message}</h2>
             {orderId && <p className="text-sm text-muted-foreground">অর্ডার আইডি: <span className="font-mono font-bold text-foreground">{orderId}</span></p>}
             {trxId && <p className="text-sm text-muted-foreground">TrxID: <span className="font-mono font-bold text-foreground">{trxId}</span></p>}
             <p className="text-sm text-muted-foreground">আমরা শীঘ্রই আপনার সাথে যোগাযোগ করবো</p>
