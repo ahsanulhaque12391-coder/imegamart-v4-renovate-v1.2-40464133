@@ -48,7 +48,7 @@ export default function BkashCallback() {
           pendingOrder.paymentTxnId = txn;
           pendingOrder.payment = 'bkash';
           pendingOrder.status = 'confirmed';
-          await createOrderApi(pendingOrder);
+          await createOrderApi(pendingOrder as any);
           setOrderId(pendingOrder.orderId);
           recordOrder(pendingOrder.customerPhone, pendingOrder.total);
           trackPurchase(
