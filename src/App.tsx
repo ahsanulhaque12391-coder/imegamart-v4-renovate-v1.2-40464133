@@ -44,6 +44,7 @@ const AdminContent = lazy(() => import('./pages/admin/AdminContent'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 const AdminSystemMonitor = lazy(() => import('./pages/admin/AdminSystemMonitor'));
 const AdminBackups = lazy(() => import('./pages/admin/AdminBackups'));
+const AdminSystemLogs = lazy(() => import('./pages/admin/AdminSystemLogs'));
 
 // Optimized QueryClient with deduplication & caching
 const queryClient = new QueryClient({
