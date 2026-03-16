@@ -47,9 +47,13 @@ if ($action === 'login') {
         logAndError("Account locked. Try again in {$remaining} minutes.", 429);
     }
 
-    $stmt = $pdo->prepare("SELECT id, email, name, password_hash FROM admin_users WHERE email = ?");
-    $stmt->execute([$email]);
-    $user = $stmt->fetch();
+    try {
+        $stmt = $pdo->prepare("SELECT id, email, name, password_hash FROM admin_users WHERE email = ?");
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
+    } catch (PDOException $e) {
+        handleAuthDbError($e);
+    }
 
     if (!$user || !password_verify($password, $user['password_hash'])) {
         serverLog("Failed login attempt for: $email", 'WARNING');
