@@ -6,15 +6,17 @@
  */
 
 class AppCache {
-    private static ?AppCache $instance = null;
-    private ?Redis $redis = null;
-    private ?Memcached $memcached = null;
-    private string $fileDir;
-    private string $driver = 'file'; // redis, memcached, file
+    private static $instance = null;
+    private $redis = null;
+    private $memcached = null;
+    private $fileDir;
+    private $driver = 'file'; // redis, memcached, file
 
     private function __construct() {
         $this->fileDir = sys_get_temp_dir() . '/app_cache';
-        if (!is_dir($this->fileDir)) @mkdir($this->fileDir, 0700, true);
+        if (!is_dir($this->fileDir)) {
+            @mkdir($this->fileDir, 0700, true);
+        }
 
         // Try Redis first
         if (class_exists('Redis')) {
@@ -25,7 +27,9 @@ class AppCache {
                 $this->redis = $r;
                 $this->driver = 'redis';
                 return;
-            } catch (\Exception $e) { /* Redis not available */ }
+            } catch (Exception $e) {
+                // Redis not available
+            }
         }
 
         // Try Memcached
@@ -33,79 +37,80 @@ class AppCache {
             try {
                 $m = new Memcached();
                 $m->addServer('127.0.0.1', 11211);
-                $m->getVersion(); // test connection
+                $m->getVersion();
                 $this->memcached = $m;
                 $this->driver = 'memcached';
                 return;
-            } catch (\Exception $e) { /* Memcached not available */ }
+            } catch (Exception $e) {
+                // Memcached not available
+            }
         }
-        // Fallback: file cache (always works)
+        // Fallback: file cache
     }
 
-    public static function getInstance(): self {
-        if (self::$instance === null) self::$instance = new self();
+    public static function getInstance() {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
         return self::$instance;
     }
 
-    public function getDriver(): string { return $this->driver; }
+    public function getDriver() {
+        return $this->driver;
+    }
 
-    /**
-     * Get cached value
-     */
-    public function get(string $key): mixed {
+    public function get($key) {
         $key = $this->sanitizeKey($key);
 
-        if ($this->driver === 'redis') {
+        if ($this->driver === 'redis' && $this->redis) {
             $val = $this->redis->get($key);
             return $val !== false ? json_decode($val, true) : null;
         }
 
-        if ($this->driver === 'memcached') {
+        if ($this->driver === 'memcached' && $this->memcached) {
             $val = $this->memcached->get($key);
             return $val !== false ? $val : null;
         }
 
-        // File cache
         $file = $this->fileDir . '/' . md5($key) . '.cache';
-        if (!file_exists($file)) return null;
-        $data = json_decode(file_get_contents($file), true);
+        if (!file_exists($file)) {
+            return null;
+        }
+
+        $raw = @file_get_contents($file);
+        $data = $raw ? json_decode($raw, true) : null;
         if (!$data || ($data['expires'] > 0 && $data['expires'] < time())) {
             @unlink($file);
             return null;
         }
-        return $data['value'];
+        return isset($data['value']) ? $data['value'] : null;
     }
 
-    /**
-     * Set cache value with TTL in seconds
-     */
-    public function set(string $key, mixed $value, int $ttl = 300): bool {
+    public function set($key, $value, $ttl = 300) {
         $key = $this->sanitizeKey($key);
+        $ttl = (int) $ttl;
 
-        if ($this->driver === 'redis') {
+        if ($this->driver === 'redis' && $this->redis) {
             return $this->redis->setex($key, $ttl, json_encode($value, JSON_UNESCAPED_UNICODE));
         }
 
-        if ($this->driver === 'memcached') {
+        if ($this->driver === 'memcached' && $this->memcached) {
             return $this->memcached->set($key, $value, $ttl);
         }
 
-        // File cache
         $file = $this->fileDir . '/' . md5($key) . '.cache';
-        $data = ['value' => $value, 'expires' => time() + $ttl, 'key' => $key];
-        return file_put_contents($file, json_encode($data, JSON_UNESCAPED_UNICODE)) !== false;
+        $data = array('value' => $value, 'expires' => time() + $ttl, 'key' => $key);
+        return @file_put_contents($file, json_encode($data, JSON_UNESCAPED_UNICODE)) !== false;
     }
 
-    /**
-     * Delete a cache key
-     */
-    public function delete(string $key): bool {
+    public function delete($key) {
         $key = $this->sanitizeKey($key);
 
-        if ($this->driver === 'redis') {
+        if ($this->driver === 'redis' && $this->redis) {
             return $this->redis->del($key) > 0;
         }
-        if ($this->driver === 'memcached') {
+
+        if ($this->driver === 'memcached' && $this->memcached) {
             return $this->memcached->delete($key);
         }
 
@@ -113,29 +118,27 @@ class AppCache {
         return file_exists($file) ? @unlink($file) : true;
     }
 
-    /**
-     * Invalidate all keys matching a prefix pattern
-     */
-    public function invalidatePrefix(string $prefix): int {
+    public function invalidatePrefix($prefix) {
         $count = 0;
         $prefix = $this->sanitizeKey($prefix);
 
-        if ($this->driver === 'redis') {
+        if ($this->driver === 'redis' && $this->redis) {
             $keys = $this->redis->keys($prefix . '*');
-            if ($keys) { $count = $this->redis->del($keys); }
+            if ($keys) {
+                $count = $this->redis->del($keys);
+            }
             return $count;
         }
 
-        if ($this->driver === 'memcached') {
-            // Memcached doesn't support prefix delete; flush all
+        if ($this->driver === 'memcached' && $this->memcached) {
             $this->memcached->flush();
             return 1;
         }
 
-        // File cache: scan and delete matching
         foreach (glob($this->fileDir . '/*.cache') as $file) {
-            $data = json_decode(file_get_contents($file), true);
-            if ($data && isset($data['key']) && str_starts_with($data['key'], $prefix)) {
+            $raw = @file_get_contents($file);
+            $data = $raw ? json_decode($raw, true) : null;
+            if ($data && isset($data['key']) && strpos($data['key'], $prefix) === 0) {
                 @unlink($file);
                 $count++;
             }
@@ -143,60 +146,68 @@ class AppCache {
         return $count;
     }
 
-    /**
-     * Flush entire cache
-     */
-    public function flush(): bool {
-        if ($this->driver === 'redis') { $this->redis->flushDB(); return true; }
-        if ($this->driver === 'memcached') { return $this->memcached->flush(); }
-        array_map('unlink', glob($this->fileDir . '/*.cache'));
+    public function flush() {
+        if ($this->driver === 'redis' && $this->redis) {
+            $this->redis->flushDB();
+            return true;
+        }
+
+        if ($this->driver === 'memcached' && $this->memcached) {
+            return $this->memcached->flush();
+        }
+
+        $files = glob($this->fileDir . '/*.cache');
+        if (is_array($files)) {
+            foreach ($files as $file) {
+                @unlink($file);
+            }
+        }
         return true;
     }
 
-    /**
-     * Cache stats for monitoring
-     */
-    public function getStats(): array {
-        $stats = ['driver' => $this->driver];
-        if ($this->driver === 'redis') {
+    public function getStats() {
+        $stats = array('driver' => $this->driver);
+
+        if ($this->driver === 'redis' && $this->redis) {
             $info = $this->redis->info('stats');
-            $stats['hits'] = $info['keyspace_hits'] ?? 0;
-            $stats['misses'] = $info['keyspace_misses'] ?? 0;
+            $stats['hits'] = isset($info['keyspace_hits']) ? $info['keyspace_hits'] : 0;
+            $stats['misses'] = isset($info['keyspace_misses']) ? $info['keyspace_misses'] : 0;
             $stats['keys'] = $this->redis->dbSize();
-        } elseif ($this->driver === 'memcached') {
+        } elseif ($this->driver === 'memcached' && $this->memcached) {
             $s = $this->memcached->getStats();
-            $server = array_values($s)[0] ?? [];
-            $stats['hits'] = $server['get_hits'] ?? 0;
-            $stats['misses'] = $server['get_misses'] ?? 0;
+            $values = array_values($s);
+            $server = isset($values[0]) ? $values[0] : array();
+            $stats['hits'] = isset($server['get_hits']) ? $server['get_hits'] : 0;
+            $stats['misses'] = isset($server['get_misses']) ? $server['get_misses'] : 0;
         } else {
-            $stats['files'] = count(glob($this->fileDir . '/*.cache'));
+            $files = glob($this->fileDir . '/*.cache');
+            $stats['files'] = is_array($files) ? count($files) : 0;
         }
+
         return $stats;
     }
 
-    private function sanitizeKey(string $key): string {
-        return 'ec_' . preg_replace('/[^a-zA-Z0-9_:.-]/', '_', $key);
+    private function sanitizeKey($key) {
+        return 'ec_' . preg_replace('/[^a-zA-Z0-9_:.-]/', '_', (string) $key);
     }
 }
 
-// ─── Helper functions for easy use ───
-
-function cache(): AppCache {
+function cache() {
     return AppCache::getInstance();
 }
 
-function cacheGet(string $key): mixed {
+function cacheGet($key) {
     return AppCache::getInstance()->get($key);
 }
 
-function cacheSet(string $key, mixed $value, int $ttl = 300): bool {
+function cacheSet($key, $value, $ttl = 300) {
     return AppCache::getInstance()->set($key, $value, $ttl);
 }
 
-function cacheDelete(string $key): bool {
+function cacheDelete($key) {
     return AppCache::getInstance()->delete($key);
 }
 
-function cacheInvalidate(string $prefix): int {
+function cacheInvalidate($prefix) {
     return AppCache::getInstance()->invalidatePrefix($prefix);
 }
