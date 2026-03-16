@@ -99,7 +99,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     }
   };
 
-  const handleFormSubmit = () => {
+  const handleFormSubmit = async () => {
     if (isHoneypotFilled(honeypot)) return;
     if (fraudRecord?.isBlacklisted) { setErrors({ phone: 'এই নম্বর থেকে অর্ডার গ্রহণ করা সম্ভব নয়' }); return; }
 
