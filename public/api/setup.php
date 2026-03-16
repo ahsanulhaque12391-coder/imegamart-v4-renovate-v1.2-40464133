@@ -206,6 +206,60 @@ $queries = [
         INDEX idx_email (email),
         INDEX idx_expires (expires_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+
+    'courier_settings' => "CREATE TABLE IF NOT EXISTS courier_settings (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        courier_name VARCHAR(50) UNIQUE NOT NULL,
+        credentials TEXT NOT NULL,
+        is_enabled TINYINT(1) DEFAULT 0,
+        is_default TINYINT(1) DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+
+    'courier_orders' => "CREATE TABLE IF NOT EXISTS courier_orders (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        order_id VARCHAR(50) NOT NULL,
+        courier_name VARCHAR(50) NOT NULL,
+        consignment_id VARCHAR(100) DEFAULT NULL,
+        tracking_code VARCHAR(100) DEFAULT NULL,
+        status VARCHAR(50) DEFAULT 'pending',
+        last_update DATETIME DEFAULT NULL,
+        raw_response TEXT DEFAULT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_order_id (order_id),
+        INDEX idx_consignment (consignment_id),
+        INDEX idx_status (status)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+
+    'payment_settings' => "CREATE TABLE IF NOT EXISTS payment_settings (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        gateway_name VARCHAR(50) UNIQUE NOT NULL,
+        credentials TEXT NOT NULL,
+        is_enabled TINYINT(1) DEFAULT 0,
+        is_default TINYINT(1) DEFAULT 0,
+        mode VARCHAR(20) DEFAULT 'live',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+
+    'payment_transactions' => "CREATE TABLE IF NOT EXISTS payment_transactions (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        order_id VARCHAR(50) NOT NULL,
+        payment_method VARCHAR(30) NOT NULL,
+        payment_id VARCHAR(100) DEFAULT NULL,
+        trx_id VARCHAR(100) DEFAULT NULL,
+        amount DECIMAL(10,2) DEFAULT 0,
+        payer_reference VARCHAR(100) DEFAULT NULL,
+        status VARCHAR(30) DEFAULT 'initiated',
+        raw_response TEXT DEFAULT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_order_id (order_id),
+        INDEX idx_payment_id (payment_id),
+        INDEX idx_trx_id (trx_id),
+        INDEX idx_status (status)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 ];
 
 foreach ($queries as $table => $sql) {
