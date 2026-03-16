@@ -99,8 +99,8 @@ export default function AdminSettings() {
 
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <h3 className="text-sm font-heading font-bold">Site Settings</h3>
-            <div><label className="text-sm font-medium mb-1 block">Site Title</label><input defaultValue="I Mega Mart" className="w-full px-3 py-2 text-sm border rounded-lg bg-background" /></div>
-            <div><label className="text-sm font-medium mb-1 block">Meta Description</label><textarea defaultValue="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" rows={2} className="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-background" /></div>
+            <div><label htmlFor="site-title" className="text-sm font-medium mb-1 block">Site Title</label><input id="site-title" defaultValue="I Mega Mart" className="w-full px-3 py-2 text-sm border rounded-lg bg-background" /></div>
+            <div><label htmlFor="site-meta" className="text-sm font-medium mb-1 block">Meta Description</label><textarea id="site-meta" defaultValue="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" rows={2} className="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-background" /></div>
             <Button size="sm"><Save className="w-4 h-4 mr-1" /> Save</Button>
           </div>
 
