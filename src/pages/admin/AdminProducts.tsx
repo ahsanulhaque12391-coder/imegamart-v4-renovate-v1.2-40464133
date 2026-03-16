@@ -256,15 +256,18 @@ export default function AdminProducts() {
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..."
+          <label htmlFor="product-search" className="sr-only">Search products</label>
+          <input id="product-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..."
             className="w-full pl-9 pr-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
         </div>
         <select value={catFilter} onChange={e => setCatFilter(e.target.value)}
+          aria-label="Filter by category"
           className="px-3 py-2.5 text-sm border rounded-lg bg-card">
           <option value="">All Categories</option>
           {categoryList.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>
         <select value={sortOrder} onChange={e => setSortOrder(e.target.value as any)}
+          aria-label="Sort order"
           className="px-3 py-2.5 text-sm border rounded-lg bg-card">
           <option value="newest">নতুন আগে</option>
           <option value="oldest">পুরাতন আগে</option>
