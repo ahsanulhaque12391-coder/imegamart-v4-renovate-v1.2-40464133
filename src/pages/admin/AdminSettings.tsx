@@ -207,8 +207,9 @@ export default function AdminSettings() {
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <h3 className="text-sm font-heading font-bold">📱 bKash চার্জ</h3>
             <div>
-              <label className="text-sm font-medium mb-1 block">চার্জ (%)</label>
+              <label htmlFor="bkash-charge" className="text-sm font-medium mb-1 block">চার্জ (%)</label>
               <input
+                id="bkash-charge"
                 type="number" step="0.01"
                 value={branding.payment.bkashChargePercent}
                 onChange={e => setBranding({ ...branding, payment: { ...branding.payment, bkashChargePercent: parseFloat(e.target.value) || 0 } })}
