@@ -68,7 +68,7 @@ export default function AdminLogin() {
             </Link>
           </form>
 
-          <p className="text-[10px] text-muted-foreground text-center mt-4">Demo: admin@immbd.com / admin123</p>
+          <p className="text-[10px] text-muted-foreground text-center mt-4">Secure admin access only</p>
         </div>
       </div>
     </>
