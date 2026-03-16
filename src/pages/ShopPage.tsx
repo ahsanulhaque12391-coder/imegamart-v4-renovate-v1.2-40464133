@@ -198,7 +198,7 @@ export default function ShopPage() {
                     <span className="text-muted-foreground mt-4">—</span>
                     <div className="flex-1">
                       <label className="text-[10px] text-muted-foreground mb-1 block">সর্বোচ্চ</label>
-                      <input type="number" value={priceRange[1]} onChange={e => setPriceRange([priceRange[0], Number(e.target.value)])}
+                      <input id="price-max" type="number" value={priceRange[1]} onChange={e => setPriceRange([priceRange[0], Number(e.target.value)])}
                         className="w-full border rounded-lg px-3 py-2 text-sm bg-secondary/30 focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="৳১০,০০০" />
                     </div>
                   </div>
