@@ -175,8 +175,8 @@ export default function AdminCoupons() {
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-sm font-medium mb-1 block">Code</label>
-                <input value={form.code} onChange={e => setForm(f => ({ ...f, code: e.target.value }))}
+                <label htmlFor="coupon-code" className="text-sm font-medium mb-1 block">Code</label>
+                <input id="coupon-code" value={form.code} onChange={e => setForm(f => ({ ...f, code: e.target.value }))}
                   className="w-full px-3 py-2 text-sm border rounded-lg font-mono uppercase" placeholder="SAVE20" />
               </div>
               <div className="grid grid-cols-2 gap-3">
