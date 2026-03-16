@@ -16,7 +16,7 @@ const navItems = [
   { label: 'Orders', icon: ShoppingCart, href: adminRoutes.orders },
   { label: 'Categories', icon: FolderOpen, href: adminRoutes.categories },
   { label: 'Coupons', icon: Ticket, href: adminRoutes.coupons },
-  { label: 'Courier', icon: Truck, href: adminRoutes.courier },
+  { label: 'Courier & Payment', icon: Truck, href: adminRoutes.courier },
   { label: 'Fraud Checker', icon: ShieldAlert, href: adminRoutes.fraud },
   { label: 'Content', icon: FileText, href: adminRoutes.content },
   { label: 'System Monitor', icon: Activity, href: adminRoutes.systemMonitor },
