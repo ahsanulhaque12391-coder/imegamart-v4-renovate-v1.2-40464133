@@ -10,6 +10,7 @@ import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { toast } from 'sonner';
 import { getSiteSettings } from '@/lib/siteSettings';
+import { createBkashPayment, storePendingOrder } from '@/services/bkashService';
 import bkashIcon from '@/assets/bkash.png';
 import nagadIcon from '@/assets/nagad.png';
 import type { Product, DeliveryCharges } from '@/types';
