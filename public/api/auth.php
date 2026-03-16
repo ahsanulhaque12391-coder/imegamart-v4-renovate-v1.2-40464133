@@ -158,9 +158,13 @@ if ($action === 'change_password') {
     }
 
     // Verify token
-    $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
-    $stmt->execute(["auth_token_$token"]);
-    $row = $stmt->fetch();
+    try {
+        $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
+        $stmt->execute(["auth_token_$token"]);
+        $row = $stmt->fetch();
+    } catch (PDOException $e) {
+        handleAuthDbError($e);
+    }
     if (!$row) logAndError('Unauthorized', 401);
 
     $tokenData = json_decode($row['setting_value'], true);
