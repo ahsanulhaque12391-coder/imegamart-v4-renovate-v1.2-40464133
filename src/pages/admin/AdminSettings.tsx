@@ -193,8 +193,9 @@ export default function AdminSettings() {
             </div>
             <p className="text-xs text-muted-foreground">bKash/Nagad Send Money এর জন্য যে নম্বরটি কাস্টমারদের দেখানো হবে।</p>
             <div>
-              <label className="text-sm font-medium mb-1 block">পেমেন্ট নম্বর</label>
+              <label htmlFor="payment-number" className="text-sm font-medium mb-1 block">পেমেন্ট নম্বর</label>
               <input
+                id="payment-number"
                 value={branding.payment.paymentNumber}
                 onChange={e => setBranding({ ...branding, payment: { ...branding.payment, paymentNumber: e.target.value } })}
                 className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background"
