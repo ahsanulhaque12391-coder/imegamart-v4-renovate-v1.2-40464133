@@ -17,4 +17,5 @@ export const adminRoutes = {
   settings: `${ADMIN_PATH}/settings`,
   systemMonitor: `${ADMIN_PATH}/system-monitor`,
   backups: `${ADMIN_PATH}/backups`,
+  systemLogs: `${ADMIN_PATH}/system-logs`,
 };

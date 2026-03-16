@@ -1,8 +1,8 @@
 <?php
 /**
- * Authentication API — Performance Optimized
+ * Authentication API — Enterprise Hardened
  * Handles login, logout, token verification, password change
- * Token verification cached to reduce DB hits
+ * Server-side account lockout + token caching
  */
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware/rate_limit.php';
@@ -29,14 +29,42 @@ if ($action === 'login') {
         logAndError('Email and password required', 400);
     }
 
+    // Check server-side account lockout
+    $lockKey = "account_lock:" . md5($email);
+    $lockData = cacheGet($lockKey);
+    if ($lockData && !empty($lockData['locked_until']) && $lockData['locked_until'] > time()) {
+        $remaining = ceil(($lockData['locked_until'] - time()) / 60);
+        logAndError("Account locked. Try again in {$remaining} minutes.", 429);
+    }
+
     $stmt = $pdo->prepare("SELECT id, email, name, password_hash FROM admin_users WHERE email = ?");
     $stmt->execute([$email]);
     $user = $stmt->fetch();
 
     if (!$user || !password_verify($password, $user['password_hash'])) {
         serverLog("Failed login attempt for: $email", 'WARNING');
-        logAndError('Invalid credentials', 401);
+        
+        // Server-side failed attempt tracking
+        $failKey = "login_fails:" . md5($email);
+        $fails = cacheGet($failKey) ?: ['count' => 0];
+        $fails['count']++;
+        
+        if ($fails['count'] >= 5) {
+            // Lock account for 15 minutes
+            cacheSet($lockKey, ['locked_until' => time() + 900, 'email' => $email], 900);
+            cacheDelete($failKey);
+            serverLog("Account locked after 5 failed attempts: $email", 'WARNING');
+            logAndError('Account locked after too many failed attempts. Try again in 15 minutes.', 429);
+        }
+        
+        cacheSet($failKey, $fails, 900);
+        $remaining = 5 - $fails['count'];
+        logAndError("Invalid credentials. {$remaining} attempts remaining.", 401);
     }
+
+    // Clear failed attempts on successful login
+    cacheDelete("login_fails:" . md5($email));
+    cacheDelete($lockKey);
 
     // Generate secure token
     $token = bin2hex(random_bytes(32));
@@ -47,7 +75,7 @@ if ($action === 'login') {
     $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
     $stmt->execute(["auth_token_$token", $tokenData, $tokenData]);
 
-    // Cache token for fast verification (23h TTL — before token expiry)
+    // Cache token for fast verification (23h TTL)
     cacheSet("auth:token:$token", ['valid' => true, 'userId' => $user['id']], 82800);
 
     // Clean expired tokens (housekeeping)
@@ -66,7 +94,7 @@ if ($action === 'login') {
 // ─── Verify Token ───
 if ($action === 'verify') {
     $token = $data['token'] ?? '';
-    if (!$token) jsonResponse(['valid' => false], 401);
+    if (!$token || strlen($token) !== 64) jsonResponse(['valid' => false], 401);
 
     // Check cache first
     $cached = cacheGet("auth:token:$token");
@@ -105,6 +133,11 @@ if ($action === 'change_password') {
     if (strlen($newPassword) < 8) {
         logAndError('New password must be at least 8 characters', 400);
     }
+    
+    // Password strength validation
+    if (!preg_match('/[A-Za-z]/', $newPassword) || !preg_match('/[0-9]/', $newPassword)) {
+        logAndError('Password must contain both letters and numbers', 400);
+    }
 
     // Verify token
     $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
@@ -113,6 +146,7 @@ if ($action === 'change_password') {
     if (!$row) logAndError('Unauthorized', 401);
 
     $tokenData = json_decode($row['setting_value'], true);
+    if (!$tokenData || strtotime($tokenData['expiry']) < time()) logAndError('Session expired', 401);
     $userId = $tokenData['userId'];
 
     // Verify current password
@@ -124,7 +158,7 @@ if ($action === 'change_password') {
         logAndError('Current password is incorrect', 400);
     }
 
-    $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+    $newHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
     $pdo->prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?")->execute([$newHash, $userId]);
 
     serverLog("Password changed for user ID: $userId");

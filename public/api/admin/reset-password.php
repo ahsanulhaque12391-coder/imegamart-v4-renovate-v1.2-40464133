@@ -1,6 +1,6 @@
 <?php
 /**
- * Reset Password with verified token
+ * Reset Password with verified token — Hardened
  * POST: { resetToken: string, newPassword: string }
  */
 require_once __DIR__ . '/../config.php';
@@ -10,18 +10,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(['error' => 'Method not allowed'], 405);
 }
 
-rateLimit('reset_password', 5, 300); // 5 attempts per 5 min
+rateLimit('reset_password', 5, 300);
 
 $data = getInput();
 $resetToken = trim($data['resetToken'] ?? '');
 $newPassword = $data['newPassword'] ?? '';
 
-if (!$resetToken) {
-    jsonResponse(['error' => 'Reset token is required'], 400);
+if (!$resetToken || strlen($resetToken) > 128) {
+    jsonResponse(['error' => 'Invalid reset token'], 400);
 }
 
 if (strlen($newPassword) < 8) {
     jsonResponse(['error' => 'Password must be at least 8 characters'], 400);
+}
+
+// Password strength check
+if (!preg_match('/[A-Za-z]/', $newPassword) || !preg_match('/[0-9]/', $newPassword)) {
+    jsonResponse(['error' => 'Password must contain both letters and numbers'], 400);
 }
 
 $pdo = getDB();
@@ -49,18 +54,29 @@ if (!$user) {
     jsonResponse(['error' => 'Admin account not found'], 400);
 }
 
-// Update password
-$newHash = password_hash($newPassword, PASSWORD_DEFAULT);
+// Update password with stronger hashing
+$newHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
 $pdo->prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?")->execute([$newHash, $user['id']]);
 
 // Mark token as used
-$pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE id = ?")->execute([$reset['id']]);
-
-// Invalidate all tokens for this email
 $pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE email = ?")->execute([$reset['email']]);
 
-// Invalidate active sessions (force re-login)
-$pdo->prepare("DELETE FROM site_settings WHERE setting_key LIKE 'auth_token_%'")->execute();
+// Invalidate active sessions (force re-login) — only for this user's tokens
+try {
+    // Find and delete only this user's tokens
+    $tokens = $pdo->query("SELECT setting_key, setting_value FROM site_settings WHERE setting_key LIKE 'auth_token_%'")->fetchAll();
+    foreach ($tokens as $t) {
+        $td = json_decode($t['setting_value'], true);
+        if ($td && isset($td['userId']) && $td['userId'] == $user['id']) {
+            $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute([$t['setting_key']]);
+        }
+    }
+} catch (\Exception $e) { /* cleanup is best-effort */ }
+
+// Clean up old reset records (older than 24h)
+try {
+    $pdo->exec("DELETE FROM admin_password_resets WHERE created_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)");
+} catch (\Exception $e) {}
 
 serverLog("Password reset completed for: {$reset['email']} (User ID: {$user['id']})", 'INFO');
 
