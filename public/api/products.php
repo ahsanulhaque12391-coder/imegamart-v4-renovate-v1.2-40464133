@@ -1,16 +1,17 @@
 <?php
 /**
- * Products API
- * GET: Public — browse products with pagination
- * POST/PUT/DELETE: Admin only — requires authentication
+ * Products API — Performance Optimized
+ * GET: Public — browse products with pagination + caching
+ * POST/PUT/DELETE: Admin only — with cache invalidation
  */
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware/auth.php';
+require_once __DIR__ . '/middleware/cache.php';
 
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
 
-// ─── GET: Public product listing with pagination ───
+// ─── GET: Public product listing with caching ───
 if ($method === 'GET') {
     $cat = sanitize($_GET['category'] ?? '', 200);
     $search = sanitize($_GET['search'] ?? '', 200);
@@ -19,25 +20,43 @@ if ($method === 'GET') {
     $limit = min(100, max(1, intval($_GET['limit'] ?? 50)));
     $offset = ($page - 1) * $limit;
 
-    $sql = "SELECT * FROM products WHERE 1=1";
+    // Build cache key from query params
+    $cacheKey = "products:list:" . md5("$cat|$search|$slug|$page|$limit");
+    $cached = cacheGet($cacheKey);
+
+    if ($cached !== null) {
+        // Cache HIT — add header for debugging
+        header('X-Cache: HIT');
+        header('Cache-Control: public, max-age=60');
+        jsonResponse($cached);
+    }
+
+    // Cache MISS — query DB
+    header('X-Cache: MISS');
+
+    $selectCols = "id, name, slug, short_description, price, original_price, images, media, category, category_slug, category_id, stock, sku, is_featured, is_trending, is_best_seller, is_new_arrival, is_flash_sale, flash_sale_end_date, rating, review_count, tags, variants, specifications, created_at";
+
+    $sql = "SELECT $selectCols FROM products WHERE 1=1";
     $countSql = "SELECT COUNT(*) FROM products WHERE 1=1";
     $params = [];
 
     if ($slug) {
-        $sql .= " AND slug = ?";
-        $countSql .= " AND slug = ?";
+        // Single product by slug — include description
+        $sql = "SELECT $selectCols, description FROM products WHERE slug = ?";
+        $countSql = "SELECT COUNT(*) FROM products WHERE slug = ?";
         $params[] = $slug;
-    }
-    if ($cat) {
-        $sql .= " AND category_slug = ?";
-        $countSql .= " AND category_slug = ?";
-        $params[] = $cat;
-    }
-    if ($search) {
-        $sql .= " AND (name LIKE ? OR sku LIKE ? OR tags LIKE ?)";
-        $countSql .= " AND (name LIKE ? OR sku LIKE ? OR tags LIKE ?)";
-        $s = "%$search%";
-        $params = array_merge($params, [$s, $s, $s]);
+    } else {
+        if ($cat) {
+            $sql .= " AND category_slug = ?";
+            $countSql .= " AND category_slug = ?";
+            $params[] = $cat;
+        }
+        if ($search) {
+            $sql .= " AND (name LIKE ? OR sku LIKE ? OR tags LIKE ?)";
+            $countSql .= " AND (name LIKE ? OR sku LIKE ? OR tags LIKE ?)";
+            $s = "%$search%";
+            $params = array_merge($params, [$s, $s, $s]);
+        }
     }
 
     // Get total count
@@ -45,9 +64,11 @@ if ($method === 'GET') {
     $countStmt->execute($params);
     $totalItems = (int)$countStmt->fetchColumn();
 
-    $sql .= " ORDER BY created_at DESC LIMIT ? OFFSET ?";
-    $params[] = $limit;
-    $params[] = $offset;
+    if (!$slug) {
+        $sql .= " ORDER BY created_at DESC LIMIT ? OFFSET ?";
+        $params[] = $limit;
+        $params[] = $offset;
+    }
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
@@ -62,15 +83,20 @@ if ($method === 'GET') {
         $p['media'] = json_decode($p['media'] ?? '[]', true) ?: [];
     }
 
-    jsonResponse([
+    $response = [
         'data' => $products,
         'pagination' => [
             'page' => $page,
             'limit' => $limit,
             'total' => $totalItems,
-            'totalPages' => ceil($totalItems / $limit),
+            'totalPages' => max(1, ceil($totalItems / $limit)),
         ],
-    ]);
+    ];
+
+    // Cache for 2 minutes (products change occasionally)
+    cacheSet($cacheKey, $response, 120);
+    header('Cache-Control: public, max-age=60');
+    jsonResponse($response);
 }
 
 // ─── POST: Create product (Admin only) ───
@@ -107,6 +133,9 @@ if ($method === 'POST') {
         json_encode($data['variants'] ?? null, JSON_UNESCAPED_UNICODE),
         json_encode($data['specifications'] ?? null, JSON_UNESCAPED_UNICODE),
     ]);
+
+    // Invalidate product caches
+    cacheInvalidate('products:');
 
     serverLog("Product created: " . ($data['name'] ?? 'unnamed'));
     jsonResponse(['success' => true, 'id' => $pdo->lastInsertId()], 201);
@@ -145,6 +174,10 @@ if ($method === 'PUT') {
     
     $params[] = $id;
     $pdo->prepare("UPDATE products SET " . implode(', ', $fields) . " WHERE id = ?")->execute($params);
+
+    // Invalidate product caches
+    cacheInvalidate('products:');
+
     serverLog("Product updated: ID=$id");
     jsonResponse(['success' => true]);
 }
@@ -156,6 +189,8 @@ if ($method === 'DELETE') {
     if (!$id) logAndError('Product id is required', 400);
     
     $pdo->prepare("DELETE FROM products WHERE id = ?")->execute([$id]);
+    cacheInvalidate('products:');
+
     serverLog("Product deleted: ID=$id");
     jsonResponse(['success' => true]);
 }

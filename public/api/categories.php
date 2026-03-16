@@ -1,19 +1,35 @@
 <?php
 /**
- * Categories API
- * GET: Public — list categories
- * POST/PUT/DELETE: Admin only
+ * Categories API — Performance Optimized
+ * GET: Public — list categories (cached 5 min)
+ * POST/PUT/DELETE: Admin only — with cache invalidation
  */
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware/auth.php';
+require_once __DIR__ . '/middleware/cache.php';
 
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
 
-// ─── GET: Public ───
+// ─── GET: Public (cached) ───
 if ($method === 'GET') {
-    $stmt = $pdo->query("SELECT * FROM categories ORDER BY sort_order ASC");
-    jsonResponse($stmt->fetchAll());
+    $cacheKey = 'categories:all';
+    $cached = cacheGet($cacheKey);
+    
+    if ($cached !== null) {
+        header('X-Cache: HIT');
+        header('Cache-Control: public, max-age=300');
+        jsonResponse($cached);
+    }
+
+    header('X-Cache: MISS');
+    $stmt = $pdo->query("SELECT id, name, slug, icon, image_url, product_count, is_active, sort_order FROM categories ORDER BY sort_order ASC");
+    $categories = $stmt->fetchAll();
+    
+    // Cache for 5 minutes (categories rarely change)
+    cacheSet($cacheKey, $categories, 300);
+    header('Cache-Control: public, max-age=300');
+    jsonResponse($categories);
 }
 
 // ─── POST: Create (Admin) ───
@@ -34,6 +50,8 @@ if ($method === 'POST') {
         intval($data['isActive'] ?? $data['is_active'] ?? 1),
         intval($data['sortOrder'] ?? $data['sort_order'] ?? 0),
     ]);
+    
+    cacheInvalidate('categories:');
     serverLog("Category created: " . ($data['name'] ?? ''));
     jsonResponse(['success' => true, 'id' => $pdo->lastInsertId()], 201);
 }
@@ -62,6 +80,8 @@ if ($method === 'PUT') {
     if (empty($fields)) logAndError('No fields to update', 400);
     $params[] = $id;
     $pdo->prepare("UPDATE categories SET " . implode(', ', $fields) . " WHERE id = ?")->execute($params);
+    
+    cacheInvalidate('categories:');
     serverLog("Category updated: ID=$id");
     jsonResponse(['success' => true]);
 }
@@ -73,6 +93,7 @@ if ($method === 'DELETE') {
     if (!$id) logAndError('Category id is required', 400);
     
     $pdo->prepare("DELETE FROM categories WHERE id = ?")->execute([$id]);
+    cacheInvalidate('categories:');
     serverLog("Category deleted: ID=$id");
     jsonResponse(['success' => true]);
 }

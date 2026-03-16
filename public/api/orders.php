@@ -1,18 +1,13 @@
 <?php
 /**
- * Orders API
+ * Orders API — Performance Optimized
  * POST (create): Public — customers place orders
  * GET/PUT/DELETE: Admin only — requires authentication
- * 
- * Order creation:
- * 1. Creates order row
- * 2. Creates order_items rows
- * 3. Decrements product stock
- * 4. Upserts customer record
  */
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware/auth.php';
 require_once __DIR__ . '/middleware/rate_limit.php';
+require_once __DIR__ . '/middleware/cache.php';
 
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -27,7 +22,9 @@ if ($method === 'GET') {
     $limit = min(100, max(1, intval($_GET['limit'] ?? 50)));
     $offset = ($page - 1) * $limit;
 
-    $sql = "SELECT * FROM orders WHERE 1=1";
+    $orderCols = "id, order_id, customer_name, customer_phone, district, address, subtotal, delivery, discount, total, payment, payment_phone, status, tracking_number, courier_name, notes, created_at";
+
+    $sql = "SELECT $orderCols FROM orders WHERE 1=1";
     $countSql = "SELECT COUNT(*) FROM orders WHERE 1=1";
     $params = [];
 
@@ -55,12 +52,12 @@ if ($method === 'GET') {
     $stmt->execute($params);
     $orders = $stmt->fetchAll();
 
-    // Attach order items to each order
+    // Batch fetch order items (single query instead of N+1)
     $orderIds = array_column($orders, 'id');
     $itemsByOrder = [];
     if (!empty($orderIds)) {
         $placeholders = implode(',', array_fill(0, count($orderIds), '?'));
-        $itemStmt = $pdo->prepare("SELECT * FROM order_items WHERE order_id IN ($placeholders)");
+        $itemStmt = $pdo->prepare("SELECT order_id, product_id, product_name, variant, quantity, price, total FROM order_items WHERE order_id IN ($placeholders)");
         $itemStmt->execute($orderIds);
         foreach ($itemStmt->fetchAll() as $item) {
             $itemsByOrder[$item['order_id']][] = $item;
@@ -76,18 +73,17 @@ if ($method === 'GET') {
             'page' => $page,
             'limit' => $limit,
             'total' => $totalItems,
-            'totalPages' => ceil($totalItems / $limit),
+            'totalPages' => max(1, ceil($totalItems / $limit)),
         ],
     ]);
 }
 
 // ─── POST: Create order (Public — customer checkout) ───
 if ($method === 'POST') {
-    rateLimit('order_create', 10, 60); // Max 10 orders per minute per IP
+    rateLimit('order_create', 10, 60);
 
     $data = getInput();
 
-    // Validate required fields
     $requiredFields = ['customerName', 'customerPhone', 'district', 'address'];
     foreach ($requiredFields as $field) {
         if (empty($data[$field])) {
@@ -95,7 +91,6 @@ if ($method === 'POST') {
         }
     }
 
-    // Validate phone format
     $phone = preg_replace('/[^0-9]/', '', $data['customerPhone']);
     if (!preg_match('/^01[3-9]\d{8}$/', $phone)) {
         logAndError('Invalid phone number format', 400);
@@ -103,10 +98,8 @@ if ($method === 'POST') {
 
     $orderId = $data['orderId'] ?? ('IM' . substr(time(), -8));
     
-    // Parse order items
     $items = $data['items'] ?? [];
     
-    // If single product (BuyNow flow), create items array from flat data
     if (empty($items) && !empty($data['productName'])) {
         $items = [[
             'productId' => $data['productId'] ?? null,
@@ -117,7 +110,6 @@ if ($method === 'POST') {
         ]];
     }
 
-    // Begin transaction for stock management
     $pdo->beginTransaction();
     
     try {
@@ -143,7 +135,6 @@ if ($method === 'POST') {
         }
         unset($item);
 
-        // Create order
         $stmt = $pdo->prepare("INSERT INTO orders (order_id, customer_name, customer_phone, district, address, subtotal, delivery, discount, total, payment, payment_phone, payment_txn_id, coupon_code, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')");
         $stmt->execute([
             $orderId,
@@ -162,7 +153,6 @@ if ($method === 'POST') {
         ]);
         $dbOrderId = $pdo->lastInsertId();
 
-        // Create order items & decrement stock
         $itemStmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, product_name, variant, quantity, price, total) VALUES (?, ?, ?, ?, ?, ?, ?)");
         $stockStmt = $pdo->prepare("UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?");
 
@@ -181,13 +171,11 @@ if ($method === 'POST') {
                 $price * $qty,
             ]);
 
-            // Decrement stock
             if ($productId) {
                 $stockStmt->execute([$qty, $productId, $qty]);
             }
         }
 
-        // Upsert customer record
         $custStmt = $pdo->prepare("INSERT INTO customers (name, phone, district, address, total_orders, total_spent) VALUES (?, ?, ?, ?, 1, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), district = VALUES(district), address = VALUES(address), total_orders = total_orders + 1, total_spent = total_spent + VALUES(total_spent)");
         $custStmt->execute([
             sanitize($data['customerName'], 200),
@@ -198,6 +186,10 @@ if ($method === 'POST') {
         ]);
 
         $pdo->commit();
+        
+        // Invalidate product cache (stock changed)
+        cacheInvalidate('products:');
+        
         serverLog("Order created: $orderId, items: " . count($items));
         jsonResponse(['success' => true, 'orderId' => $orderId, 'id' => $dbOrderId], 201);
 
@@ -243,7 +235,6 @@ if ($method === 'DELETE') {
     $orderId = sanitize($_GET['id'] ?? '', 50);
     if (!$orderId) logAndError('Order id is required', 400);
     
-    // Order items cascade-delete via FK
     $pdo->prepare("DELETE FROM orders WHERE order_id = ?")->execute([$orderId]);
     serverLog("Order deleted: $orderId");
     jsonResponse(['success' => true]);

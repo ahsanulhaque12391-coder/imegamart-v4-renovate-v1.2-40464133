@@ -1,46 +1,37 @@
 <?php
 /**
- * Database & Application Configuration
+ * Database & Application Configuration — Performance Optimized
  * 
  * SECURITY: Create a config.local.php file with your real credentials.
- * The config.local.php file should NOT be committed to version control.
- * 
- * Example config.local.php:
- * <?php
- * define('DB_HOST', 'localhost');
- * define('DB_NAME', 'your_database');
- * define('DB_USER', 'your_db_user');
- * define('DB_PASS', 'your_db_password');
- * define('SITE_DOMAIN', 'https://yourdomain.com');
- * define('SETUP_KEY', 'your_random_setup_key');
  */
 
-// Load local configuration (not committed to git)
+// Load local configuration
 $localConfig = __DIR__ . '/config.local.php';
 if (file_exists($localConfig)) {
     require_once $localConfig;
 } else {
-    // Fallback defaults — CHANGE THESE for production
     define('DB_HOST', 'localhost');
     define('DB_NAME', 'your_database_name');
     define('DB_USER', 'your_database_user');
     define('DB_PASS', 'your_database_password');
-    define('SITE_DOMAIN', '*'); // Set to your actual domain in production
-    define('SETUP_KEY', ''); // Set a random key to protect setup
+    define('SITE_DOMAIN', '*');
+    define('SETUP_KEY', '');
 }
 
 // Load utilities
 require_once __DIR__ . '/utils/logger.php';
 
-// CORS Headers — restrict to actual domain in production
+// CORS Headers
 $allowedOrigin = defined('SITE_DOMAIN') && SITE_DOMAIN !== '*' ? SITE_DOMAIN : '*';
 header("Access-Control-Allow-Origin: $allowedOrigin");
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
 
+// Preflight — respond immediately
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
+    header('Access-Control-Max-Age: 86400'); // Cache preflight for 24h
+    http_response_code(204); // No Content (faster than 200)
     exit;
 }
 
@@ -54,11 +45,18 @@ function getDB(): PDO {
             DB_USER,
             DB_PASS,
             [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE  => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES    => false,
+                PDO::ATTR_PERSISTENT          => true,  // Connection pooling
+                PDO::MYSQL_ATTR_FOUND_ROWS    => true,
             ]
         );
+        
+        // Optimize MySQL session for read-heavy workload
+        $pdo->exec("SET SESSION sql_mode='STRICT_TRANS_TABLES,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
+        $pdo->exec("SET SESSION group_concat_max_len = 1000000");
+        
         return $pdo;
     } catch (PDOException $e) {
         serverLog('Database connection failed: ' . $e->getMessage(), 'CRITICAL');
@@ -70,7 +68,7 @@ function getDB(): PDO {
 
 function jsonResponse($data, int $code = 200): void {
     http_response_code($code);
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
@@ -81,9 +79,6 @@ function getInput(): array {
     return $data;
 }
 
-/**
- * Sanitize a string input
- */
 function sanitize(string $value, int $maxLen = 500): string {
     $value = trim($value);
     $value = strip_tags($value);
