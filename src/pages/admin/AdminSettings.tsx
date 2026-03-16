@@ -58,9 +58,9 @@ export default function AdminSettings() {
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <h3 className="text-sm font-heading font-bold">Change Password</h3>
             <div>
-              <label className="text-sm font-medium mb-1 block">Current Password</label>
+              <label htmlFor="settings-current-pass" className="text-sm font-medium mb-1 block">Current Password</label>
               <div className="relative">
-                <input type={showPassword ? 'text' : 'password'} value={currentPass} onChange={e => setCurrentPass(e.target.value)}
+                <input id="settings-current-pass" type={showPassword ? 'text' : 'password'} value={currentPass} onChange={e => setCurrentPass(e.target.value)}
                   className="w-full px-3 py-2 text-sm border rounded-lg pr-10 bg-background" />
                 <button onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
