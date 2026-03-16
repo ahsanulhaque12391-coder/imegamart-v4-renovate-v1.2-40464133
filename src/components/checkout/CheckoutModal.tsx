@@ -317,8 +317,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <div className="flex justify-between font-heading font-bold text-base border-t pt-2"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
 
-            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading || fraudRecord?.isBlacklisted}>
-              {loading ? 'অর্ডার হচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 অর্ডার ব্লক করা আছে' : '✅ অর্ডার নিশ্চিত করুন'}
+            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading || bkashLoading || fraudRecord?.isBlacklisted}>
+              {loading ? 'অর্ডার হচ্ছে...' : bkashLoading ? '🔄 bKash এ যাচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 অর্ডার ব্লক করা আছে' : payment === 'bkash' ? '💳 bKash দিয়ে পে করুন' : '✅ অর্ডার নিশ্চিত করুন'}
             </Button>
           </div>
         )}
