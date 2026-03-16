@@ -305,42 +305,45 @@ foreach ($queries as $table => $sql) {
 
 // ─── Add columns for existing installations ───
 $alterQueries = [
-    "ALTER TABLE products ADD COLUMN IF NOT EXISTS category_id INT DEFAULT NULL AFTER category_slug",
-    "ALTER TABLE products ADD COLUMN IF NOT EXISTS media TEXT DEFAULT NULL AFTER specifications",
-    "ALTER TABLE products ADD COLUMN IF NOT EXISTS is_demo TINYINT(1) DEFAULT 0",
-    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount DECIMAL(10,2) DEFAULT 0 AFTER delivery",
-    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS coupon_code VARCHAR(50) DEFAULT NULL AFTER payment_txn_id",
-    "ALTER TABLE orders ADD COLUMN IF NOT EXISTS notes TEXT DEFAULT NULL AFTER courier_name",
-    "ALTER TABLE categories ADD COLUMN IF NOT EXISTS is_demo TINYINT(1) DEFAULT 0",
-    "ALTER TABLE coupons ADD COLUMN IF NOT EXISTS is_demo TINYINT(1) DEFAULT 0",
-    "ALTER TABLE reviews ADD COLUMN IF NOT EXISTS is_demo TINYINT(1) DEFAULT 0",
+    ['products', 'category_id', 'category_id INT DEFAULT NULL AFTER category_slug'],
+    ['products', 'media', 'media TEXT DEFAULT NULL AFTER specifications'],
+    ['products', 'is_demo', 'is_demo TINYINT(1) DEFAULT 0'],
+    ['orders', 'discount', 'discount DECIMAL(10,2) DEFAULT 0 AFTER delivery'],
+    ['orders', 'coupon_code', 'coupon_code VARCHAR(50) DEFAULT NULL AFTER payment_txn_id'],
+    ['orders', 'notes', 'notes TEXT DEFAULT NULL AFTER courier_name'],
+    ['categories', 'is_demo', 'is_demo TINYINT(1) DEFAULT 0'],
+    ['coupons', 'is_demo', 'is_demo TINYINT(1) DEFAULT 0'],
+    ['reviews', 'is_demo', 'is_demo TINYINT(1) DEFAULT 0'],
 ];
 
-foreach ($alterQueries as $sql) {
-    try { $pdo->exec($sql); } catch (PDOException $e) { /* Column may already exist */ }
+foreach ($alterQueries as $alter) {
+    try {
+        ensureColumn($pdo, $alter[0], $alter[1], $alter[2]);
+    } catch (PDOException $e) {
+        /* Column may already exist or engine may not support alteration */
+    }
 }
 
 // ─── Composite Indexes for Performance ───
 $indexQueries = [
-    // Products: common filter combos
-    "CREATE INDEX IF NOT EXISTS idx_products_category_featured ON products(category_slug, is_featured)",
-    "CREATE INDEX IF NOT EXISTS idx_products_trending ON products(is_trending, created_at)",
-    "CREATE INDEX IF NOT EXISTS idx_products_bestseller ON products(is_best_seller)",
-    "CREATE INDEX IF NOT EXISTS idx_products_new_arrival ON products(is_new_arrival, created_at)",
-    "CREATE INDEX IF NOT EXISTS idx_products_created ON products(created_at DESC)",
-    // Orders: admin dashboard filters
-    "CREATE INDEX IF NOT EXISTS idx_orders_status_date ON orders(status, created_at DESC)",
-    "CREATE INDEX IF NOT EXISTS idx_orders_order_id ON orders(order_id)",
-    // Customers: lookup by phone
-    "CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers(phone)",
-    // Coupons: validation query
-    "CREATE INDEX IF NOT EXISTS idx_coupons_code_active ON coupons(code, is_active, valid_from, valid_to)",
-    // Settings: auth token cleanup
-    "CREATE INDEX IF NOT EXISTS idx_settings_key ON site_settings(setting_key)",
+    ['products', 'idx_products_category_featured', 'category_slug, is_featured'],
+    ['products', 'idx_products_trending', 'is_trending, created_at'],
+    ['products', 'idx_products_bestseller', 'is_best_seller'],
+    ['products', 'idx_products_new_arrival', 'is_new_arrival, created_at'],
+    ['products', 'idx_products_created', 'created_at'],
+    ['orders', 'idx_orders_status_date', 'status, created_at'],
+    ['orders', 'idx_orders_order_id', 'order_id'],
+    ['customers', 'idx_customers_phone', 'phone'],
+    ['coupons', 'idx_coupons_code_active', 'code, is_active, valid_from, valid_to'],
+    ['site_settings', 'idx_settings_key', 'setting_key'],
 ];
 
-foreach ($indexQueries as $sql) {
-    try { $pdo->exec($sql); } catch (PDOException $e) { /* Index may already exist */ }
+foreach ($indexQueries as $index) {
+    try {
+        ensureIndex($pdo, $index[0], $index[1], $index[2]);
+    } catch (PDOException $e) {
+        /* Index may already exist */
+    }
 }
 
 // ─── Seed Default Admin ───
