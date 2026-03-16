@@ -355,12 +355,12 @@ export default function AdminProducts() {
             <div className="space-y-4">
               <div className="grid md:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Name</label>
-                  <input value={formData.name} onChange={e => updateField('name', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Product name" />
+                  <label htmlFor="prod-name" className="text-xs font-medium mb-1.5 block text-muted-foreground">Name</label>
+                  <input id="prod-name" value={formData.name} onChange={e => updateField('name', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Product name" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Slug</label>
-                  <input value={formData.slug} onChange={e => updateField('slug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="product-slug" />
+                  <label htmlFor="prod-slug" className="text-xs font-medium mb-1.5 block text-muted-foreground">Slug</label>
+                  <input id="prod-slug" value={formData.slug} onChange={e => updateField('slug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="product-slug" />
                 </div>
               </div>
               <div>
