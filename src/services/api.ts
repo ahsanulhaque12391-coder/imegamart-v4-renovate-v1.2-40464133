@@ -241,17 +241,25 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
 }
 
 export async function getDeliveryCharges(): Promise<DeliveryCharges> {
-  const settings = await getSettings();
-  const dc = settings.delivery_charges;
-  const parsed = typeof dc === 'string' ? JSON.parse(dc) : dc;
-  return parsed || { insideDhaka: 60, outsideDhaka: 120, freeDeliveryMinAmount: 2000 };
+  try {
+    const settings = await getSettings();
+    const dc = settings.delivery_charges;
+    const parsed = typeof dc === 'string' ? JSON.parse(dc) : dc;
+    return parsed || { insideDhaka: 60, outsideDhaka: 120, freeDeliveryMinAmount: 2000 };
+  } catch {
+    return { insideDhaka: 60, outsideDhaka: 120, freeDeliveryMinAmount: 2000 };
+  }
 }
 
 export async function getContactInfo(): Promise<ContactInfo> {
-  const settings = await getSettings();
-  const ci = settings.contact_info;
-  const parsed = typeof ci === 'string' ? JSON.parse(ci) : ci;
-  return parsed || { phone: '+880 1700-000000', email: 'info@immbd.com', address: 'ঢাকা, বাংলাদেশ', whatsapp: '8801700000000' };
+  try {
+    const settings = await getSettings();
+    const ci = settings.contact_info;
+    const parsed = typeof ci === 'string' ? JSON.parse(ci) : ci;
+    return parsed || { phone: '+880 1700-000000', email: 'info@immbd.com', address: 'ঢাকা, বাংলাদেশ', whatsapp: '8801700000000' };
+  } catch {
+    return { phone: '+880 1700-000000', email: 'info@immbd.com', address: 'ঢাকা, বাংলাদেশ', whatsapp: '8801700000000' };
+  }
 }
 
 export async function getFlashSaleConfig(): Promise<{ title: string; endDate: string; isActive: boolean } | null> {
