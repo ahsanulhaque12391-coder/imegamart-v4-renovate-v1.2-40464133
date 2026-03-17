@@ -41,10 +41,10 @@ export default class ErrorBoundary extends Component<Props, State> {
               দুঃখিত, একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। আবার চেষ্টা করুন।
             </p>
             <div className="flex gap-3 justify-center">
-              <Button variant="outline" onClick={() => window.location.reload()}>
+              <Button variant="outline" onClick={() => { this.setState({ hasError: false, error: undefined }); window.location.reload(); }}>
                 <RefreshCw className="w-4 h-4 mr-2" /> রিলোড করুন
               </Button>
-              <Button onClick={() => (window.location.href = '/')}>
+              <Button onClick={() => { this.setState({ hasError: false, error: undefined }); window.location.replace('/'); }}>
                 <Home className="w-4 h-4 mr-2" /> হোমপেজে যান
               </Button>
             </div>
