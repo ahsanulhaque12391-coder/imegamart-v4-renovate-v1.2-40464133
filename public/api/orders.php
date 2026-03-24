@@ -185,6 +185,13 @@ if ($method === 'POST') {
             floatval($data['total'] ?? 0),
         ]);
 
+        // Increment coupon usage count if coupon was used
+        $couponCode = $data['couponCode'] ?? null;
+        if ($couponCode) {
+            $pdo->prepare("UPDATE coupons SET used_count = used_count + 1 WHERE code = ? AND is_active = 1")->execute([strtoupper($couponCode)]);
+            cacheInvalidate('coupon:');
+        }
+
         $pdo->commit();
         
         // Invalidate product cache (stock changed)
@@ -229,13 +236,39 @@ if ($method === 'PUT') {
     jsonResponse(['success' => true]);
 }
 
-// ─── DELETE: Delete order (Admin only) ───
+// ─── DELETE: Delete order (Admin only) — restore stock ───
 if ($method === 'DELETE') {
     requireAdmin();
     $orderId = sanitize($_GET['id'] ?? '', 50);
     if (!$orderId) logAndError('Order id is required', 400);
     
-    $pdo->prepare("DELETE FROM orders WHERE order_id = ?")->execute([$orderId]);
-    serverLog("Order deleted: $orderId");
-    jsonResponse(['success' => true]);
+    $pdo->beginTransaction();
+    try {
+        // Find the internal order ID
+        $orderStmt = $pdo->prepare("SELECT id FROM orders WHERE order_id = ?");
+        $orderStmt->execute([$orderId]);
+        $order = $orderStmt->fetch();
+        
+        if ($order) {
+            // Restore stock for each item
+            $itemsStmt = $pdo->prepare("SELECT product_id, quantity FROM order_items WHERE order_id = ?");
+            $itemsStmt->execute([$order['id']]);
+            $restoreStmt = $pdo->prepare("UPDATE products SET stock = stock + ? WHERE id = ?");
+            foreach ($itemsStmt->fetchAll() as $item) {
+                if ($item['product_id']) {
+                    $restoreStmt->execute([$item['quantity'], $item['product_id']]);
+                }
+            }
+        }
+        
+        $pdo->prepare("DELETE FROM orders WHERE order_id = ?")->execute([$orderId]);
+        $pdo->commit();
+        cacheInvalidate('products:');
+        serverLog("Order deleted (stock restored): $orderId");
+        jsonResponse(['success' => true]);
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        serverLog("Order deletion failed: " . $e->getMessage(), 'ERROR');
+        jsonResponse(['success' => false, 'error' => 'Failed to delete order'], 500);
+    }
 }

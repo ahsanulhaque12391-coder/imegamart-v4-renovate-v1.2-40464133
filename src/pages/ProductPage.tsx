@@ -9,7 +9,7 @@ import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
-import { ProductJsonLd } from '@/components/seo/JsonLd';
+import { ProductJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import ProductMediaGallery from '@/components/product/ProductMediaGallery';
 import type { Review } from '@/types';
 
@@ -95,6 +95,12 @@ export default function ProductPage() {
         <meta name="twitter:image" content={product.images[0]} />
       </Helmet>
       <ProductJsonLd name={product.name} description={product.description} image={product.images[0]} price={product.price} sku={product.sku} rating={product.rating} reviewCount={product.reviewCount} inStock={product.stock > 0} url={productUrl} />
+      <BreadcrumbJsonLd items={[
+        { name: 'হোম', url: 'https://immbd.com' },
+        { name: 'শপ', url: 'https://immbd.com/shop' },
+        { name: product.category, url: `https://immbd.com/shop?cat=${product.categorySlug}` },
+        { name: product.name, url: productUrl },
+      ]} />
 
       <main className="pb-24 md:pb-6 animate-fade-in">
         {/* Mobile */}

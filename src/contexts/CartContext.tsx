@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import type { CartItem, Product, Coupon, DeliveryCharges } from '@/types';
-import { getCoupons, getDeliveryCharges } from '@/services/api';
+import { getDeliveryCharges } from '@/services/api';
 import { isDhakaDistrict } from '@/lib/districts';
 import { trackRemoveFromCart } from '@/lib/pixelEvents';
 
@@ -10,7 +10,7 @@ interface CartContextType {
   removeFromCart: (productId: string, variant?: { size?: string; color?: string }) => void;
   updateQuantity: (productId: string, quantity: number, variant?: { size?: string; color?: string }) => void;
   clearCart: () => void;
-  applyCoupon: (code: string) => string | null;
+  applyCoupon: (code: string) => Promise<string | null>;
   removeCoupon: () => void;
   appliedCoupon: Coupon | null;
   couponDiscount: number;
@@ -34,12 +34,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try { const saved = localStorage.getItem(CART_KEY); return saved ? JSON.parse(saved) : []; } catch { return []; }
   });
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
-  const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [deliveryChargesData, setDeliveryChargesData] = useState<DeliveryCharges>({ insideDhaka: 60, outsideDhaka: 120, freeDeliveryMinAmount: 2000 });
 
-  // Load coupons and delivery charges from API
+  // Load delivery charges from API
   useEffect(() => {
-    getCoupons().then(setCoupons).catch(() => {});
     getDeliveryCharges().then(setDeliveryChargesData).catch(() => {});
   }, []);
 
@@ -75,17 +73,25 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
 
-  const applyCoupon = useCallback((code: string): string | null => {
-    const coupon = coupons.find(c => c.code.toUpperCase() === code.toUpperCase());
-    if (!coupon) return 'কুপন কোড সঠিক নয়';
-    if (!coupon.isActive) return 'এই কুপন নিষ্ক্রিয়';
-    const now = new Date();
-    if (now < new Date(coupon.validFrom) || now > new Date(coupon.validTo)) return 'কুপনের মেয়াদ শেষ';
-    if (coupon.minOrderAmount && subtotal < coupon.minOrderAmount) return `সর্বনিম্ন ৳${coupon.minOrderAmount} অর্ডার করতে হবে`;
-    if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) return 'কুপনের ব্যবহার সীমা পূর্ণ';
-    setAppliedCoupon(coupon);
-    return null;
-  }, [coupons, subtotal]);
+  const applyCoupon = useCallback(async (code: string): Promise<string | null> => {
+    try {
+      const res = await fetch(`/api/coupons.php?code=${encodeURIComponent(code)}`);
+      const data = await res.json();
+      if (!data.valid) return data.error || 'কুপন কোড সঠিক নয়';
+      const coupon = data.coupon;
+      if (coupon.minOrderAmount && subtotal < coupon.minOrderAmount) {
+        return `সর্বনিম্ন ৳${coupon.minOrderAmount} অর্ডার করতে হবে`;
+      }
+      setAppliedCoupon({
+        id: '', code: coupon.code, type: coupon.type, value: coupon.value,
+        minOrderAmount: coupon.minOrderAmount, maxDiscount: coupon.maxDiscount,
+        usageLimit: 0, usedCount: 0, validFrom: '', validTo: '', isActive: true,
+      });
+      return null;
+    } catch {
+      return 'কুপন যাচাই করতে সমস্যা হয়েছে';
+    }
+  }, [subtotal]);
 
   const removeCoupon = useCallback(() => setAppliedCoupon(null), []);
 

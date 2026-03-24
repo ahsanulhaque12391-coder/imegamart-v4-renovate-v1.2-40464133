@@ -126,7 +126,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
         price: i.product.price,
         variant: i.selectedVariant ? [i.selectedVariant.size, i.selectedVariant.color].filter(Boolean).join(' / ') : undefined,
       })),
-      subtotal: subtotal - couponDiscount,
+      subtotal,
       delivery,
       discount: couponDiscount,
       total: orderTotal,
