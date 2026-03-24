@@ -154,6 +154,7 @@ export default function AdminCategories() {
                   onClear={() => setFormData(f => ({ ...f, image: '' }))}
                 />
               </div>
+              <div className="flex gap-2 pt-2">
                 <Button className="flex-1" onClick={handleSave}><Save className="w-4 h-4 mr-1" /> {editCat ? 'Update' : 'Add'}</Button>
                 <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
               </div>
