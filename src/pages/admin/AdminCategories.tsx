@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, X, GripVertical, Image, Save, Loader2 } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, GripVertical, Save, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { uploadImage } from '@/services/api';
 import { getCategories, createCategory, updateCategory as updateCategoryApi, deleteCategory as deleteCategoryApi } from '@/services/api';
 import type { Category } from '@/types';
 import { useToast } from '@/hooks/use-toast';
