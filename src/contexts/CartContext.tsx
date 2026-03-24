@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import type { CartItem, Product, Coupon, DeliveryCharges } from '@/types';
-import { getCoupons, getDeliveryCharges } from '@/services/api';
+import { getDeliveryCharges } from '@/services/api';
 import { isDhakaDistrict } from '@/lib/districts';
 import { trackRemoveFromCart } from '@/lib/pixelEvents';
 
