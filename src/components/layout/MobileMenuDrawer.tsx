@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, X } from 'lucide-react';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
@@ -14,13 +15,38 @@ export default function MobileMenuDrawer() {
   const location = useLocation();
   const settings = getSiteSettings();
   const { data: categories = [] } = useCategories();
+  const [backdropReady, setBackdropReady] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const previousTouchAction = document.body.style.touchAction;
+    const timer = window.setTimeout(() => setBackdropReady(true), 120);
+
+    document.body.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
+
+    return () => {
+      window.clearTimeout(timer);
+      setBackdropReady(false);
+      document.body.style.overflow = previousOverflow;
+      document.body.style.touchAction = previousTouchAction;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] md:hidden">
-      <div className="absolute inset-0 bg-foreground/40 backdrop-blur-sm" onClick={close} />
-      <div className="absolute right-0 top-0 bottom-0 w-[280px] bg-background shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+    <div className="fixed inset-0 z-[60] md:hidden" aria-modal="true" role="dialog">
+      <div
+        className={`absolute inset-0 bg-foreground/40 backdrop-blur-sm transition-opacity duration-200 ${backdropReady ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
+        onClick={() => backdropReady && close()}
+      />
+      <div
+        className="absolute right-0 top-0 bottom-0 w-[280px] bg-background shadow-2xl flex flex-col animate-in slide-in-from-right duration-300"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between p-4 border-b bg-secondary/30">
           <div className="flex items-center gap-2">
             {settings.logoUrl ? (
@@ -32,7 +58,7 @@ export default function MobileMenuDrawer() {
               </>
             )}
           </div>
-          <button onClick={close} className="p-2 rounded-full hover:bg-secondary transition-colors"><X className="w-5 h-5" /></button>
+          <button type="button" onClick={close} className="p-2 rounded-full hover:bg-secondary transition-colors" aria-label="মেনু বন্ধ করুন"><X className="w-5 h-5" /></button>
         </div>
         <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
           {navLinks.map(l => (
