@@ -85,7 +85,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
     <div className="flex flex-col min-h-screen">
       <TrackingScripts />
       <Header />
-      <div className="flex-1">
+      <div className="flex-1 pb-20 md:pb-0">
         <Suspense fallback={<PageLoader />}>{children}</Suspense>
       </div>
       <Footer />

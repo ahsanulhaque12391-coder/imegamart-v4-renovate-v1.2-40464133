@@ -38,19 +38,19 @@ export default function Header() {
   };
 
   const LogoContent = () => settings.logoUrl ? (
-    <img src={settings.logoUrl} alt={settings.siteName} className="h-8 max-w-[140px] object-contain" />
+    <img src={settings.logoUrl} alt={settings.siteName} className="h-10 sm:h-12 md:h-14 max-w-[180px] md:max-w-[220px] object-contain" />
   ) : (
     <>
-      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-sm">
-        <span className="text-primary-foreground font-heading font-extrabold text-sm tracking-tight">{settings.siteName.substring(0, 2)}</span>
+      <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-sm">
+        <span className="text-primary-foreground font-heading font-extrabold text-sm md:text-base tracking-tight">{settings.siteName.substring(0, 2)}</span>
       </div>
-      <span className="font-heading font-bold text-base sm:text-lg">{settings.siteName}</span>
+      <span className="font-heading font-bold text-base sm:text-lg md:text-xl">{settings.siteName}</span>
     </>
   );
 
   return (
     <header className={`sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b transition-all duration-300 ${scrolled ? 'shadow-md border-border/50' : 'border-border'}`}>
-      <div className="container flex items-center justify-between h-14 md:h-16 gap-3">
+      <div className="container flex items-center justify-between h-16 md:h-[72px] gap-3">
         <Link to="/" className="flex items-center gap-2.5 shrink-0"><LogoContent /></Link>
         <nav className="hidden md:flex items-center gap-6">
           {navLinks.map(l => (

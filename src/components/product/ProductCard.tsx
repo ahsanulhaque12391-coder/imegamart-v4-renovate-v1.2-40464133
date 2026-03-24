@@ -84,16 +84,16 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
                 disabled={outOfStock}
                 onClick={(e) => { e.preventDefault(); addToCart(product); }}
                 aria-label={`${product.name} কার্টে যোগ করুন`}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 md:h-9 text-[10px] md:text-xs font-medium border rounded-lg hover:bg-secondary transition-colors disabled:opacity-40"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 md:h-10 text-[11px] md:text-xs font-medium border rounded-lg hover:bg-secondary active:scale-[0.97] transition-all disabled:opacity-40"
               >
                 <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden md:inline">কার্ট</span>
+                <span className="hidden sm:inline">কার্ট</span>
               </button>
               <button
                 disabled={outOfStock}
                 onClick={(e) => { e.preventDefault(); setBuyNowOpen(true); }}
                 aria-label={`${product.name} এখনই কিনুন`}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 md:h-9 text-[10px] md:text-xs font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-40"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 md:h-10 text-[11px] md:text-xs font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 active:scale-[0.97] transition-all disabled:opacity-40"
               >
                 <Zap className="w-3.5 h-3.5 shrink-0" />
                 কিনুন
