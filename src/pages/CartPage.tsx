@@ -32,7 +32,11 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <>
-        <Helmet><title>কার্ট | I Mega Mart</title></Helmet>
+        <Helmet>
+          <title>কার্ট | I Mega Mart</title>
+          <meta name="description" content="আপনার শপিং কার্ট দেখুন এবং অর্ডার করুন।" />
+          <meta name="robots" content="noindex, nofollow" />
+        </Helmet>
         <main className="container py-16 text-center">
           <ShoppingBag className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
           <h1 className="text-xl font-heading font-bold mb-2">আপনার কার্ট খালি</h1>
