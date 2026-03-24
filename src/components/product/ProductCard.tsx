@@ -106,6 +106,6 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
       <BuyNowCheckout open={buyNowOpen} onClose={() => setBuyNowOpen(false)} product={product} />
     </>
   );
-}
+});
 
 export default memo(ProductCard);
