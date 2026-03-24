@@ -1,4 +1,4 @@
-import { useState, memo } from 'react';
+import { useState, memo, forwardRef } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product } from '@/types';
 import { Star, ShoppingCart, Zap } from 'lucide-react';
@@ -15,7 +15,7 @@ interface ProductCardProps {
   index?: number;
 }
 
-function ProductCard({ product, compact, listId, listName, index }: ProductCardProps) {
+const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function ProductCard({ product, compact, listId, listName, index }, ref) {
   const { addToCart } = useCart();
   const [buyNowOpen, setBuyNowOpen] = useState(false);
   const discount = product.originalPrice
@@ -32,7 +32,7 @@ function ProductCard({ product, compact, listId, listName, index }: ProductCardP
 
   return (
     <>
-      <div className="group relative border rounded-xl overflow-hidden bg-card hover:shadow-md transition-shadow duration-200 flex flex-col h-full">
+      <div ref={ref} className="group relative border rounded-xl overflow-hidden bg-card hover:shadow-md transition-shadow duration-200 flex flex-col h-full">
         {/* Image */}
         <Link to={`/product/${product.slug}`} onClick={handleSelectItem} className="block relative overflow-hidden bg-secondary">
           <OptimizedImage src={product.images[0]} alt={product.name} widths={[300, 600]} aspectRatio="aspect-square" />
@@ -106,6 +106,6 @@ function ProductCard({ product, compact, listId, listName, index }: ProductCardP
       <BuyNowCheckout open={buyNowOpen} onClose={() => setBuyNowOpen(false)} product={product} />
     </>
   );
-}
+});
 
 export default memo(ProductCard);

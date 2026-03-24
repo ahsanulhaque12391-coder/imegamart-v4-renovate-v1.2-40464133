@@ -86,8 +86,13 @@ export default function ProductPage() {
         <meta property="og:image" content={product.images[0]} />
         <meta property="og:url" content={productUrl} />
         <meta property="og:type" content="product" />
+        <meta property="og:site_name" content="I Mega Mart" />
         <meta property="product:price:amount" content={String(product.price)} />
         <meta property="product:price:currency" content="BDT" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={product.name} />
+        <meta name="twitter:description" content={product.shortDescription || product.description.slice(0, 155)} />
+        <meta name="twitter:image" content={product.images[0]} />
       </Helmet>
       <ProductJsonLd name={product.name} description={product.description} image={product.images[0]} price={product.price} sku={product.sku} rating={product.rating} reviewCount={product.reviewCount} inStock={product.stock > 0} url={productUrl} />
 

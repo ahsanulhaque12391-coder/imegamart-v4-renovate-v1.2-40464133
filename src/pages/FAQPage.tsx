@@ -18,7 +18,13 @@ export default function FAQPage() {
   return (
     <>
       <Helmet>
-        <title>FAQ | I Mega Mart</title>
+        <title>সচরাচর জিজ্ঞাসা (FAQ) | I Mega Mart</title>
+        <meta name="description" content="I Mega Mart এর সচরাচর জিজ্ঞাসা। অর্ডার, ডেলিভারি, পেমেন্ট, রিটার্ন সম্পর্কে জানুন।" />
+        <link rel="canonical" href="https://immbd.com/faq" />
+        <meta property="og:title" content="FAQ | I Mega Mart" />
+        <meta property="og:description" content="সচরাচর জিজ্ঞাসা — অর্ডার, ডেলিভারি, রিটার্ন" />
+        <meta property="og:url" content="https://immbd.com/faq" />
+        <meta name="twitter:card" content="summary" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org", "@type": "FAQPage",
           mainEntity: faqs.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))

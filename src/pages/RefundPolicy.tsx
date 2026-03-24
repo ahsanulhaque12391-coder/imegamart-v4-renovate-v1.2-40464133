@@ -5,7 +5,14 @@ import { ChevronRight } from 'lucide-react';
 export default function RefundPolicy() {
   return (
     <>
-      <Helmet><title>রিফান্ড পলিসি | I Mega Mart</title></Helmet>
+      <Helmet>
+        <title>রিফান্ড পলিসি | I Mega Mart</title>
+        <meta name="description" content="I Mega Mart এর রিফান্ড পলিসি। রিফান্ড সময়সীমা ও পদ্ধতি জানুন।" />
+        <link rel="canonical" href="https://immbd.com/refund-policy" />
+        <meta property="og:title" content="রিফান্ড পলিসি | I Mega Mart" />
+        <meta property="og:url" content="https://immbd.com/refund-policy" />
+        <meta name="twitter:card" content="summary" />
+      </Helmet>
       <main className="container py-6 md:py-10 max-w-3xl">
         <nav className="flex items-center gap-1 text-xs text-muted-foreground mb-4">
           <Link to="/" className="hover:text-primary">হোম</Link><ChevronRight className="w-3 h-3" /><span className="text-foreground font-medium">রিফান্ড পলিসি</span>

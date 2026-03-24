@@ -6,6 +6,9 @@ RewriteBase /
 RewriteRule ^api/ - [L]
 RewriteRule ^uploads/ - [L]
 
+# Sitemap — route to PHP generator
+RewriteRule ^sitemap\.xml$ /api/sitemap.php [L]
+
 # SPA fallback
 RewriteRule ^index\.html$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f
