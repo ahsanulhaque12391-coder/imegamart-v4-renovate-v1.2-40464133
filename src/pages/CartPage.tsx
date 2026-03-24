@@ -23,8 +23,8 @@ export default function CartPage() {
     }
   }, [items, subtotal]);
 
-  const handleApplyCoupon = () => {
-    const error = applyCoupon(couponCode);
+  const handleApplyCoupon = async () => {
+    const error = await applyCoupon(couponCode);
     if (error) setCouponError(error);
     else { setCouponError(''); setCouponCode(''); }
   };
