@@ -50,7 +50,7 @@ export default function Header() {
 
   return (
     <header className={`sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b transition-all duration-300 ${scrolled ? 'shadow-md border-border/50' : 'border-border'}`}>
-      <div className="container flex items-center justify-between h-14 md:h-16 gap-3">
+      <div className="container flex items-center justify-between h-16 md:h-[72px] gap-3">
         <Link to="/" className="flex items-center gap-2.5 shrink-0"><LogoContent /></Link>
         <nav className="hidden md:flex items-center gap-6">
           {navLinks.map(l => (
