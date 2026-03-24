@@ -444,13 +444,13 @@ export async function updateAdminUser(data: { id: number; name: string; email: s
 }
 
 export async function sendResetCode(email: string): Promise<any> {
-  return apiCall('forgot-password.php', { method: 'POST', body: JSON.stringify({ action: 'send_code', email }) });
+  return apiCall('admin/forgot-password.php', { method: 'POST', body: JSON.stringify({ email }) });
 }
 
 export async function verifyResetCode(email: string, code: string): Promise<any> {
-  return apiCall('forgot-password.php', { method: 'POST', body: JSON.stringify({ action: 'verify_code', email, code }) });
+  return apiCall('admin/verify-reset.php', { method: 'POST', body: JSON.stringify({ email, code }) });
 }
 
 export async function resetPassword(resetToken: string, newPassword: string): Promise<any> {
-  return apiCall('forgot-password.php', { method: 'POST', body: JSON.stringify({ action: 'reset_password', resetToken, newPassword }) });
+  return apiCall('admin/reset-password.php', { method: 'POST', body: JSON.stringify({ resetToken, newPassword }) });
 }

@@ -2,15 +2,14 @@
 /**
  * SMTP Mailer Utility
  * Uses PHP sockets to send email via SMTP with TLS — no external libraries needed.
- * Falls back to PHP mail() if SMTP is not configured.
+ * Falls back to PHP mail() only when SMTP is not configured.
  */
 
 function sendEmail(string $to, string $subject, string $htmlBody, ?string $fromEmail = null, ?string $fromName = null): bool {
-    // Use SMTP if configured
     if (defined('SMTP_HOST') && SMTP_HOST) {
         return sendViaSMTP($to, $subject, $htmlBody, $fromEmail, $fromName);
     }
-    // Fallback to PHP mail()
+
     return sendViaPhpMail($to, $subject, $htmlBody, $fromEmail, $fromName);
 }
 
@@ -25,7 +24,14 @@ function sendViaPhpMail(string $to, string $subject, string $htmlBody, ?string $
     $headers .= "Reply-To: noreply@{$domain}\r\n";
     $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
 
-    return @mail($to, $subject, $htmlBody, $headers);
+    $sent = @mail($to, $subject, $htmlBody, $headers);
+    if (!$sent) {
+        serverLog("PHP mail() failed for: {$to}, subject: {$subject}", 'ERROR');
+    } else {
+        serverLog("PHP mail() accepted message for: {$to}, subject: {$subject}", 'INFO');
+    }
+
+    return $sent;
 }
 
 function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fromEmail = null, ?string $fromName = null): bool {
@@ -45,7 +51,7 @@ function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fro
         $socket = @fsockopen($connectHost, $port, $errno, $errstr, 15);
         if (!$socket) {
             serverLog("SMTP connect failed: {$errstr} ({$errno})", 'ERROR');
-            return sendViaPhpMail($to, $subject, $htmlBody, $fromEmail, $fromName);
+            return false;
         }
 
         stream_set_timeout($socket, 15);
@@ -53,8 +59,9 @@ function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fro
         // Read greeting
         $response = smtpRead($socket);
         if (substr($response, 0, 3) !== '220') {
+            serverLog("SMTP greeting rejected: {$response}", 'ERROR');
             fclose($socket);
-            return sendViaPhpMail($to, $subject, $htmlBody, $fromEmail, $fromName);
+            return false;
         }
 
         // EHLO
@@ -66,7 +73,7 @@ function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fro
             if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)) {
                 fclose($socket);
                 serverLog("SMTP STARTTLS failed", 'ERROR');
-                return sendViaPhpMail($to, $subject, $htmlBody, $fromEmail, $fromName);
+                return false;
             }
             // Re-EHLO after TLS
             smtpCommand($socket, "EHLO {$domain}", '250');
@@ -83,7 +90,7 @@ function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fro
         smtpCommand($socket, "MAIL FROM:<{$fromEmail}>", '250');
 
         // RCPT TO
-        smtpCommand($socket, "RCPT TO:<{$to}>", '250');
+        smtpCommand($socket, "RCPT TO:<{$to}>", ['250', '251']);
 
         // DATA
         smtpCommand($socket, "DATA", '354');
@@ -92,6 +99,7 @@ function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fro
         $boundary = md5(uniqid(time()));
         $message = "From: {$fromName} <{$fromEmail}>\r\n";
         $message .= "To: {$to}\r\n";
+        $message .= "Reply-To: {$fromEmail}\r\n";
         $message .= "Subject: {$subject}\r\n";
         $message .= "MIME-Version: 1.0\r\n";
         $message .= "Content-Type: text/html; charset=UTF-8\r\n";
@@ -120,16 +128,16 @@ function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fro
     } catch (\Exception $e) {
         serverLog("SMTP error: " . $e->getMessage(), 'ERROR');
         if (isset($socket) && is_resource($socket)) fclose($socket);
-        // Fallback to PHP mail()
-        return sendViaPhpMail($to, $subject, $htmlBody, $fromEmail, $fromName);
+        return false;
     }
 }
 
-function smtpCommand($socket, string $command, string $expectedCode): string {
+function smtpCommand($socket, string $command, string|array $expectedCode): string {
     fwrite($socket, $command . "\r\n");
     $response = smtpRead($socket);
-    if (substr($response, 0, 3) !== $expectedCode) {
-        throw new \Exception("SMTP error: expected {$expectedCode}, got: {$response}");
+    $expectedCodes = is_array($expectedCode) ? $expectedCode : [$expectedCode];
+    if (!in_array(substr($response, 0, 3), $expectedCodes, true)) {
+        throw new \Exception("SMTP error: expected " . implode('/', $expectedCodes) . ", got: {$response}");
     }
     return $response;
 }

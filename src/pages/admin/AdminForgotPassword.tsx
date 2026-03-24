@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { KeyRound, Mail, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { adminRoutes } from '@/lib/adminPath';
+import { sendResetCode, verifyResetCode, resetPassword } from '@/services/api';
 
 type Step = 'email' | 'code' | 'newpass' | 'done';
 
@@ -22,12 +23,7 @@ export default function AdminForgotPassword() {
     e.preventDefault();
     setError(''); setLoading(true);
     try {
-      const res = await fetch('/api/admin/forgot-password.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
+      const data = await sendResetCode(email);
       if (data.success) {
         setMessage(data.message || 'Reset code sent to your email!');
         setStep('code');
@@ -44,12 +40,7 @@ export default function AdminForgotPassword() {
     e.preventDefault();
     setError(''); setLoading(true);
     try {
-      const res = await fetch('/api/admin/verify-reset.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, code }),
-      });
-      const data = await res.json();
+      const data = await verifyResetCode(email, code);
       if (data.success && data.resetToken) {
         setResetToken(data.resetToken);
         setStep('newpass');
@@ -72,12 +63,7 @@ export default function AdminForgotPassword() {
     }
     setError(''); setLoading(true);
     try {
-      const res = await fetch('/api/admin/reset-password.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resetToken, newPassword }),
-      });
-      const data = await res.json();
+      const data = await resetPassword(resetToken, newPassword);
       if (data.success) {
         setStep('done');
       } else {
@@ -103,7 +89,7 @@ export default function AdminForgotPassword() {
             </div>
             <h1 className="font-heading font-bold text-lg">Reset Password</h1>
             <p className="text-xs text-muted-foreground mt-1">
-              {step === 'email' && 'Enter your admin email to receive a reset code'}
+              {step === 'email' && 'Enter an active admin email to receive a reset code'}
               {step === 'code' && 'Enter the 6-digit code sent to your email'}
               {step === 'newpass' && 'Set your new password (minimum 8 characters)'}
               {step === 'done' && 'Password reset successful!'}

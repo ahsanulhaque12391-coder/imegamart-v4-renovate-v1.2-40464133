@@ -46,17 +46,17 @@ try {
 }
 
 // Check if admin exists
-$stmt = $pdo->prepare("SELECT id, name, email FROM admin_users WHERE email = ?");
+$stmt = $pdo->prepare("SELECT id, name, email, COALESCE(is_active, 1) AS is_active FROM admin_users WHERE email = ? LIMIT 1");
 $stmt->execute([$email]);
 $user = $stmt->fetch();
 
 if (!$user) {
-    // Don't reveal if email exists (security)
-    jsonResponse(['success' => true, 'message' => 'If this email is registered, a reset code has been sent.']);
+    jsonResponse(['success' => false, 'error' => 'No active admin account was found with this email.'], 404);
 }
 
-// Invalidate previous tokens for this email
-$pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE email = ? AND used = 0")->execute([$email]);
+if ((int)$user['is_active'] !== 1) {
+    jsonResponse(['success' => false, 'error' => 'This admin account is inactive. Please contact the main admin.'], 403);
+}
 
 // Generate secure token and OTP
 $resetToken = bin2hex(random_bytes(32)); // 64 chars
@@ -66,25 +66,24 @@ $expiresAt = date('Y-m-d H:i:s', strtotime('+15 minutes'));
 // Store hashed code (security)
 $hashedCode = password_hash($resetCode, PASSWORD_DEFAULT);
 
-$stmt = $pdo->prepare("INSERT INTO admin_password_resets (email, reset_token, reset_code, expires_at) VALUES (?, ?, ?, ?)");
-$stmt->execute([$email, $resetToken, $hashedCode, $expiresAt]);
-
 // Build reset link
 $domain = defined('SITE_DOMAIN') && SITE_DOMAIN !== '*' ? SITE_DOMAIN : ('https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
 $resetLink = rtrim($domain, '/') . "/manage-imx9k2v/reset-password?token=" . $resetToken;
 
 // Build email
 $siteName = defined('SMTP_FROM_NAME') ? SMTP_FROM_NAME : 'iMegaMart';
+$safeName = htmlspecialchars((string)($user['name'] ?? 'Admin'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+$safeSiteName = htmlspecialchars((string)$siteName, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 $htmlBody = "
 <html>
 <body style='font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; margin: 0;'>
     <div style='max-width: 500px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 30px; box-shadow: 0 2px 15px rgba(0,0,0,0.1);'>
         <div style='text-align: center; margin-bottom: 25px;'>
             <h2 style='color: #dc2626; margin: 0;'>🔐 Password Reset</h2>
-            <p style='color: #888; font-size: 14px; margin-top: 5px;'>{$siteName} Admin Panel</p>
+            <p style='color: #888; font-size: 14px; margin-top: 5px;'>{$safeSiteName} Admin Panel</p>
         </div>
         
-        <p style='color: #333; font-size: 15px;'>Hello <strong>{$user['name']}</strong>,</p>
+        <p style='color: #333; font-size: 15px;'>Hello <strong>{$safeName}</strong>,</p>
         <p style='color: #555; font-size: 14px;'>A password reset was requested for your admin account. Use either method below:</p>
         
         <div style='text-align: center; margin: 25px 0;'>
@@ -109,14 +108,34 @@ $htmlBody = "
 require_once __DIR__ . '/../utils/mailer.php';
 $fromEmail = defined('SMTP_FROM_EMAIL') && SMTP_FROM_EMAIL ? SMTP_FROM_EMAIL : ('forgotpass@' . (parse_url($domain, PHP_URL_HOST) ?: 'immbd.com'));
 
-$mailSent = sendEmail($email, "Password Reset Code - {$siteName}", $htmlBody, $fromEmail, $siteName);
+try {
+    $pdo->beginTransaction();
 
-if (!$mailSent) {
-    serverLog("Failed to send password reset email to: {$email}", 'ERROR');
-    // Still return success to not reveal if email sending failed (security)
-} else {
-    serverLog("Password reset email delivered to: {$email}", 'INFO');
+    // Invalidate previous tokens for this email only after the admin is confirmed.
+    $pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE email = ? AND used = 0")->execute([$email]);
+
+    $stmt = $pdo->prepare("INSERT INTO admin_password_resets (email, reset_token, reset_code, expires_at) VALUES (?, ?, ?, ?)");
+    $stmt->execute([$email, $resetToken, $hashedCode, $expiresAt]);
+
+    $mailSent = sendEmail($email, "Password Reset Code - {$siteName}", $htmlBody, $fromEmail, $siteName);
+
+    if (!$mailSent) {
+        $pdo->rollBack();
+        serverLog("Password reset email failed for: {$email}", 'ERROR');
+        jsonResponse(['success' => false, 'error' => 'Reset code email could not be sent right now. Please try again in a few minutes.'], 500);
+    }
+
+    $pdo->commit();
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    serverLog('Admin forgot password failed: ' . $e->getMessage(), 'ERROR');
+    jsonResponse(['success' => false, 'error' => 'Unable to process reset request right now. Please try again shortly.'], 500);
 }
+
+serverLog("Password reset email delivered to: {$email}", 'INFO');
 
 serverLog("Password reset requested for: {$email}, token generated", 'INFO');
 jsonResponse(['success' => true, 'message' => 'Reset code sent to your email.']);
