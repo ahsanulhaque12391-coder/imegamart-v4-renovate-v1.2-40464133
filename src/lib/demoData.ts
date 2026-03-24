@@ -1,5 +1,5 @@
 /**
- * Fallback demo data for when the PHP backend is unavailable (e.g. Lovable preview).
+ * Fallback demo data for when the PHP backend is unavailable.
  * All entries have is_demo: true so admins can identify/remove them.
  */
 
