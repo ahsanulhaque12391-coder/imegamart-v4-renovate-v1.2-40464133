@@ -34,8 +34,8 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
     <>
       <div ref={ref} className="group relative border rounded-xl overflow-hidden bg-card hover:shadow-md transition-shadow duration-200 flex flex-col h-full">
         {/* Image */}
-        <Link to={`/product/${product.slug}`} onClick={handleSelectItem} className="block relative overflow-hidden bg-secondary">
-          <OptimizedImage src={product.images[0]} alt={product.name} widths={[300, 600]} aspectRatio="aspect-square" />
+        <Link to={`/product/${product.slug}`} onClick={handleSelectItem} className="block relative overflow-hidden bg-secondary aspect-square">
+          <OptimizedImage src={product.images[0]} alt={product.name} widths={[300, 600]} className="w-full h-full" />
           {outOfStock && (
             <div className="absolute inset-0 bg-foreground/50 flex items-center justify-center">
               <span className="text-background font-heading font-bold text-xs md:text-sm">স্টক শেষ</span>
