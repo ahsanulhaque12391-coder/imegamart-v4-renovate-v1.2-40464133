@@ -26,6 +26,20 @@ export default class ErrorBoundary extends Component<Props, State> {
     console.error('ErrorBoundary caught:', error, info.componentStack);
   }
 
+  private reloadPage = () => {
+    window.location.reload();
+  };
+
+  private goHome = () => {
+    try {
+      sessionStorage.removeItem('imegamart_chunk_recovery_ts');
+    } catch {
+      // ignore storage errors
+    }
+
+    window.location.assign('/');
+  };
+
   render() {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
@@ -41,10 +55,10 @@ export default class ErrorBoundary extends Component<Props, State> {
               দুঃখিত, একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। আবার চেষ্টা করুন।
             </p>
             <div className="flex gap-3 justify-center">
-              <Button variant="outline" onClick={() => { this.setState({ hasError: false, error: undefined }); window.location.reload(); }}>
+              <Button type="button" variant="outline" onClick={this.reloadPage}>
                 <RefreshCw className="w-4 h-4 mr-2" /> রিলোড করুন
               </Button>
-              <Button onClick={() => { this.setState({ hasError: false, error: undefined }); window.location.replace('/'); }}>
+              <Button type="button" onClick={this.goHome}>
                 <Home className="w-4 h-4 mr-2" /> হোমপেজে যান
               </Button>
             </div>
