@@ -41,7 +41,7 @@ export default function Footer() {
           <div className="hidden md:block">
             <div className="flex items-center gap-2.5 mb-4">
               {settings.logoUrl ? (
-                <img src={settings.logoUrl} alt={settings.siteName} className="h-8 max-w-[140px] object-contain brightness-0 invert" />
+                <img src={settings.logoUrl} alt={settings.siteName} className="h-10 max-w-[180px] object-contain brightness-0 invert" />
               ) : (
                 <>
                   <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0"><span className="text-primary-foreground font-heading font-extrabold text-sm">iM</span></div>
