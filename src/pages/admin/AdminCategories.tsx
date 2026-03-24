@@ -48,10 +48,10 @@ export default function AdminCategories() {
 
     try {
       if (editCat) {
-        await updateCategoryApi(editCat.id, { name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder });
+        await updateCategoryApi(editCat.id, { name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder, imageUrl: formData.image || null });
         toast({ title: 'ক্যাটাগরি আপডেট হয়েছে' });
       } else {
-        await createCategory({ name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder });
+        await createCategory({ name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder, imageUrl: formData.image || null });
         toast({ title: 'নতুন ক্যাটাগরি যোগ হয়েছে' });
       }
       loadCategories();
