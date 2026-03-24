@@ -9,7 +9,7 @@ import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
-import { ProductJsonLd } from '@/components/seo/JsonLd';
+import { ProductJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import ProductMediaGallery from '@/components/product/ProductMediaGallery';
 import type { Review } from '@/types';
 
