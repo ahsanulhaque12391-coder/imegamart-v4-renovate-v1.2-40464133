@@ -32,7 +32,7 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
 
   return (
     <>
-      <div className="group relative border rounded-xl overflow-hidden bg-card hover:shadow-md transition-shadow duration-200 flex flex-col h-full">
+      <div ref={ref} className="group relative border rounded-xl overflow-hidden bg-card hover:shadow-md transition-shadow duration-200 flex flex-col h-full">
         {/* Image */}
         <Link to={`/product/${product.slug}`} onClick={handleSelectItem} className="block relative overflow-hidden bg-secondary">
           <OptimizedImage src={product.images[0]} alt={product.name} widths={[300, 600]} aspectRatio="aspect-square" />
