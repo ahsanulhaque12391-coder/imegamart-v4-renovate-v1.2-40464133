@@ -22,8 +22,8 @@ export default function HomePage() {
   return (
     <>
       <Helmet>
-        <title>I Mega Mart — বাংলাদেশের সেরা অনলাইন শপ</title>
-        <meta name="description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন, ক্যাশ অন ডেলিভারি, দ্রুত ডেলিভারি।" />
+        <title>I Mega Mart — বাংলাদেশের সেরা অনলাইন শপ | ক্যাশ অন ডেলিভারি</title>
+        <meta name="description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন, ক্যাশ অন ডেলিভারি, দ্রুত ডেলিভারি। ইলেকট্রনিক্স, ফ্যাশন, হোম।" />
         <link rel="canonical" href="https://immbd.com" />
         <meta property="og:title" content="I Mega Mart — বাংলাদেশের সেরা অনলাইন শপ" />
         <meta property="og:description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন।" />
@@ -33,6 +33,7 @@ export default function HomePage() {
         <meta property="og:image" content="https://immbd.com/og-image.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="I Mega Mart অনলাইন শপ" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="I Mega Mart — বাংলাদেশের সেরা অনলাইন শপ" />
         <meta name="twitter:description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন।" />
@@ -41,7 +42,7 @@ export default function HomePage() {
       <WebsiteJsonLd name="I Mega Mart" url="https://immbd.com" description="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" />
       <OrganizationJsonLd />
 
-      <main>
+      <main id="main-content">
         <HeroCarousel />
         <TrustBar />
         <CategorySlider />
