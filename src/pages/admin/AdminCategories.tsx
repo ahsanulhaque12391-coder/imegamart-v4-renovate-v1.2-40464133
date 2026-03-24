@@ -137,7 +137,23 @@ export default function AdminCategories() {
                 <input id="cat-sort" type="number" value={formData.sortOrder} onChange={e => setFormData(f => ({ ...f, sortOrder: parseInt(e.target.value) || 1 }))}
                   className="w-full px-3 py-2 text-sm border rounded-lg" />
               </div>
-              <div className="flex gap-2 pt-2">
+              <div>
+                <label className="text-sm font-medium mb-1 block">Category Image</label>
+                <ImageUpload
+                  compact
+                  value={formData.image}
+                  label="ছবি আপলোড"
+                  onUpload={async (result) => {
+                    try {
+                      const uploaded = await uploadImage(new File([result.blob], result.fileName, { type: result.blob.type }));
+                      setFormData(f => ({ ...f, image: uploaded.url }));
+                    } catch {
+                      setFormData(f => ({ ...f, image: result.dataUrl }));
+                    }
+                  }}
+                  onClear={() => setFormData(f => ({ ...f, image: '' }))}
+                />
+              </div>
                 <Button className="flex-1" onClick={handleSave}><Save className="w-4 h-4 mr-1" /> {editCat ? 'Update' : 'Add'}</Button>
                 <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
               </div>
