@@ -97,15 +97,11 @@ $htmlBody = "
 </body>
 </html>";
 
-// Send via SMTP using PHP mail() with custom From header
-$fromEmail = 'forgotpass@' . (parse_url($domain, PHP_URL_HOST) ?: 'desihaat.shop');
-$headers = "MIME-Version: 1.0\r\n";
-$headers .= "Content-type: text/html; charset=UTF-8\r\n";
-$headers .= "From: {$siteName} <{$fromEmail}>\r\n";
-$headers .= "Reply-To: noreply@" . (parse_url($domain, PHP_URL_HOST) ?: 'desihaat.shop') . "\r\n";
-$headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
+// Send via SMTP mailer (falls back to PHP mail() if SMTP not configured)
+require_once __DIR__ . '/../utils/mailer.php';
+$fromEmail = 'forgotpass@' . (parse_url($domain, PHP_URL_HOST) ?: 'immbd.com');
 
-$mailSent = @mail($email, "Password Reset Code - {$siteName}", $htmlBody, $headers);
+$mailSent = sendEmail($email, "Password Reset Code - {$siteName}", $htmlBody, $fromEmail, $siteName);
 
 if (!$mailSent) {
     serverLog("Failed to send password reset email to: {$email}", 'ERROR');
