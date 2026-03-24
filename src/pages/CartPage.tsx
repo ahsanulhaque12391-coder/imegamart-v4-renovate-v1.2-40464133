@@ -49,7 +49,10 @@ export default function CartPage() {
 
   return (
     <>
-      <Helmet><title>{`কার্ট (${itemCount}) | I Mega Mart`}</title></Helmet>
+      <Helmet>
+        <title>{`কার্ট (${itemCount}) | I Mega Mart`}</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       <main className="container py-4 md:py-6">
         <nav className="flex items-center gap-1 text-xs text-muted-foreground mb-4">
           <Link to="/" className="hover:text-primary">হোম</Link><ChevronRight className="w-3 h-3" />

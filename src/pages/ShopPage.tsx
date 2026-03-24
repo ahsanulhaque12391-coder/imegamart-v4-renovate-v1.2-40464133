@@ -72,6 +72,13 @@ export default function ShopPage() {
     <>
       <Helmet>
         <title>{catName ? `${catName} | I Mega Mart` : `সব পণ্য | I Mega Mart`}</title>
+        <meta name="description" content={catName ? `${catName} ক্যাটাগরির সেরা পণ্য সেরা দামে। ক্যাশ অন ডেলিভারি, দ্রুত শিপিং।` : 'I Mega Mart এর সব পণ্য দেখুন। সেরা দামে কিনুন, ক্যাশ অন ডেলিভারি।'} />
+        <link rel="canonical" href={`https://immbd.com/shop${selectedCat ? `?cat=${selectedCat}` : ''}`} />
+        <meta property="og:title" content={catName ? `${catName} | I Mega Mart` : 'সব পণ্য | I Mega Mart'} />
+        <meta property="og:description" content={catName ? `${catName} ক্যাটাগরির সেরা পণ্য` : 'সব পণ্য দেখুন'} />
+        <meta property="og:url" content={`https://immbd.com/shop${selectedCat ? `?cat=${selectedCat}` : ''}`} />
+        <meta property="og:type" content="website" />
+        <meta name="twitter:card" content="summary" />
       </Helmet>
 
       <main className="pb-20 md:pb-6">

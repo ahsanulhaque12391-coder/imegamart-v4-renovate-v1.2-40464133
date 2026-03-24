@@ -40,7 +40,15 @@ export default function ContactPage() {
 
   return (
     <>
-      <Helmet><title>যোগাযোগ | I Mega Mart</title></Helmet>
+      <Helmet>
+        <title>যোগাযোগ | I Mega Mart</title>
+        <meta name="description" content="I Mega Mart এ যোগাযোগ করুন। ফোন, ইমেইল, WhatsApp এ আমাদের সাথে কথা বলুন।" />
+        <link rel="canonical" href="https://immbd.com/contact" />
+        <meta property="og:title" content="যোগাযোগ | I Mega Mart" />
+        <meta property="og:description" content="আমাদের সাথে যোগাযোগ করুন" />
+        <meta property="og:url" content="https://immbd.com/contact" />
+        <meta name="twitter:card" content="summary" />
+      </Helmet>
       <main className="container section-padding">
         <h1 className="text-center mb-8">যোগাযোগ করুন</h1>
         <div className="grid md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
