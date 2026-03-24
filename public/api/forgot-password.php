@@ -67,14 +67,17 @@ if ($action === 'send_code') {
     </body>
     </html>";
 
-    $headers = "MIME-Version: 1.0\r\n";
-    $headers .= "Content-type: text/html; charset=UTF-8\r\n";
-    $headers .= "From: Admin <noreply@" . parse_url($siteDomain, PHP_URL_HOST) . ">\r\n";
+    // Send via SMTP mailer (falls back to PHP mail() if SMTP not configured)
+    require_once __DIR__ . '/utils/mailer.php';
+    $domain = parse_url($siteDomain, PHP_URL_HOST) ?: 'immbd.com';
+    $fromEmail = defined('SMTP_FROM_EMAIL') ? SMTP_FROM_EMAIL : ('forgotpass@' . $domain);
+    $fromName = defined('SMTP_FROM_NAME') ? SMTP_FROM_NAME : 'Admin';
 
-    $mailSent = @mail($to, $subject, $htmlBody, $headers);
+    $mailSent = sendEmail($to, $subject, $htmlBody, $fromEmail, $fromName);
 
     if (!$mailSent) {
         $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute([$key]);
+        serverLog("Failed to send reset email to: {$email}", 'ERROR');
         jsonResponse(['error' => 'Failed to send email. Please contact server admin.'], 500);
     }
 
