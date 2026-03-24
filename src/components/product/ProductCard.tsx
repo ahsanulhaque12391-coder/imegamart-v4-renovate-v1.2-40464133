@@ -51,9 +51,7 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
         {/* Info */}
         <div className={`flex flex-col flex-1 ${compact ? 'p-2.5' : 'p-3'}`}>
           <Link to={`/product/${product.slug}`} onClick={handleSelectItem}>
-            <h3 className={`font-medium line-clamp-2 hover:text-primary transition-colors leading-snug mb-1.5 ${compact ? 'text-xs' : 'text-xs md:text-sm'}`}>
-              {product.name}
-            </h3>
+            <h3 className={`font-medium line-clamp-2 hover:text-primary transition-colors leading-snug mb-1.5 min-h-[2.5em] ${compact ? 'text-xs' : 'text-xs md:text-sm'}`}>
           </Link>
           
           {/* Rating */}
