@@ -11,7 +11,7 @@ export default function AdminCategories() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editCat, setEditCat] = useState<Category | null>(null);
-  const [formData, setFormData] = useState({ name: '', slug: '', sortOrder: 1 });
+  const [formData, setFormData] = useState({ name: '', slug: '', sortOrder: 1, image: '' });
   const { toast } = useToast();
 
   const loadCategories = async () => {
