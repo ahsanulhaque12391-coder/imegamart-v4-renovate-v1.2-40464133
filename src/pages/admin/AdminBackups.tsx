@@ -3,8 +3,9 @@ import { Helmet } from 'react-helmet-async';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { HardDrive, Download, Trash2, Plus, RefreshCw, FileArchive } from 'lucide-react';
+import { HardDrive, Download, Trash2, Plus, RefreshCw, FileArchive, Upload } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { getAdminToken } from '@/lib/adminAuth';
 
 interface Backup {
   filename: string;
@@ -19,8 +20,10 @@ export default function AdminBackups() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [restoring, setRestoring] = useState(false);
+  const [restoreFile, setRestoreFile] = useState<File | null>(null);
 
-  const token = localStorage.getItem('admin_token');
+  const token = getAdminToken();
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
 
   const fetchBackups = useCallback(async () => {
@@ -41,7 +44,7 @@ export default function AdminBackups() {
   const createBackup = async () => {
     setCreating(true);
     try {
-      const res = await fetch('/api/admin/backup.php', { method: 'POST', headers });
+      const res = await fetch('/api/admin/backup.php', { method: 'POST', headers, body: JSON.stringify({ action: 'create', format: 'json' }) });
       const data = await res.json();
       if (data.success) {
         toast({ title: '✅ Backup Created', description: `${data.filename} (${data.size})` });
@@ -53,6 +56,35 @@ export default function AdminBackups() {
       toast({ title: 'Error', description: 'Backup failed', variant: 'destructive' });
     } finally {
       setCreating(false);
+    }
+  };
+
+  const restoreBackup = async () => {
+    if (!restoreFile) return;
+    if (!confirm(`Restore from ${restoreFile.name}? Current data will be replaced.`)) return;
+
+    setRestoring(true);
+    try {
+      const formData = new FormData();
+      formData.append('backup', restoreFile);
+      formData.append('action', 'restore');
+      const res = await fetch('/api/admin/backup.php', {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: formData,
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast({ title: '✅ Backup Restored', description: `${data.rows || 0} rows restored` });
+        setRestoreFile(null);
+        fetchBackups();
+      } else {
+        toast({ title: 'Error', description: data.error || 'Restore failed', variant: 'destructive' });
+      }
+    } catch {
+      toast({ title: 'Error', description: 'Restore failed', variant: 'destructive' });
+    } finally {
+      setRestoring(false);
     }
   };
 
@@ -97,10 +129,29 @@ export default function AdminBackups() {
             </Button>
             <Button size="sm" onClick={createBackup} disabled={creating}>
               <Plus className="w-4 h-4 mr-1" />
-              {creating ? 'Creating...' : 'Create Backup'}
+              {creating ? 'Creating...' : 'Create JSON Backup'}
             </Button>
           </div>
         </div>
+
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm">Restore JSON Backup</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <input
+              type="file"
+              accept=".json,application/json"
+              onChange={(e) => setRestoreFile(e.target.files?.[0] || null)}
+              className="block w-full text-sm"
+            />
+            <p className="text-xs text-muted-foreground">JSON backup upload করলে products, orders, categories, coupons, settings, admin users/roles আবার restore হবে।</p>
+            <Button onClick={restoreBackup} disabled={!restoreFile || restoring}>
+              <Upload className="w-4 h-4 mr-1" />
+              {restoring ? 'Restoring...' : 'Restore Backup'}
+            </Button>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardHeader className="pb-3">

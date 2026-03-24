@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, CreditCard, MessageCircle, RefreshCw, Loader2 } from 'lucide-react';
+import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, CreditCard, MessageCircle, RefreshCw, Loader2, Shield, UserPlus, Pencil } from 'lucide-react';
 import { getTrackingConfig, saveTrackingConfig, type TrackingConfig } from '@/lib/trackingConfig';
 import { getSiteSettings, saveSiteSettings, applyFavicon, type SiteSettings } from '@/lib/siteSettings';
 import { useToast } from '@/hooks/use-toast';
 import ImageUpload from '@/components/ui/image-upload';
+import { getAdminSession, hasAdminRole } from '@/lib/adminAuth';
+import { createAdminUser, getAdminUsers, updateAdminUser, type AdminUser, type AdminRole, changePassword } from '@/services/api';
 
 export default function AdminSettings() {
   const [showPassword, setShowPassword] = useState(false);
@@ -15,7 +17,32 @@ export default function AdminSettings() {
   const [newPass, setNewPass] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
   const [changingPass, setChangingPass] = useState(false);
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+  const [loadingAdmins, setLoadingAdmins] = useState(false);
+  const [savingAdmin, setSavingAdmin] = useState(false);
+  const [editingAdminId, setEditingAdminId] = useState<number | null>(null);
+  const [adminForm, setAdminForm] = useState({ name: '', email: '', role: 'viewer' as AdminRole, password: '', isActive: true });
   const { toast } = useToast();
+  const session = getAdminSession();
+  const isMainAdmin = hasAdminRole('admin');
+
+  const loadAdminUsers = async () => {
+    if (!isMainAdmin) return;
+    setLoadingAdmins(true);
+    try {
+      setAdminUsers(await getAdminUsers());
+    } catch (err: any) {
+      toast({ title: 'Admin users load failed', description: err.message, variant: 'destructive' });
+    } finally {
+      setLoadingAdmins(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'general' && isMainAdmin) {
+      void loadAdminUsers();
+    }
+  }, [activeTab, isMainAdmin]);
 
   const handleSaveTracking = () => {
     saveTrackingConfig(tracking);
@@ -84,7 +111,6 @@ export default function AdminSettings() {
               if (!/[A-Za-z]/.test(newPass) || !/[0-9]/.test(newPass)) { toast({ title: 'পাসওয়ার্ডে অক্ষর ও সংখ্যা দুটোই থাকতে হবে', variant: 'destructive' }); return; }
               setChangingPass(true);
               try {
-                const { changePassword } = await import('@/lib/api');
                 await changePassword(currentPass, newPass);
                 toast({ title: '✅ পাসওয়ার্ড আপডেট হয়েছে' });
                 setCurrentPass(''); setNewPass(''); setConfirmPass('');
@@ -97,6 +123,99 @@ export default function AdminSettings() {
               <Save className="w-4 h-4 mr-1" /> Update Password
             </Button>
           </div>
+
+          {isMainAdmin && (
+            <div className="bg-background border rounded-lg p-4 space-y-4">
+              <div className="flex items-center gap-2">
+                <Shield className="w-4 h-4 text-primary" />
+                <h3 className="text-sm font-heading font-bold">Admin / Moderator / Viewer Access</h3>
+              </div>
+              <p className="text-xs text-muted-foreground">এখান থেকে যাকে email দিয়ে add করবেন, সে ওই email দিয়েই login ও forgot password ব্যবহার করতে পারবে।</p>
+
+              <div className="grid md:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Name</label>
+                  <input value={adminForm.name} onChange={e => setAdminForm(prev => ({ ...prev, name: e.target.value }))} className="w-full px-3 py-2 text-sm border rounded-lg bg-background" placeholder="যেমন: Hridoy" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Email</label>
+                  <input type="email" value={adminForm.email} onChange={e => setAdminForm(prev => ({ ...prev, email: e.target.value }))} className="w-full px-3 py-2 text-sm border rounded-lg bg-background" placeholder="user@domain.com" />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Role</label>
+                  <select value={adminForm.role} onChange={e => setAdminForm(prev => ({ ...prev, role: e.target.value as AdminRole }))} className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
+                    <option value="admin">Admin</option>
+                    <option value="moderator">Moderator</option>
+                    <option value="viewer">Viewer</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Password {editingAdminId ? '(optional)' : '(optional)'}</label>
+                  <input type="text" value={adminForm.password} onChange={e => setAdminForm(prev => ({ ...prev, password: e.target.value }))} className="w-full px-3 py-2 text-sm border rounded-lg bg-background" placeholder="Blank রাখলে temp password generate হবে" />
+                </div>
+              </div>
+
+              {editingAdminId !== null && (
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={adminForm.isActive} onChange={e => setAdminForm(prev => ({ ...prev, isActive: e.target.checked }))} /> Active account
+                </label>
+              )}
+
+              <div className="flex gap-2 flex-wrap">
+                <Button disabled={savingAdmin} onClick={async () => {
+                  if (!adminForm.name.trim() || !adminForm.email.trim()) {
+                    toast({ title: 'Name and email দিন', variant: 'destructive' });
+                    return;
+                  }
+                  setSavingAdmin(true);
+                  try {
+                    if (editingAdminId !== null) {
+                      await updateAdminUser({ id: editingAdminId, name: adminForm.name.trim(), email: adminForm.email.trim(), role: adminForm.role, isActive: adminForm.isActive, password: adminForm.password || undefined });
+                      toast({ title: '✅ Admin user updated' });
+                    } else {
+                      const res = await createAdminUser({ name: adminForm.name.trim(), email: adminForm.email.trim(), role: adminForm.role, password: adminForm.password || undefined });
+                      toast({ title: '✅ Admin user created', description: res.temporaryPassword ? `Temp password: ${res.temporaryPassword}` : 'Forgot password দিয়েও reset করা যাবে।' });
+                    }
+                    setAdminForm({ name: '', email: '', role: 'viewer', password: '', isActive: true });
+                    setEditingAdminId(null);
+                    await loadAdminUsers();
+                  } catch (err: any) {
+                    toast({ title: 'Save failed', description: err.message, variant: 'destructive' });
+                  }
+                  setSavingAdmin(false);
+                }}>
+                  <UserPlus className="w-4 h-4 mr-1" /> {editingAdminId !== null ? 'Update Access' : 'Add Access'}
+                </Button>
+                {editingAdminId !== null && (
+                  <Button variant="outline" onClick={() => { setEditingAdminId(null); setAdminForm({ name: '', email: '', role: 'viewer', password: '', isActive: true }); }}>
+                    Reset Form
+                  </Button>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                {loadingAdmins ? (
+                  <p className="text-sm text-muted-foreground">Loading admins...</p>
+                ) : adminUsers.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No extra admin users yet.</p>
+                ) : adminUsers.map(user => (
+                  <div key={user.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border rounded-lg p-3">
+                    <div>
+                      <p className="text-sm font-medium">{user.name} {session?.id === user.id ? '(You)' : ''}</p>
+                      <p className="text-xs text-muted-foreground">{user.email}</p>
+                      <p className="text-[11px] uppercase tracking-[0.15em] text-primary mt-1">{user.role} • {Number(user.is_active) === 1 ? 'active' : 'inactive'}</p>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={() => {
+                      setEditingAdminId(user.id);
+                      setAdminForm({ name: user.name, email: user.email, role: user.role, password: '', isActive: Number(user.is_active) === 1 });
+                    }}>
+                      <Pencil className="w-4 h-4 mr-1" /> Edit
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <h3 className="text-sm font-heading font-bold">Site Settings</h3>

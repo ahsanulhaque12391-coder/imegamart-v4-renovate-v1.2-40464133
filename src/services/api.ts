@@ -9,8 +9,22 @@ import { demoProducts, demoCategories, demoHeroSlides, demoReviews, demoTrustBar
 
 const API_BASE = '/api';
 
+function getStoredAdminToken(): string | null {
+  const directToken = localStorage.getItem('admin_token');
+  if (directToken) return directToken;
+
+  try {
+    const rawSession = localStorage.getItem('imegamart_admin');
+    if (!rawSession) return null;
+    const parsed = JSON.parse(rawSession);
+    return typeof parsed?.token === 'string' ? parsed.token : null;
+  } catch {
+    return null;
+  }
+}
+
 function getAuthHeaders(): Record<string, string> {
-  const token = localStorage.getItem('admin_token');
+  const token = getStoredAdminToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
@@ -361,7 +375,7 @@ export async function uploadImage(file: File): Promise<{ url: string; filename: 
   const formData = new FormData();
   formData.append('image', file);
 
-  const token = localStorage.getItem('admin_token');
+  const token = getStoredAdminToken();
   const res = await fetch(`${API_BASE}/upload.php`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -384,7 +398,7 @@ export async function adminLogin(email: string, password: string): Promise<{ suc
 }
 
 export async function verifyToken(): Promise<boolean> {
-  const token = localStorage.getItem('admin_token');
+  const token = getStoredAdminToken();
   if (!token) return false;
   try {
     const result = await apiCall<any>('auth.php', { method: 'POST', body: JSON.stringify({ action: 'verify', token }) });
@@ -393,7 +407,7 @@ export async function verifyToken(): Promise<boolean> {
 }
 
 export async function adminLogout(): Promise<void> {
-  const token = localStorage.getItem('admin_token');
+  const token = getStoredAdminToken();
   if (token) {
     try { await apiCall('auth.php', { method: 'POST', body: JSON.stringify({ action: 'logout', token }) }); } catch {}
   }
@@ -401,8 +415,32 @@ export async function adminLogout(): Promise<void> {
 }
 
 export async function changePassword(currentPassword: string, newPassword: string): Promise<any> {
-  const token = localStorage.getItem('admin_token');
+  const token = getStoredAdminToken();
   return apiCall('auth.php', { method: 'POST', body: JSON.stringify({ action: 'change_password', token, currentPassword, newPassword }) });
+}
+
+export type AdminRole = 'admin' | 'moderator' | 'viewer';
+
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  role: AdminRole;
+  is_active: number;
+  created_at: string;
+}
+
+export async function getAdminUsers(): Promise<AdminUser[]> {
+  const result = await apiCall<{ success: boolean; users: AdminUser[] }>('admin/users.php');
+  return result.users || [];
+}
+
+export async function createAdminUser(data: { name: string; email: string; role: AdminRole; password?: string }): Promise<any> {
+  return apiCall('admin/users.php', { method: 'POST', body: JSON.stringify(data) });
+}
+
+export async function updateAdminUser(data: { id: number; name: string; email: string; role: AdminRole; isActive: boolean; password?: string }): Promise<any> {
+  return apiCall('admin/users.php', { method: 'PUT', body: JSON.stringify(data) });
 }
 
 export async function sendResetCode(email: string): Promise<any> {

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { getCourierConfig } from '@/lib/courierConfig';
 import { pathaoCreateOrder } from '@/lib/pathaoApi';
 import { steadfastCreateOrder } from '@/lib/steadfastApi';
+import { hasAdminRole } from '@/lib/adminAuth';
 import { toast } from 'sonner';
 import { getOrders, updateOrder, type ApiOrder } from '@/services/api';
 
@@ -25,6 +26,7 @@ const statusLabels: Record<string, string> = {
 const allStatuses = ['all', 'pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
 
 export default function AdminOrders() {
+  const canManageOrders = hasAdminRole('admin', 'moderator');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
@@ -193,7 +195,7 @@ export default function AdminOrders() {
                     <td className="px-4 py-2.5 text-muted-foreground text-xs">{new Date(order.created_at).toLocaleDateString('bn-BD')}</td>
                     <td className="px-4 py-2.5 flex items-center gap-1">
                       <button onClick={() => setSelectedOrder(order)} className="p-1.5 rounded hover:bg-secondary" title="View"><Eye className="w-3.5 h-3.5" /></button>
-                      {canSendToCourier(order) && hasCourier && (
+                      {canManageOrders && canSendToCourier(order) && hasCourier && (
                         <button onClick={() => { setSelectedOrder(order); setCourierChoice(courierConfig.defaultCourier !== 'none' ? courierConfig.defaultCourier : null); }}
                           className="p-1.5 rounded hover:bg-primary/10 text-primary" title="Send to Courier">
                           <Truck className="w-3.5 h-3.5" />
@@ -222,7 +224,8 @@ export default function AdminOrders() {
               <div>
                 <label className="text-xs font-medium text-muted-foreground block mb-1">Update Status</label>
                 <select value={selectedOrder.status} onChange={e => handleStatusChange(selectedOrder.order_id, e.target.value)}
-                  className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
+                  disabled={!canManageOrders}
+                  className="w-full px-3 py-2 text-sm border rounded-lg bg-background disabled:opacity-60 disabled:cursor-not-allowed">
                   {Object.entries(statusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
               </div>
@@ -273,7 +276,7 @@ export default function AdminOrders() {
                 </div>
               )}
 
-              {canSendToCourier(selectedOrder) && hasCourier && !selectedOrder.tracking_number && (
+              {canManageOrders && canSendToCourier(selectedOrder) && hasCourier && !selectedOrder.tracking_number && (
                 <div className="border-2 border-dashed border-primary/30 rounded-lg p-3 space-y-3">
                   <h4 className="text-xs font-medium text-muted-foreground uppercase flex items-center gap-1.5">
                     <Truck className="w-3.5 h-3.5 text-primary" /> Send to Courier
