@@ -80,7 +80,8 @@ export default function AdminSettings() {
             <Button size="sm" disabled={changingPass} onClick={async () => {
               if (!currentPass || !newPass) { toast({ title: 'সব ফিল্ড পূরণ করুন', variant: 'destructive' }); return; }
               if (newPass !== confirmPass) { toast({ title: 'পাসওয়ার্ড মিলছে না', variant: 'destructive' }); return; }
-              if (newPass.length < 6) { toast({ title: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে', variant: 'destructive' }); return; }
+              if (newPass.length < 8) { toast({ title: 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষর হতে হবে', variant: 'destructive' }); return; }
+              if (!/[A-Za-z]/.test(newPass) || !/[0-9]/.test(newPass)) { toast({ title: 'পাসওয়ার্ডে অক্ষর ও সংখ্যা দুটোই থাকতে হবে', variant: 'destructive' }); return; }
               setChangingPass(true);
               try {
                 const { changePassword } = await import('@/lib/api');
