@@ -66,7 +66,7 @@ $domain = defined('SITE_DOMAIN') && SITE_DOMAIN !== '*' ? SITE_DOMAIN : ('https:
 $resetLink = rtrim($domain, '/') . "/manage-imx9k2v/reset-password?token=" . $resetToken;
 
 // Build email
-$siteName = 'DesiHaat';
+$siteName = defined('SMTP_FROM_NAME') ? SMTP_FROM_NAME : 'iMegaMart';
 $htmlBody = "
 <html>
 <body style='font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; margin: 0;'>
