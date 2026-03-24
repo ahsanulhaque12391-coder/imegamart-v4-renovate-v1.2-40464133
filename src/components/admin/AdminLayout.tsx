@@ -7,7 +7,7 @@ import { getSiteSettings } from '@/lib/siteSettings';
 import {
   LayoutDashboard, Package, ShoppingCart, FolderOpen, Ticket,
   Truck, ShieldAlert, FileText, Settings, LogOut, Menu, X,
-  Activity, HardDrive, CreditCard, ScrollText,
+  Activity, HardDrive, CreditCard, ScrollText, Palette,
 } from 'lucide-react';
 
 const navItems = [
