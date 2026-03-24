@@ -102,6 +102,7 @@ function mapApiProduct(p: any): Product {
     price: Number(p.price), originalPrice: p.original_price != null ? Number(p.original_price) : (p.originalPrice != null ? Number(p.originalPrice) : undefined),
     images: images.length > 0 ? images : [PRODUCT_PLACEHOLDER_IMAGE], media: Array.isArray(p.media) ? p.media : [],
     category: p.category || '', categorySlug: p.category_slug || p.categorySlug || '',
+    categoryId: p.category_id || p.categoryId || undefined,
     stock: Number(p.stock || 0), sku: p.sku || undefined,
     isFeatured: !!p.is_featured || !!p.isFeatured, isTrending: !!p.is_trending || !!p.isTrending,
     isBestSeller: !!p.is_best_seller || !!p.isBestSeller, isNewArrival: !!p.is_new_arrival || !!p.isNewArrival,
