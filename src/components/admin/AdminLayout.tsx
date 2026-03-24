@@ -7,7 +7,7 @@ import { getSiteSettings } from '@/lib/siteSettings';
 import {
   LayoutDashboard, Package, ShoppingCart, FolderOpen, Ticket,
   Truck, ShieldAlert, FileText, Settings, LogOut, Menu, X,
-  Activity, HardDrive, CreditCard, ScrollText,
+  Activity, HardDrive, CreditCard, ScrollText, Palette,
 } from 'lucide-react';
 
 const navItems = [
@@ -22,6 +22,7 @@ const navItems = [
   { label: 'System Monitor', icon: Activity, href: adminRoutes.systemMonitor },
   { label: 'System Logs', icon: ScrollText, href: adminRoutes.systemLogs },
   { label: 'Backups', icon: HardDrive, href: adminRoutes.backups },
+  { label: 'Themes', icon: Palette, href: adminRoutes.themes },
   { label: 'Settings', icon: Settings, href: adminRoutes.settings },
 ];
 
@@ -35,7 +36,7 @@ export default function AdminLayout() {
 
   const visibleNavItems = useMemo(() => navItems.filter(item => {
     if (role === 'admin') return true;
-    if (role === 'moderator') return ![adminRoutes.settings, adminRoutes.backups, adminRoutes.systemLogs, adminRoutes.systemMonitor].includes(item.href);
+    if (role === 'moderator') return ![adminRoutes.settings, adminRoutes.backups, adminRoutes.systemLogs, adminRoutes.systemMonitor, adminRoutes.themes].includes(item.href);
     return [adminRoutes.dashboard, adminRoutes.orders].includes(item.href);
   }), [role]);
 

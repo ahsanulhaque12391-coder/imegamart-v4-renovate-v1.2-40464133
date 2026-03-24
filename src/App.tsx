@@ -46,6 +46,7 @@ const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 const AdminSystemMonitor = lazy(() => import('./pages/admin/AdminSystemMonitor'));
 const AdminBackups = lazy(() => import('./pages/admin/AdminBackups'));
 const AdminSystemLogs = lazy(() => import('./pages/admin/AdminSystemLogs'));
+const AdminThemes = lazy(() => import('./pages/admin/AdminThemes'));
 
 // Optimized QueryClient with deduplication & caching
 const queryClient = new QueryClient({
@@ -137,6 +138,7 @@ const App = () => (
                     <Route path="system-monitor" element={<AdminSystemMonitor />} />
                     <Route path="system-logs" element={<AdminSystemLogs />} />
                     <Route path="backups" element={<AdminBackups />} />
+                    <Route path="themes" element={<AdminThemes />} />
                   </Route>
 
                   {/* 404 */}
