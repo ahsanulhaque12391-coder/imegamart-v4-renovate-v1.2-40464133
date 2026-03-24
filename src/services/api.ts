@@ -51,12 +51,42 @@ async function apiCall<T>(endpoint: string, options?: RequestInit): Promise<T> {
 
 // ─── Mappers ───
 
+const PRODUCT_PLACEHOLDER_IMAGE = '/placeholder.svg';
+
+function normalizeStringArray(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value
+      .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+      .map(item => item.trim());
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return [];
+
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+          .map(item => item.trim());
+      }
+    } catch {
+      return trimmed.split(',').map(item => item.trim()).filter(Boolean);
+    }
+  }
+
+  return [];
+}
+
 function mapApiProduct(p: any): Product {
+  const images = normalizeStringArray(p.images);
+
   return {
     id: String(p.id), name: p.name, slug: p.slug, description: p.description || '',
     shortDescription: p.short_description || p.shortDescription || undefined,
     price: Number(p.price), originalPrice: p.original_price != null ? Number(p.original_price) : (p.originalPrice != null ? Number(p.originalPrice) : undefined),
-    images: Array.isArray(p.images) ? p.images : [], media: Array.isArray(p.media) ? p.media : [],
+    images: images.length > 0 ? images : [PRODUCT_PLACEHOLDER_IMAGE], media: Array.isArray(p.media) ? p.media : [],
     category: p.category || '', categorySlug: p.category_slug || p.categorySlug || '',
     stock: Number(p.stock || 0), sku: p.sku || undefined,
     isFeatured: !!p.is_featured || !!p.isFeatured, isTrending: !!p.is_trending || !!p.isTrending,
@@ -64,7 +94,7 @@ function mapApiProduct(p: any): Product {
     isFlashSale: !!p.is_flash_sale || !!p.isFlashSale,
     flashSaleEndDate: p.flash_sale_end_date || p.flashSaleEndDate || undefined,
     rating: Number(p.rating || 0), reviewCount: Number(p.review_count || p.reviewCount || 0),
-    tags: Array.isArray(p.tags) ? p.tags : [], variants: p.variants || undefined,
+    tags: normalizeStringArray(p.tags), variants: p.variants || undefined,
     specifications: p.specifications || undefined,
     createdAt: p.created_at || p.createdAt || '', updatedAt: p.updated_at || p.updatedAt || '',
   };
