@@ -14,7 +14,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 // ─── GET: Payment gateway settings ───
 if ($method === 'GET') {
-    requireAdmin();
+    requireAdmin(['admin', 'moderator']);
     
     try {
         $stmt = $pdo->prepare("SELECT * FROM payment_settings");
@@ -47,7 +47,7 @@ if ($method === 'POST') {
     
     switch ($action) {
         case 'save_settings':
-            requireAdmin();
+            requireAdmin(['admin', 'moderator']);
             $gateway = sanitize($data['gateway_name'] ?? '', 50);
             $credentials = $data['credentials'] ?? [];
             $enabled = (bool)($data['enabled'] ?? false);
@@ -154,7 +154,7 @@ if ($method === 'POST') {
             break;
 
         case 'query_payment':
-            requireAdmin();
+            requireAdmin(['admin', 'moderator']);
             $paymentID = sanitize($data['paymentID'] ?? '', 100);
             if (!$paymentID) logAndError('paymentID required', 400);
             

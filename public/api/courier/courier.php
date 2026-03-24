@@ -14,7 +14,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 // ─── GET: Retrieve courier settings ───
 if ($method === 'GET') {
-    requireAdmin();
+    requireAdmin(['admin', 'moderator']);
     
     $manager = new CourierManager($pdo);
     $settings = $manager->getSettings();
@@ -48,7 +48,7 @@ if ($method === 'POST') {
     
     switch ($action) {
         case 'save_settings':
-            requireAdmin();
+            requireAdmin(['admin', 'moderator']);
             $courierName = sanitize($data['courier_name'] ?? '', 50);
             $credentials = $data['credentials'] ?? [];
             $enabled = (bool)($data['enabled'] ?? false);
@@ -77,7 +77,7 @@ if ($method === 'POST') {
             break;
 
         case 'test_connection':
-            requireAdmin();
+            requireAdmin(['admin', 'moderator']);
             $courierName = sanitize($data['courier_name'] ?? '', 50);
             
             $manager = new CourierManager($pdo);
@@ -101,7 +101,7 @@ if ($method === 'POST') {
             break;
 
         case 'create_order':
-            requireAdmin();
+            requireAdmin(['admin', 'moderator']);
             $courierName = sanitize($data['courier_name'] ?? '', 50);
             $orderData = $data['order_data'] ?? [];
             
@@ -144,7 +144,7 @@ if ($method === 'POST') {
             break;
 
         case 'track':
-            requireAdmin();
+            requireAdmin(['admin', 'moderator']);
             $courierName = sanitize($data['courier_name'] ?? '', 50);
             $consignmentId = sanitize($data['consignment_id'] ?? '', 100);
             
@@ -170,7 +170,7 @@ if ($method === 'POST') {
             break;
 
         case 'cancel':
-            requireAdmin();
+            requireAdmin(['admin', 'moderator']);
             $courierName = sanitize($data['courier_name'] ?? '', 50);
             $consignmentId = sanitize($data['consignment_id'] ?? '', 100);
             
@@ -192,7 +192,7 @@ if ($method === 'POST') {
             break;
 
         case 'get_locations':
-            requireAdmin();
+            requireAdmin(['admin', 'moderator']);
             $locationType = $data['type'] ?? '';
             $parentId = intval($data['parent_id'] ?? 0);
             
