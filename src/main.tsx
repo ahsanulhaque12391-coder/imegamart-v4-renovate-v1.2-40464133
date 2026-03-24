@@ -48,8 +48,9 @@ function setupChunkLoadRecovery() {
   });
 }
 
-// Apply custom favicon if set
+// Apply custom favicon and theme
 applyFavicon();
+initTheme();
 setupChunkLoadRecovery();
 
 // Security initialization
