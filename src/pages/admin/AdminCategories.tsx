@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, X, GripVertical, Image, Save, Loader2 } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, GripVertical, Save, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { uploadImage } from '@/services/api';
 import { getCategories, createCategory, updateCategory as updateCategoryApi, deleteCategory as deleteCategoryApi } from '@/services/api';
 import type { Category } from '@/types';
 import { useToast } from '@/hooks/use-toast';
@@ -11,7 +12,7 @@ export default function AdminCategories() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editCat, setEditCat] = useState<Category | null>(null);
-  const [formData, setFormData] = useState({ name: '', slug: '', sortOrder: 1 });
+  const [formData, setFormData] = useState({ name: '', slug: '', sortOrder: 1, image: '' });
   const { toast } = useToast();
 
   const loadCategories = async () => {
@@ -30,13 +31,13 @@ export default function AdminCategories() {
 
   const openAddForm = () => {
     setEditCat(null);
-    setFormData({ name: '', slug: '', sortOrder: cats.length + 1 });
+    setFormData({ name: '', slug: '', sortOrder: cats.length + 1, image: '' });
     setShowForm(true);
   };
 
   const openEditForm = (c: Category) => {
     setEditCat(c);
-    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sortOrder });
+    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sortOrder, image: c.image || '' });
     setShowForm(true);
   };
 
@@ -48,10 +49,10 @@ export default function AdminCategories() {
 
     try {
       if (editCat) {
-        await updateCategoryApi(editCat.id, { name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder });
+        await updateCategoryApi(editCat.id, { name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder, imageUrl: formData.image || null });
         toast({ title: 'ক্যাটাগরি আপডেট হয়েছে' });
       } else {
-        await createCategory({ name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder });
+        await createCategory({ name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder, imageUrl: formData.image || null });
         toast({ title: 'নতুন ক্যাটাগরি যোগ হয়েছে' });
       }
       loadCategories();
@@ -135,6 +136,23 @@ export default function AdminCategories() {
                 <label htmlFor="cat-sort" className="text-sm font-medium mb-1 block">Sort Order</label>
                 <input id="cat-sort" type="number" value={formData.sortOrder} onChange={e => setFormData(f => ({ ...f, sortOrder: parseInt(e.target.value) || 1 }))}
                   className="w-full px-3 py-2 text-sm border rounded-lg" />
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-1 block">Category Image</label>
+                <ImageUpload
+                  compact
+                  value={formData.image}
+                  label="ছবি আপলোড"
+                  onUpload={async (result) => {
+                    try {
+                      const uploaded = await uploadImage(new File([result.blob], result.fileName, { type: result.blob.type }));
+                      setFormData(f => ({ ...f, image: uploaded.url }));
+                    } catch {
+                      setFormData(f => ({ ...f, image: result.dataUrl }));
+                    }
+                  }}
+                  onClear={() => setFormData(f => ({ ...f, image: '' }))}
+                />
               </div>
               <div className="flex gap-2 pt-2">
                 <Button className="flex-1" onClick={handleSave}><Save className="w-4 h-4 mr-1" /> {editCat ? 'Update' : 'Add'}</Button>
