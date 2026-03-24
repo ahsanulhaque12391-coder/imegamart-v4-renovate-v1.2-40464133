@@ -185,6 +185,13 @@ if ($method === 'POST') {
             floatval($data['total'] ?? 0),
         ]);
 
+        // Increment coupon usage count if coupon was used
+        $couponCode = $data['couponCode'] ?? null;
+        if ($couponCode) {
+            $pdo->prepare("UPDATE coupons SET used_count = used_count + 1 WHERE code = ? AND is_active = 1")->execute([strtoupper($couponCode)]);
+            cacheInvalidate('coupon:');
+        }
+
         $pdo->commit();
         
         // Invalidate product cache (stock changed)
