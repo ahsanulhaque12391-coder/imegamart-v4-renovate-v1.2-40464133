@@ -34,12 +34,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try { const saved = localStorage.getItem(CART_KEY); return saved ? JSON.parse(saved) : []; } catch { return []; }
   });
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
-  const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [deliveryChargesData, setDeliveryChargesData] = useState<DeliveryCharges>({ insideDhaka: 60, outsideDhaka: 120, freeDeliveryMinAmount: 2000 });
 
-  // Load coupons and delivery charges from API
+  // Load delivery charges from API
   useEffect(() => {
-    getCoupons().then(setCoupons).catch(() => {});
     getDeliveryCharges().then(setDeliveryChargesData).catch(() => {});
   }, []);
 
