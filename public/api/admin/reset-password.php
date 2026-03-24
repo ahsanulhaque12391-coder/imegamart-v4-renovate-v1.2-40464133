@@ -5,6 +5,8 @@
  */
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../middleware/rate_limit.php';
+require_once __DIR__ . '/../middleware/cache.php';
+require_once __DIR__ . '/../utils/admin_schema.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(['error' => 'Method not allowed'], 405);
@@ -30,6 +32,7 @@ if (!preg_match('/[A-Za-z]/', $newPassword) || !preg_match('/[0-9]/', $newPasswo
 }
 
 $pdo = getDB();
+ensureAdminSchema($pdo);
 
 // Find valid token
 $stmt = $pdo->prepare("SELECT * FROM admin_password_resets WHERE reset_token = ? AND used = 0");
@@ -46,12 +49,16 @@ if (strtotime($reset['expires_at']) < time()) {
 }
 
 // Find admin user
-$stmt = $pdo->prepare("SELECT id FROM admin_users WHERE email = ?");
+$stmt = $pdo->prepare("SELECT id, COALESCE(is_active, 1) AS is_active FROM admin_users WHERE email = ?");
 $stmt->execute([$reset['email']]);
 $user = $stmt->fetch();
 
 if (!$user) {
     jsonResponse(['error' => 'Admin account not found'], 400);
+}
+
+if ((int)$user['is_active'] !== 1) {
+    jsonResponse(['error' => 'This admin account is inactive. Contact the main admin.'], 403);
 }
 
 // Update password with stronger hashing
@@ -69,6 +76,10 @@ try {
         $td = json_decode($t['setting_value'], true);
         if ($td && isset($td['userId']) && $td['userId'] == $user['id']) {
             $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute([$t['setting_key']]);
+            $tokenKey = substr($t['setting_key'], strlen('auth_token_'));
+            if ($tokenKey) {
+                cacheDelete("auth:token:$tokenKey");
+            }
         }
     }
 } catch (\Exception $e) { /* cleanup is best-effort */ }

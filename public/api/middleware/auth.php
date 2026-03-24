@@ -7,8 +7,9 @@
 
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/cache.php';
+require_once __DIR__ . '/../utils/admin_schema.php';
 
-function requireAdmin(): int {
+function getBearerToken(): string {
     $headers = getallheaders();
     $authHeader = '';
     foreach ($headers as $key => $value) {
@@ -19,12 +20,26 @@ function requireAdmin(): int {
     }
 
     if (!$authHeader || strpos($authHeader, 'Bearer ') !== 0) {
+        return '';
+    }
+
+    return substr($authHeader, 7);
+}
+
+function requireAdmin(array $allowedRoles = ['admin', 'moderator', 'viewer']): int {
+    $admin = requireAdminUser($allowedRoles);
+    return (int)$admin['id'];
+}
+
+function requireAdminUser(array $allowedRoles = ['admin', 'moderator', 'viewer']): array {
+    $token = getBearerToken();
+
+    if (!$token) {
         http_response_code(401);
         echo json_encode(['success' => false, 'error' => 'Authentication required']);
         exit;
     }
 
-    $token = substr($authHeader, 7);
     if (empty($token) || strlen($token) !== 64) {
         http_response_code(401);
         echo json_encode(['success' => false, 'error' => 'Invalid token format']);
@@ -35,7 +50,19 @@ function requireAdmin(): int {
     $cached = cacheGet("auth:token:$token");
     if ($cached !== null) {
         if (!empty($cached['valid']) && !empty($cached['userId'])) {
-            return (int)$cached['userId'];
+            $role = $cached['role'] ?? 'admin';
+            if (!in_array($role, $allowedRoles, true)) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'error' => 'You do not have permission to access this resource']);
+                exit;
+            }
+
+            return [
+                'id' => (int)$cached['userId'],
+                'email' => $cached['email'] ?? '',
+                'name' => $cached['name'] ?? 'Admin',
+                'role' => $role,
+            ];
         }
         http_response_code(401);
         echo json_encode(['success' => false, 'error' => 'Invalid or expired token']);
@@ -44,6 +71,7 @@ function requireAdmin(): int {
 
     try {
         $pdo = getDB();
+        ensureAdminSchema($pdo);
         $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
         $stmt->execute(["auth_token_$token"]);
         $row = $stmt->fetch();
@@ -56,7 +84,7 @@ function requireAdmin(): int {
         }
 
         $tokenData = json_decode($row['setting_value'], true);
-        if (!$tokenData || strtotime($tokenData['expiry']) < time()) {
+        if (!$tokenData || empty($tokenData['userId']) || strtotime($tokenData['expiry']) < time()) {
             $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute(["auth_token_$token"]);
             cacheDelete("auth:token:$token");
             http_response_code(401);
@@ -64,11 +92,43 @@ function requireAdmin(): int {
             exit;
         }
 
+        $userStmt = $pdo->prepare("SELECT au.id, au.email, au.name, COALESCE(au.is_active, 1) AS is_active, COALESCE(aur.role, 'admin') AS role
+            FROM admin_users au
+            LEFT JOIN admin_user_roles aur ON aur.user_id = au.id
+            WHERE au.id = ?");
+        $userStmt->execute([(int)$tokenData['userId']]);
+        $user = $userStmt->fetch();
+
+        if (!$user || (int)$user['is_active'] !== 1) {
+            $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute(["auth_token_$token"]);
+            cacheDelete("auth:token:$token");
+            http_response_code(401);
+            echo json_encode(['success' => false, 'error' => 'Account is inactive or unavailable']);
+            exit;
+        }
+
+        if (!in_array($user['role'], $allowedRoles, true)) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'You do not have permission to access this resource']);
+            exit;
+        }
+
         // Cache for remaining validity period
         $ttl = min(82800, strtotime($tokenData['expiry']) - time());
-        cacheSet("auth:token:$token", ['valid' => true, 'userId' => $tokenData['userId']], $ttl);
+        cacheSet("auth:token:$token", [
+            'valid' => true,
+            'userId' => (int)$user['id'],
+            'role' => $user['role'],
+            'email' => $user['email'],
+            'name' => $user['name'],
+        ], $ttl);
 
-        return (int)$tokenData['userId'];
+        return [
+            'id' => (int)$user['id'],
+            'email' => $user['email'],
+            'name' => $user['name'],
+            'role' => $user['role'],
+        ];
     } catch (PDOException $e) {
         serverLog('Auth middleware DB error: ' . $e->getMessage(), 'ERROR');
         http_response_code(500);

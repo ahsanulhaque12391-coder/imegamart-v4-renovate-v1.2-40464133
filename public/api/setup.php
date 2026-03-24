@@ -63,6 +63,16 @@ function ensureIndex(PDO $pdo, string $table, string $index, string $definition)
     }
 }
 
+function ensurePasswordResetCodeColumn(PDO $pdo): void {
+    try {
+        if (columnExists($pdo, 'admin_password_resets', 'reset_code')) {
+            $pdo->exec("ALTER TABLE admin_password_resets MODIFY COLUMN reset_code VARCHAR(255) NOT NULL");
+        }
+    } catch (PDOException $e) {
+        /* ignore legacy engines */
+    }
+}
+
 // ─── Core Tables ───
 
 $queries = [
@@ -222,7 +232,17 @@ $queries = [
         email VARCHAR(200) UNIQUE NOT NULL,
         password_hash VARCHAR(255) NOT NULL,
         name VARCHAR(200) DEFAULT 'Admin',
+        is_active TINYINT(1) DEFAULT 1,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+
+    'admin_user_roles' => "CREATE TABLE IF NOT EXISTS admin_user_roles (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        role ENUM('admin','moderator','viewer') NOT NULL DEFAULT 'admin',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uniq_admin_role_user (user_id),
+        FOREIGN KEY (user_id) REFERENCES admin_users(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 
     'admin_password_resets' => "CREATE TABLE IF NOT EXISTS admin_password_resets (
@@ -314,6 +334,7 @@ $alterQueries = [
     ['categories', 'is_demo', 'is_demo TINYINT(1) DEFAULT 0'],
     ['coupons', 'is_demo', 'is_demo TINYINT(1) DEFAULT 0'],
     ['reviews', 'is_demo', 'is_demo TINYINT(1) DEFAULT 0'],
+    ['admin_users', 'is_active', 'is_active TINYINT(1) DEFAULT 1 AFTER name'],
 ];
 
 foreach ($alterQueries as $alter) {
@@ -323,6 +344,8 @@ foreach ($alterQueries as $alter) {
         /* Column may already exist or engine may not support alteration */
     }
 }
+
+ensurePasswordResetCodeColumn($pdo);
 
 // ─── Composite Indexes for Performance ───
 $indexQueries = [
@@ -358,6 +381,17 @@ try {
     }
 } catch (PDOException $e) {
     $results[] = ['seed' => 'admin_user', 'status' => 'error', 'error' => $e->getMessage()];
+}
+
+try {
+    $pdo->exec("INSERT INTO admin_user_roles (user_id, role)
+        SELECT au.id, 'admin'
+        FROM admin_users au
+        LEFT JOIN admin_user_roles aur ON aur.user_id = au.id
+        WHERE aur.user_id IS NULL");
+    $results[] = ['seed' => 'admin_roles', 'status' => 'synced'];
+} catch (PDOException $e) {
+    $results[] = ['seed' => 'admin_roles', 'status' => 'error', 'error' => $e->getMessage()];
 }
 
 // ─── Seed Demo Categories ───
