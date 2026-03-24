@@ -1,8 +1,12 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /api/
+Disallow: /cart
 
 User-agent: Bingbot
 Allow: /
+Disallow: /api/
+Disallow: /cart
 
 User-agent: Twitterbot
 Allow: /
@@ -12,3 +16,8 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /cart
+Disallow: /admin*
+
+Sitemap: https://immbd.com/sitemap.xml
