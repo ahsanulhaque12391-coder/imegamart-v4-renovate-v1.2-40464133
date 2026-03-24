@@ -36,7 +36,7 @@ export default function AdminLayout() {
 
   const visibleNavItems = useMemo(() => navItems.filter(item => {
     if (role === 'admin') return true;
-    if (role === 'moderator') return ![adminRoutes.settings, adminRoutes.backups, adminRoutes.systemLogs, adminRoutes.systemMonitor].includes(item.href);
+    if (role === 'moderator') return ![adminRoutes.settings, adminRoutes.backups, adminRoutes.systemLogs, adminRoutes.systemMonitor, adminRoutes.themes].includes(item.href);
     return [adminRoutes.dashboard, adminRoutes.orders].includes(item.href);
   }), [role]);
 
