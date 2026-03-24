@@ -10,7 +10,7 @@ interface CartContextType {
   removeFromCart: (productId: string, variant?: { size?: string; color?: string }) => void;
   updateQuantity: (productId: string, quantity: number, variant?: { size?: string; color?: string }) => void;
   clearCart: () => void;
-  applyCoupon: (code: string) => string | null;
+  applyCoupon: (code: string) => Promise<string | null>;
   removeCoupon: () => void;
   appliedCoupon: Coupon | null;
   couponDiscount: number;
