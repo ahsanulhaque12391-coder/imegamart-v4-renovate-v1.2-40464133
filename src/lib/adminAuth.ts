@@ -6,9 +6,14 @@ const MAX_ATTEMPTS = 5;
 const LOCKOUT_DURATION = 15 * 60 * 1000;
 const ATTEMPTS_KEY = 'imegamart_admin_attempts';
 
+export type AdminRole = 'admin' | 'moderator' | 'viewer';
+
 interface AdminSession {
+  id: number;
   token: string;
   email: string;
+  name?: string;
+  role: AdminRole;
   expiresAt: number;
 }
 
@@ -54,11 +59,15 @@ export async function adminLogin(email: string, password: string): Promise<{ suc
     const result = await apiLogin(email, password);
     if (result.success && result.token) {
       const session: AdminSession = {
+        id: Number(result.user?.id || 0),
         token: result.token,
-        email,
+        email: result.user?.email || email,
+        name: result.user?.name,
+        role: (result.user?.role || 'admin') as AdminRole,
         expiresAt: Date.now() + SESSION_DURATION,
       };
       localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+      localStorage.setItem('admin_token', result.token);
       setAttempts({ count: 0 });
       return { success: true };
     }
@@ -82,9 +91,10 @@ export function getAdminSession(): AdminSession | null {
     const session: AdminSession = JSON.parse(data);
     if (Date.now() > session.expiresAt) {
       localStorage.removeItem(ADMIN_SESSION_KEY);
+      localStorage.removeItem('admin_token');
       return null;
     }
-    return session;
+    return { ...session, role: session.role || 'admin', id: Number(session.id || 0) };
   } catch { return null; }
 }
 
@@ -95,4 +105,17 @@ export function isAdminLoggedIn(): boolean {
 export async function adminLogout() {
   try { await apiLogout(); } catch {}
   localStorage.removeItem(ADMIN_SESSION_KEY);
+  localStorage.removeItem('admin_token');
+}
+
+export function getAdminToken(): string | null {
+  return getAdminSession()?.token || localStorage.getItem('admin_token');
+}
+
+export function getAdminRole(): AdminRole {
+  return getAdminSession()?.role || 'admin';
+}
+
+export function hasAdminRole(...roles: AdminRole[]): boolean {
+  return roles.includes(getAdminRole());
 }

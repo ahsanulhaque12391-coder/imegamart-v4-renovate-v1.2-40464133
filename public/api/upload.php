@@ -15,7 +15,7 @@ if ($method !== 'POST') {
     logAndError('Only POST method allowed', 405);
 }
 
-requireAdmin();
+requireAdmin(['admin', 'moderator']);
 rateLimit('upload', 30, 60);
 
 if (empty($_FILES['image'])) {

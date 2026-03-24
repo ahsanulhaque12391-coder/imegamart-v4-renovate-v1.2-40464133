@@ -6,6 +6,7 @@
  */
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../middleware/rate_limit.php';
+require_once __DIR__ . '/../utils/admin_schema.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(['error' => 'Method not allowed'], 405);
@@ -21,13 +22,14 @@ if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
 }
 
 $pdo = getDB();
+ensureAdminSchema($pdo);
 
 // Create password_resets table if not exists
 $pdo->exec("CREATE TABLE IF NOT EXISTS admin_password_resets (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(255) NOT NULL,
     reset_token VARCHAR(128) NOT NULL,
-    reset_code VARCHAR(6) NOT NULL,
+    reset_code VARCHAR(255) NOT NULL,
     expires_at DATETIME NOT NULL,
     attempts INT DEFAULT 0,
     used TINYINT(1) DEFAULT 0,
@@ -36,6 +38,12 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS admin_password_resets (
     INDEX idx_email (email),
     INDEX idx_expires (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+try {
+    $pdo->exec("ALTER TABLE admin_password_resets MODIFY COLUMN reset_code VARCHAR(255) NOT NULL");
+} catch (PDOException $e) {
+    serverLog('Reset code column migration skipped: ' . $e->getMessage(), 'INFO');
+}
 
 // Check if admin exists
 $stmt = $pdo->prepare("SELECT id, name, email FROM admin_users WHERE email = ?");
@@ -99,13 +107,15 @@ $htmlBody = "
 
 // Send via SMTP mailer (falls back to PHP mail() if SMTP not configured)
 require_once __DIR__ . '/../utils/mailer.php';
-$fromEmail = 'forgotpass@' . (parse_url($domain, PHP_URL_HOST) ?: 'immbd.com');
+$fromEmail = defined('SMTP_FROM_EMAIL') && SMTP_FROM_EMAIL ? SMTP_FROM_EMAIL : ('forgotpass@' . (parse_url($domain, PHP_URL_HOST) ?: 'immbd.com'));
 
 $mailSent = sendEmail($email, "Password Reset Code - {$siteName}", $htmlBody, $fromEmail, $siteName);
 
 if (!$mailSent) {
     serverLog("Failed to send password reset email to: {$email}", 'ERROR');
     // Still return success to not reveal if email sending failed (security)
+} else {
+    serverLog("Password reset email delivered to: {$email}", 'INFO');
 }
 
 serverLog("Password reset requested for: {$email}, token generated", 'INFO');

@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     jsonResponse(['error' => 'Method not allowed'], 405);
 }
 
-requireAdmin();
+requireAdmin(['admin']);
 
 $logFile = __DIR__ . '/../../logs/server.log';
 

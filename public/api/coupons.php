@@ -61,14 +61,14 @@ if ($method === 'GET') {
     }
 
     // Admin: list all coupons
-    requireAdmin();
+    requireAdmin(['admin', 'moderator']);
     $stmt = $pdo->query("SELECT id, code, type, value, min_order_amount, max_discount, usage_limit, used_count, valid_from, valid_to, is_active, is_demo, created_at FROM coupons ORDER BY created_at DESC");
     jsonResponse($stmt->fetchAll());
 }
 
 // ─── POST: Create coupon (Admin) ───
 if ($method === 'POST') {
-    requireAdmin();
+    requireAdmin(['admin', 'moderator']);
     $data = getInput();
     
     if (empty($data['code'])) logAndError('Coupon code is required', 400);
@@ -93,7 +93,7 @@ if ($method === 'POST') {
 
 // ─── PUT: Update coupon (Admin) ───
 if ($method === 'PUT') {
-    requireAdmin();
+    requireAdmin(['admin', 'moderator']);
     $data = getInput();
     $id = intval($data['id'] ?? 0);
     if (!$id) logAndError('Coupon id is required', 400);
@@ -128,7 +128,7 @@ if ($method === 'PUT') {
 
 // ─── DELETE: Remove coupon (Admin) ───
 if ($method === 'DELETE') {
-    requireAdmin();
+    requireAdmin(['admin', 'moderator']);
     $id = intval($_GET['id'] ?? 0);
     if (!$id) logAndError('Coupon id is required', 400);
     

@@ -14,7 +14,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 // ─── GET: List orders (Admin only) with pagination ───
 if ($method === 'GET') {
-    requireAdmin();
+    requireAdmin(['admin', 'moderator', 'viewer']);
     
     $status = sanitize($_GET['status'] ?? '', 30);
     $search = sanitize($_GET['search'] ?? '', 200);
@@ -209,7 +209,7 @@ if ($method === 'POST') {
 
 // ─── PUT: Update order (Admin only) ───
 if ($method === 'PUT') {
-    requireAdmin();
+    requireAdmin(['admin', 'moderator']);
     $data = getInput();
     $orderId = $data['orderId'] ?? $data['order_id'] ?? '';
     if (!$orderId) logAndError('orderId is required', 400);
@@ -238,7 +238,7 @@ if ($method === 'PUT') {
 
 // ─── DELETE: Delete order (Admin only) — restore stock ───
 if ($method === 'DELETE') {
-    requireAdmin();
+    requireAdmin(['admin', 'moderator']);
     $orderId = sanitize($_GET['id'] ?? '', 50);
     if (!$orderId) logAndError('Order id is required', 400);
     

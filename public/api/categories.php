@@ -34,7 +34,7 @@ if ($method === 'GET') {
 
 // ─── POST: Create (Admin) ───
 if ($method === 'POST') {
-    requireAdmin();
+    requireAdmin(['admin', 'moderator']);
     $data = getInput();
     
     if (empty($data['name']) || empty($data['slug'])) {
@@ -58,7 +58,7 @@ if ($method === 'POST') {
 
 // ─── PUT: Update (Admin) ───
 if ($method === 'PUT') {
-    requireAdmin();
+    requireAdmin(['admin', 'moderator']);
     $data = getInput();
     $id = intval($data['id'] ?? 0);
     if (!$id) logAndError('Category id is required', 400);
@@ -88,7 +88,7 @@ if ($method === 'PUT') {
 
 // ─── DELETE: Remove (Admin) ───
 if ($method === 'DELETE') {
-    requireAdmin();
+    requireAdmin(['admin', 'moderator']);
     $id = intval($_GET['id'] ?? 0);
     if (!$id) logAndError('Category id is required', 400);
     

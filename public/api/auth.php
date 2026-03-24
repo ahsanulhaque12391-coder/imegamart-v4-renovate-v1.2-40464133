@@ -7,8 +7,10 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware/rate_limit.php';
 require_once __DIR__ . '/middleware/cache.php';
+require_once __DIR__ . '/utils/admin_schema.php';
 
 $pdo = getDB();
+ensureAdminSchema($pdo);
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method !== 'POST') {
@@ -48,7 +50,10 @@ if ($action === 'login') {
     }
 
     try {
-        $stmt = $pdo->prepare("SELECT id, email, name, password_hash FROM admin_users WHERE email = ?");
+        $stmt = $pdo->prepare("SELECT au.id, au.email, au.name, au.password_hash, COALESCE(au.is_active, 1) AS is_active, COALESCE(aur.role, 'admin') AS role
+            FROM admin_users au
+            LEFT JOIN admin_user_roles aur ON aur.user_id = au.id
+            WHERE au.email = ?");
         $stmt->execute([$email]);
         $user = $stmt->fetch();
     } catch (PDOException $e) {
@@ -76,6 +81,11 @@ if ($action === 'login') {
         logAndError("Invalid credentials. {$remaining} attempts remaining.", 401);
     }
 
+    if ((int)$user['is_active'] !== 1) {
+        serverLog("Inactive admin login blocked: $email", 'WARNING');
+        logAndError('Account is inactive. Contact the main admin.', 403);
+    }
+
     // Clear failed attempts on successful login
     cacheDelete("login_fails:" . md5($email));
     cacheDelete($lockKey);
@@ -85,12 +95,25 @@ if ($action === 'login') {
     $expiry = date('Y-m-d H:i:s', strtotime('+24 hours'));
 
     // Store token
-    $tokenData = json_encode(['token' => $token, 'userId' => $user['id'], 'expiry' => $expiry]);
+    $tokenData = json_encode([
+        'token' => $token,
+        'userId' => (int)$user['id'],
+        'role' => $user['role'],
+        'email' => $user['email'],
+        'name' => $user['name'],
+        'expiry' => $expiry,
+    ]);
     $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
     $stmt->execute(["auth_token_$token", $tokenData, $tokenData]);
 
     // Cache token for fast verification (23h TTL)
-    cacheSet("auth:token:$token", ['valid' => true, 'userId' => $user['id']], 82800);
+    cacheSet("auth:token:$token", [
+        'valid' => true,
+        'userId' => (int)$user['id'],
+        'role' => $user['role'],
+        'email' => $user['email'],
+        'name' => $user['name'],
+    ], 82800);
 
     // Clean expired tokens (housekeeping)
     try {
@@ -101,7 +124,7 @@ if ($action === 'login') {
     jsonResponse([
         'success' => true,
         'token' => $token,
-        'user' => ['id' => $user['id'], 'email' => $user['email'], 'name' => $user['name']],
+        'user' => ['id' => (int)$user['id'], 'email' => $user['email'], 'name' => $user['name'], 'role' => $user['role']],
     ]);
 }
 
@@ -113,7 +136,13 @@ if ($action === 'verify') {
     // Check cache first
     $cached = cacheGet("auth:token:$token");
     if ($cached !== null) {
-        jsonResponse(['valid' => $cached['valid'], 'userId' => $cached['userId'] ?? null]);
+        jsonResponse([
+            'valid' => $cached['valid'],
+            'userId' => $cached['userId'] ?? null,
+            'role' => $cached['role'] ?? 'admin',
+            'email' => $cached['email'] ?? null,
+            'name' => $cached['name'] ?? null,
+        ]);
     }
 
     try {
@@ -136,10 +165,29 @@ if ($action === 'verify') {
         jsonResponse(['valid' => false, 'error' => 'Token expired'], 401);
     }
 
+    $userStmt = $pdo->prepare("SELECT au.id, au.email, au.name, COALESCE(au.is_active, 1) AS is_active, COALESCE(aur.role, 'admin') AS role
+        FROM admin_users au
+        LEFT JOIN admin_user_roles aur ON aur.user_id = au.id
+        WHERE au.id = ?");
+    $userStmt->execute([(int)($tokenData['userId'] ?? 0)]);
+    $user = $userStmt->fetch();
+
+    if (!$user || (int)$user['is_active'] !== 1) {
+        $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute(["auth_token_$token"]);
+        cacheDelete("auth:token:$token");
+        jsonResponse(['valid' => false, 'error' => 'Account unavailable'], 401);
+    }
+
     // Cache valid result
     $ttl = min(82800, strtotime($tokenData['expiry']) - time());
-    cacheSet("auth:token:$token", ['valid' => true, 'userId' => $tokenData['userId']], $ttl);
-    jsonResponse(['valid' => true, 'userId' => $tokenData['userId']]);
+    cacheSet("auth:token:$token", [
+        'valid' => true,
+        'userId' => (int)$user['id'],
+        'role' => $user['role'],
+        'email' => $user['email'],
+        'name' => $user['name'],
+    ], $ttl);
+    jsonResponse(['valid' => true, 'userId' => (int)$user['id'], 'role' => $user['role'], 'email' => $user['email'], 'name' => $user['name']]);
 }
 
 // ─── Change Password ───
@@ -173,11 +221,15 @@ if ($action === 'change_password') {
 
     // Verify current password
     try {
-        $stmt = $pdo->prepare("SELECT id, password_hash FROM admin_users WHERE id = ?");
+        $stmt = $pdo->prepare("SELECT id, password_hash, COALESCE(is_active, 1) AS is_active FROM admin_users WHERE id = ?");
         $stmt->execute([$userId]);
         $user = $stmt->fetch();
     } catch (PDOException $e) {
         handleAuthDbError($e);
+    }
+
+    if (!$user || (int)$user['is_active'] !== 1) {
+        logAndError('Account is inactive', 403);
     }
 
     if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
