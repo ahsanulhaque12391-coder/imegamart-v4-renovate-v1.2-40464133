@@ -11,6 +11,8 @@ export default function RefundPolicy() {
         <link rel="canonical" href="https://immbd.com/refund-policy" />
         <meta property="og:title" content="রিফান্ড পলিসি | I Mega Mart" />
         <meta property="og:url" content="https://immbd.com/refund-policy" />
+        <meta property="og:description" content="I Mega Mart এর রিফান্ড পলিসি। রিফান্ড সময়সীমা ও পদ্ধতি জানুন।" />
+        <meta property="og:image" content="https://immbd.com/og-image.jpg" />
         <meta name="twitter:card" content="summary" />
       </Helmet>
       <main className="container py-6 md:py-10 max-w-3xl">

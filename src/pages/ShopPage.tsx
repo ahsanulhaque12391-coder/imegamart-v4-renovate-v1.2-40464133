@@ -77,8 +77,9 @@ export default function ShopPage() {
         <meta property="og:title" content={catName ? `${catName} | I Mega Mart` : 'সব পণ্য | I Mega Mart'} />
         <meta property="og:description" content={catName ? `${catName} ক্যাটাগরির সেরা পণ্য` : 'সব পণ্য দেখুন'} />
         <meta property="og:url" content={`https://immbd.com/shop${selectedCat ? `?cat=${selectedCat}` : ''}`} />
+        <meta property="og:image" content="https://immbd.com/og-image.jpg" />
         <meta property="og:type" content="website" />
-        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
       <main className="pb-20 md:pb-6">
