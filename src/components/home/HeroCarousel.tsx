@@ -34,7 +34,7 @@ export default function HeroCarousel() {
 
   if (activeSlides.length === 0) {
     return (
-      <section className="relative w-full overflow-hidden">
+      <section className="relative w-full overflow-hidden" aria-label="প্রমোশনাল ব্যানার">
         <div className="relative aspect-[5/3] md:aspect-[21/8] bg-secondary">
           <div className="absolute inset-0 bg-gradient-to-r from-foreground/65 to-foreground/20" />
           <div className="absolute inset-0 flex items-center">
@@ -52,11 +52,11 @@ export default function HeroCarousel() {
   const slide = activeSlides[current];
 
   return (
-    <section className="relative w-full overflow-hidden" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section className="relative w-full overflow-hidden" aria-label="প্রমোশনাল ব্যানার" aria-roledescription="carousel" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="relative aspect-[5/3] md:aspect-[21/8]">
         <AnimatePresence mode="wait">
-          <motion.div key={current} initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} className="absolute inset-0">
-            <OptimizedImage src={slide.image} alt={slide.title || 'Hero'} widths={[640, 960, 1280, 1920]} loading={current === 0 ? 'eager' : 'lazy'} placeholder={false} className="w-full h-full" />
+          <motion.div key={current} initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }} className="absolute inset-0" role="group" aria-roledescription="slide" aria-label={`স্লাইড ${current + 1} / ${activeSlides.length}`}>
+            <OptimizedImage src={slide.image} alt={slide.title || 'প্রমোশনাল ব্যানার'} widths={[640, 960, 1280, 1920]} loading={current === 0 ? 'eager' : 'lazy'} placeholder={false} className="w-full h-full" />
             <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/20 to-transparent md:bg-gradient-to-r md:from-foreground/60 md:to-transparent" />
             <div className="absolute inset-0 flex items-end md:items-center pb-12 md:pb-0">
               <div className="container">
@@ -71,11 +71,11 @@ export default function HeroCarousel() {
             </div>
           </motion.div>
         </AnimatePresence>
-        <button onClick={prev} className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/20 backdrop-blur-sm hover:bg-background/40 hidden md:flex items-center justify-center transition-colors" aria-label="Previous"><ChevronLeft className="w-5 h-5 text-background" /></button>
-        <button onClick={next} className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/20 backdrop-blur-sm hover:bg-background/40 hidden md:flex items-center justify-center transition-colors" aria-label="Next"><ChevronRight className="w-5 h-5 text-background" /></button>
-        <div className="absolute bottom-3 md:bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5">
+        <button onClick={prev} className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/20 backdrop-blur-sm hover:bg-background/40 hidden md:flex items-center justify-center transition-colors" aria-label="আগের স্লাইড"><ChevronLeft className="w-5 h-5 text-background" /></button>
+        <button onClick={next} className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/20 backdrop-blur-sm hover:bg-background/40 hidden md:flex items-center justify-center transition-colors" aria-label="পরের স্লাইড"><ChevronRight className="w-5 h-5 text-background" /></button>
+        <div className="absolute bottom-3 md:bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5" role="tablist" aria-label="স্লাইড নেভিগেশন">
           {activeSlides.map((_: HeroSlide, i: number) => (
-            <button key={i} onClick={() => setCurrent(i)} className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? 'bg-background w-6' : 'bg-background/40 w-1.5'}`} aria-label={`Slide ${i + 1}`} />
+            <button key={i} onClick={() => setCurrent(i)} role="tab" aria-selected={i === current} className={`h-1.5 rounded-full transition-all duration-300 ${i === current ? 'bg-background w-6' : 'bg-background/40 w-1.5'}`} aria-label={`স্লাইড ${i + 1}`} />
           ))}
         </div>
       </div>
