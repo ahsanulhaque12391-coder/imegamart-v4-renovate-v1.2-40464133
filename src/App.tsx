@@ -138,6 +138,7 @@ const App = () => (
                     <Route path="system-monitor" element={<AdminSystemMonitor />} />
                     <Route path="system-logs" element={<AdminSystemLogs />} />
                     <Route path="backups" element={<AdminBackups />} />
+                    <Route path="themes" element={<AdminThemes />} />
                   </Route>
 
                   {/* 404 */}

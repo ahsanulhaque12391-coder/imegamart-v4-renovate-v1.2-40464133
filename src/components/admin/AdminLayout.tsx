@@ -22,6 +22,7 @@ const navItems = [
   { label: 'System Monitor', icon: Activity, href: adminRoutes.systemMonitor },
   { label: 'System Logs', icon: ScrollText, href: adminRoutes.systemLogs },
   { label: 'Backups', icon: HardDrive, href: adminRoutes.backups },
+  { label: 'Themes', icon: Palette, href: adminRoutes.themes },
   { label: 'Settings', icon: Settings, href: adminRoutes.settings },
 ];
 
