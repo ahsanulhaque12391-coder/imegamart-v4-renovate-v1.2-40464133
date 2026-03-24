@@ -36,7 +36,7 @@ export default function AdminCategories() {
 
   const openEditForm = (c: Category) => {
     setEditCat(c);
-    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sortOrder });
+    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sortOrder, image: c.image || '' });
     setShowForm(true);
   };
 
