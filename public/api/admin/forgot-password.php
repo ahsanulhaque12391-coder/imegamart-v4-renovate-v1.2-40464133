@@ -46,9 +46,7 @@ try {
 }
 
 // Check if admin exists
-$stmt = $pdo->prepare("SELECT id, name, email, COALESCE(is_active, 1) AS is_active FROM admin_users WHERE email = ? LIMIT 1");
-$stmt->execute([$email]);
-$user = $stmt->fetch();
+$user = findAdminUserByEmail($pdo, $email);
 
 if (!$user) {
     jsonResponse(['success' => false, 'error' => 'No active admin account was found with this email.'], 404);
@@ -57,6 +55,8 @@ if (!$user) {
 if ((int)$user['is_active'] !== 1) {
     jsonResponse(['success' => false, 'error' => 'This admin account is inactive. Please contact the main admin.'], 403);
 }
+
+$email = normalizeAdminEmail((string)($user['email'] ?? $email));
 
 // Generate secure token and OTP
 $resetToken = bin2hex(random_bytes(32)); // 64 chars

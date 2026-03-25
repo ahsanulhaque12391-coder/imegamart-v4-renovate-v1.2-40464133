@@ -73,7 +73,7 @@ if ($effectiveMethod === 'GET') {
 
 if ($effectiveMethod === 'POST') {
     $name = sanitize($data['name'] ?? 'Admin User', 200);
-    $email = sanitize(trim($data['email'] ?? ''), 200);
+    $email = normalizeAdminEmail((string)($data['email'] ?? ''));
     $role = validateAdminRole($data['role'] ?? 'viewer');
     $password = (string)($data['password'] ?? '');
     $isGenerated = false;

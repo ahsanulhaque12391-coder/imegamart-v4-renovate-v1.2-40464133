@@ -34,8 +34,8 @@ function handleAuthDbError(PDOException $e): void {
 if ($action === 'login') {
     rateLimit('login', 5, 300);
     
-    $email = sanitize($data['email'] ?? '', 200);
-    $password = $data['password'] ?? '';
+    $email = normalizeAdminEmail((string)($data['email'] ?? ''));
+    $password = (string)($data['password'] ?? '');
 
     if (!$email || !$password) {
         logAndError('Email and password required', 400);
