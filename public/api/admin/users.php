@@ -89,6 +89,11 @@ if ($effectiveMethod === 'POST') {
 
     validateAdminPassword($password);
 
+    $existingUser = findAdminUserByEmail($pdo, $email);
+    if ($existingUser) {
+        jsonResponse(['success' => false, 'error' => 'This email is already an admin account'], 400);
+    }
+
     try {
         $pdo->beginTransaction();
 
