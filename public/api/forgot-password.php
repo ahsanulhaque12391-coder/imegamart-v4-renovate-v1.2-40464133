@@ -133,7 +133,7 @@ if ($action === 'send_code') {
 
     try {
         $pdo->beginTransaction();
-        $pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE email = ? AND used = 0")->execute([$email]);
+        markAdminPasswordResetsUsedByEmail($pdo, $email);
         $stmt = $pdo->prepare("INSERT INTO admin_password_resets (email, reset_token, reset_code, expires_at) VALUES (?, ?, ?, ?)");
         $stmt->execute([$email, $resetToken, $hashedCode, $expiresAt]);
 
