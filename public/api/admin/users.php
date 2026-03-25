@@ -13,6 +13,17 @@ require_once __DIR__ . '/../utils/admin_schema.php';
 $pdo = getDB();
 ensureAdminSchema($pdo);
 $method = $_SERVER['REQUEST_METHOD'];
+$data = in_array($method, ['POST', 'PUT'], true) ? getInput() : [];
+$action = strtolower(trim((string)($data['action'] ?? '')));
+$effectiveMethod = $method;
+
+if ($method === 'POST') {
+    $methodOverride = strtoupper(trim((string)($data['_method'] ?? $data['method'] ?? '')));
+    if ($methodOverride === 'PUT' || in_array($action, ['update', 'edit', 'save'], true) || ((int)($data['id'] ?? 0) > 0 && $action !== 'create')) {
+        $effectiveMethod = 'PUT';
+    }
+}
+
 $authUser = requireAdminUser(['admin']);
 
 function validateAdminRole(string $role): string {
@@ -51,7 +62,7 @@ function revokeAdminUserTokens(PDO $pdo, int $userId): void {
     }
 }
 
-if ($method === 'GET') {
+if ($effectiveMethod === 'GET') {
     $stmt = $pdo->query("SELECT au.id, au.name, au.email, COALESCE(au.is_active, 1) AS is_active, au.created_at, COALESCE(aur.role, 'admin') AS role
         FROM admin_users au
         LEFT JOIN admin_user_roles aur ON aur.user_id = au.id
@@ -60,8 +71,7 @@ if ($method === 'GET') {
     jsonResponse(['success' => true, 'users' => $stmt->fetchAll()]);
 }
 
-if ($method === 'POST') {
-    $data = getInput();
+if ($effectiveMethod === 'POST') {
     $name = sanitize($data['name'] ?? 'Admin User', 200);
     $email = sanitize(trim($data['email'] ?? ''), 200);
     $role = validateAdminRole($data['role'] ?? 'viewer');
@@ -110,8 +120,7 @@ if ($method === 'POST') {
     }
 }
 
-if ($method === 'PUT') {
-    $data = getInput();
+if ($effectiveMethod === 'PUT') {
     $userId = (int)($data['id'] ?? 0);
     $name = sanitize($data['name'] ?? '', 200);
     $email = sanitize(trim($data['email'] ?? ''), 200);

@@ -15,8 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 rateLimit('reset_password', 5, 300);
 
 $data = getInput();
-$resetToken = trim($data['resetToken'] ?? '');
-$newPassword = $data['newPassword'] ?? '';
+$resetToken = trim((string)($data['resetToken'] ?? $data['token'] ?? ''));
+$newPassword = (string)($data['newPassword'] ?? $data['password'] ?? '');
 
 if (!$resetToken || strlen($resetToken) > 128) {
     jsonResponse(['error' => 'Invalid reset token'], 400);

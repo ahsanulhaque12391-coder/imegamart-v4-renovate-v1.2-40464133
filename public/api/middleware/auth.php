@@ -10,20 +10,40 @@ require_once __DIR__ . '/cache.php';
 require_once __DIR__ . '/../utils/admin_schema.php';
 
 function getBearerToken(): string {
-    $headers = getallheaders();
-    $authHeader = '';
-    foreach ($headers as $key => $value) {
-        if (strtolower($key) === 'authorization') {
-            $authHeader = $value;
-            break;
+    $authHeaders = [];
+
+    if (function_exists('getallheaders')) {
+        $headers = getallheaders();
+        foreach ($headers as $key => $value) {
+            if (strtolower((string)$key) === 'authorization' && is_string($value) && trim($value) !== '') {
+                $authHeaders[] = $value;
+            }
         }
     }
 
-    if (!$authHeader || strpos($authHeader, 'Bearer ') !== 0) {
-        return '';
+    if (function_exists('apache_request_headers')) {
+        $headers = apache_request_headers();
+        foreach ($headers as $key => $value) {
+            if (strtolower((string)$key) === 'authorization' && is_string($value) && trim($value) !== '') {
+                $authHeaders[] = $value;
+            }
+        }
     }
 
-    return substr($authHeader, 7);
+    foreach (['HTTP_AUTHORIZATION', 'REDIRECT_HTTP_AUTHORIZATION', 'Authorization'] as $serverKey) {
+        $value = $_SERVER[$serverKey] ?? '';
+        if (is_string($value) && trim($value) !== '') {
+            $authHeaders[] = $value;
+        }
+    }
+
+    foreach ($authHeaders as $authHeader) {
+        if (preg_match('/^Bearer\s+(.+)$/i', trim($authHeader), $matches)) {
+            return trim($matches[1]);
+        }
+    }
+
+    return '';
 }
 
 function requireAdmin(array $allowedRoles = ['admin', 'moderator', 'viewer']): int {
