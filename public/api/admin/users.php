@@ -149,6 +149,11 @@ if ($effectiveMethod === 'PUT') {
         validateAdminPassword($newPassword);
     }
 
+    $existingUser = findAdminUserByEmail($pdo, $email);
+    if ($existingUser && (int)$existingUser['id'] !== $userId) {
+        jsonResponse(['success' => false, 'error' => 'Another admin already uses this email'], 400);
+    }
+
     try {
         $pdo->beginTransaction();
 
