@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 rateLimit('forgot_password', 3, 3600); // 3 per hour
 
 $data = getInput();
-$email = sanitize(trim($data['email'] ?? ''), 255);
+$email = normalizeAdminEmail((string)($data['email'] ?? ''));
 
 if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     jsonResponse(['error' => 'Valid email is required'], 400);

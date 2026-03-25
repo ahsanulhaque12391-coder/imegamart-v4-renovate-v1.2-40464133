@@ -257,7 +257,7 @@ if ($action === 'reset_password') {
         $pdo->beginTransaction();
         $newHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
         $pdo->prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?")->execute([$newHash, $user['id']]);
-        $pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE email = ?")->execute([$reset['email']]);
+        markAdminPasswordResetsUsedByEmail($pdo, (string)($reset['email'] ?? ''));
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) {

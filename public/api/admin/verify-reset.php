@@ -44,15 +44,15 @@ if (!empty($data['token']) || !empty($data['resetToken'])) {
 }
 
 // ── Method 2: Verify by email + OTP code ──
-$email = sanitize(trim($data['email'] ?? ''), 255);
-$code = trim($data['code'] ?? '');
+$email = normalizeAdminEmail((string)($data['email'] ?? ''));
+$code = trim((string)($data['code'] ?? ''));
 
 if (!$email || !$code) {
     jsonResponse(['error' => 'Email and code are required'], 400);
 }
 
 // Get latest unused reset for this email
-$stmt = $pdo->prepare("SELECT * FROM admin_password_resets WHERE email = ? AND used = 0 ORDER BY created_at DESC LIMIT 1");
+$stmt = $pdo->prepare("SELECT * FROM admin_password_resets WHERE LOWER(TRIM(email)) = LOWER(TRIM(?)) AND used = 0 ORDER BY created_at DESC LIMIT 1");
 $stmt->execute([$email]);
 $reset = $stmt->fetch();
 

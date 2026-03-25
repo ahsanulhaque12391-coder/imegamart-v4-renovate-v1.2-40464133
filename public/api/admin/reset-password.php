@@ -49,9 +49,7 @@ if (strtotime($reset['expires_at']) < time()) {
 }
 
 // Find admin user
-$stmt = $pdo->prepare("SELECT id, COALESCE(is_active, 1) AS is_active FROM admin_users WHERE email = ?");
-$stmt->execute([$reset['email']]);
-$user = $stmt->fetch();
+$user = findAdminUserByEmail($pdo, (string)($reset['email'] ?? ''));
 
 if (!$user) {
     jsonResponse(['error' => 'Admin account not found'], 400);
@@ -62,11 +60,22 @@ if ((int)$user['is_active'] !== 1) {
 }
 
 // Update password with stronger hashing
-$newHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
-$pdo->prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?")->execute([$newHash, $user['id']]);
+try {
+    $pdo->beginTransaction();
 
-// Mark token as used
-$pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE email = ?")->execute([$reset['email']]);
+    $newHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+    $pdo->prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?")->execute([$newHash, $user['id']]);
+    markAdminPasswordResetsUsedByEmail($pdo, (string)($reset['email'] ?? ''));
+
+    $pdo->commit();
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    serverLog('Admin reset password failed: ' . $e->getMessage(), 'ERROR');
+    jsonResponse(['error' => 'Unable to reset password right now. Please try again shortly.'], 500);
+}
 
 // Invalidate active sessions (force re-login) — only for this user's tokens
 try {
