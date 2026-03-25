@@ -84,7 +84,7 @@ if ($action === '') {
 if ($action === 'send_code') {
     rateLimit('reset_code', 3, 300);
 
-    $email = sanitize(trim((string)($data['email'] ?? '')), 255);
+    $email = normalizeAdminEmail((string)($data['email'] ?? ''));
     if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         jsonResponse(['error' => 'Valid email is required'], 400);
     }
