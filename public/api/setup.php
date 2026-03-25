@@ -374,7 +374,7 @@ try {
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM admin_users");
     $stmt->execute();
     if ($stmt->fetchColumn() == 0) {
-        $hash = password_hash('admin123', PASSWORD_DEFAULT);
+        $hash = password_hash('admin123', PASSWORD_BCRYPT, ['cost' => 12]);
         $pdo->prepare("INSERT INTO admin_users (email, password_hash, name) VALUES (?, ?, ?)")
             ->execute(['admin@immbd.com', $hash, 'Admin']);
         $results[] = ['seed' => 'admin_user', 'status' => 'created'];
