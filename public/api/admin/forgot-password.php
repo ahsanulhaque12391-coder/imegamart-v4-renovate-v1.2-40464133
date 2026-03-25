@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 rateLimit('forgot_password', 3, 3600); // 3 per hour
 
 $data = getInput();
-$email = sanitize(trim($data['email'] ?? ''), 255);
+$email = normalizeAdminEmail((string)($data['email'] ?? ''));
 
 if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     jsonResponse(['error' => 'Valid email is required'], 400);
@@ -46,9 +46,7 @@ try {
 }
 
 // Check if admin exists
-$stmt = $pdo->prepare("SELECT id, name, email, COALESCE(is_active, 1) AS is_active FROM admin_users WHERE email = ? LIMIT 1");
-$stmt->execute([$email]);
-$user = $stmt->fetch();
+$user = findAdminUserByEmail($pdo, $email);
 
 if (!$user) {
     jsonResponse(['success' => false, 'error' => 'No active admin account was found with this email.'], 404);
@@ -57,6 +55,8 @@ if (!$user) {
 if ((int)$user['is_active'] !== 1) {
     jsonResponse(['success' => false, 'error' => 'This admin account is inactive. Please contact the main admin.'], 403);
 }
+
+$email = normalizeAdminEmail((string)($user['email'] ?? $email));
 
 // Generate secure token and OTP
 $resetToken = bin2hex(random_bytes(32)); // 64 chars
@@ -112,7 +112,7 @@ try {
     $pdo->beginTransaction();
 
     // Invalidate previous tokens for this email only after the admin is confirmed.
-    $pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE email = ? AND used = 0")->execute([$email]);
+    markAdminPasswordResetsUsedByEmail($pdo, $email);
 
     $stmt = $pdo->prepare("INSERT INTO admin_password_resets (email, reset_token, reset_code, expires_at) VALUES (?, ?, ?, ?)");
     $stmt->execute([$email, $resetToken, $hashedCode, $expiresAt]);

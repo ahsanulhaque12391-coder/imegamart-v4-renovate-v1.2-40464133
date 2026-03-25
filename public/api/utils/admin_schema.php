@@ -10,6 +10,48 @@ function adminSchemaColumnExists(PDO $pdo, string $table, string $column): bool 
     }
 }
 
+function normalizeAdminEmail(string $email): string {
+    $email = trim($email);
+
+    if ($email === '') {
+        return '';
+    }
+
+    return function_exists('mb_strtolower')
+        ? mb_strtolower($email, 'UTF-8')
+        : strtolower($email);
+}
+
+function findAdminUserByEmail(PDO $pdo, string $email): ?array {
+    $normalizedEmail = normalizeAdminEmail($email);
+
+    if ($normalizedEmail === '') {
+        return null;
+    }
+
+    $stmt = $pdo->prepare("SELECT au.id, au.email, au.name, au.password_hash, COALESCE(au.is_active, 1) AS is_active, COALESCE(aur.role, 'admin') AS role
+        FROM admin_users au
+        LEFT JOIN admin_user_roles aur ON aur.user_id = au.id
+        WHERE LOWER(TRIM(au.email)) = LOWER(TRIM(?))
+        ORDER BY au.id DESC
+        LIMIT 1");
+    $stmt->execute([$normalizedEmail]);
+
+    $user = $stmt->fetch();
+    return $user ?: null;
+}
+
+function markAdminPasswordResetsUsedByEmail(PDO $pdo, string $email): void {
+    $normalizedEmail = normalizeAdminEmail($email);
+
+    if ($normalizedEmail === '') {
+        return;
+    }
+
+    $stmt = $pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE LOWER(TRIM(email)) = LOWER(TRIM(?)) AND used = 0");
+    $stmt->execute([$normalizedEmail]);
+}
+
 function ensureAdminSchema(PDO $pdo): void {
     static $done = false;
 

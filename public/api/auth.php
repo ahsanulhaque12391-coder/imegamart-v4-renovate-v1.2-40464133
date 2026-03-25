@@ -34,8 +34,8 @@ function handleAuthDbError(PDOException $e): void {
 if ($action === 'login') {
     rateLimit('login', 5, 300);
     
-    $email = sanitize($data['email'] ?? '', 200);
-    $password = $data['password'] ?? '';
+    $email = normalizeAdminEmail((string)($data['email'] ?? ''));
+    $password = (string)($data['password'] ?? '');
 
     if (!$email || !$password) {
         logAndError('Email and password required', 400);
@@ -50,12 +50,7 @@ if ($action === 'login') {
     }
 
     try {
-        $stmt = $pdo->prepare("SELECT au.id, au.email, au.name, au.password_hash, COALESCE(au.is_active, 1) AS is_active, COALESCE(aur.role, 'admin') AS role
-            FROM admin_users au
-            LEFT JOIN admin_user_roles aur ON aur.user_id = au.id
-            WHERE au.email = ?");
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
+        $user = findAdminUserByEmail($pdo, $email);
     } catch (PDOException $e) {
         handleAuthDbError($e);
     }

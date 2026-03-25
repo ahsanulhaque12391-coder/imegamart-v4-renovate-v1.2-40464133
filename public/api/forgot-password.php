@@ -41,9 +41,7 @@ try {
 }
 
 function getActiveAdminByEmail(PDO $pdo, string $email): ?array {
-    $stmt = $pdo->prepare("SELECT id, name, email, COALESCE(is_active, 1) AS is_active FROM admin_users WHERE email = ? LIMIT 1");
-    $stmt->execute([$email]);
-    $user = $stmt->fetch();
+    $user = findAdminUserByEmail($pdo, $email);
 
     if (!$user || (int)$user['is_active'] !== 1) {
         return null;
@@ -86,7 +84,7 @@ if ($action === '') {
 if ($action === 'send_code') {
     rateLimit('reset_code', 3, 300);
 
-    $email = sanitize(trim((string)($data['email'] ?? '')), 255);
+    $email = normalizeAdminEmail((string)($data['email'] ?? ''));
     if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         jsonResponse(['error' => 'Valid email is required'], 400);
     }
@@ -135,7 +133,7 @@ if ($action === 'send_code') {
 
     try {
         $pdo->beginTransaction();
-        $pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE email = ? AND used = 0")->execute([$email]);
+        markAdminPasswordResetsUsedByEmail($pdo, $email);
         $stmt = $pdo->prepare("INSERT INTO admin_password_resets (email, reset_token, reset_code, expires_at) VALUES (?, ?, ?, ?)");
         $stmt->execute([$email, $resetToken, $hashedCode, $expiresAt]);
 
@@ -184,14 +182,14 @@ if ($action === 'verify_code') {
         ]);
     }
 
-    $email = sanitize(trim((string)($data['email'] ?? '')), 255);
+    $email = normalizeAdminEmail((string)($data['email'] ?? ''));
     $code = trim((string)($data['code'] ?? ''));
 
     if (!$email || !$code) {
         jsonResponse(['error' => 'Email and code are required'], 400);
     }
 
-    $stmt = $pdo->prepare("SELECT * FROM admin_password_resets WHERE email = ? AND used = 0 ORDER BY created_at DESC LIMIT 1");
+    $stmt = $pdo->prepare("SELECT * FROM admin_password_resets WHERE LOWER(TRIM(email)) = LOWER(TRIM(?)) AND used = 0 ORDER BY created_at DESC LIMIT 1");
     $stmt->execute([$email]);
     $reset = $stmt->fetch();
 
@@ -259,7 +257,7 @@ if ($action === 'reset_password') {
         $pdo->beginTransaction();
         $newHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
         $pdo->prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?")->execute([$newHash, $user['id']]);
-        $pdo->prepare("UPDATE admin_password_resets SET used = 1 WHERE email = ?")->execute([$reset['email']]);
+        markAdminPasswordResetsUsedByEmail($pdo, (string)($reset['email'] ?? ''));
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) {

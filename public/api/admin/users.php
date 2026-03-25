@@ -73,7 +73,7 @@ if ($effectiveMethod === 'GET') {
 
 if ($effectiveMethod === 'POST') {
     $name = sanitize($data['name'] ?? 'Admin User', 200);
-    $email = sanitize(trim($data['email'] ?? ''), 200);
+    $email = normalizeAdminEmail((string)($data['email'] ?? ''));
     $role = validateAdminRole($data['role'] ?? 'viewer');
     $password = (string)($data['password'] ?? '');
     $isGenerated = false;
@@ -88,6 +88,11 @@ if ($effectiveMethod === 'POST') {
     }
 
     validateAdminPassword($password);
+
+    $existingUser = findAdminUserByEmail($pdo, $email);
+    if ($existingUser) {
+        jsonResponse(['success' => false, 'error' => 'This email is already an admin account'], 400);
+    }
 
     try {
         $pdo->beginTransaction();
@@ -123,7 +128,7 @@ if ($effectiveMethod === 'POST') {
 if ($effectiveMethod === 'PUT') {
     $userId = (int)($data['id'] ?? 0);
     $name = sanitize($data['name'] ?? '', 200);
-    $email = sanitize(trim($data['email'] ?? ''), 200);
+    $email = normalizeAdminEmail((string)($data['email'] ?? ''));
     $role = validateAdminRole($data['role'] ?? 'viewer');
     $newPassword = (string)($data['password'] ?? '');
     $isActive = isset($data['isActive']) ? (int)(!!$data['isActive']) : (isset($data['is_active']) ? (int)(!!$data['is_active']) : 1);
@@ -142,6 +147,11 @@ if ($effectiveMethod === 'PUT') {
 
     if ($newPassword !== '') {
         validateAdminPassword($newPassword);
+    }
+
+    $existingUser = findAdminUserByEmail($pdo, $email);
+    if ($existingUser && (int)$existingUser['id'] !== $userId) {
+        jsonResponse(['success' => false, 'error' => 'Another admin already uses this email'], 400);
     }
 
     try {
