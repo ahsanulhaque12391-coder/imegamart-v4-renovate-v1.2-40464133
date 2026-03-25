@@ -128,7 +128,7 @@ if ($effectiveMethod === 'POST') {
 if ($effectiveMethod === 'PUT') {
     $userId = (int)($data['id'] ?? 0);
     $name = sanitize($data['name'] ?? '', 200);
-    $email = sanitize(trim($data['email'] ?? ''), 200);
+    $email = normalizeAdminEmail((string)($data['email'] ?? ''));
     $role = validateAdminRole($data['role'] ?? 'viewer');
     $newPassword = (string)($data['password'] ?? '');
     $isActive = isset($data['isActive']) ? (int)(!!$data['isActive']) : (isset($data['is_active']) ? (int)(!!$data['is_active']) : 1);
