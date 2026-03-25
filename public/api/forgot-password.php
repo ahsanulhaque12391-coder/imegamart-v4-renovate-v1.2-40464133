@@ -182,14 +182,14 @@ if ($action === 'verify_code') {
         ]);
     }
 
-    $email = sanitize(trim((string)($data['email'] ?? '')), 255);
+    $email = normalizeAdminEmail((string)($data['email'] ?? ''));
     $code = trim((string)($data['code'] ?? ''));
 
     if (!$email || !$code) {
         jsonResponse(['error' => 'Email and code are required'], 400);
     }
 
-    $stmt = $pdo->prepare("SELECT * FROM admin_password_resets WHERE email = ? AND used = 0 ORDER BY created_at DESC LIMIT 1");
+    $stmt = $pdo->prepare("SELECT * FROM admin_password_resets WHERE LOWER(TRIM(email)) = LOWER(TRIM(?)) AND used = 0 ORDER BY created_at DESC LIMIT 1");
     $stmt->execute([$email]);
     $reset = $stmt->fetch();
 
