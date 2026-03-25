@@ -41,9 +41,7 @@ try {
 }
 
 function getActiveAdminByEmail(PDO $pdo, string $email): ?array {
-    $stmt = $pdo->prepare("SELECT id, name, email, COALESCE(is_active, 1) AS is_active FROM admin_users WHERE email = ? LIMIT 1");
-    $stmt->execute([$email]);
-    $user = $stmt->fetch();
+    $user = findAdminUserByEmail($pdo, $email);
 
     if (!$user || (int)$user['is_active'] !== 1) {
         return null;
