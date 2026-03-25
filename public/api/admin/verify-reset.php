@@ -6,6 +6,7 @@
  */
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../middleware/rate_limit.php';
+require_once __DIR__ . '/../utils/admin_schema.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(['error' => 'Method not allowed'], 405);
@@ -15,10 +16,11 @@ rateLimit('verify_reset', 10, 300); // 10 attempts per 5 minutes
 
 $data = getInput();
 $pdo = getDB();
+ensureAdminSchema($pdo);
 
 // ── Method 1: Verify by token (from reset link) ──
-if (!empty($data['token'])) {
-    $token = sanitize($data['token'], 128);
+if (!empty($data['token']) || !empty($data['resetToken'])) {
+    $token = sanitize((string)($data['token'] ?? $data['resetToken']), 128);
     
     $stmt = $pdo->prepare("SELECT * FROM admin_password_resets WHERE reset_token = ? AND used = 0");
     $stmt->execute([$token]);

@@ -440,7 +440,7 @@ export async function createAdminUser(data: { name: string; email: string; role:
 }
 
 export async function updateAdminUser(data: { id: number; name: string; email: string; role: AdminRole; isActive: boolean; password?: string }): Promise<any> {
-  return apiCall('admin/users.php', { method: 'PUT', body: JSON.stringify(data) });
+  return apiCall('admin/users.php', { method: 'POST', body: JSON.stringify({ ...data, action: 'update', _method: 'PUT' }) });
 }
 
 export async function sendResetCode(email: string): Promise<any> {
