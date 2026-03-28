@@ -443,6 +443,10 @@ export async function updateAdminUser(data: { id: number; name: string; email: s
   return apiCall('admin/users.php', { method: 'POST', body: JSON.stringify({ ...data, action: 'update', _method: 'PUT' }) });
 }
 
+export async function deleteAdminUser(id: number): Promise<any> {
+  return apiCall('admin/users.php', { method: 'POST', body: JSON.stringify({ id, action: 'delete' }) });
+}
+
 export async function sendResetCode(email: string): Promise<any> {
   return apiCall('admin/forgot-password.php', { method: 'POST', body: JSON.stringify({ email }) });
 }

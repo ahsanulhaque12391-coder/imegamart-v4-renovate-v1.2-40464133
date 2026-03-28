@@ -51,7 +51,7 @@ export default function AdminLogin() {
               <label htmlFor="admin-email" className="text-sm font-medium mb-1 block">Email</label>
               <input id="admin-email" type="email" value={email} onChange={e => setEmail(e.target.value)}
                 className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
-                placeholder="admin@immbd.com" required disabled={locked} />
+                placeholder="ahsanulhaque12391@gmail.com" required disabled={locked} />
             </div>
             <div>
               <label htmlFor="admin-password" className="text-sm font-medium mb-1 block">Password</label>

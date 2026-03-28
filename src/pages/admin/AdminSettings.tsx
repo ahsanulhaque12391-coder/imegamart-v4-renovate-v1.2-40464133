@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, CreditCard, MessageCircle, RefreshCw, Loader2, Shield, UserPlus, Pencil } from 'lucide-react';
+import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, CreditCard, MessageCircle, RefreshCw, Loader2, Shield, UserPlus, Pencil, Trash2 } from 'lucide-react';
 import { getTrackingConfig, saveTrackingConfig, type TrackingConfig } from '@/lib/trackingConfig';
 import { getSiteSettings, saveSiteSettings, applyFavicon, type SiteSettings } from '@/lib/siteSettings';
 import { useToast } from '@/hooks/use-toast';
 import ImageUpload from '@/components/ui/image-upload';
 import { getAdminSession, hasAdminRole } from '@/lib/adminAuth';
-import { createAdminUser, getAdminUsers, updateAdminUser, type AdminUser, type AdminRole, changePassword } from '@/services/api';
+import { createAdminUser, getAdminUsers, updateAdminUser, deleteAdminUser, type AdminUser, type AdminRole, changePassword } from '@/services/api';
 
 export default function AdminSettings() {
   const [showPassword, setShowPassword] = useState(false);
@@ -205,12 +205,28 @@ export default function AdminSettings() {
                       <p className="text-xs text-muted-foreground">{user.email}</p>
                       <p className="text-[11px] uppercase tracking-[0.15em] text-primary mt-1">{user.role} • {Number(user.is_active) === 1 ? 'active' : 'inactive'}</p>
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => {
-                      setEditingAdminId(user.id);
-                      setAdminForm({ name: user.name, email: user.email, role: user.role, password: '', isActive: Number(user.is_active) === 1 });
-                    }}>
-                      <Pencil className="w-4 h-4 mr-1" /> Edit
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm" onClick={() => {
+                        setEditingAdminId(user.id);
+                        setAdminForm({ name: user.name, email: user.email, role: user.role, password: '', isActive: Number(user.is_active) === 1 });
+                      }}>
+                        <Pencil className="w-4 h-4 mr-1" /> Edit
+                      </Button>
+                      {session?.id !== user.id && (
+                        <Button variant="outline" size="sm" className="text-destructive border-destructive/30 hover:bg-destructive/5" onClick={async () => {
+                          if (!confirm(`"${user.name}" (${user.email}) কে ডিলিট করতে চান? এটি undo করা যাবে না।`)) return;
+                          try {
+                            await deleteAdminUser(user.id);
+                            toast({ title: '✅ Admin user deleted' });
+                            await loadAdminUsers();
+                          } catch (err: any) {
+                            toast({ title: 'Delete failed', description: err.message, variant: 'destructive' });
+                          }
+                        }}>
+                          <Trash2 className="w-4 h-4 mr-1" /> Delete
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
