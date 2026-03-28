@@ -193,4 +193,37 @@ if ($effectiveMethod === 'PUT') {
     }
 }
 
+if ($method === 'DELETE' || ($method === 'POST' && $action === 'delete')) {
+    $userId = (int)($data['id'] ?? $_GET['id'] ?? 0);
+
+    if ($userId <= 0) {
+        jsonResponse(['success' => false, 'error' => 'User id is required'], 400);
+    }
+
+    if ((int)$authUser['id'] === $userId) {
+        jsonResponse(['success' => false, 'error' => 'You cannot delete your own account'], 400);
+    }
+
+    try {
+        $stmt = $pdo->prepare("SELECT id, email FROM admin_users WHERE id = ?");
+        $stmt->execute([$userId]);
+        $targetUser = $stmt->fetch();
+
+        if (!$targetUser) {
+            jsonResponse(['success' => false, 'error' => 'Admin user not found'], 404);
+        }
+
+        revokeAdminUserTokens($pdo, $userId);
+
+        $pdo->prepare("DELETE FROM admin_user_roles WHERE user_id = ?")->execute([$userId]);
+        $pdo->prepare("DELETE FROM admin_users WHERE id = ?")->execute([$userId]);
+
+        serverLog("Admin user deleted: {$targetUser['email']} by user ID {$authUser['id']}", 'INFO');
+        jsonResponse(['success' => true, 'message' => 'Admin user deleted successfully']);
+    } catch (PDOException $e) {
+        serverLog('Admin user delete failed: ' . $e->getMessage(), 'ERROR');
+        jsonResponse(['success' => false, 'error' => 'Failed to delete admin user'], 500);
+    }
+}
+
 jsonResponse(['success' => false, 'error' => 'Method not allowed'], 405);
