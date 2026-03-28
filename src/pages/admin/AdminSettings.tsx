@@ -6,7 +6,7 @@ import { getSiteSettings, saveSiteSettings, applyFavicon, type SiteSettings } fr
 import { useToast } from '@/hooks/use-toast';
 import ImageUpload from '@/components/ui/image-upload';
 import { getAdminSession, hasAdminRole } from '@/lib/adminAuth';
-import { createAdminUser, getAdminUsers, updateAdminUser, type AdminUser, type AdminRole, changePassword } from '@/services/api';
+import { createAdminUser, getAdminUsers, updateAdminUser, deleteAdminUser, type AdminUser, type AdminRole, changePassword } from '@/services/api';
 
 export default function AdminSettings() {
   const [showPassword, setShowPassword] = useState(false);
