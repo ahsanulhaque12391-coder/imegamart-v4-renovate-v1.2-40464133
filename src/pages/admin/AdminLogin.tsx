@@ -4,13 +4,14 @@ import { Helmet } from 'react-helmet-async';
 import { adminLogin, isLockedOut, getRemainingLockout } from '@/lib/adminAuth';
 import { adminRoutes } from '@/lib/adminPath';
 import { Button } from '@/components/ui/button';
-import { Lock } from 'lucide-react';
+import { Lock, Eye, EyeOff } from 'lucide-react';
 import { getSiteSettings } from '@/lib/siteSettings';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -51,13 +52,21 @@ export default function AdminLogin() {
               <label htmlFor="admin-email" className="text-sm font-medium mb-1 block">Email</label>
               <input id="admin-email" type="email" value={email} onChange={e => setEmail(e.target.value)}
                 className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
-                placeholder="ahsanulhaque12391@gmail.com" required disabled={locked} />
+                placeholder="Enter your admin email" required disabled={locked} />
             </div>
             <div>
               <label htmlFor="admin-password" className="text-sm font-medium mb-1 block">Password</label>
-              <input id="admin-password" type="password" value={password} onChange={e => setPassword(e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
-                placeholder="••••••••" required disabled={locked} />
+              <div className="relative">
+                <input id="admin-password" type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}
+                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 pr-10"
+                  placeholder="••••••••" required disabled={locked} />
+                <button type="button" onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  tabIndex={-1}>
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
             {error && <p className="text-xs text-destructive">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading || locked}>

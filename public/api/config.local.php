@@ -15,7 +15,7 @@ define('SETUP_KEY', 'mySecretKey2024xyz');
 define('SMTP_HOST', 'mail.immbd.com');       // Or your cPanel mail server
 define('SMTP_PORT', 465);                     // 465 for SSL, 587 for TLS
 define('SMTP_USER', 'forgotpass@immbd.com');
-define('SMTP_PASS', 'j}4!xa%+29c}6BWJ');
+define('SMTP_PASS', 'OgsXZa{jjGOmdn3$');
 define('SMTP_ENCRYPTION', 'ssl');             // 'ssl' for 465, 'tls' for 587
 define('SMTP_FROM_EMAIL', 'forgotpass@immbd.com');
 define('SMTP_FROM_NAME', 'iMegaMart');
