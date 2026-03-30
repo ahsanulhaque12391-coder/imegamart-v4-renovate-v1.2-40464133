@@ -17,16 +17,34 @@ try {
     // Tables don't exist yet — proceed with setup
 }
 
+$providedKey = $_GET['key'] ?? '';
+$requiredKey = defined('SETUP_KEY') ? SETUP_KEY : '';
+$forceReset = ($_GET['reset'] ?? '') === 'true';
+
 if ($installed) {
-    $providedKey = $_GET['key'] ?? '';
-    $requiredKey = defined('SETUP_KEY') ? SETUP_KEY : '';
-    
     if (!$requiredKey || $providedKey !== $requiredKey) {
         jsonResponse([
             'success' => false,
             'error' => 'System already installed. Provide ?key=YOUR_SETUP_KEY to re-run setup.'
         ], 403);
     }
+}
+
+// ─── Force Reset: Drop ALL tables and start fresh ───
+if ($forceReset && $providedKey === $requiredKey) {
+    $dropOrder = [
+        'payment_transactions', 'courier_orders', 'order_items', 'orders',
+        'admin_password_resets', 'admin_user_roles', 'admin_users',
+        'reviews', 'subscribers', 'coupons', 'customers',
+        'courier_settings', 'payment_settings', 'site_settings',
+        'products', 'categories',
+    ];
+    $pdo->exec("SET FOREIGN_KEY_CHECKS = 0");
+    foreach ($dropOrder as $tbl) {
+        try { $pdo->exec("DROP TABLE IF EXISTS `{$tbl}`"); } catch (PDOException $e) { /* ignore */ }
+    }
+    $pdo->exec("SET FOREIGN_KEY_CHECKS = 1");
+    $results[] = ['action' => 'reset', 'status' => 'All tables dropped'];
 }
 
 $results = [];
