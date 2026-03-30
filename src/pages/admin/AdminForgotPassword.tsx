@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
-import { KeyRound, Mail, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { KeyRound, Mail, ShieldCheck, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { adminRoutes } from '@/lib/adminPath';
 import { sendResetCode, verifyResetCode, resetPassword } from '@/services/api';
@@ -14,6 +14,8 @@ export default function AdminForgotPassword() {
   const [code, setCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [resetToken, setResetToken] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -144,15 +146,29 @@ export default function AdminForgotPassword() {
             <form onSubmit={handleResetPassword} className="space-y-3">
               <div>
                 <label htmlFor="forgot-new-pass" className="text-sm font-medium mb-1 block">New Password</label>
-                <input id="forgot-new-pass" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  placeholder="Minimum 8 characters" minLength={8} required />
+                <div className="relative">
+                  <input id="forgot-new-pass" type={showPassword ? 'text' : 'password'} value={newPassword} onChange={e => setNewPassword(e.target.value)}
+                    className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 pr-10"
+                    placeholder="Minimum 8 characters" minLength={8} required />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" tabIndex={-1}>
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
               <div>
                 <label htmlFor="forgot-confirm-pass" className="text-sm font-medium mb-1 block">Confirm Password</label>
-                <input id="forgot-confirm-pass" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
-                  placeholder="Re-enter password" minLength={8} required />
+                <div className="relative">
+                  <input id="forgot-confirm-pass" type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
+                    className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 pr-10"
+                    placeholder="Re-enter password" minLength={8} required />
+                  <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" tabIndex={-1}>
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
               {error && <p className="text-xs text-destructive">{error}</p>}
               <Button type="submit" className="w-full" disabled={loading}>
