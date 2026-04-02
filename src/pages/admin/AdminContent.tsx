@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Save, Plus, Trash2, Star, X, Loader2 } from 'lucide-react';
 import ImageUpload from '@/components/ui/image-upload';
@@ -62,6 +63,7 @@ export default function AdminContent() {
 function HeroManager() {
   const [slides, setSlides] = useState<HeroSlide[]>(defaultHeroSlides);
   const [saving, setSaving] = useState(false);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     (async () => {
@@ -77,8 +79,13 @@ function HeroManager() {
 
   const handleSave = async () => {
     setSaving(true);
-    try { await saveSetting('hero_slides', JSON.stringify(slides)); } catch {}
+    try { 
+      await saveSetting('hero_slides', JSON.stringify(slides));
+    } catch {}
     localStorage.setItem('imegamart_hero_slides', JSON.stringify(slides));
+    // Invalidate caches so changes reflect immediately
+    queryClient.invalidateQueries({ queryKey: ['heroSlides'] });
+    queryClient.invalidateQueries({ queryKey: ['settings'] });
     setSaving(false);
     toast.success('হিরো স্লাইড সেভ হয়েছে');
   };
@@ -253,6 +260,7 @@ function DeliveryManager() {
 function FlashSaleManager() {
   const [flash, setFlash] = useState(defaultFlash);
   const [saving, setSaving] = useState(false);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     (async () => {
@@ -270,6 +278,8 @@ function FlashSaleManager() {
     setSaving(true);
     try { await saveSetting('flash_sale', JSON.stringify(flash)); } catch {}
     localStorage.setItem('imegamart_flash_sale', JSON.stringify(flash));
+    queryClient.invalidateQueries({ queryKey: ['flashSale'] });
+    queryClient.invalidateQueries({ queryKey: ['settings'] });
     setSaving(false);
     toast.success('ফ্ল্যাশ সেল সেভ হয়েছে');
   };

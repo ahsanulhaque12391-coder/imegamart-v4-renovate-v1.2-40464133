@@ -277,7 +277,8 @@ export async function deleteOrder(orderId: string): Promise<any> {
 // ─── Settings ───
 
 export async function getSettings(): Promise<Record<string, any>> {
-  return apiCall('settings.php');
+  // Add cache-buster to bypass browser Cache-Control: max-age=300
+  return apiCall(`settings.php?_t=${Date.now()}`);
 }
 
 export async function saveSetting(key: string, value: any): Promise<any> {
