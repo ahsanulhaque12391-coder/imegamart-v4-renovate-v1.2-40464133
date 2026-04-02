@@ -68,11 +68,20 @@ export default function ProductPage() {
   const attributes = product.attributes ?? [];
   const hasAttributes = attributes.length > 0;
 
-  // Get variant-specific price
+  // Get variant-specific price and images
   const selectedVariantData = product.variants?.find(v =>
     (!selectedSize || v.size === selectedSize) && (!selectedColor || v.color === selectedColor)
   );
   const displayPrice = selectedVariantData?.price ?? product.price;
+
+  // Collect variant images for selected color
+  const variantImages = useMemo(() => {
+    if (!selectedColor || !product.variants) return undefined;
+    const imgs = product.variants
+      .filter(v => v.color === selectedColor && v.image)
+      .map(v => v.image!);
+    return imgs.length > 0 ? imgs : undefined;
+  }, [selectedColor, product.variants]);
 
   const variantLabel = [selectedSize, selectedColor].filter(Boolean).join('/') || undefined;
 
