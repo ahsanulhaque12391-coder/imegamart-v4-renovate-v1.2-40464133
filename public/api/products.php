@@ -11,6 +11,16 @@ require_once __DIR__ . '/middleware/cache.php';
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
 
+// Support _method override for hosts that block PUT/DELETE
+if ($method === 'POST') {
+    $input = json_decode(file_get_contents('php://input'), true);
+    if (!empty($input['_method']) && in_array(strtoupper($input['_method']), ['PUT', 'DELETE'])) {
+        $method = strtoupper($input['_method']);
+        // Re-encode remaining data for downstream use
+        $_SERVER['_OVERRIDE_INPUT'] = json_encode(array_diff_key($input, ['_method' => 1]));
+    }
+}
+
 // ─── GET: Public product listing with caching ───
 if ($method === 'GET') {
     $cat = sanitize($_GET['category'] ?? '', 200);

@@ -161,7 +161,7 @@ export async function updateProduct(id: number | string, data: Record<string, an
 }
 
 export async function deleteProduct(id: number | string): Promise<any> {
-  return apiCall(`products.php?id=${id}`, { method: 'DELETE' });
+  return apiCall(`products.php?id=${id}`, { method: 'POST', body: JSON.stringify({ _method: 'DELETE' }) });
 }
 
 // ─── Categories ───
