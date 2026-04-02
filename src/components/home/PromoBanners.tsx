@@ -53,13 +53,13 @@ export default function PromoBanners() {
           <div className="absolute inset-0 bg-gradient-to-r from-foreground/50 to-transparent" />
           <div className="absolute inset-0 flex flex-col justify-center p-6 md:p-8">
             <span className="text-[10px] md:text-xs font-bold text-primary-foreground/80 uppercase tracking-widest mb-1">
-              সারাদেশে
+              প্রিমিয়াম কোয়ালিটি
             </span>
             <h3 className="text-xl md:text-3xl font-heading font-extrabold text-background mb-1.5 leading-tight">
-              ফ্রি ডেলিভারি
+              নিরাপদ ও স্টাইলিশ
             </h3>
             <p className="text-xs md:text-sm text-background/75 mb-3 max-w-[200px]">
-              ১০০০৳+ অর্ডারে ফ্রি শিপিং
+              আপনার শিশুর জন্য সেরা পণ্য
             </p>
             <span className="inline-flex items-center w-fit px-4 py-1.5 md:px-5 md:py-2 bg-background text-foreground text-xs md:text-sm font-semibold rounded-xl group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
               {t('home.shopNow')} →
