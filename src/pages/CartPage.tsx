@@ -124,6 +124,17 @@ export default function CartPage() {
         </div>
       </main>
 
+      {/* Mobile sticky checkout bar */}
+      <div className="fixed bottom-16 md:bottom-0 left-0 right-0 bg-background border-t p-3 z-50 lg:hidden">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-sm font-medium">{t('cart.total')}: <span className="text-primary font-bold">৳{(subtotal - couponDiscount).toLocaleString()}</span></span>
+          <span className="text-xs text-muted-foreground">{t('cart.items', { count: itemCount })}</span>
+        </div>
+        <Button className="w-full h-12 text-base gap-2" onClick={() => setCheckoutOpen(true)}>
+          {t('cart.placeOrder')} <ArrowRight className="w-4 h-4" />
+        </Button>
+      </div>
+
       <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
     </>
   );
