@@ -276,9 +276,21 @@ export async function deleteOrder(orderId: string): Promise<any> {
 
 // ─── Settings ───
 
-export async function getSettings(): Promise<Record<string, any>> {
-  // Add cache-buster to bypass browser Cache-Control: max-age=300
-  return apiCall(`settings.php?_t=${Date.now()}`);
+let _settingsCache: { data: Record<string, any>; ts: number } | null = null;
+const SETTINGS_CACHE_TTL = 30_000; // 30 seconds client-side cache
+
+export async function getSettings(forceRefresh = false): Promise<Record<string, any>> {
+  // Client-side dedup: avoid N+1 calls when multiple hooks call getSettings simultaneously
+  if (!forceRefresh && _settingsCache && Date.now() - _settingsCache.ts < SETTINGS_CACHE_TTL) {
+    return _settingsCache.data;
+  }
+  const data = await apiCall<Record<string, any>>(`settings.php?_t=${Date.now()}`);
+  _settingsCache = { data, ts: Date.now() };
+  return data;
+}
+
+export function invalidateSettingsCache() {
+  _settingsCache = null;
 }
 
 export async function saveSetting(key: string, value: any): Promise<any> {

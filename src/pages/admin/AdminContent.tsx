@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Save, Plus, Trash2, Star, X, Loader2 } from 'lucide-react';
 import ImageUpload from '@/components/ui/image-upload';
-import { getSettings, saveSetting } from '@/services/api';
+import { getSettings, saveSetting, invalidateSettingsCache } from '@/services/api';
 import { toast } from 'sonner';
 import type { Review, HeroSlide } from '@/types';
 
@@ -83,7 +83,7 @@ function HeroManager() {
       await saveSetting('hero_slides', JSON.stringify(slides));
     } catch {}
     localStorage.setItem('imegamart_hero_slides', JSON.stringify(slides));
-    // Invalidate caches so changes reflect immediately
+    invalidateSettingsCache();
     queryClient.invalidateQueries({ queryKey: ['heroSlides'] });
     queryClient.invalidateQueries({ queryKey: ['settings'] });
     setSaving(false);
@@ -151,6 +151,7 @@ function TrustBarManager() {
     setSaving(true);
     try { await saveSetting('trust_bar', JSON.stringify(items)); } catch {}
     localStorage.setItem('imegamart_trust_bar', JSON.stringify(items));
+    invalidateSettingsCache();
     setSaving(false);
     toast.success('ট্রাস্ট বার সেভ হয়েছে');
   };
@@ -196,6 +197,7 @@ function ContactManager() {
     setSaving(true);
     try { await saveSetting('contact_info', JSON.stringify(info)); } catch {}
     localStorage.setItem('imegamart_contact_info', JSON.stringify(info));
+    invalidateSettingsCache();
     setSaving(false);
     toast.success('যোগাযোগ তথ্য সেভ হয়েছে');
   };
@@ -238,6 +240,7 @@ function DeliveryManager() {
     setSaving(true);
     try { await saveSetting('delivery_charges', JSON.stringify(charges)); } catch {}
     localStorage.setItem('imegamart_delivery_charges', JSON.stringify(charges));
+    invalidateSettingsCache();
     setSaving(false);
     toast.success('ডেলিভারি চার্জ সেভ হয়েছে');
   };
@@ -278,6 +281,7 @@ function FlashSaleManager() {
     setSaving(true);
     try { await saveSetting('flash_sale', JSON.stringify(flash)); } catch {}
     localStorage.setItem('imegamart_flash_sale', JSON.stringify(flash));
+    invalidateSettingsCache();
     queryClient.invalidateQueries({ queryKey: ['flashSale'] });
     queryClient.invalidateQueries({ queryKey: ['settings'] });
     setSaving(false);
@@ -333,6 +337,7 @@ function ReviewsManager() {
     setSaving(true);
     try { await saveSetting('customer_reviews', JSON.stringify(updated)); } catch {}
     localStorage.setItem('imegamart_reviews', JSON.stringify(updated));
+    invalidateSettingsCache();
     setReviewsList(updated);
     setSaving(false);
     toast.success('রিভিউ সেভ হয়েছে');
@@ -393,7 +398,7 @@ function ReviewsManager() {
                     <Star key={s} className={`w-3 h-3 ${s <= r.rating ? 'fill-accent text-accent' : 'text-border'}`} />
                   ))}
                 </div>
-                {r.isVerified && <span className="text-[10px] text-emerald-600 font-medium">✓ Verified</span>}
+                {r.isVerified && <span className="text-[10px] text-success font-medium">✓ Verified</span>}
               </div>
               <p className="text-xs text-muted-foreground mt-1 line-clamp-2">"{r.comment}"</p>
             </div>
