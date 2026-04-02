@@ -16,10 +16,18 @@ export interface SteadfastCredentials {
   enabled: boolean;
 }
 
+export interface RedXCredentials {
+  apiToken: string;
+  storeId: string;
+  baseUrl: string;
+  enabled: boolean;
+}
+
 export interface CourierConfig {
   pathao: PathaoCredentials;
   steadfast: SteadfastCredentials;
-  defaultCourier: 'pathao' | 'steadfast' | 'none';
+  redx: RedXCredentials;
+  defaultCourier: 'pathao' | 'steadfast' | 'redx' | 'none';
 }
 
 const defaults: CourierConfig = {
@@ -37,6 +45,12 @@ const defaults: CourierConfig = {
     baseUrl: 'https://portal.packzy.com/api/v1',
     enabled: false,
   },
+  redx: {
+    apiToken: '',
+    storeId: '',
+    baseUrl: 'https://openapi.redx.com.bd/v1.0.0-beta',
+    enabled: false,
+  },
   defaultCourier: 'none',
 };
 
@@ -48,6 +62,7 @@ export function getCourierConfig(): CourierConfig {
     return {
       pathao: { ...defaults.pathao, ...parsed.pathao },
       steadfast: { ...defaults.steadfast, ...parsed.steadfast },
+      redx: { ...defaults.redx, ...parsed.redx },
       defaultCourier: parsed.defaultCourier || 'none',
     };
   } catch {
