@@ -648,6 +648,7 @@ export default function AdminProducts() {
 
   return (
     <div className="space-y-5">
+      <ApiDebugPanel />
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h2 className="!mb-0">Products ({productList.length})</h2>
         <div className="flex items-center gap-2">
