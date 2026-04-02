@@ -91,8 +91,10 @@ if ($method === 'POST') {
             $isDefault = (bool)($data['is_default'] ?? false);
             $mode = sanitize($data['mode'] ?? 'live', 20);
             
+            serverLog("Payment save_settings called: gateway={$gateway}, enabled=" . ($enabled ? 'true' : 'false') . ", mode={$mode}, creds_keys=" . implode(',', array_keys($credentials)), 'INFO');
+
             if (!$gateway || !in_array($gateway, ['bkash', 'cod', 'nagad'])) {
-                logAndError('Invalid gateway name', 400);
+                logAndError('Invalid gateway name: ' . $gateway, 400);
             }
 
             // Preserve masked secrets
