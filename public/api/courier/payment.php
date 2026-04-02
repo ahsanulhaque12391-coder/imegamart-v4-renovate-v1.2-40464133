@@ -96,15 +96,24 @@ if ($method === 'POST') {
             if ($amount <= 0) logAndError('Invalid amount', 400);
             if (!$orderId) logAndError('order_id required', 400);
             if (!$callbackURL) logAndError('callback_url required', 400);
+
+            if (!function_exists('curl_init')) {
+                serverLog('bKash payment failed: cURL extension not loaded', 'ERROR');
+                logAndError('সার্ভারে cURL এক্সটেনশন নেই। হোস্টিং প্রোভাইডারকে cURL enable করতে বলুন।', 500);
+            }
             
             $bkash = getBkashInstance($pdo);
-            if (!$bkash) logAndError('bKash not configured', 400);
+            if (!$bkash) {
+                serverLog('bKash create_payment failed: no valid bKash configuration found in payment_settings table', 'ERROR');
+                logAndError('bKash কনফিগার করা হয়নি। অ্যাডমিন প্যানেল → কুরিয়ার → bKash ট্যাবে credentials সেট করুন এবং সেভ করুন।', 400);
+            }
             
             try {
                 $result = $bkash->createPayment($amount, $orderId, $callbackURL);
                 jsonResponse(['success' => true, 'data' => $result]);
             } catch (Exception $e) {
-                jsonResponse(['success' => false, 'error' => $e->getMessage()], 400);
+                serverLog('bKash createPayment exception: ' . $e->getMessage(), 'ERROR');
+                jsonResponse(['success' => false, 'error' => 'bKash পেমেন্ট তৈরি ব্যর্থ: ' . $e->getMessage()], 400);
             }
             break;
 
