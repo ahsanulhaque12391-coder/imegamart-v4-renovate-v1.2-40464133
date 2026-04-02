@@ -337,6 +337,7 @@ function ReviewsManager() {
     setSaving(true);
     try { await saveSetting('customer_reviews', JSON.stringify(updated)); } catch {}
     localStorage.setItem('imegamart_reviews', JSON.stringify(updated));
+    invalidateSettingsCache();
     setReviewsList(updated);
     setSaving(false);
     toast.success('রিভিউ সেভ হয়েছে');
