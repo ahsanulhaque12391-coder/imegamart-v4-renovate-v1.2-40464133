@@ -55,7 +55,7 @@ if ($method === 'POST') {
             $isDefault = (bool)($data['is_default'] ?? false);
             
             if (!$courierName) logAndError('courier_name is required', 400);
-            if (!in_array($courierName, ['pathao', 'steadfast', 'bkash'])) {
+            if (!in_array($courierName, ['pathao', 'steadfast', 'redx', 'bkash'])) {
                 logAndError('Invalid courier/payment name', 400);
             }
 
