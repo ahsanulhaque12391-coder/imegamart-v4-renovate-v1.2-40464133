@@ -157,11 +157,11 @@ export async function createProduct(data: Record<string, any>): Promise<any> {
 }
 
 export async function updateProduct(id: number | string, data: Record<string, any>): Promise<any> {
-  return apiCall('products.php', { method: 'PUT', body: JSON.stringify({ id, ...data }) });
+  return apiCall('products.php', { method: 'POST', body: JSON.stringify({ id, ...data, _method: 'PUT' }) });
 }
 
 export async function deleteProduct(id: number | string): Promise<any> {
-  return apiCall(`products.php?id=${id}`, { method: 'DELETE' });
+  return apiCall(`products.php?id=${id}`, { method: 'POST', body: JSON.stringify({ _method: 'DELETE' }) });
 }
 
 // ─── Categories ───
