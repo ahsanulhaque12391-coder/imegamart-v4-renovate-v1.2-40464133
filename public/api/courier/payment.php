@@ -9,7 +9,12 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../middleware/auth.php';
 require_once __DIR__ . '/bKashCheckout.php';
 
-$pdo = getDB();
+try {
+    $pdo = getDB();
+} catch (Exception $e) {
+    serverLog('Payment API DB connection failed: ' . $e->getMessage(), 'ERROR');
+    jsonResponse(['success' => false, 'error' => 'ডাটাবেস সংযোগ ব্যর্থ'], 500);
+}
 
 // Ensure payment_settings table exists
 try {
@@ -24,7 +29,7 @@ try {
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 } catch (PDOException $e) {
-    serverLog('payment_settings table ensure failed: ' . $e->getMessage(), 'ERROR');
+    serverLog('payment_settings table creation failed: ' . $e->getMessage(), 'ERROR');
 }
 
 // Ensure payment_transactions table exists
@@ -45,7 +50,9 @@ try {
         INDEX idx_payment_id (payment_id),
         INDEX idx_status (status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-} catch (PDOException $e) { /* ignore */ }
+} catch (PDOException $e) {
+    serverLog('payment_transactions table creation failed: ' . $e->getMessage(), 'ERROR');
+}
 
 $method = $_SERVER['REQUEST_METHOD'];
 
