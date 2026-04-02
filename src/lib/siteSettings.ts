@@ -1,3 +1,4 @@
+import { create } from 'zustand';
 import { getSettings, saveSetting } from '@/services/api';
 
 const SETTINGS_KEY = 'imegamart_site_settings';
@@ -32,7 +33,7 @@ const defaults: SiteSettings = {
   whatsappUrl: 'https://wa.me/8801700000000',
 };
 
-export function getSiteSettings(): SiteSettings {
+function readFromStorage(): SiteSettings {
   try {
     const data = localStorage.getItem(SETTINGS_KEY);
     if (!data) return defaults;
@@ -47,11 +48,37 @@ export function getSiteSettings(): SiteSettings {
   }
 }
 
-export function saveSiteSettings(settings: SiteSettings) {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+// ── Zustand store for reactive settings ──
+interface SiteSettingsStore {
+  settings: SiteSettings;
+  loaded: boolean;
+  setSettings: (s: SiteSettings) => void;
 }
 
-/** Load settings from backend API and merge into localStorage */
+export const useSiteSettingsStore = create<SiteSettingsStore>((set) => ({
+  settings: readFromStorage(),
+  loaded: false,
+  setSettings: (s) => {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    set({ settings: s, loaded: true });
+  },
+}));
+
+/** Hook to get reactive site settings */
+export function useSiteSettings(): SiteSettings {
+  return useSiteSettingsStore((s) => s.settings);
+}
+
+/** Legacy non-reactive getter (for non-component code) */
+export function getSiteSettings(): SiteSettings {
+  return useSiteSettingsStore.getState().settings;
+}
+
+export function saveSiteSettings(settings: SiteSettings) {
+  useSiteSettingsStore.getState().setSettings(settings);
+}
+
+/** Load settings from backend API and update store + localStorage */
 export async function loadSiteSettingsFromApi(): Promise<SiteSettings> {
   try {
     const remote = await getSettings();
@@ -63,7 +90,7 @@ export async function loadSiteSettingsFromApi(): Promise<SiteSettings> {
         ...parsed,
         payment: { ...defaults.payment, ...(parsed.payment || {}) },
       };
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));
+      useSiteSettingsStore.getState().setSettings(merged);
       return merged;
     }
   } catch {
@@ -72,9 +99,9 @@ export async function loadSiteSettingsFromApi(): Promise<SiteSettings> {
   return getSiteSettings();
 }
 
-/** Persist settings to both localStorage and backend API */
+/** Persist settings to both store and backend API */
 export async function persistSiteSettings(settings: SiteSettings): Promise<void> {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  useSiteSettingsStore.getState().setSettings(settings);
   await saveSetting('site_branding', settings);
 }
 
