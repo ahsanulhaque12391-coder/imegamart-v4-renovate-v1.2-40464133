@@ -39,6 +39,35 @@ interface BkashExecuteResponse {
 }
 
 /**
+ * Safe JSON parser — handles empty/non-JSON responses
+ */
+async function safeJsonParse(res: Response): Promise<any> {
+  const contentType = res.headers.get('content-type') || '';
+  const rawText = await res.text();
+
+  if (!rawText || rawText.trim() === '') {
+    throw new Error('সার্ভার থেকে কোনো রেসপন্স আসেনি। bKash কনফিগারেশন চেক করুন।');
+  }
+
+  // Check if response is PHP source code (server misconfiguration)
+  if (rawText.trim().startsWith('<?php') || rawText.trim().startsWith('<?')) {
+    throw new Error('সার্ভার PHP এক্সিকিউট করতে পারছে না। হোস্টিং কনফিগারেশন চেক করুন।');
+  }
+
+  if (!contentType.includes('application/json')) {
+    console.error('Non-JSON bKash API response:', rawText.substring(0, 500));
+    throw new Error('সার্ভার থেকে অপ্রত্যাশিত রেসপন্স এসেছে। API কনফিগারেশন চেক করুন।');
+  }
+
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    console.error('Invalid JSON from bKash API:', rawText.substring(0, 500));
+    throw new Error('সার্ভার থেকে ভুল ডাটা এসেছে। অ্যাডমিন প্যানেলে bKash সেটিংস চেক করুন।');
+  }
+}
+
+/**
  * Step 1: Create bKash payment and get redirect URL
  */
 export async function createBkashPayment(
@@ -58,9 +87,9 @@ export async function createBkashPayment(
     }),
   });
 
-  const data = await res.json();
+  const data = await safeJsonParse(res);
   if (!res.ok || !data.success) {
-    throw new Error(data.error || 'bKash পেমেন্ট তৈরি করতে ব্যর্থ');
+    throw new Error(data.error || 'bKash পেমেন্ট তৈরি করতে ব্যর্থ। অ্যাডমিন প্যানেলে bKash credentials চেক করুন।');
   }
   return data;
 }
@@ -78,7 +107,7 @@ export async function executeBkashPayment(paymentID: string): Promise<BkashExecu
     }),
   });
 
-  const data = await res.json();
+  const data = await safeJsonParse(res);
   if (!res.ok || !data.success) {
     throw new Error(data.error || 'bKash পেমেন্ট সম্পন্ন করতে ব্যর্থ');
   }
