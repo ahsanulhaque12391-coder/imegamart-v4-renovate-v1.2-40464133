@@ -72,7 +72,12 @@ export function CustomerAuthProvider({ children }: { children: ReactNode }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'signup', name, email, password, phone }),
     });
-    const json = await res.json();
+    let json: any;
+    try {
+      json = await res.json();
+    } catch {
+      throw new Error('সার্ভার থেকে সঠিক রেসপন্স পাওয়া যায়নি');
+    }
     if (!res.ok) throw new Error(json.error || 'Signup failed');
     setToken(json.token);
     setCustomer(json.customer);
