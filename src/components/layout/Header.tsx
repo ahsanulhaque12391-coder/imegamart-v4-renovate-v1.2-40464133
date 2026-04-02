@@ -43,12 +43,12 @@ export default function Header() {
     <img 
       src={settings.logoUrl} 
       alt={settings.siteName} 
-      className="h-9 sm:h-10 md:h-12 max-w-[150px] sm:max-w-[170px] md:max-w-[200px] object-contain" 
-      width="180" 
-      height="48"
+      className="object-contain" 
+      width="300" 
+      height="60"
       loading="eager"
       fetchPriority="high"
-      style={{ minHeight: '36px' }}
+      style={{ width: '150px', height: '30px', minHeight: '30px' }}
     />
   ) : (
     <>
