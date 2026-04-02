@@ -1,32 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, Outlet, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { adminRoutes } from '@/lib/adminPath';
+import { getAdminRoutes } from '@/lib/adminPath';
 import { adminLogout, getAdminSession } from '@/lib/adminAuth';
-import { getSiteSettings } from '@/lib/siteSettings';
+import { getSiteSettings, useSiteSettingsStore } from '@/lib/siteSettings';
 import {
   LayoutDashboard, Package, ShoppingCart, FolderOpen, Ticket,
   Truck, ShieldAlert, FileText, Settings, LogOut, Menu, X,
   Activity, HardDrive, CreditCard, ScrollText, Palette, MessageSquare, Mail,
 } from 'lucide-react';
 
-const navItems = [
-  { label: 'Dashboard', icon: LayoutDashboard, href: adminRoutes.dashboard },
-  { label: 'Products', icon: Package, href: adminRoutes.products },
-  { label: 'Orders', icon: ShoppingCart, href: adminRoutes.orders },
-  { label: 'Categories', icon: FolderOpen, href: adminRoutes.categories },
-  { label: 'Coupons', icon: Ticket, href: adminRoutes.coupons },
-  { label: 'Courier & Payment', icon: Truck, href: adminRoutes.courier },
-  { label: 'Fraud Checker', icon: ShieldAlert, href: adminRoutes.fraud },
-  { label: 'Content', icon: FileText, href: adminRoutes.content },
-  { label: 'Reviews', icon: MessageSquare, href: adminRoutes.reviews },
-  { label: 'Subscribers', icon: Mail, href: adminRoutes.subscribers },
-  { label: 'System Monitor', icon: Activity, href: adminRoutes.systemMonitor },
-  { label: 'System Logs', icon: ScrollText, href: adminRoutes.systemLogs },
-  { label: 'Backups', icon: HardDrive, href: adminRoutes.backups },
-  { label: 'Themes', icon: Palette, href: adminRoutes.themes },
-  { label: 'Settings', icon: Settings, href: adminRoutes.settings },
-];
+function useAdminRoutes() {
+  const adminPath = useSiteSettingsStore((s) => (s.settings as any).adminPath);
+  return useMemo(() => getAdminRoutes(adminPath), [adminPath]);
+}
 
 export default function AdminLayout() {
   const location = useLocation();
@@ -35,27 +22,46 @@ export default function AdminLayout() {
   const settings = getSiteSettings();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const role = session?.role || 'admin';
+  const routes = useAdminRoutes();
+
+  const navItems = useMemo(() => [
+    { label: 'Dashboard', icon: LayoutDashboard, href: routes.dashboard },
+    { label: 'Products', icon: Package, href: routes.products },
+    { label: 'Orders', icon: ShoppingCart, href: routes.orders },
+    { label: 'Categories', icon: FolderOpen, href: routes.categories },
+    { label: 'Coupons', icon: Ticket, href: routes.coupons },
+    { label: 'Courier & Payment', icon: Truck, href: routes.courier },
+    { label: 'Fraud Checker', icon: ShieldAlert, href: routes.fraud },
+    { label: 'Content', icon: FileText, href: routes.content },
+    { label: 'Reviews', icon: MessageSquare, href: routes.reviews },
+    { label: 'Subscribers', icon: Mail, href: routes.subscribers },
+    { label: 'System Monitor', icon: Activity, href: routes.systemMonitor },
+    { label: 'System Logs', icon: ScrollText, href: routes.systemLogs },
+    { label: 'Backups', icon: HardDrive, href: routes.backups },
+    { label: 'Themes', icon: Palette, href: routes.themes },
+    { label: 'Settings', icon: Settings, href: routes.settings },
+  ], [routes]);
 
   const visibleNavItems = useMemo(() => navItems.filter(item => {
     if (role === 'admin') return true;
-    if (role === 'moderator') return ![adminRoutes.settings, adminRoutes.backups, adminRoutes.systemLogs, adminRoutes.systemMonitor, adminRoutes.themes].includes(item.href);
-    return [adminRoutes.dashboard, adminRoutes.orders].includes(item.href);
-  }), [role]);
+    if (role === 'moderator') return ![routes.settings, routes.backups, routes.systemLogs, routes.systemMonitor, routes.themes].includes(item.href);
+    return [routes.dashboard, routes.orders].includes(item.href);
+  }), [role, navItems, routes]);
 
   useEffect(() => {
-    const allowed = visibleNavItems.some(item => item.href === adminRoutes.dashboard ? location.pathname === adminRoutes.dashboard : location.pathname.startsWith(item.href));
+    const allowed = visibleNavItems.some(item => item.href === routes.dashboard ? location.pathname === routes.dashboard : location.pathname.startsWith(item.href));
     if (!allowed) {
-      navigate(adminRoutes.dashboard, { replace: true });
+      navigate(routes.dashboard, { replace: true });
     }
-  }, [location.pathname, navigate, visibleNavItems]);
+  }, [location.pathname, navigate, visibleNavItems, routes]);
 
   const handleLogout = () => {
     void adminLogout();
-    navigate(adminRoutes.login);
+    navigate(routes.login);
   };
 
   const isActive = (href: string) => {
-    if (href === adminRoutes.dashboard) return location.pathname === href;
+    if (href === routes.dashboard) return location.pathname === href;
     return location.pathname.startsWith(href);
   };
 

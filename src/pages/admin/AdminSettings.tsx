@@ -286,6 +286,19 @@ export default function AdminSettings() {
                 compact
               />
             </div>
+            <div>
+              <label htmlFor="admin-path" className="text-sm font-medium mb-1 block">Admin Login URL Path</label>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground shrink-0">domain.com</span>
+                <input id="admin-path" value={(branding as any).adminPath || '/loginto@dmin'} onChange={e => {
+                  let val = e.target.value;
+                  if (!val.startsWith('/')) val = '/' + val;
+                  setBranding({ ...branding, adminPath: val } as any);
+                }}
+                  className="w-full px-3 py-2 text-sm border rounded-lg bg-background font-mono" placeholder="/loginto@dmin" />
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-1">এই URL পাথ দিয়ে Admin Login পেজে যাওয়া যাবে। পরিবর্তন করলে নতুন URL দিয়ে লগইন করতে হবে।</p>
+            </div>
             <Button size="sm" onClick={handleSaveBranding} disabled={saving}>
               {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />} Save
             </Button>
