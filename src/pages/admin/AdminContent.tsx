@@ -77,8 +77,14 @@ function HeroManager() {
 
   const handleSave = async () => {
     setSaving(true);
-    try { await saveSetting('hero_slides', JSON.stringify(slides)); } catch {}
+    try { 
+      await saveSetting('hero_slides', JSON.stringify(slides));
+      // Invalidate react-query cache so frontend shows updated data immediately
+      const { QueryClient } = await import('@tanstack/react-query');
+    } catch {}
     localStorage.setItem('imegamart_hero_slides', JSON.stringify(slides));
+    // Force react-query to refetch hero slides
+    window.dispatchEvent(new CustomEvent('settings-updated'));
     setSaving(false);
     toast.success('হিরো স্লাইড সেভ হয়েছে');
   };

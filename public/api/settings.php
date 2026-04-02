@@ -45,7 +45,7 @@ if ($method === 'GET') {
         jsonResponse($cached);
     }
 
-    $stmt = $pdo->query("SELECT setting_key, setting_value FROM site_settings WHERE setting_key NOT LIKE 'auth_token_%' AND setting_key NOT LIKE 'reset_%' AND setting_key NOT LIKE 'bkash_%' AND setting_key NOT LIKE 'smtp_%' AND setting_key NOT LIKE 'admin_%'");
+    $stmt = $pdo->query("SELECT setting_key, setting_value FROM site_settings WHERE setting_key NOT LIKE 'auth_token_%' AND setting_key NOT LIKE 'customer_token_%' AND setting_key NOT LIKE 'reset_%' AND setting_key NOT LIKE 'bkash_%' AND setting_key NOT LIKE 'smtp_%' AND setting_key NOT LIKE 'admin_%'");
     $settings = [];
     foreach ($stmt->fetchAll() as $row) {
         $decoded = json_decode($row['setting_value'], true);
