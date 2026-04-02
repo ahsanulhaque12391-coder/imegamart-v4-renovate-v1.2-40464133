@@ -265,9 +265,30 @@ export default function AdminSettings() {
 
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <h3 className="text-sm font-heading font-bold">Site Settings</h3>
-            <div><label htmlFor="site-title" className="text-sm font-medium mb-1 block">Site Title</label><input id="site-title" defaultValue="I Mega Mart" className="w-full px-3 py-2 text-sm border rounded-lg bg-background" /></div>
-            <div><label htmlFor="site-meta" className="text-sm font-medium mb-1 block">Meta Description</label><textarea id="site-meta" defaultValue="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" rows={2} className="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-background" /></div>
-            <Button size="sm"><Save className="w-4 h-4 mr-1" /> Save</Button>
+            <div>
+              <label htmlFor="site-title" className="text-sm font-medium mb-1 block">Site Title</label>
+              <input id="site-title" value={branding.siteName} onChange={e => setBranding({ ...branding, siteName: e.target.value })}
+                className="w-full px-3 py-2 text-sm border rounded-lg bg-background" placeholder="I Mega Mart" />
+            </div>
+            <div>
+              <label htmlFor="site-meta" className="text-sm font-medium mb-1 block">Meta Description / Tagline</label>
+              <textarea id="site-meta" value={branding.siteTagline} onChange={e => setBranding({ ...branding, siteTagline: e.target.value })}
+                rows={2} className="w-full px-3 py-2 text-sm border rounded-lg resize-none bg-background" placeholder="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">Site Logo</label>
+              <ImageUpload
+                value={branding.logoUrl}
+                onUpload={({ url }) => setBranding({ ...branding, logoUrl: url })}
+                onClear={() => setBranding({ ...branding, logoUrl: '' })}
+                optimizeOptions={{ maxWidth: 400, maxSizeMB: 0.1 }}
+                label="লোগো আপলোড / পরিবর্তন করুন"
+                compact
+              />
+            </div>
+            <Button size="sm" onClick={handleSaveBranding} disabled={saving}>
+              {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />} Save
+            </Button>
           </div>
 
           <div className="border border-destructive/20 rounded-lg p-4">
