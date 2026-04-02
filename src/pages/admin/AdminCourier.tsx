@@ -163,6 +163,7 @@ export default function AdminCourier() {
   const tabs = [
     { key: 'pathao' as const, label: 'Pathao', icon: Truck },
     { key: 'steadfast' as const, label: 'Steadfast', icon: Package },
+    { key: 'redx' as const, label: 'RedX', icon: Zap },
     { key: 'bkash' as const, label: 'bKash', icon: CreditCard },
     { key: 'delivery' as const, label: 'Delivery Charges', icon: CheckCircle2 },
   ];
