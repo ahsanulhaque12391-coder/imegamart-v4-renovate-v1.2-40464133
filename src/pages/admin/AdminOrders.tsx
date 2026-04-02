@@ -382,14 +382,50 @@ export default function AdminOrders() {
                       </span>
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground text-xs">{new Date(order.created_at).toLocaleDateString('bn-BD')}</td>
-                    <td className="px-4 py-2.5 flex items-center gap-1">
-                      <button onClick={() => { setSelectedOrder(order); setFraudData(null); fetchFraudData(order.customer_phone); }} className="p-1.5 rounded hover:bg-secondary" title="View"><Eye className="w-3.5 h-3.5" /></button>
-                      {canManageOrders && canSendToCourier(order) && hasCourier && (
-                        <button onClick={() => { setSelectedOrder(order); setFraudData(null); fetchFraudData(order.customer_phone); setCourierChoice(courierConfig.defaultCourier !== 'none' ? courierConfig.defaultCourier : null); }}
-                          className="p-1.5 rounded hover:bg-primary/10 text-primary" title="Send to Courier">
-                          <Truck className="w-3.5 h-3.5" />
-                        </button>
-                      )}
+                    <td className="px-4 py-2.5">
+                      <div className="flex items-center gap-1 relative">
+                        <button onClick={() => { setSelectedOrder(order); setFraudData(null); fetchFraudData(order.customer_phone); }} className="p-1.5 rounded hover:bg-secondary" title="View"><Eye className="w-3.5 h-3.5" /></button>
+                        {canManageOrders && canSendToCourier(order) && hasCourier && (
+                          <>
+                            <button 
+                              onClick={() => setQuickCourierOrder(quickCourierOrder === order.order_id ? null : order.order_id)}
+                              className={`p-1.5 rounded transition-colors ${quickCourierOrder === order.order_id ? 'bg-primary text-primary-foreground' : 'hover:bg-primary/10 text-primary'}`} 
+                              title="Send to Courier"
+                              disabled={sendingQuickCourier === order.order_id}
+                            >
+                              {sendingQuickCourier === order.order_id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                            </button>
+                            {quickCourierOrder === order.order_id && (
+                              <div ref={quickCourierRef} className="absolute right-0 top-full mt-1 z-20 bg-background border rounded-lg shadow-lg p-2 min-w-[160px] space-y-1">
+                                <p className="text-[10px] text-muted-foreground font-medium uppercase px-2 pb-1">কুরিয়ার বাছাই করুন</p>
+                                {hasPathao && (
+                                  <button onClick={() => handleQuickSendToCourier(order, 'pathao')} disabled={!!sendingQuickCourier}
+                                    className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-secondary transition-colors flex items-center gap-2">
+                                    🚚 Pathao
+                                  </button>
+                                )}
+                                {hasSteadfast && (
+                                  <button onClick={() => handleQuickSendToCourier(order, 'steadfast')} disabled={!!sendingQuickCourier}
+                                    className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-secondary transition-colors flex items-center gap-2">
+                                    📦 Steadfast
+                                  </button>
+                                )}
+                                {hasRedx && (
+                                  <button onClick={() => handleQuickSendToCourier(order, 'redx')} disabled={!!sendingQuickCourier}
+                                    className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-secondary transition-colors flex items-center gap-2">
+                                    🔴 RedX
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </>
+                        )}
+                        {order.tracking_number && (
+                          <span className="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-mono font-medium" title={`${order.courier_name}: ${order.tracking_number}`}>
+                            ✓ {order.courier_name}
+                          </span>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
