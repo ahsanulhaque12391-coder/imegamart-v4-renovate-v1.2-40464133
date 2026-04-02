@@ -58,7 +58,7 @@ export default function ProductPage() {
     );
   }
 
-  const productUrl = `https://immbd.com/product/${product.slug}`;
+  const productUrl = `https://imegamartbd.com/product/${product.slug}`;
   const discount = product.originalPrice ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
   const sizes = [...new Set(product.variants?.map(v => v.size).filter(Boolean))];
   const colors = product.variants?.filter(v => v.color).reduce((acc, v) => {
