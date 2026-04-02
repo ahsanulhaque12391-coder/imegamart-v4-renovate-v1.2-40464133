@@ -52,11 +52,18 @@
   * {
     @apply border-border;
   }
+  html {
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    width: 100%;
+    position: relative;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
@@ -74,6 +81,12 @@
   textarea,
   select {
     @apply text-sm;
+  }
+
+  /* Prevent any element from causing horizontal overflow */
+  img, video, iframe, embed, object {
+    max-width: 100%;
+    height: auto;
   }
 }
 
