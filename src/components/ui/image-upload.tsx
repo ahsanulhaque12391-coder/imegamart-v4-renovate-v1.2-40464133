@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 interface ImageUploadProps {
   /** Called with the optimized data URL when upload completes */
-  onUpload: (result: { url: string; dataUrl: string; blob: Blob; fileName: string }) => void;
+  onUpload: (result: { url: string; dataUrl: string; blob: Blob; fileName: string }) => void | Promise<void>;
   /** Current image URL (for preview) */
   value?: string;
   /** Clear the current image */
@@ -48,9 +48,9 @@ export default function ImageUpload({
     try {
       const result = await optimizeImage(file, optimizeOptions);
       setStats({ original: result.originalSize, optimized: result.optimizedSize });
-      onUpload({ url: result.dataUrl, dataUrl: result.dataUrl, blob: result.blob, fileName: result.fileName });
+      await onUpload({ url: result.dataUrl, dataUrl: result.dataUrl, blob: result.blob, fileName: result.fileName });
     } catch (err) {
-      setError('ছবি অপ্টিমাইজ করতে সমস্যা হয়েছে');
+      setError(err instanceof Error && err.message ? err.message : 'ছবি আপলোড করতে সমস্যা হয়েছে');
       console.error('Image optimize error:', err);
     } finally {
       setLoading(false);
