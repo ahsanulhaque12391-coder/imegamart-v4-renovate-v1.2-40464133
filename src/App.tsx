@@ -178,9 +178,10 @@ const App = () => (
                   <AppRoutes />
                 </Suspense>
               </BrowserRouter>
-            </TooltipProvider>
-          </MobileMenuProvider>
-        </CartProvider>
+              </TooltipProvider>
+            </MobileMenuProvider>
+          </CartProvider>
+        </CustomerAuthProvider>
       </QueryClientProvider>
     </HelmetProvider>
   </ErrorBoundary>
