@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, CreditCard, MessageCircle, RefreshCw, Loader2, Shield, UserPlus, Pencil, Trash2 } from 'lucide-react';
-import { getTrackingConfig, saveTrackingConfig, type TrackingConfig } from '@/lib/trackingConfig';
-import { getSiteSettings, saveSiteSettings, applyFavicon, type SiteSettings } from '@/lib/siteSettings';
+import { getTrackingConfig, saveTrackingConfig, persistTrackingConfig, loadTrackingConfigFromApi, type TrackingConfig } from '@/lib/trackingConfig';
+import { getSiteSettings, saveSiteSettings, persistSiteSettings, loadSiteSettingsFromApi, applyFavicon, type SiteSettings } from '@/lib/siteSettings';
 import { useToast } from '@/hooks/use-toast';
 import ImageUpload from '@/components/ui/image-upload';
 import { getAdminSession, hasAdminRole } from '@/lib/adminAuth';
