@@ -4,7 +4,8 @@ import { useCart } from '@/contexts/CartContext';
 import { ALL_DISTRICTS } from '@/lib/districts';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { CheckCircle, X, AlertTriangle, ShieldAlert } from 'lucide-react';
+import { CheckCircle, X, AlertTriangle, ShieldAlert, ShieldCheck, Loader2 } from 'lucide-react';
+import type { CourierFraudResult } from '@/lib/courierFraudCheck';
 import { z } from 'zod';
 import { trackPurchase, trackInitiateCheckout, trackAddPaymentInfo, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
 import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
@@ -41,6 +42,9 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const [codBlocked, setCodBlocked] = useState(false);
   const [bkashMerchantMode, setBkashMerchantMode] = useState(false);
   const [bkashLoading, setBkashLoading] = useState(false);
+  const [courierFraud, setCourierFraud] = useState<{ riskLevel: string; riskScore: number; codBlocked: boolean; courierData: CourierFraudResult[] } | null>(null);
+  const [courierChecking, setCourierChecking] = useState(false);
+  const courierCheckTimeout = useRef<ReturnType<typeof setTimeout>>();
   const trackedCheckout = useRef(false);
 
   useEffect(() => {
@@ -81,9 +85,32 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       const blocked = shouldBlockCOD(clean);
       setCodBlocked(blocked);
       if (blocked && payment === 'cod') setPayment('bkash');
+
+      // Courier API fraud check (debounced)
+      clearTimeout(courierCheckTimeout.current);
+      courierCheckTimeout.current = setTimeout(async () => {
+        setCourierChecking(true);
+        try {
+          const res = await fetch('/api/fraud-check.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: clean }),
+          });
+          if (res.ok) {
+            const json = await res.json();
+            setCourierFraud(json);
+            if (json.codBlocked) {
+              setCodBlocked(true);
+              if (payment === 'cod') setPayment('bkash');
+            }
+          }
+        } catch { /* API fail = don't block */ }
+        setCourierChecking(false);
+      }, 500);
     } else {
       setFraudRecord(null);
       setCodBlocked(false);
+      setCourierFraud(null);
     }
   };
 
@@ -246,6 +273,46 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
                 <AlertDescription className="text-amber-700">এই নম্বরের পূর্ববর্তী অর্ডার ইতিহাসে কিছু সমস্যা পাওয়া গেছে।</AlertDescription>
               </Alert>
+            )}
+
+            {/* Courier Fraud Check Status */}
+            {courierChecking && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground p-2 bg-secondary/30 rounded-lg">
+                <Loader2 className="w-4 h-4 animate-spin" /> কুরিয়ার হিস্ট্রি চেক হচ্ছে...
+              </div>
+            )}
+            {courierFraud && !courierChecking && (
+              <div className={`p-3 rounded-lg border text-sm space-y-1 ${
+                courierFraud.riskLevel === 'high' ? 'border-destructive/50 bg-destructive/5' :
+                courierFraud.riskLevel === 'medium' ? 'border-amber-500/50 bg-amber-50' :
+                'border-green-500/50 bg-green-50'
+              }`}>
+                <div className="flex items-center gap-2 font-medium">
+                  {courierFraud.riskLevel === 'safe' && <ShieldCheck className="w-4 h-4 text-green-600" />}
+                  {courierFraud.riskLevel === 'medium' && <AlertTriangle className="w-4 h-4 text-amber-600" />}
+                  {courierFraud.riskLevel === 'high' && <ShieldAlert className="w-4 h-4 text-destructive" />}
+                  <span className={
+                    courierFraud.riskLevel === 'high' ? 'text-destructive' :
+                    courierFraud.riskLevel === 'medium' ? 'text-amber-700' : 'text-green-700'
+                  }>
+                    {courierFraud.riskLevel === 'safe' ? '✅ কুরিয়ার হিস্ট্রি ভালো' :
+                     courierFraud.riskLevel === 'medium' ? '⚠️ কিছু রিটার্ন/বাতিল ইতিহাস আছে' :
+                     '🚫 উচ্চ রিটার্ন হার — ঝুঁকিপূর্ণ'}
+                  </span>
+                </div>
+                {courierFraud.courierData?.filter(c => c.available).map(c => (
+                  <div key={c.source} className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
+                    <span className="capitalize font-medium">{c.source}:</span>
+                    <span>ডেলিভারি {c.totalDelivered}</span>
+                    <span>রিটার্ন {c.totalReturned}</span>
+                    <span>বাতিল {c.totalCancelled}</span>
+                    {c.totalParcels > 0 && <span className="font-medium">({c.deliveryRate}% সফল)</span>}
+                  </div>
+                ))}
+                {courierFraud.codBlocked && (
+                  <p className="text-xs text-destructive font-medium mt-1">ক্যাশ অন ডেলিভারি বন্ধ — bKash/Nagad ব্যবহার করুন</p>
+                )}
+              </div>
             )}
 
             {/* Form */}
