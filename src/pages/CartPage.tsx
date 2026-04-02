@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Trash2, Minus, Plus, ShoppingBag, ChevronRight } from 'lucide-react';
+import { Trash2, Minus, Plus, ShoppingBag, ChevronRight, ArrowRight } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef } from 'react';
@@ -116,11 +116,24 @@ export default function CartPage() {
                   <span>{t('cart.total')}</span><span className="text-primary">৳{(subtotal - couponDiscount).toLocaleString()}</span>
                 </div>
               </div>
-              <Button className="w-full mt-4 h-11" onClick={() => setCheckoutOpen(true)}>{t('cart.placeOrder')}</Button>
+              <Button className="w-full mt-4 h-12 text-base gap-2" onClick={() => setCheckoutOpen(true)}>
+                {t('cart.placeOrder')} <ArrowRight className="w-4 h-4" />
+              </Button>
             </div>
           </div>
         </div>
       </main>
+
+      {/* Mobile sticky checkout bar */}
+      <div className="fixed bottom-16 md:bottom-0 left-0 right-0 bg-background border-t p-3 z-50 lg:hidden">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-sm font-medium">{t('cart.total')}: <span className="text-primary font-bold">৳{(subtotal - couponDiscount).toLocaleString()}</span></span>
+          <span className="text-xs text-muted-foreground">{t('cart.items', { count: itemCount })}</span>
+        </div>
+        <Button className="w-full h-12 text-base gap-2" onClick={() => setCheckoutOpen(true)}>
+          {t('cart.placeOrder')} <ArrowRight className="w-4 h-4" />
+        </Button>
+      </div>
 
       <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
     </>

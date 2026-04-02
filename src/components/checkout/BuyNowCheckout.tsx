@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { createOrder as createOrderApi, getDeliveryCharges } from '@/services/api';
 import { ALL_DISTRICTS, isDhakaDistrict } from '@/lib/districts';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,7 @@ interface BuyNowCheckoutProps {
 const getPaymentConfig = () => getSiteSettings().payment;
 
 export default function BuyNowCheckout({ open, onClose, product, quantity = 1, selectedVariant }: BuyNowCheckoutProps) {
+  const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
   const [honeypot, setHoneypot] = useState('');
   const [payment, setPayment] = useState<'cod' | 'bkash' | 'nagad'>('cod');
@@ -214,8 +216,28 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
 
     try {
       await createOrderApi(orderData);
-      setOrderId(id);
-      setStep('success');
+      const variantStr = selectedVariant ? [selectedVariant.size, selectedVariant.color].filter(Boolean).join(' / ') : undefined;
+      handleClose();
+      navigate('/order-confirmed', {
+        state: {
+          orderId: id,
+          customerName: sanitizeHTML(form.name),
+          customerPhone: sanitizePhone(form.phone),
+          district: sanitizeHTML(form.district),
+          address: sanitizeHTML(form.address),
+          items: [{
+            productName: product.name,
+            quantity,
+            price: product.price,
+            variant: variantStr,
+            image: product.images[0],
+          }],
+          subtotal,
+          delivery,
+          total: orderTotal,
+          payment,
+        },
+      });
       recordOrder(form.phone, orderTotal);
       trackPurchase(
         id, orderTotal,

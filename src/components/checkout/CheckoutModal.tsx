@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { createOrder as createOrderApi } from '@/services/api';
 import { useCart } from '@/contexts/CartContext';
 import { ALL_DISTRICTS } from '@/lib/districts';
@@ -29,6 +30,7 @@ interface CheckoutModalProps {
 
 export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const { items, subtotal, couponDiscount, getDeliveryCharge, total, clearCart, itemCount, appliedCoupon } = useCart();
+  const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
   const [honeypot, setHoneypot] = useState('');
   const [payment, setPayment] = useState<'cod' | 'bkash' | 'nagad'>('cod');
@@ -176,8 +178,29 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
 
     try {
       await createOrderApi(orderData);
-      setOrderId(id);
-      setSuccess(true);
+      clearCart();
+      onClose();
+      navigate('/order-confirmed', {
+        state: {
+          orderId: id,
+          customerName: sanitizedForm.name,
+          customerPhone: sanitizedForm.phone,
+          district: sanitizedForm.district,
+          address: sanitizedForm.address,
+          items: items.map(i => ({
+            productName: i.product.name,
+            quantity: i.quantity,
+            price: i.product.price,
+            variant: i.selectedVariant ? [i.selectedVariant.size, i.selectedVariant.color].filter(Boolean).join(' / ') : undefined,
+            image: i.product.images[0],
+          })),
+          subtotal,
+          delivery,
+          discount: couponDiscount,
+          total: orderTotal,
+          payment,
+        },
+      });
       recordOrder(form.phone, orderTotal);
       trackPurchase(
         id, orderTotal,
@@ -185,7 +208,6 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
         delivery, appliedCoupon?.code,
         { name: form.name, phone: form.phone, district: form.district },
       );
-      clearCart();
     } catch (err: any) {
       setApiError(err.message || 'অর্ডার তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
     } finally {
@@ -219,9 +241,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
             <h3 className="text-lg font-heading font-bold mb-1">অর্ডার সফল হয়েছে!</h3>
             <p className="text-sm text-muted-foreground mb-2">অর্ডার আইডি: <span className="font-mono font-bold text-foreground">{orderId}</span></p>
             <p className="text-sm text-muted-foreground mb-6">আমরা শীঘ্রই আপনার সাথে যোগাযোগ করবো</p>
-            <div className="flex gap-3">
-              <Button variant="outline" className="flex-1" onClick={() => { setSuccess(false); onClose(); }}>শপিং চালিয়ে যান</Button>
-            </div>
+            <Button variant="outline" className="w-full" onClick={() => { setSuccess(false); onClose(); }}>শপিং চালিয়ে যান</Button>
           </div>
         ) : (
           <div className="p-4 space-y-4">
