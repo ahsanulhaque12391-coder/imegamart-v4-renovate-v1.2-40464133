@@ -1,7 +1,7 @@
 <?php
 /**
- * SMTP Mailer Utility
- * Uses PHP sockets to send email via SMTP with TLS — no external libraries needed.
+ * SMTP Mailer Utility — Production Hardened
+ * Uses stream_socket_client for reliable SSL/TLS on cPanel shared hosting.
  * Falls back to PHP mail() only when SMTP is not configured.
  */
 
@@ -45,34 +45,66 @@ function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fro
     $fromEmail = $fromEmail ?: (defined('SMTP_FROM_EMAIL') ? SMTP_FROM_EMAIL : ('noreply@' . $domain));
     $fromName  = $fromName  ?: (defined('SMTP_FROM_NAME') ? SMTP_FROM_NAME : 'System');
 
+    serverLog("SMTP attempting: host={$host}, port={$port}, encryption={$encryption}, user={$username}, to={$to}", 'INFO');
+
     try {
-        // Connect
-        $connectHost = ($encryption === 'ssl') ? "ssl://{$host}" : $host;
-        $socket = @fsockopen($connectHost, $port, $errno, $errstr, 15);
+        // Build connection address — use ssl:// wrapper for port 465
+        if ($encryption === 'ssl' || $port === 465) {
+            $address = "ssl://{$host}:{$port}";
+        } else {
+            $address = "tcp://{$host}:{$port}";
+        }
+
+        // SSL context with relaxed verification for shared hosting
+        $context = stream_context_create([
+            'ssl' => [
+                'verify_peer'       => false,
+                'verify_peer_name'  => false,
+                'allow_self_signed' => true,
+                'crypto_method'     => STREAM_CRYPTO_METHOD_ANY_CLIENT,
+            ],
+        ]);
+
+        $socket = @stream_socket_client(
+            $address,
+            $errno,
+            $errstr,
+            30, // 30 second timeout
+            STREAM_CLIENT_CONNECT,
+            $context
+        );
+
         if (!$socket) {
-            serverLog("SMTP connect failed: {$errstr} ({$errno})", 'ERROR');
+            serverLog("SMTP connect failed to {$address}: {$errstr} (errno: {$errno})", 'ERROR');
             return false;
         }
 
-        stream_set_timeout($socket, 15);
+        stream_set_timeout($socket, 30);
+        serverLog("SMTP connected to {$address}", 'INFO');
 
         // Read greeting
         $response = smtpRead($socket);
-        if (substr($response, 0, 3) !== '220') {
+        if (!$response || substr($response, 0, 3) !== '220') {
             serverLog("SMTP greeting rejected: {$response}", 'ERROR');
             fclose($socket);
             return false;
         }
+        serverLog("SMTP greeting: {$response}", 'DEBUG');
 
         // EHLO
         smtpCommand($socket, "EHLO {$domain}", '250');
 
-        // STARTTLS for port 587
-        if ($encryption === 'tls' && $port === 587) {
+        // STARTTLS for port 587 with TLS encryption
+        if ($encryption === 'tls' && $port !== 465) {
             smtpCommand($socket, "STARTTLS", '220');
-            if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)) {
+            $crypto = stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT);
+            if (!$crypto) {
+                // Fallback to any TLS method
+                $crypto = stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_ANY_CLIENT);
+            }
+            if (!$crypto) {
                 fclose($socket);
-                serverLog("SMTP STARTTLS failed", 'ERROR');
+                serverLog("SMTP STARTTLS handshake failed", 'ERROR');
                 return false;
             }
             // Re-EHLO after TLS
@@ -84,6 +116,7 @@ function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fro
             smtpCommand($socket, "AUTH LOGIN", '334');
             smtpCommand($socket, base64_encode($username), '334');
             smtpCommand($socket, base64_encode($password), '235');
+            serverLog("SMTP authenticated as {$username}", 'DEBUG');
         }
 
         // MAIL FROM
@@ -96,7 +129,6 @@ function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fro
         smtpCommand($socket, "DATA", '354');
 
         // Build message
-        $boundary = md5(uniqid(time()));
         $message = "From: {$fromName} <{$fromEmail}>\r\n";
         $message .= "To: {$to}\r\n";
         $message .= "Reply-To: {$fromEmail}\r\n";
@@ -104,7 +136,7 @@ function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fro
         $message .= "MIME-Version: 1.0\r\n";
         $message .= "Content-Type: text/html; charset=UTF-8\r\n";
         $message .= "Date: " . date('r') . "\r\n";
-        $message .= "Message-ID: <" . md5(uniqid()) . "@{$domain}>\r\n";
+        $message .= "Message-ID: <" . md5(uniqid((string)time(), true)) . "@{$domain}>\r\n";
         $message .= "\r\n";
         $message .= $htmlBody;
         $message .= "\r\n.\r\n";
@@ -122,33 +154,49 @@ function sendViaSMTP(string $to, string $subject, string $htmlBody, ?string $fro
         smtpCommand($socket, "QUIT", '221');
         fclose($socket);
 
-        serverLog("SMTP email sent to: {$to}, subject: {$subject}", 'INFO');
+        serverLog("SMTP email sent successfully to: {$to}, subject: {$subject}", 'INFO');
         return true;
 
     } catch (\Exception $e) {
-        serverLog("SMTP error: " . $e->getMessage(), 'ERROR');
+        serverLog("SMTP exception: " . $e->getMessage(), 'ERROR');
         if (isset($socket) && is_resource($socket)) fclose($socket);
         return false;
     }
 }
 
 function smtpCommand($socket, string $command, string|array $expectedCode): string {
+    $logCmd = (stripos($command, 'AUTH') !== false || strlen($command) > 50) ? substr($command, 0, 20) . '...' : $command;
     fwrite($socket, $command . "\r\n");
     $response = smtpRead($socket);
     $expectedCodes = is_array($expectedCode) ? $expectedCode : [$expectedCode];
-    if (!in_array(substr($response, 0, 3), $expectedCodes, true)) {
-        throw new \Exception("SMTP error: expected " . implode('/', $expectedCodes) . ", got: {$response}");
+    $responseCode = substr($response, 0, 3);
+    if (!in_array($responseCode, $expectedCodes, true)) {
+        throw new \Exception("SMTP error on '{$logCmd}': expected " . implode('/', $expectedCodes) . ", got: {$response}");
     }
     return $response;
 }
 
 function smtpRead($socket): string {
     $response = '';
-    while ($line = fgets($socket, 512)) {
+    $startTime = time();
+    while (true) {
+        $line = @fgets($socket, 512);
+        if ($line === false) {
+            // Check for timeout
+            $info = stream_get_meta_data($socket);
+            if (!empty($info['timed_out'])) {
+                throw new \Exception("SMTP read timeout");
+            }
+            break;
+        }
         $response .= $line;
         // Last line: code + space (not code + dash)
         if (isset($line[3]) && $line[3] === ' ') break;
         if (strlen($line) < 4) break;
+        // Safety timeout
+        if (time() - $startTime > 30) {
+            throw new \Exception("SMTP read exceeded 30s");
+        }
     }
     return trim($response);
 }
