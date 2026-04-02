@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Trash2, Minus, Plus, ShoppingBag, ChevronRight } from 'lucide-react';
+import { Trash2, Minus, Plus, ShoppingBag, ChevronRight, ArrowRight } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef } from 'react';
