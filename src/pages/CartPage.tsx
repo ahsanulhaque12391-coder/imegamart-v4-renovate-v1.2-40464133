@@ -116,7 +116,9 @@ export default function CartPage() {
                   <span>{t('cart.total')}</span><span className="text-primary">৳{(subtotal - couponDiscount).toLocaleString()}</span>
                 </div>
               </div>
-              <Button className="w-full mt-4 h-11" onClick={() => setCheckoutOpen(true)}>{t('cart.placeOrder')}</Button>
+              <Button className="w-full mt-4 h-12 text-base gap-2" onClick={() => setCheckoutOpen(true)}>
+                {t('cart.placeOrder')} <ArrowRight className="w-4 h-4" />
+              </Button>
             </div>
           </div>
         </div>
