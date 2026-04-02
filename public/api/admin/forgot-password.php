@@ -48,12 +48,10 @@ try {
 // Check if admin exists
 $user = findAdminUserByEmail($pdo, $email);
 
-if (!$user) {
-    jsonResponse(['success' => false, 'error' => 'No active admin account was found with this email.'], 404);
-}
-
-if ((int)$user['is_active'] !== 1) {
-    jsonResponse(['success' => false, 'error' => 'This admin account is inactive. Please contact the main admin.'], 403);
+// SECURITY: Always return success to prevent email enumeration
+if (!$user || (int)$user['is_active'] !== 1) {
+    serverLog("Password reset attempted for unknown/inactive email: $email", 'INFO');
+    jsonResponse(['success' => true, 'message' => 'If the email exists, a reset code has been sent.']);
 }
 
 $email = normalizeAdminEmail((string)($user['email'] ?? $email));
