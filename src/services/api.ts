@@ -38,43 +38,106 @@ function getAuthHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+// ─── Debug Log System ───
+export interface ApiDebugEntry {
+  id: string;
+  timestamp: string;
+  method: string;
+  url: string;
+  requestBody?: any;
+  status: number | null;
+  responseBody?: any;
+  error?: string;
+  duration: number;
+}
+
+const MAX_DEBUG_ENTRIES = 20;
+let debugLog: ApiDebugEntry[] = [];
+let debugListeners: Array<() => void> = [];
+
+export function getApiDebugLog(): ApiDebugEntry[] {
+  return debugLog;
+}
+
+export function clearApiDebugLog(): void {
+  debugLog = [];
+  debugListeners.forEach(fn => fn());
+}
+
+export function onDebugLogChange(fn: () => void): () => void {
+  debugListeners.push(fn);
+  return () => { debugListeners = debugListeners.filter(l => l !== fn); };
+}
+
+function addDebugEntry(entry: ApiDebugEntry) {
+  debugLog = [entry, ...debugLog].slice(0, MAX_DEBUG_ENTRIES);
+  debugListeners.forEach(fn => fn());
+}
+
 async function apiCall<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${API_BASE}/${endpoint}`;
-  const res = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...getAuthHeaders(),
-      ...options?.headers,
-    },
-  });
+  const startTime = Date.now();
+  const entryId = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
-  const contentType = res.headers.get('content-type') || '';
-  const rawBody = await res.text();
-  const isJson = contentType.includes('application/json');
-
-  if (isRawPhpSourceResponse(rawBody)) {
-    throw getPhpExecutionError();
+  let requestBodyParsed: any = undefined;
+  if (options?.body && typeof options.body === 'string') {
+    try { requestBodyParsed = JSON.parse(options.body); } catch { requestBodyParsed = options.body; }
   }
 
-  let body: any = null;
-  if (rawBody && isJson) {
-    try {
-      body = JSON.parse(rawBody);
-    } catch {
-      throw new Error('Server returned invalid JSON');
+  let status: number | null = null;
+  let rawBody = '';
+
+  try {
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeaders(),
+        ...options?.headers,
+      },
+    });
+
+    status = res.status;
+    const contentType = res.headers.get('content-type') || '';
+    rawBody = await res.text();
+    const isJson = contentType.includes('application/json');
+
+    if (isRawPhpSourceResponse(rawBody)) {
+      const err = getPhpExecutionError();
+      addDebugEntry({ id: entryId, timestamp: new Date().toISOString(), method: options?.method || 'GET', url, requestBody: requestBodyParsed, status, responseBody: rawBody.slice(0, 300), error: err.message, duration: Date.now() - startTime });
+      throw err;
     }
-  }
 
-  if (!res.ok) {
-    throw new Error(body?.error || (rawBody ? `API error ${res.status}` : 'Server returned empty response'));
-  }
+    let body: any = null;
+    if (rawBody && isJson) {
+      try { body = JSON.parse(rawBody); } catch {
+        addDebugEntry({ id: entryId, timestamp: new Date().toISOString(), method: options?.method || 'GET', url, requestBody: requestBodyParsed, status, responseBody: rawBody.slice(0, 500), error: 'Invalid JSON', duration: Date.now() - startTime });
+        throw new Error('Server returned invalid JSON');
+      }
+    }
 
-  if (!isJson) {
-    throw new Error(rawBody ? 'Server returned non-JSON response' : 'Server returned empty response');
-  }
+    if (!res.ok) {
+      const errMsg = body?.error || (rawBody ? `API error ${res.status}` : 'Server returned empty response');
+      addDebugEntry({ id: entryId, timestamp: new Date().toISOString(), method: options?.method || 'GET', url, requestBody: requestBodyParsed, status, responseBody: body || rawBody.slice(0, 500), error: errMsg, duration: Date.now() - startTime });
+      throw new Error(errMsg);
+    }
 
-  return body as T;
+    if (!isJson) {
+      const errMsg = rawBody ? 'Server returned non-JSON response' : 'Server returned empty response';
+      addDebugEntry({ id: entryId, timestamp: new Date().toISOString(), method: options?.method || 'GET', url, requestBody: requestBodyParsed, status, responseBody: rawBody.slice(0, 500), error: errMsg, duration: Date.now() - startTime });
+      throw new Error(errMsg);
+    }
+
+    // Success
+    addDebugEntry({ id: entryId, timestamp: new Date().toISOString(), method: options?.method || 'GET', url, requestBody: requestBodyParsed, status, responseBody: body, duration: Date.now() - startTime });
+    return body as T;
+  } catch (err: any) {
+    if (!status) {
+      // Network error — fetch itself failed
+      addDebugEntry({ id: entryId, timestamp: new Date().toISOString(), method: options?.method || 'GET', url, requestBody: requestBodyParsed, status: null, error: err.message || 'Network error', duration: Date.now() - startTime });
+    }
+    throw err;
+  }
 }
 
 // ─── Mappers ───
