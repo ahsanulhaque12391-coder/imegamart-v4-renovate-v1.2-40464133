@@ -13,7 +13,8 @@ export default function Footer() {
 
   const quickLinks = [
     { label: t('nav.home'), href: '/' }, { label: t('nav.shop'), href: '/shop' },
-    { label: t('nav.contact'), href: '/contact' }, { label: t('nav.faq'), href: '/faq' },
+    { label: t('nav.contact'), href: '/contact' }, { label: 'অর্ডার ট্র্যাক', href: '/track-order' },
+    { label: t('nav.faq'), href: '/faq' },
   ];
   const policies = [
     { label: t('footer.shippingPolicy'), href: '/shipping-policy' },
