@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet } from 'lucide-react';
+import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet, ShieldCheck, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCourierConfig } from '@/lib/courierConfig';
 import { pathaoCreateOrder } from '@/lib/pathaoApi';
@@ -9,6 +9,24 @@ import { hasAdminRole } from '@/lib/adminAuth';
 import { toast } from 'sonner';
 import { getOrders, updateOrder, type ApiOrder } from '@/services/api';
 import { getSiteSettings } from '@/lib/siteSettings';
+
+interface FraudData {
+  riskLevel: 'safe' | 'medium' | 'high';
+  riskScore: number;
+  codBlocked: boolean;
+  courierData: Array<{
+    source: string;
+    available: boolean;
+    totalDelivered?: number;
+    totalReturned?: number;
+    totalCancelled?: number;
+    totalParcels?: number;
+    deliveryRate?: number;
+    returnRate?: number;
+    flagged?: boolean;
+    error?: string;
+  }>;
+}
 
 const statusColors: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800',
@@ -38,6 +56,30 @@ export default function AdminOrders() {
   const [sendingCourier, setSendingCourier] = useState(false);
   const [courierChoice, setCourierChoice] = useState<'pathao' | 'steadfast' | 'redx' | null>(null);
   const [syncingSheets, setSyncingSheets] = useState(false);
+  const [fraudData, setFraudData] = useState<FraudData | null>(null);
+  const [fraudLoading, setFraudLoading] = useState(false);
+
+  const fetchFraudData = useCallback(async (phone: string) => {
+    if (!phone || !/^01[3-9]\d{8}$/.test(phone)) { setFraudData(null); return; }
+    setFraudLoading(true);
+    try {
+      const res = await fetch('/api/fraud-check.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setFraudData(json);
+      } else {
+        setFraudData(null);
+      }
+    } catch {
+      setFraudData(null);
+    }
+    setFraudLoading(false);
+  }, []);
+
   const loadOrders = useCallback(async () => {
     setLoading(true);
     try {
@@ -237,9 +279,9 @@ export default function AdminOrders() {
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground text-xs">{new Date(order.created_at).toLocaleDateString('bn-BD')}</td>
                     <td className="px-4 py-2.5 flex items-center gap-1">
-                      <button onClick={() => setSelectedOrder(order)} className="p-1.5 rounded hover:bg-secondary" title="View"><Eye className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => { setSelectedOrder(order); setFraudData(null); fetchFraudData(order.customer_phone); }} className="p-1.5 rounded hover:bg-secondary" title="View"><Eye className="w-3.5 h-3.5" /></button>
                       {canManageOrders && canSendToCourier(order) && hasCourier && (
-                        <button onClick={() => { setSelectedOrder(order); setCourierChoice(courierConfig.defaultCourier !== 'none' ? courierConfig.defaultCourier : null); }}
+                        <button onClick={() => { setSelectedOrder(order); setFraudData(null); fetchFraudData(order.customer_phone); setCourierChoice(courierConfig.defaultCourier !== 'none' ? courierConfig.defaultCourier : null); }}
                           className="p-1.5 rounded hover:bg-primary/10 text-primary" title="Send to Courier">
                           <Truck className="w-3.5 h-3.5" />
                         </button>
@@ -278,6 +320,61 @@ export default function AdminOrders() {
                 <p className="text-sm font-medium">{selectedOrder.customer_name}</p>
                 <p className="text-sm text-muted-foreground">{selectedOrder.customer_phone}</p>
                 <p className="text-sm text-muted-foreground">{selectedOrder.address}, {selectedOrder.district}</p>
+              </div>
+
+              {/* Fraud Status Section */}
+              <div className={`border rounded-lg p-3 space-y-2 ${
+                fraudData?.riskLevel === 'high' ? 'border-destructive/50 bg-destructive/5' :
+                fraudData?.riskLevel === 'medium' ? 'border-yellow-500/50 bg-yellow-50/50' :
+                fraudData ? 'border-emerald-500/50 bg-emerald-50/50' : ''
+              }`}>
+                <h4 className="text-xs font-medium text-muted-foreground uppercase flex items-center gap-1.5">
+                  {fraudData?.riskLevel === 'high' ? <ShieldAlert className="w-3.5 h-3.5 text-destructive" /> :
+                   fraudData?.riskLevel === 'medium' ? <AlertTriangle className="w-3.5 h-3.5 text-yellow-600" /> :
+                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />}
+                  Fraud Check
+                </h4>
+                {fraudLoading ? (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> চেক করা হচ্ছে...
+                  </div>
+                ) : fraudData ? (
+                  <>
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        fraudData.riskLevel === 'high' ? 'bg-destructive/10 text-destructive' :
+                        fraudData.riskLevel === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                        'bg-emerald-100 text-emerald-800'
+                      }`}>
+                        {fraudData.riskLevel === 'high' ? '🔴 High Risk' : fraudData.riskLevel === 'medium' ? '🟡 Medium Risk' : '🟢 Safe'}
+                      </span>
+                      <span className="text-xs text-muted-foreground">Score: {fraudData.riskScore}</span>
+                      {fraudData.codBlocked && <span className="text-[10px] px-1.5 py-0.5 rounded bg-destructive/10 text-destructive font-medium">COD Blocked</span>}
+                    </div>
+                    {fraudData.courierData.map((c, i) => (
+                      <div key={i} className="text-xs space-y-1 pt-1 border-t border-border/50">
+                        <p className="font-medium capitalize">{c.source}</p>
+                        {c.available ? (
+                          <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-muted-foreground">
+                            <span>মোট পার্সেল: {c.totalParcels}</span>
+                            <span>ডেলিভারি: {c.totalDelivered}</span>
+                            <span>রিটার্ন: {c.totalReturned}</span>
+                            <span>বাতিল: {c.totalCancelled}</span>
+                            <span>ডেলিভারি রেট: {c.deliveryRate}%</span>
+                            <span>রিটার্ন রেট: {c.returnRate}%</span>
+                          </div>
+                        ) : (
+                          <p className="text-muted-foreground">❌ {c.error || 'Unavailable'}</p>
+                        )}
+                      </div>
+                    ))}
+                    {fraudData.courierData.length === 0 && (
+                      <p className="text-xs text-muted-foreground">কোনো কুরিয়ার ডেটা পাওয়া যায়নি</p>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-xs text-muted-foreground">ফ্রড চেক ডেটা পাওয়া যায়নি</p>
+                )}
               </div>
 
               <div className="border rounded-lg p-3 space-y-1.5">
