@@ -9,6 +9,60 @@ require_once __DIR__ . '/middleware/auth.php';
 require_once __DIR__ . '/middleware/cache.php';
 
 $pdo = getDB();
+
+// Auto-add missing product columns if needed
+function ensureProductColumns(PDO $pdo): void {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+
+    $existing = [];
+    $result = $pdo->query("SHOW COLUMNS FROM products");
+    while ($col = $result->fetch()) {
+        $existing[] = $col['Field'];
+    }
+
+    $required = [
+        'name' => 'VARCHAR(500) NOT NULL',
+        'slug' => 'VARCHAR(500) NOT NULL',
+        'description' => 'LONGTEXT',
+        'short_description' => 'TEXT',
+        'price' => 'DECIMAL(10,2) DEFAULT 0',
+        'original_price' => 'DECIMAL(10,2) DEFAULT NULL',
+        'images' => 'JSON',
+        'media' => 'JSON',
+        'category' => 'VARCHAR(200)',
+        'category_slug' => 'VARCHAR(200)',
+        'category_id' => 'INT DEFAULT NULL',
+        'stock' => 'INT DEFAULT 0',
+        'sku' => 'VARCHAR(100) DEFAULT NULL',
+        'weight' => 'VARCHAR(50) DEFAULT NULL',
+        'brand' => 'VARCHAR(200) DEFAULT NULL',
+        'is_featured' => 'TINYINT(1) DEFAULT 0',
+        'is_trending' => 'TINYINT(1) DEFAULT 0',
+        'is_best_seller' => 'TINYINT(1) DEFAULT 0',
+        'is_new_arrival' => 'TINYINT(1) DEFAULT 0',
+        'is_flash_sale' => 'TINYINT(1) DEFAULT 0',
+        'flash_sale_end_date' => 'DATETIME DEFAULT NULL',
+        'rating' => 'DECIMAL(2,1) DEFAULT 0',
+        'review_count' => 'INT DEFAULT 0',
+        'tags' => 'JSON',
+        'variants' => 'JSON',
+        'attributes' => 'JSON',
+        'specifications' => 'JSON',
+    ];
+
+    foreach ($required as $col => $definition) {
+        if (!in_array($col, $existing)) {
+            try {
+                $pdo->exec("ALTER TABLE products ADD COLUMN `$col` $definition");
+                serverLog("Auto-added missing column: products.$col", 'INFO');
+            } catch (PDOException $e) {
+                serverLog("Failed to add column products.$col: " . $e->getMessage(), 'WARNING');
+            }
+        }
+    }
+}
 $method = $_SERVER['REQUEST_METHOD'];
 
 // Read raw input once and cache it (php://input can only be read once)
@@ -116,46 +170,75 @@ if ($method === 'GET') {
 // ─── POST: Create product (Admin only) ───
 if ($method === 'POST') {
     requireAdmin(['admin', 'moderator']);
+    ensureProductColumns($pdo);
     $data = getInput();
 
     if (empty($data['name']) || empty($data['slug'])) {
         logAndError('Product name and slug are required', 400);
     }
 
-    $stmt = $pdo->prepare("INSERT INTO products (name, slug, description, short_description, price, original_price, images, media, category, category_slug, category_id, stock, sku, weight, brand, is_featured, is_trending, is_best_seller, is_new_arrival, is_flash_sale, flash_sale_end_date, tags, variants, attributes, specifications) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-    $stmt->execute([
-        sanitize($data['name'] ?? '', 500),
-        sanitize($data['slug'] ?? '', 500),
-        $data['description'] ?? '',
-        $data['shortDescription'] ?? $data['short_description'] ?? null,
-        floatval($data['price'] ?? 0),
-        isset($data['originalPrice']) ? floatval($data['originalPrice']) : (isset($data['original_price']) ? floatval($data['original_price']) : null),
-        json_encode($data['images'] ?? [], JSON_UNESCAPED_UNICODE),
-        json_encode($data['media'] ?? [], JSON_UNESCAPED_UNICODE),
-        $data['category'] ?? '',
-        $data['categorySlug'] ?? $data['category_slug'] ?? '',
-        intval($data['categoryId'] ?? $data['category_id'] ?? 0) ?: null,
-        intval($data['stock'] ?? 0),
-        $data['sku'] ?? null,
-        $data['weight'] ?? null,
-        $data['brand'] ?? null,
-        intval($data['isFeatured'] ?? $data['is_featured'] ?? 0),
-        intval($data['isTrending'] ?? $data['is_trending'] ?? 0),
-        intval($data['isBestSeller'] ?? $data['is_best_seller'] ?? 0),
-        intval($data['isNewArrival'] ?? $data['is_new_arrival'] ?? 0),
-        intval($data['isFlashSale'] ?? $data['is_flash_sale'] ?? 0),
-        $data['flashSaleEndDate'] ?? $data['flash_sale_end_date'] ?? null,
-        json_encode($data['tags'] ?? [], JSON_UNESCAPED_UNICODE),
-        json_encode($data['variants'] ?? null, JSON_UNESCAPED_UNICODE),
-        json_encode($data['attributes'] ?? [], JSON_UNESCAPED_UNICODE),
-        json_encode($data['specifications'] ?? null, JSON_UNESCAPED_UNICODE),
-    ]);
+    try {
+        // Ensure all required columns exist
+        $columns = [];
+        $result = $pdo->query("SHOW COLUMNS FROM products");
+        while ($col = $result->fetch()) {
+            $columns[] = $col['Field'];
+        }
 
-    // Invalidate product caches
-    cacheInvalidate('products:');
+        // Build dynamic insert based on actual table columns
+        $insertCols = [];
+        $insertVals = [];
+        $insertParams = [];
 
-    serverLog("Product created: " . ($data['name'] ?? 'unnamed'));
-    jsonResponse(['success' => true, 'id' => $pdo->lastInsertId()], 201);
+        $fieldMap = [
+            'name' => sanitize($data['name'] ?? '', 500),
+            'slug' => sanitize($data['slug'] ?? '', 500),
+            'description' => $data['description'] ?? '',
+            'short_description' => $data['shortDescription'] ?? $data['short_description'] ?? null,
+            'price' => floatval($data['price'] ?? 0),
+            'original_price' => isset($data['originalPrice']) ? floatval($data['originalPrice']) : (isset($data['original_price']) ? floatval($data['original_price']) : null),
+            'images' => json_encode($data['images'] ?? [], JSON_UNESCAPED_UNICODE),
+            'media' => json_encode($data['media'] ?? [], JSON_UNESCAPED_UNICODE),
+            'category' => $data['category'] ?? '',
+            'category_slug' => $data['categorySlug'] ?? $data['category_slug'] ?? '',
+            'category_id' => intval($data['categoryId'] ?? $data['category_id'] ?? 0) ?: null,
+            'stock' => intval($data['stock'] ?? 0),
+            'sku' => $data['sku'] ?? null,
+            'weight' => $data['weight'] ?? null,
+            'brand' => $data['brand'] ?? null,
+            'is_featured' => intval($data['isFeatured'] ?? $data['is_featured'] ?? 0),
+            'is_trending' => intval($data['isTrending'] ?? $data['is_trending'] ?? 0),
+            'is_best_seller' => intval($data['isBestSeller'] ?? $data['is_best_seller'] ?? 0),
+            'is_new_arrival' => intval($data['isNewArrival'] ?? $data['is_new_arrival'] ?? 0),
+            'is_flash_sale' => intval($data['isFlashSale'] ?? $data['is_flash_sale'] ?? 0),
+            'flash_sale_end_date' => $data['flashSaleEndDate'] ?? $data['flash_sale_end_date'] ?? null,
+            'tags' => json_encode($data['tags'] ?? [], JSON_UNESCAPED_UNICODE),
+            'variants' => json_encode($data['variants'] ?? null, JSON_UNESCAPED_UNICODE),
+            'attributes' => json_encode($data['attributes'] ?? [], JSON_UNESCAPED_UNICODE),
+            'specifications' => json_encode($data['specifications'] ?? null, JSON_UNESCAPED_UNICODE),
+        ];
+
+        foreach ($fieldMap as $col => $val) {
+            if (in_array($col, $columns)) {
+                $insertCols[] = $col;
+                $insertVals[] = '?';
+                $insertParams[] = $val;
+            }
+        }
+
+        $sql = "INSERT INTO products (" . implode(', ', $insertCols) . ") VALUES (" . implode(', ', $insertVals) . ")";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($insertParams);
+
+        // Invalidate product caches
+        cacheInvalidate('products:');
+
+        serverLog("Product created: " . ($data['name'] ?? 'unnamed'));
+        jsonResponse(['success' => true, 'id' => $pdo->lastInsertId()], 201);
+    } catch (PDOException $e) {
+        serverLog("Product create failed: " . $e->getMessage(), 'ERROR');
+        logAndError('Failed to create product: ' . $e->getMessage(), 500, 'ERROR');
+    }
 }
 
 // ─── PUT: Update product (Admin only) ───

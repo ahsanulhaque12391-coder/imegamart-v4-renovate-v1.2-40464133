@@ -259,7 +259,7 @@ export default function AdminProducts() {
   const [catFilter, setCatFilter] = useState('');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'price-asc' | 'price-desc'>('newest');
   const [productList, setProductList] = useState<Product[]>([]);
-  const [categoryList, setCategoryList] = useState<{ name: string; slug: string }[]>([]);
+  const [categoryList, setCategoryList] = useState<{ id?: string; name: string; slug: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editProduct, setEditProduct] = useState<Product | null>(null);
@@ -291,7 +291,7 @@ export default function AdminProducts() {
     try {
       const [prods, cats] = await Promise.all([getProducts(), getCategories()]);
       setProductList(prods.map(mapApiProduct));
-      setCategoryList(cats.map(c => ({ name: c.name, slug: c.slug })));
+      setCategoryList(cats.map(c => ({ id: c.id, name: c.name, slug: c.slug })));
     } catch (err) {
       console.error('Failed to load products:', err);
       setProductList([]);
@@ -355,6 +355,7 @@ export default function AdminProducts() {
       media: mediaList,
       category: cat?.name || '',
       categorySlug: formData.categorySlug,
+      categoryId: cat?.id ? Number(cat.id) : null,
       stock: parseInt(formData.stock) || 0,
       sku: formData.sku || null,
       weight: formData.weight || null,
