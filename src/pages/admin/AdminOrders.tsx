@@ -34,7 +34,7 @@ export default function AdminOrders() {
   const [orders, setOrders] = useState<ApiOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [sendingCourier, setSendingCourier] = useState(false);
-  const [courierChoice, setCourierChoice] = useState<'pathao' | 'steadfast' | null>(null);
+  const [courierChoice, setCourierChoice] = useState<'pathao' | 'steadfast' | 'redx' | null>(null);
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
