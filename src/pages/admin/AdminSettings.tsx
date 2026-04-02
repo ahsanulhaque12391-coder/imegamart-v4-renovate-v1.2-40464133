@@ -557,6 +557,238 @@ export default function AdminSettings() {
           </div>
         </>
       )}
+
+      {/* ─── Google Sheets Sync ─── */}
+      {activeTab === 'sync' && (
+        <>
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Sheet className="w-4 h-4 text-primary" />
+              <h3 className="text-sm font-heading font-bold">Google Sheets Sync</h3>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              অর্ডার ডাটা স্বয়ংক্রিয়ভাবে Google Sheets এ sync করুন। নিচের স্টেপ ফলো করুন।
+            </p>
+
+            <div>
+              <label htmlFor="sheet-webhook" className="text-sm font-medium mb-1 block">Google Apps Script Webhook URL</label>
+              <input
+                id="sheet-webhook"
+                value={branding.googleSheetWebhookUrl || ''}
+                onChange={e => setBranding({ ...branding, googleSheetWebhookUrl: e.target.value })}
+                className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background"
+                placeholder="https://script.google.com/macros/s/XXXXXX/exec"
+              />
+              <p className="text-[11px] text-muted-foreground mt-1">নিচের গাইড ফলো করে URL তৈরি করুন।</p>
+            </div>
+
+            <div className="flex gap-2">
+              <Button size="sm" onClick={async () => {
+                setSaving(true);
+                try {
+                  await persistSiteSettings(branding);
+                  toast({ title: '✅ সেভ হয়েছে', description: 'Google Sheets webhook URL সেভ হয়েছে।' });
+                } catch (err: any) {
+                  saveSiteSettings(branding);
+                  toast({ title: 'Saved locally', description: err.message, variant: 'destructive' });
+                }
+                setSaving(false);
+              }} disabled={saving}>
+                <Save className="w-3.5 h-3.5 mr-1" /> URL সেভ করুন
+              </Button>
+
+              <Button size="sm" variant="outline" onClick={async () => {
+                const webhookUrl = branding.googleSheetWebhookUrl?.trim();
+                if (!webhookUrl) {
+                  toast({ title: '❌ ত্রুটি', description: 'আগে Webhook URL সেট করুন।', variant: 'destructive' });
+                  return;
+                }
+                setSyncingSheets(true);
+                try {
+                  const { getOrders } = await import('@/services/api');
+                  const orders = await getOrders();
+                  const payload = orders.map((o: any) => ({
+                    order_id: o.order_id,
+                    customer_name: o.customer_name,
+                    customer_phone: o.customer_phone,
+                    district: o.district,
+                    address: o.address,
+                    products: o.items?.map((i: any) => `${i.product_name} (x${i.quantity})`).join(', ') || '',
+                    subtotal: o.subtotal,
+                    delivery: o.delivery,
+                    discount: o.discount || 0,
+                    total: o.total,
+                    payment: o.payment,
+                    payment_phone: o.payment_phone || '',
+                    payment_txn_id: o.payment_txn_id || '',
+                    status: o.status,
+                    courier_name: o.courier_name || '',
+                    tracking_number: o.tracking_number || '',
+                    date: o.created_at,
+                  }));
+                  await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orders: payload }),
+                  });
+                  toast({ title: '✅ Sync হয়েছে!', description: `${orders.length}টি অর্ডার Google Sheets এ পাঠানো হয়েছে। Sheet চেক করুন।` });
+                } catch (err: any) {
+                  toast({ title: '❌ Sync ব্যর্থ', description: err.message, variant: 'destructive' });
+                }
+                setSyncingSheets(false);
+              }} disabled={syncingSheets || !branding.googleSheetWebhookUrl?.trim()}>
+                {syncingSheets ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5 mr-1" />}
+                {syncingSheets ? 'Syncing...' : 'এখনই Sync করুন'}
+              </Button>
+            </div>
+          </div>
+
+          {/* Step-by-step Guide */}
+          <div className="bg-background border rounded-lg p-4 space-y-4">
+            <h3 className="text-sm font-heading font-bold flex items-center gap-2">
+              📋 Step-by-Step গাইড — Google Sheets Webhook তৈরি করুন
+            </h3>
+
+            <div className="space-y-3">
+              <div className="flex gap-3">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">1</span>
+                <div>
+                  <p className="text-sm font-medium">Google Sheets তৈরি করুন</p>
+                  <p className="text-xs text-muted-foreground">
+                    <a href="https://sheets.google.com" target="_blank" rel="noopener noreferrer" className="text-primary underline">sheets.google.com</a> এ গিয়ে একটি নতুন Spreadsheet তৈরি করুন। নাম দিন "Orders Data"।
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">2</span>
+                <div>
+                  <p className="text-sm font-medium">Apps Script ওপেন করুন</p>
+                  <p className="text-xs text-muted-foreground">
+                    Sheet এ গিয়ে মেনু থেকে <strong>Extensions → Apps Script</strong> ক্লিক করুন।
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">3</span>
+                <div>
+                  <p className="text-sm font-medium">নিচের কোড পেস্ট করুন</p>
+                  <p className="text-xs text-muted-foreground mb-2">
+                    Apps Script এডিটরে সব কোড মুছে নিচের কোডটি পেস্ট করুন:
+                  </p>
+                  <div className="relative">
+                    <pre className="bg-secondary/50 border rounded-lg p-3 text-[11px] font-mono overflow-x-auto whitespace-pre leading-relaxed max-h-64 overflow-y-auto">
+{`function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  var orders = data.orders;
+
+  // Clear old data and set headers
+  sheet.clear();
+  var headers = [
+    "Order ID", "Customer", "Phone", "District",
+    "Address", "Products", "Subtotal", "Delivery",
+    "Discount", "Total", "Payment", "Payment Phone",
+    "TxnID", "Status", "Courier", "Tracking", "Date"
+  ];
+  sheet.getRange(1, 1, 1, headers.length)
+    .setValues([headers])
+    .setFontWeight("bold")
+    .setBackground("#4285f4")
+    .setFontColor("white");
+
+  // Add order data
+  if (orders && orders.length > 0) {
+    var rows = orders.map(function(o) {
+      return [
+        o.order_id, o.customer_name, o.customer_phone,
+        o.district, o.address, o.products,
+        o.subtotal, o.delivery, o.discount, o.total,
+        o.payment, o.payment_phone, o.payment_txn_id,
+        o.status, o.courier_name, o.tracking_number,
+        o.date
+      ];
+    });
+    sheet.getRange(2, 1, rows.length, headers.length)
+      .setValues(rows);
+  }
+
+  // Auto-resize columns
+  for (var i = 1; i <= headers.length; i++) {
+    sheet.autoResizeColumn(i);
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify({
+      success: true,
+      count: orders ? orders.length : 0
+    }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`}
+                    </pre>
+                    <button
+                      onClick={() => {
+                        const code = `function doPost(e) {\n  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();\n  var data = JSON.parse(e.postData.contents);\n  var orders = data.orders;\n\n  sheet.clear();\n  var headers = [\n    "Order ID", "Customer", "Phone", "District",\n    "Address", "Products", "Subtotal", "Delivery",\n    "Discount", "Total", "Payment", "Payment Phone",\n    "TxnID", "Status", "Courier", "Tracking", "Date"\n  ];\n  sheet.getRange(1, 1, 1, headers.length)\n    .setValues([headers])\n    .setFontWeight("bold")\n    .setBackground("#4285f4")\n    .setFontColor("white");\n\n  if (orders && orders.length > 0) {\n    var rows = orders.map(function(o) {\n      return [\n        o.order_id, o.customer_name, o.customer_phone,\n        o.district, o.address, o.products,\n        o.subtotal, o.delivery, o.discount, o.total,\n        o.payment, o.payment_phone, o.payment_txn_id,\n        o.status, o.courier_name, o.tracking_number,\n        o.date\n      ];\n    });\n    sheet.getRange(2, 1, rows.length, headers.length)\n      .setValues(rows);\n  }\n\n  for (var i = 1; i <= headers.length; i++) {\n    sheet.autoResizeColumn(i);\n  }\n\n  return ContentService\n    .createTextOutput(JSON.stringify({\n      success: true,\n      count: orders ? orders.length : 0\n    }))\n    .setMimeType(ContentService.MimeType.JSON);\n}`;
+                        navigator.clipboard.writeText(code);
+                        setCopiedScript(true);
+                        setTimeout(() => setCopiedScript(false), 2000);
+                      }}
+                      className="absolute top-2 right-2 p-1.5 rounded-md bg-background border hover:bg-secondary transition-colors"
+                      title="কোড কপি করুন"
+                    >
+                      {copiedScript ? <Check className="w-3.5 h-3.5 text-primary" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">4</span>
+                <div>
+                  <p className="text-sm font-medium">Deploy করুন</p>
+                  <p className="text-xs text-muted-foreground">
+                    Apps Script এ <strong>Deploy → New deployment</strong> ক্লিক করুন।<br />
+                    Type: <strong>"Web app"</strong> সিলেক্ট করুন।<br />
+                    Execute as: <strong>"Me"</strong> রাখুন।<br />
+                    Who has access: <strong>"Anyone"</strong> সিলেক্ট করুন।<br />
+                    <strong>Deploy</strong> বাটনে ক্লিক করুন।
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">5</span>
+                <div>
+                  <p className="text-sm font-medium">URL কপি করুন</p>
+                  <p className="text-xs text-muted-foreground">
+                    Deploy হলে একটি URL পাবেন (যেমন: <code className="bg-secondary px-1 rounded text-[10px]">https://script.google.com/macros/s/XXXXXX/exec</code>)।<br />
+                    সেটি কপি করে উপরের <strong>"Webhook URL"</strong> ফিল্ডে পেস্ট করুন এবং সেভ করুন।
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">6</span>
+                <div>
+                  <p className="text-sm font-medium">Sync টেস্ট করুন</p>
+                  <p className="text-xs text-muted-foreground">
+                    <strong>"এখনই Sync করুন"</strong> বাটনে ক্লিক করুন। Google Sheet ওপেন করে দেখুন অর্ডার ডাটা এসেছে কিনা।
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+            <p className="text-xs text-amber-800 flex items-start gap-1.5">
+              <Shield className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span><strong>নোট:</strong> Sync করলে Sheet এর পুরানো ডাটা replace হবে নতুন ডাটা দিয়ে। প্রতিবার সব অর্ডার fresh sync হয়।</span>
+            </p>
+          </div>
+        </>
+      )}
     </div>
   );
 }
