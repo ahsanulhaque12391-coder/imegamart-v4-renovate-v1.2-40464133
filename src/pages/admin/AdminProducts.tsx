@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2, Upload, CheckSquare, Square, Palette, Ruler, Tag, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ImageUpload from '@/components/ui/image-upload';
-import { getProducts, createProduct, updateProduct, deleteProduct, getCategories } from '@/services/api';
+import { getProducts, createProduct, updateProduct, deleteProduct, getCategories, uploadImage } from '@/services/api';
 import { toast } from 'sonner';
 import type { Product, ProductMedia, ProductVariant, ProductAttribute } from '@/types';
 
@@ -262,6 +262,7 @@ export default function AdminProducts() {
   const [categoryList, setCategoryList] = useState<{ id?: string; name: string; slug: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [productImage, setProductImage] = useState<string>('');
@@ -319,6 +320,7 @@ export default function AdminProducts() {
     setProductImage(product?.images[0] || '');
     setNewVideoUrl('');
     setVideoError('');
+    setImageUploading(false);
     setVariantList(product?.variants ?? []);
     setAttributeList(product?.attributes ?? []);
     setSpecList(product?.specifications ?? []);
@@ -340,6 +342,10 @@ export default function AdminProducts() {
   const handleSave = async () => {
     if (!formData.name.trim() || !formData.price) {
       toast.error('নাম এবং দাম আবশ্যক');
+      return;
+    }
+    if (imageUploading) {
+      toast.error('ছবি আপলোড শেষ হলে আবার সেভ করুন');
       return;
     }
     setSaving(true);
@@ -768,8 +774,22 @@ export default function AdminProducts() {
                     <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Product Image</label>
                     <ImageUpload
                       value={productImage || editProduct?.images[0]}
-                      onUpload={({ url }) => setProductImage(url)}
-                      onClear={() => setProductImage('')}
+                      onUpload={async (result) => {
+                        setImageUploading(true);
+                        try {
+                          const uploaded = await uploadImage(new File([result.blob], result.fileName, { type: result.blob.type || 'image/webp' }));
+                          setProductImage(uploaded.url);
+                        } catch (err) {
+                          setProductImage('');
+                          throw err instanceof Error ? err : new Error('প্রোডাক্ট ছবি আপলোড করতে সমস্যা হয়েছে');
+                        } finally {
+                          setImageUploading(false);
+                        }
+                      }}
+                      onClear={() => {
+                        setImageUploading(false);
+                        setProductImage('');
+                      }}
                       optimizeOptions={{ maxWidth: 1200, maxSizeMB: 1, quality: 0.92 }}
                       label="প্রোডাক্ট ছবি আপলোড"
                     />
@@ -839,9 +859,9 @@ export default function AdminProducts() {
 
               {/* Save buttons */}
               <div className="flex gap-2.5 pt-4 border-t">
-                <Button className="flex-1 h-10" onClick={handleSave} disabled={saving}>
-                  {saving && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
-                  {editProduct ? 'Update Product' : 'Add Product'}
+                <Button className="flex-1 h-10" onClick={handleSave} disabled={saving || imageUploading}>
+                  {(saving || imageUploading) && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
+                  {imageUploading ? 'Uploading Image...' : editProduct ? 'Update Product' : 'Add Product'}
                 </Button>
                 <Button variant="outline" className="h-10" onClick={() => setShowForm(false)}>Cancel</Button>
               </div>
