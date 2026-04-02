@@ -19,6 +19,7 @@ export default function Header() {
   const { open: openMenu, close: closeMenu } = useMobileMenu();
   const { data: categories = [] } = useCategories();
   const { lang, setLang, t } = useI18n();
+  const { customer } = useCustomerAuth();
 
   const navLinks = [
     { label: t('nav.home'), href: '/' },
