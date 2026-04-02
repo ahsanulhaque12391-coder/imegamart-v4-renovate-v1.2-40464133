@@ -9,6 +9,12 @@ export interface PaymentSettings {
   nagadChargeFlat: number;
 }
 
+export interface HeroOverlaySettings {
+  enabled: boolean;
+  blurLevel: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+  bgOpacity: number; // 0-50
+}
+
 export interface SiteSettings {
   siteName: string;
   siteTagline: string;
@@ -17,6 +23,7 @@ export interface SiteSettings {
   categoryImages: Record<string, string>;
   payment: PaymentSettings;
   whatsappUrl: string;
+  heroOverlay: HeroOverlaySettings;
 }
 
 const defaults: SiteSettings = {
