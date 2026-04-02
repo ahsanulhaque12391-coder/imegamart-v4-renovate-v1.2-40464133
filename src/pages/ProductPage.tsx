@@ -32,6 +32,15 @@ export default function ProductPage() {
   const productReviews = useMemo(() => product ? allReviews.filter((r: Review) => r.productId === product.id) : [], [product, allReviews]);
   const related = useMemo(() => product ? allProducts.filter(p => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4) : [], [product, allProducts]);
 
+  // Collect variant images for selected color (must be before early returns)
+  const variantImages = useMemo(() => {
+    if (!selectedColor || !product?.variants) return undefined;
+    const imgs = product.variants
+      .filter(v => v.color === selectedColor && v.image)
+      .map(v => v.image!);
+    return imgs.length > 0 ? imgs : undefined;
+  }, [selectedColor, product?.variants]);
+
   useEffect(() => {
     if (product) {
       trackViewContent({ id: product.id, name: product.name, price: product.price, category: product.category });
@@ -135,7 +144,7 @@ export default function ProductPage() {
               <ArrowLeft className="w-4 h-4" />
             </button>
             {discount > 0 && <span className="absolute top-3 right-3 z-20 bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-xl shadow">-{discount}%</span>}
-            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager />
+            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager variantImages={variantImages} />
           </div>
           <div className="px-4 pt-4 space-y-3.5">
             <Link to={`/shop?cat=${product.categorySlug}`} className="text-[11px] text-primary font-semibold uppercase tracking-wide hover:underline">{product.category}</Link>
@@ -257,7 +266,7 @@ export default function ProductPage() {
           </nav>
 
           <div className="grid md:grid-cols-2 gap-10">
-            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager />
+            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager variantImages={variantImages} />
             <div>
               <Link to={`/shop?cat=${product.categorySlug}`} className="text-xs text-primary font-medium hover:underline">{product.category}</Link>
               <h1 className="text-2xl font-heading font-bold mt-1.5 mb-2.5">{product.name}</h1>
