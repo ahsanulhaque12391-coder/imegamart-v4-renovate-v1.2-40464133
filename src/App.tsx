@@ -131,6 +131,8 @@ function AppRoutes() {
       <Route path="/return-policy" element={<PublicLayout><ReturnPolicy /></PublicLayout>} />
       <Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
       <Route path="/bkash/callback" element={<PublicLayout><BkashCallback /></PublicLayout>} />
+      <Route path="/login" element={<PublicLayout><CustomerLoginPage /></PublicLayout>} />
+      <Route path="/profile" element={<PublicLayout><CustomerProfilePage /></PublicLayout>} />
 
       {/* Admin routes — dynamic path from settings */}
       <Route path={`${adminPath}/login`} element={<AdminLogin />} />
