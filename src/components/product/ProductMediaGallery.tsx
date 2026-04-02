@@ -8,12 +8,24 @@ interface ProductMediaGalleryProps {
   media?: ProductMedia[];
   productName: string;
   eager?: boolean;
+  /** Override images when a variant is selected (e.g. color-specific image) */
+  variantImages?: string[];
 }
 
 /** Merge legacy `images[]` with new `media[]` into a unified list */
-function buildMediaList(images: string[], media?: ProductMedia[]): ProductMedia[] {
-  if (media && media.length > 0) return media;
-  return images.map(url => ({ type: 'image' as const, url }));
+function buildMediaList(images: string[], media?: ProductMedia[], variantImages?: string[]): ProductMedia[] {
+  // If variant images exist, prepend them before default images
+  const effectiveImages = variantImages && variantImages.length > 0
+    ? [...variantImages, ...images.filter(img => !variantImages.includes(img))]
+    : images;
+
+  if (media && media.length > 0) {
+    // Keep videos from media, but use effectiveImages for image items
+    const videoMedia = media.filter(m => m.type !== 'image');
+    const imageMedia = effectiveImages.map(url => ({ type: 'image' as const, url }));
+    return [...imageMedia, ...videoMedia];
+  }
+  return effectiveImages.map(url => ({ type: 'image' as const, url }));
 }
 
 /** Extract YouTube video ID */
@@ -192,10 +204,17 @@ function Thumbnail({ item, active, onClick, productName }: { item: ProductMedia;
   );
 }
 
-function ProductMediaGallery({ images, media, productName, eager }: ProductMediaGalleryProps) {
-  const mediaList = buildMediaList(images, media);
+function ProductMediaGallery({ images, media, productName, eager, variantImages }: ProductMediaGalleryProps) {
+  const mediaList = buildMediaList(images, media, variantImages);
   const [activeIndex, setActiveIndex] = useState(0);
-  const current = mediaList[activeIndex];
+
+  // Reset to first image when variant images change
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [variantImages]);
+
+  const current = mediaList[activeIndex] || mediaList[0];
+  if (!current) return null;
 
   const next = () => setActiveIndex(i => (i + 1) % mediaList.length);
   const prev = () => setActiveIndex(i => (i - 1 + mediaList.length) % mediaList.length);
@@ -240,6 +259,13 @@ function ProductMediaGallery({ images, media, productName, eager }: ProductMedia
             ))}
           </div>
         )}
+
+        {/* Image counter */}
+        {mediaList.length > 1 && (
+          <span className="absolute top-3 left-3 bg-foreground/60 text-background text-[10px] font-medium px-2 py-0.5 rounded-lg z-10">
+            {activeIndex + 1}/{mediaList.length}
+          </span>
+        )}
       </div>
 
       {/* Thumbnails */}
@@ -247,7 +273,7 @@ function ProductMediaGallery({ images, media, productName, eager }: ProductMedia
         <div className="flex gap-2 mt-2.5 overflow-x-auto py-0.5 px-0.5">
           {mediaList.map((item, i) => (
             <Thumbnail
-              key={i}
+              key={`${item.url}-${i}`}
               item={item}
               active={i === activeIndex}
               onClick={() => setActiveIndex(i)}
