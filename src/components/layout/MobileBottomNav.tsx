@@ -1,19 +1,22 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, ShoppingBag, ShoppingCart, Menu } from 'lucide-react';
+import { Home, ShoppingBag, ShoppingCart, Menu, User } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { useI18n } from '@/lib/i18n';
+import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
 
 export default function MobileBottomNav() {
   const location = useLocation();
   const { itemCount } = useCart();
   const { open: openMenu } = useMobileMenu();
   const { t } = useI18n();
+  const { customer } = useCustomerAuth();
 
   const tabs = [
     { label: t('nav.home'), href: '/', icon: Home },
     { label: t('nav.shop'), href: '/shop', icon: ShoppingBag },
     { label: t('nav.cart'), href: '/cart', icon: ShoppingCart, showBadge: true },
+    { label: customer ? 'প্রোফাইল' : 'লগইন', href: customer ? '/profile' : '/login', icon: User, isAccount: true },
     { label: t('nav.menu'), href: null, icon: Menu, isMenu: true },
   ];
 
@@ -21,7 +24,7 @@ export default function MobileBottomNav() {
     <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden">
       <div className="bg-background/95 backdrop-blur-xl border-t border-border/50 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
         <div className="flex items-center justify-around h-[60px] max-w-md mx-auto">
-          {tabs.map(tab => {
+          {tabs.map((tab, i) => {
             const isActive = !tab.isMenu && (
               tab.href === '/'
                 ? location.pathname === '/'
@@ -59,6 +62,9 @@ export default function MobileBottomNav() {
                     <span className="absolute -top-1 -right-1.5 min-w-[17px] h-[17px] px-1 bg-primary text-primary-foreground text-[9px] font-bold rounded-full flex items-center justify-center shadow-sm">
                       {itemCount}
                     </span>
+                  )}
+                  {tab.isAccount && customer && (
+                    <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-background" />
                   )}
                 </div>
                 <span className={`text-[10px] leading-none transition-all ${isActive ? 'font-semibold' : 'font-medium'}`}>

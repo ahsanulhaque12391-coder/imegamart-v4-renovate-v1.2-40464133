@@ -71,8 +71,8 @@ export default function Header() {
       role="banner"
     >
       <div className="container flex items-center justify-between h-14 md:h-16 gap-2 sm:gap-3">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label={`${settings.siteName} ${t('nav.home')}`}>
+        {/* Logo — centered on mobile */}
+        <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 md:order-none order-2 absolute left-1/2 -translate-x-1/2 md:relative md:left-auto md:translate-x-0" aria-label={`${settings.siteName} ${t('nav.home')}`}>
           <LogoContent />
         </Link>
 
