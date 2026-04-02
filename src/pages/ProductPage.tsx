@@ -144,7 +144,7 @@ export default function ProductPage() {
               <ArrowLeft className="w-4 h-4" />
             </button>
             {discount > 0 && <span className="absolute top-3 right-3 z-20 bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-xl shadow">-{discount}%</span>}
-            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager />
+            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager variantImages={variantImages} />
           </div>
           <div className="px-4 pt-4 space-y-3.5">
             <Link to={`/shop?cat=${product.categorySlug}`} className="text-[11px] text-primary font-semibold uppercase tracking-wide hover:underline">{product.category}</Link>
