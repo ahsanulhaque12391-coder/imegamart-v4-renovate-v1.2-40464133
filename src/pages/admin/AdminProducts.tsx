@@ -105,6 +105,10 @@ export default function AdminProducts() {
   const [mediaList, setMediaList] = useState<ProductMedia[]>([]);
   const [newVideoUrl, setNewVideoUrl] = useState('');
   const [videoError, setVideoError] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [csvUploading, setCsvUploading] = useState(false);
+  const csvInputRef = useRef<HTMLInputElement>(null);
 
   // Form state
   const [formData, setFormData] = useState({
