@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Save, Truck, Package, CheckCircle2, AlertTriangle, Wifi, RefreshCw, CreditCard, Loader2, Plus } from 'lucide-react';
+import { Save, Truck, Package, CheckCircle2, AlertTriangle, Wifi, RefreshCw, CreditCard, Loader2, Plus, Zap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const API_BASE = '/api';
