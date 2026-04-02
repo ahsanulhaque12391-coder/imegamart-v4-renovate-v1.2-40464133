@@ -166,10 +166,11 @@ const App = () => (
   <ErrorBoundary>
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
-        <CartProvider>
-          <MobileMenuProvider>
-            <TooltipProvider>
-              <Toaster />
+        <CustomerAuthProvider>
+          <CartProvider>
+            <MobileMenuProvider>
+              <TooltipProvider>
+                <Toaster />
               <BrowserRouter>
                 <AppInitializer />
                 <ScrollToTop />
