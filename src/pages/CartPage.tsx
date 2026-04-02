@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef } from 'react';
 import CheckoutModal from '@/components/checkout/CheckoutModal';
 import { trackViewCart, toGA4Item } from '@/lib/pixelEvents';
+import { useI18n } from '@/lib/i18n';
 
 export default function CartPage() {
   const { items, removeFromCart, updateQuantity, subtotal, couponDiscount, appliedCoupon, applyCoupon, removeCoupon, itemCount } = useCart();
@@ -13,8 +14,8 @@ export default function CartPage() {
   const [couponError, setCouponError] = useState('');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const trackedView = useRef(false);
+  const { t } = useI18n();
 
-  // Track view_cart on mount
   useEffect(() => {
     if (items.length > 0 && !trackedView.current) {
       const ga4Items = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
@@ -33,15 +34,14 @@ export default function CartPage() {
     return (
       <>
         <Helmet>
-          <title>কার্ট | I Mega Mart</title>
-          <meta name="description" content="আপনার শপিং কার্ট দেখুন এবং অর্ডার করুন।" />
+          <title>{`${t('nav.cart')} | I Mega Mart`}</title>
           <meta name="robots" content="noindex, nofollow" />
         </Helmet>
         <main className="container py-16 text-center">
           <ShoppingBag className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
-          <h1 className="text-xl font-heading font-bold mb-2">আপনার কার্ট খালি</h1>
-          <p className="text-sm text-muted-foreground mb-4">পণ্য যোগ করে শপিং শুরু করুন</p>
-          <Link to="/shop"><Button>শপিং শুরু করুন</Button></Link>
+          <h1 className="text-xl font-heading font-bold mb-2">{t('cart.empty')}</h1>
+          <p className="text-sm text-muted-foreground mb-4">{t('cart.emptyDesc')}</p>
+          <Link to="/shop"><Button>{t('cart.startShopping')}</Button></Link>
         </main>
       </>
     );
@@ -50,19 +50,18 @@ export default function CartPage() {
   return (
     <>
       <Helmet>
-        <title>{`কার্ট (${itemCount}) | I Mega Mart`}</title>
+        <title>{`${t('nav.cart')} (${itemCount}) | I Mega Mart`}</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <main className="container py-4 md:py-6">
         <nav className="flex items-center gap-1 text-xs text-muted-foreground mb-4">
-          <Link to="/" className="hover:text-primary">হোম</Link><ChevronRight className="w-3 h-3" />
-          <span className="text-foreground font-medium">কার্ট</span>
+          <Link to="/" className="hover:text-primary">{t('nav.home')}</Link><ChevronRight className="w-3 h-3" />
+          <span className="text-foreground font-medium">{t('nav.cart')}</span>
         </nav>
 
         <div className="grid lg:grid-cols-3 gap-6">
-          {/* Items */}
           <div className="lg:col-span-2 space-y-3">
-            <h1 className="text-lg font-heading font-bold mb-2">কার্ট ({itemCount} টি পণ্য)</h1>
+            <h1 className="text-lg font-heading font-bold mb-2">{t('nav.cart')} ({t('cart.items', { count: itemCount })})</h1>
             {items.map((item, idx) => (
               <div key={`${item.product.id}-${item.selectedVariant?.size || ''}-${item.selectedVariant?.color || ''}-${idx}`} className="flex gap-3 border rounded-lg p-3">
                 <Link to={`/product/${item.product.slug}`} className="shrink-0">
@@ -70,7 +69,7 @@ export default function CartPage() {
                 </Link>
                 <div className="flex-1 min-w-0">
                   <Link to={`/product/${item.product.slug}`} className="text-sm font-medium hover:text-primary line-clamp-2">{item.product.name}</Link>
-                  {item.selectedVariant?.size && <p className="text-xs text-muted-foreground mt-0.5">সাইজ: {item.selectedVariant.size}</p>}
+                  {item.selectedVariant?.size && <p className="text-xs text-muted-foreground mt-0.5">{t('cart.size')}: {item.selectedVariant.size}</p>}
                   <p className="text-sm font-bold text-primary mt-1">৳{item.product.price.toLocaleString()}</p>
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center gap-0 border rounded">
@@ -86,43 +85,38 @@ export default function CartPage() {
                 </div>
               </div>
             ))}
-            <Link to="/shop" className="text-sm text-primary hover:underline inline-block mt-2">← আরো শপিং করুন</Link>
+            <Link to="/shop" className="text-sm text-primary hover:underline inline-block mt-2">{t('cart.continueShopping')}</Link>
           </div>
 
-          {/* Summary */}
           <div className="lg:sticky lg:top-20 h-fit">
             <div className="border rounded-lg p-4">
-              <h2 className="font-heading font-bold mb-3">অর্ডার সারাংশ</h2>
-
-              {/* Coupon */}
+              <h2 className="font-heading font-bold mb-3">{t('cart.orderSummary')}</h2>
               <div className="mb-4">
                 {appliedCoupon ? (
                   <div className="flex items-center justify-between bg-success/10 rounded-lg px-3 py-2">
                     <span className="text-sm text-success font-medium">✅ {appliedCoupon.code}</span>
-                    <button onClick={removeCoupon} className="text-xs text-destructive hover:underline">সরান</button>
+                    <button onClick={removeCoupon} className="text-xs text-destructive hover:underline">{t('cart.removeCoupon')}</button>
                   </div>
                 ) : (
                   <div className="flex gap-2">
-                    <input value={couponCode} onChange={e => { setCouponCode(e.target.value); setCouponError(''); }} placeholder="কুপন কোড"
+                    <input value={couponCode} onChange={e => { setCouponCode(e.target.value); setCouponError(''); }} placeholder={t('cart.couponPlaceholder')}
                       className="flex-1 px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
-                    <Button variant="outline" size="sm" onClick={handleApplyCoupon} disabled={!couponCode}>প্রয়োগ</Button>
+                    <Button variant="outline" size="sm" onClick={handleApplyCoupon} disabled={!couponCode}>{t('cart.applyCoupon')}</Button>
                   </div>
                 )}
                 {couponError && <p className="text-xs text-destructive mt-1">{couponError}</p>}
               </div>
-
               <div className="space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-muted-foreground">সাবটোটাল</span><span>৳{subtotal.toLocaleString()}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি চার্জ</span><span className="text-muted-foreground">চেকআউটে</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">{t('cart.subtotal')}</span><span>৳{subtotal.toLocaleString()}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">{t('cart.deliveryCharge')}</span><span className="text-muted-foreground">{t('cart.atCheckout')}</span></div>
                 {couponDiscount > 0 && (
-                  <div className="flex justify-between text-success"><span>ডিসকাউন্ট</span><span>-৳{couponDiscount.toLocaleString()}</span></div>
+                  <div className="flex justify-between text-success"><span>{t('cart.discount')}</span><span>-৳{couponDiscount.toLocaleString()}</span></div>
                 )}
                 <div className="border-t pt-2 flex justify-between font-heading font-bold text-base">
-                  <span>মোট</span><span className="text-primary">৳{(subtotal - couponDiscount).toLocaleString()}</span>
+                  <span>{t('cart.total')}</span><span className="text-primary">৳{(subtotal - couponDiscount).toLocaleString()}</span>
                 </div>
               </div>
-
-              <Button className="w-full mt-4 h-11" onClick={() => setCheckoutOpen(true)}>অর্ডার করুন</Button>
+              <Button className="w-full mt-4 h-11" onClick={() => setCheckoutOpen(true)}>{t('cart.placeOrder')}</Button>
             </div>
           </div>
         </div>

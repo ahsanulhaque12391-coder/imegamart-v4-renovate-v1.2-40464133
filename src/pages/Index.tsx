@@ -10,6 +10,7 @@ import Newsletter from '@/components/home/Newsletter';
 import { useFeaturedProducts, useTrendingProducts, useBestSellers, useNewArrivals } from '@/hooks/useProducts';
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
 import LazySection from '@/components/ui/lazy-section';
+import { useI18n } from '@/lib/i18n';
 
 const MemoProductSection = memo(ProductSection);
 
@@ -18,6 +19,7 @@ export default function HomePage() {
   const { data: trending = [] } = useTrendingProducts();
   const { data: bestSellers = [] } = useBestSellers();
   const { data: newArrivals = [] } = useNewArrivals();
+  const { t } = useI18n();
 
   return (
     <>
@@ -52,19 +54,19 @@ export default function HomePage() {
         </LazySection>
 
         <LazySection minHeight="400px">
-          <MemoProductSection title="⭐ ফিচার্ড পণ্য" products={featured} viewAllLink="/shop" />
+          <MemoProductSection title={t('home.featured')} products={featured} viewAllLink="/shop" />
         </LazySection>
 
         <LazySection minHeight="300px">
-          <MemoProductSection title="🔥 ট্রেন্ডিং" products={trending} viewAllLink="/shop" scrollable />
+          <MemoProductSection title={t('home.trending')} products={trending} viewAllLink="/shop" scrollable />
         </LazySection>
 
         <LazySection minHeight="400px">
-          <MemoProductSection title="🏆 বেস্ট সেলার" products={bestSellers} viewAllLink="/shop" />
+          <MemoProductSection title={t('home.bestSellers')} products={bestSellers} viewAllLink="/shop" />
         </LazySection>
 
         <LazySection minHeight="400px">
-          <MemoProductSection title="🆕 নতুন এসেছে" products={newArrivals} viewAllLink="/shop" />
+          <MemoProductSection title={t('home.newArrivals')} products={newArrivals} viewAllLink="/shop" />
         </LazySection>
 
         <LazySection minHeight="200px">
