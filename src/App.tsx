@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, memo } from 'react';
+import { lazy, Suspense, useEffect, memo, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation, Navigate } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -13,8 +13,8 @@ import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import MobileMenuDrawer from '@/components/layout/MobileMenuDrawer';
 import TrackingScripts from '@/components/TrackingScripts';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { ADMIN_PATH } from '@/lib/adminPath';
-import { loadSiteSettingsFromApi, applyFavicon } from '@/lib/siteSettings';
+import { ADMIN_PATH, getAdminPath } from '@/lib/adminPath';
+import { loadSiteSettingsFromApi, applyFavicon, useSiteSettingsStore } from '@/lib/siteSettings';
 
 // Public pages
 const HomePage = lazy(() => import('./pages/Index'));
