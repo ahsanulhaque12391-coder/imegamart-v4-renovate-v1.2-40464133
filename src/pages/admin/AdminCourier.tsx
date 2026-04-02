@@ -229,7 +229,7 @@ export default function AdminCourier() {
               <InputField label="Password" value={pathaoCreds.password} onChange={(v: string) => setPathaoCreds(p => ({ ...p, password: v }))} type="password" />
               <InputField label="API Base URL" value={pathaoCreds.base_url} onChange={(v: string) => setPathaoCreds(p => ({ ...p, base_url: v }))} mono
                 hint="Production: https://api-hermes.pathao.com/aladdin/api/v1" />
-              <Toggle checked={pathaoDefault} onChange={v => { setPathaoDefault(v); if (v) setSteadfastDefault(false); }} label="ডিফল্ট কুরিয়ার" />
+              <Toggle checked={pathaoDefault} onChange={v => { setPathaoDefault(v); if (v) { setSteadfastDefault(false); setRedxDefault(false); } }} label="ডিফল্ট কুরিয়ার" />
             </div>
 
             <div className="flex gap-2 pt-1">
