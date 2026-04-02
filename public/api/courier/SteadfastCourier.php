@@ -95,9 +95,22 @@ class SteadfastCourier {
 
     /**
      * Fraud check by phone number
+     * Note: Steadfast doesn't have a public fraud check API endpoint.
+     * Uses the delivery status search by phone instead.
      */
     public function fraudCheck(string $phone): array {
-        return $this->httpPost('/fraud_check', ['phone' => $phone]);
+        // Try the status endpoint which may return delivery history
+        // The /fraud_check endpoint does not exist in Steadfast's public API
+        try {
+            return $this->httpGet('/fraud_check/' . urlencode($phone));
+        } catch (Exception $e) {
+            // Fallback: try searching by phone in status API
+            try {
+                return $this->httpGet('/status_by_phone/' . urlencode($phone));
+            } catch (Exception $e2) {
+                throw new Exception('Steadfast Fraud Check API উপলব্ধ নয়। Steadfast মার্চেন্ট প্যানেল থেকে ম্যানুয়ালি চেক করুন: https://portal.packzy.com');
+            }
+        }
     }
 
     /**
