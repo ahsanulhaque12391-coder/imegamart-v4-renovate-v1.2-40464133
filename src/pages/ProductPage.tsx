@@ -297,6 +297,8 @@ export default function ProductPage() {
                   <p className="text-sm text-muted-foreground">{r.comment}</p>
                 </div>
               )) : <p className="text-sm text-muted-foreground py-4">{t('product.noReviews')}</p>}
+              
+              <ReviewForm productId={product.id} />
             </div>
           )}
         </div>
