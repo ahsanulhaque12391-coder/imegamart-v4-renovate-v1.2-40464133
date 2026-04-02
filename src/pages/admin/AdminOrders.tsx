@@ -135,6 +135,27 @@ export default function AdminOrders() {
     }
   };
 
+  const sheetWebhook = getSiteSettings().googleSheetWebhookUrl?.trim();
+
+  const handleSyncToSheets = async () => {
+    if (!sheetWebhook) { toast.error('আগে Settings → Google Sheets এ Webhook URL সেট করুন।'); return; }
+    setSyncingSheets(true);
+    try {
+      const payload = orders.map(o => ({
+        order_id: o.order_id, customer_name: o.customer_name, customer_phone: o.customer_phone,
+        district: o.district, address: o.address,
+        products: o.items?.map(i => `${i.product_name} (x${i.quantity})`).join(', ') || '',
+        subtotal: o.subtotal, delivery: o.delivery, discount: (o as any).discount || 0, total: o.total,
+        payment: o.payment, payment_phone: o.payment_phone || '', payment_txn_id: o.payment_txn_id || '',
+        status: o.status, courier_name: o.courier_name || '', tracking_number: o.tracking_number || '',
+        date: o.created_at,
+      }));
+      await fetch(sheetWebhook, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orders: payload }) });
+      toast.success(`${orders.length}টি অর্ডার Google Sheets এ sync হয়েছে!`);
+    } catch (err: any) { toast.error('Sync ব্যর্থ: ' + err.message); }
+    setSyncingSheets(false);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
