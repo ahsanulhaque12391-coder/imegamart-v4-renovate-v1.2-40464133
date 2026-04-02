@@ -432,23 +432,22 @@ export async function uploadImage(file: File): Promise<{ url: string; filename: 
 
   let parsed: any = null;
   if (rawBody) {
-    parsed = JSON.parse(rawBody).catch ? null : null;
+    try {
+      parsed = JSON.parse(rawBody);
+    } catch {
+      parsed = null;
+    }
   }
 
   if (!res.ok) {
-    try {
-      parsed = rawBody ? JSON.parse(rawBody) : null;
-    } catch {
-      parsed = { error: 'Upload failed' };
-    }
     throw new Error(parsed?.error || 'Upload failed');
   }
 
-  try {
-    return rawBody ? JSON.parse(rawBody) : { url: '', filename: '' };
-  } catch {
+  if (!parsed) {
     throw new Error('Server returned invalid JSON');
   }
+
+  return parsed;
 }
 
 // ─── Auth ───
