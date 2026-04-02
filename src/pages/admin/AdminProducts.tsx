@@ -453,22 +453,31 @@ export default function AdminProducts() {
       toast.error('ছবি আপলোড শেষ হলে আবার সেভ করুন');
       return;
     }
-    // Warn if no image
+    // Warn if no image (toast instead of confirm to avoid blocking)
     if (!productImage && !editProduct?.images?.length) {
-      const proceed = confirm('কোনো ছবি যোগ করা হয়নি। ছবি ছাড়াই সেভ করতে চান?');
-      if (!proceed) return;
+      toast.warning('কোনো ছবি যোগ করা হয়নি — placeholder ব্যবহার হবে', { duration: 3000 });
     }
     setSaving(true);
-    console.log('[handleSave] productImage:', productImage, '| editProduct images:', editProduct?.images);
+
+    // CRITICAL: Never send base64 data URLs to the API — they're too large
+    // Only use server URLs or placeholder
+    let safeImage = productImage || '';
+    if (safeImage.startsWith('data:')) {
+      console.warn('[handleSave] Stripping data URL from images — too large for API');
+      safeImage = '/placeholder.svg';
+      toast.warning('সার্ভারে ছবি আপলোড হয়নি — placeholder ব্যবহার হচ্ছে। সার্ভার কনফিগারেশন চেক করুন।', { duration: 5000 });
+    }
+
+    console.log('[handleSave] image:', safeImage?.substring(0, 80), '| editProduct images:', editProduct?.images);
     const cat = categoryList.find(c => c.slug === formData.categorySlug);
     const payload = {
       name: formData.name.trim(),
-      slug: formData.slug.trim() || formData.name.trim().toLowerCase().replace(/\s+/g, '-'),
+      slug: formData.slug.trim() || formData.name.trim().toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '-').replace(/-+$/, ''),
       description: formData.description,
       shortDescription: formData.shortDescription || null,
       price: parseFloat(formData.price),
       originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : null,
-      images: productImage ? [productImage] : editProduct?.images || [],
+      images: safeImage ? [safeImage] : editProduct?.images || ['/placeholder.svg'],
       media: mediaList,
       category: cat?.name || '',
       categorySlug: formData.categorySlug,
@@ -501,10 +510,6 @@ export default function AdminProducts() {
       console.error('Product save error:', err);
       const msg = err.message || 'সেভ করতে সমস্যা হয়েছে';
       toast.error(msg, { duration: 8000 });
-      // Also show in alert for visibility
-      if (msg.includes('500') || msg.includes('unavailable') || msg.includes('Failed')) {
-        alert(`Product Save Error:\n\n${msg}\n\nPlease check server logs or contact support.`);
-      }
     }
     setSaving(false);
   };
