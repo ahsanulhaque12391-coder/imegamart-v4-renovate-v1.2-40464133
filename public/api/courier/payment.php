@@ -25,11 +25,20 @@ try {
         is_enabled TINYINT(1) DEFAULT 0,
         is_default TINYINT(1) DEFAULT 0,
         mode VARCHAR(20) DEFAULT 'live',
+        payment_type VARCHAR(20) DEFAULT 'number',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    
+    // Add payment_type column if missing (for existing installs)
+    try {
+        $pdo->query("SELECT payment_type FROM payment_settings LIMIT 0");
+    } catch (PDOException $e) {
+        $pdo->exec("ALTER TABLE payment_settings ADD COLUMN payment_type VARCHAR(20) DEFAULT 'number' AFTER mode");
+    }
 } catch (PDOException $e) {
     serverLog('payment_settings table creation failed: ' . $e->getMessage(), 'ERROR');
+    jsonResponse(['success' => false, 'error' => 'payment_settings টেবিল তৈরি ব্যর্থ: ' . $e->getMessage()], 500);
 }
 
 // Ensure payment_transactions table exists
