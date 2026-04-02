@@ -2,18 +2,20 @@ import { Link, useLocation } from 'react-router-dom';
 import { Home, ShoppingBag, ShoppingCart, Menu } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
-
-const tabs = [
-  { label: 'হোম', href: '/', icon: Home },
-  { label: 'শপ', href: '/shop', icon: ShoppingBag },
-  { label: 'কার্ট', href: '/cart', icon: ShoppingCart, showBadge: true },
-  { label: 'মেনু', href: null, icon: Menu, isMenu: true },
-];
+import { useI18n } from '@/lib/i18n';
 
 export default function MobileBottomNav() {
   const location = useLocation();
   const { itemCount } = useCart();
   const { open: openMenu } = useMobileMenu();
+  const { t } = useI18n();
+
+  const tabs = [
+    { label: t('nav.home'), href: '/', icon: Home },
+    { label: t('nav.shop'), href: '/shop', icon: ShoppingBag },
+    { label: t('nav.cart'), href: '/cart', icon: ShoppingCart, showBadge: true },
+    { label: t('nav.menu'), href: null, icon: Menu, isMenu: true },
+  ];
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden">
