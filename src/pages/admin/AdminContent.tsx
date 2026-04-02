@@ -260,6 +260,7 @@ function DeliveryManager() {
 function FlashSaleManager() {
   const [flash, setFlash] = useState(defaultFlash);
   const [saving, setSaving] = useState(false);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     (async () => {
@@ -277,6 +278,8 @@ function FlashSaleManager() {
     setSaving(true);
     try { await saveSetting('flash_sale', JSON.stringify(flash)); } catch {}
     localStorage.setItem('imegamart_flash_sale', JSON.stringify(flash));
+    queryClient.invalidateQueries({ queryKey: ['flashSale'] });
+    queryClient.invalidateQueries({ queryKey: ['settings'] });
     setSaving(false);
     toast.success('ফ্ল্যাশ সেল সেভ হয়েছে');
   };
