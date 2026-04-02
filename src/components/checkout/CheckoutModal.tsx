@@ -275,6 +275,46 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               </Alert>
             )}
 
+            {/* Courier Fraud Check Status */}
+            {courierChecking && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground p-2 bg-secondary/30 rounded-lg">
+                <Loader2 className="w-4 h-4 animate-spin" /> কুরিয়ার হিস্ট্রি চেক হচ্ছে...
+              </div>
+            )}
+            {courierFraud && !courierChecking && (
+              <div className={`p-3 rounded-lg border text-sm space-y-1 ${
+                courierFraud.riskLevel === 'high' ? 'border-destructive/50 bg-destructive/5' :
+                courierFraud.riskLevel === 'medium' ? 'border-amber-500/50 bg-amber-50' :
+                'border-green-500/50 bg-green-50'
+              }`}>
+                <div className="flex items-center gap-2 font-medium">
+                  {courierFraud.riskLevel === 'safe' && <ShieldCheck className="w-4 h-4 text-green-600" />}
+                  {courierFraud.riskLevel === 'medium' && <AlertTriangle className="w-4 h-4 text-amber-600" />}
+                  {courierFraud.riskLevel === 'high' && <ShieldAlert className="w-4 h-4 text-destructive" />}
+                  <span className={
+                    courierFraud.riskLevel === 'high' ? 'text-destructive' :
+                    courierFraud.riskLevel === 'medium' ? 'text-amber-700' : 'text-green-700'
+                  }>
+                    {courierFraud.riskLevel === 'safe' ? '✅ কুরিয়ার হিস্ট্রি ভালো' :
+                     courierFraud.riskLevel === 'medium' ? '⚠️ কিছু রিটার্ন/বাতিল ইতিহাস আছে' :
+                     '🚫 উচ্চ রিটার্ন হার — ঝুঁকিপূর্ণ'}
+                  </span>
+                </div>
+                {courierFraud.courierData?.filter(c => c.available).map(c => (
+                  <div key={c.source} className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
+                    <span className="capitalize font-medium">{c.source}:</span>
+                    <span>ডেলিভারি {c.totalDelivered}</span>
+                    <span>রিটার্ন {c.totalReturned}</span>
+                    <span>বাতিল {c.totalCancelled}</span>
+                    {c.totalParcels > 0 && <span className="font-medium">({c.deliveryRate}% সফল)</span>}
+                  </div>
+                ))}
+                {courierFraud.codBlocked && (
+                  <p className="text-xs text-destructive font-medium mt-1">ক্যাশ অন ডেলিভারি বন্ধ — bKash/Nagad ব্যবহার করুন</p>
+                )}
+              </div>
+            )}
+
             {/* Form */}
             <div className="space-y-2.5">
               <input type="text" name="website_url" value={honeypot} onChange={e => setHoneypot(e.target.value)}
