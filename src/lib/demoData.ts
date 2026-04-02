@@ -88,18 +88,18 @@ export const demoCategories: Category[] = [
 
 export const demoHeroSlides: HeroSlide[] = [
   {
-    id: '1', image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&h=500&fit=crop',
+    id: '1', image: '/images/hero-banner-1.jpg',
     title: 'মেগা সেল শুরু হয়েছে!', subtitle: '৫০% পর্যন্ত ছাড় সব পণ্যে',
     ctaText: 'এখনই কিনুন', ctaLink: '/shop', isActive: true,
   },
   {
-    id: '2', image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&h=500&fit=crop',
-    title: 'নতুন ফ্যাশন কালেকশন', subtitle: 'ট্রেন্ডি পোশাক সেরা দামে',
+    id: '2', image: '/images/hero-banner-2.jpg',
+    title: 'নতুন কালেকশন এসেছে', subtitle: 'প্রিমিয়াম পণ্য সেরা দামে',
     ctaText: 'দেখুন', ctaLink: '/shop?cat=fashion', isActive: true,
   },
   {
-    id: '3', image: 'https://images.unsplash.com/photo-1468495244123-6c6c332eeece?w=1200&h=500&fit=crop',
-    title: 'গ্যাজেট ফেস্ট', subtitle: 'সেরা ইলেকট্রনিক্স পণ্য',
+    id: '3', image: '/images/hero-banner-3.jpg',
+    title: 'ফ্ল্যাশ সেল চলছে!', subtitle: 'সীমিত সময়ের জন্য বিশেষ ছাড়',
     ctaText: 'অফার দেখুন', ctaLink: '/shop?cat=electronics', isActive: true,
   },
 ];
