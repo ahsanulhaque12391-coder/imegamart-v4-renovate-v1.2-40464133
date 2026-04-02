@@ -110,6 +110,10 @@ if ($method === 'POST') {
         ]];
     }
 
+    if (empty($items)) {
+        logAndError('At least one item is required', 400);
+    }
+
     $pdo->beginTransaction();
     
     try {
