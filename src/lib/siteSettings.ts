@@ -46,6 +46,7 @@ const defaults: SiteSettings = {
   },
   whatsappUrl: 'https://wa.me/8801700000000',
   heroOverlay: defaultHeroOverlay,
+  googleSheetWebhookUrl: '',
 };
 
 function readFromStorage(): SiteSettings {
