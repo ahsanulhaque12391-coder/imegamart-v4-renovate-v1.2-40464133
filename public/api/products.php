@@ -109,7 +109,7 @@ if ($method === 'POST') {
         logAndError('Product name and slug are required', 400);
     }
 
-    $stmt = $pdo->prepare("INSERT INTO products (name, slug, description, short_description, price, original_price, images, media, category, category_slug, category_id, stock, sku, is_featured, is_trending, is_best_seller, is_new_arrival, is_flash_sale, flash_sale_end_date, tags, variants, specifications) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt = $pdo->prepare("INSERT INTO products (name, slug, description, short_description, price, original_price, images, media, category, category_slug, category_id, stock, sku, weight, brand, is_featured, is_trending, is_best_seller, is_new_arrival, is_flash_sale, flash_sale_end_date, tags, variants, attributes, specifications) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     $stmt->execute([
         sanitize($data['name'] ?? '', 500),
         sanitize($data['slug'] ?? '', 500),
@@ -124,6 +124,8 @@ if ($method === 'POST') {
         intval($data['categoryId'] ?? $data['category_id'] ?? 0) ?: null,
         intval($data['stock'] ?? 0),
         $data['sku'] ?? null,
+        $data['weight'] ?? null,
+        $data['brand'] ?? null,
         intval($data['isFeatured'] ?? $data['is_featured'] ?? 0),
         intval($data['isTrending'] ?? $data['is_trending'] ?? 0),
         intval($data['isBestSeller'] ?? $data['is_best_seller'] ?? 0),
@@ -132,6 +134,7 @@ if ($method === 'POST') {
         $data['flashSaleEndDate'] ?? $data['flash_sale_end_date'] ?? null,
         json_encode($data['tags'] ?? [], JSON_UNESCAPED_UNICODE),
         json_encode($data['variants'] ?? null, JSON_UNESCAPED_UNICODE),
+        json_encode($data['attributes'] ?? [], JSON_UNESCAPED_UNICODE),
         json_encode($data['specifications'] ?? null, JSON_UNESCAPED_UNICODE),
     ]);
 
