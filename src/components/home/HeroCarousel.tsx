@@ -15,6 +15,21 @@ export default function HeroCarousel() {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
 
+  // Preload first banner image for instant display
+  useEffect(() => {
+    if (activeSlides.length > 0 && activeSlides[0].image) {
+      const link = document.querySelector('link[data-hero-preload]');
+      if (!link) {
+        const preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'image';
+        preload.href = activeSlides[0].image;
+        preload.setAttribute('data-hero-preload', 'true');
+        document.head.appendChild(preload);
+      }
+    }
+  }, [activeSlides]);
+
   const overlayClasses = useMemo(() => {
     if (!overlay.enabled) return '';
     const blurMap: Record<string, string> = { none: '', sm: 'backdrop-blur-sm', md: 'backdrop-blur-md', lg: 'backdrop-blur-lg', xl: 'backdrop-blur-xl' };
