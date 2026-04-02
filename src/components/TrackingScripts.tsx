@@ -97,7 +97,7 @@ export default function TrackingScripts() {
         const noscript = document.createElement('noscript');
         noscript.id = 'fb-pixel-noscript';
         noscript.innerHTML = `<img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${config.fbPixelId}&ev=PageView&noscript=1"/>`;
-        document.head.appendChild(noscript);
+        document.body.appendChild(noscript);
       }
     }
   }, []);
