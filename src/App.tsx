@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CartProvider } from '@/contexts/CartContext';
 import { MobileMenuProvider } from '@/contexts/MobileMenuContext';
+import { CustomerAuthProvider } from '@/contexts/CustomerAuthContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
@@ -28,6 +29,8 @@ const ReturnPolicy = lazy(() => import('./pages/ReturnPolicy'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const BkashCallback = lazy(() => import('./pages/BkashCallback'));
+const CustomerLoginPage = lazy(() => import('./pages/CustomerLoginPage'));
+const CustomerProfilePage = lazy(() => import('./pages/CustomerProfilePage'));
 
 // Admin pages
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
@@ -128,6 +131,8 @@ function AppRoutes() {
       <Route path="/return-policy" element={<PublicLayout><ReturnPolicy /></PublicLayout>} />
       <Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
       <Route path="/bkash/callback" element={<PublicLayout><BkashCallback /></PublicLayout>} />
+      <Route path="/login" element={<PublicLayout><CustomerLoginPage /></PublicLayout>} />
+      <Route path="/profile" element={<PublicLayout><CustomerProfilePage /></PublicLayout>} />
 
       {/* Admin routes — dynamic path from settings */}
       <Route path={`${adminPath}/login`} element={<AdminLogin />} />
@@ -161,10 +166,11 @@ const App = () => (
   <ErrorBoundary>
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
-        <CartProvider>
-          <MobileMenuProvider>
-            <TooltipProvider>
-              <Toaster />
+        <CustomerAuthProvider>
+          <CartProvider>
+            <MobileMenuProvider>
+              <TooltipProvider>
+                <Toaster />
               <BrowserRouter>
                 <AppInitializer />
                 <ScrollToTop />
@@ -172,9 +178,10 @@ const App = () => (
                   <AppRoutes />
                 </Suspense>
               </BrowserRouter>
-            </TooltipProvider>
-          </MobileMenuProvider>
-        </CartProvider>
+              </TooltipProvider>
+            </MobileMenuProvider>
+          </CartProvider>
+        </CustomerAuthProvider>
       </QueryClientProvider>
     </HelmetProvider>
   </ErrorBoundary>

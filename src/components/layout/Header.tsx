@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, ShoppingCart, Menu, X, Globe } from 'lucide-react';
+import { Search, ShoppingCart, Menu, X, Globe, User } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { useCategories } from '@/hooks/useCategories';
 import { useSiteSettings } from '@/lib/siteSettings';
 import { useI18n } from '@/lib/i18n';
+import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -18,6 +19,7 @@ export default function Header() {
   const { open: openMenu, close: closeMenu } = useMobileMenu();
   const { data: categories = [] } = useCategories();
   const { lang, setLang, t } = useI18n();
+  const { customer } = useCustomerAuth();
 
   const navLinks = [
     { label: t('nav.home'), href: '/' },
@@ -145,6 +147,16 @@ export default function Header() {
           >
             {searchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
           </button>
+          <Link
+            to={customer ? '/profile' : '/login'}
+            className="relative p-2.5 rounded-xl hover:bg-secondary transition-all duration-200"
+            aria-label={customer ? 'প্রোফাইল' : 'লগইন'}
+          >
+            <User className="w-5 h-5" />
+            {customer && (
+              <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-background" />
+            )}
+          </Link>
           <Link
             to="/cart"
             className="relative p-2.5 rounded-xl hover:bg-secondary transition-all duration-200"
