@@ -113,7 +113,7 @@ export default function HeroCarousel() {
               className="w-full h-full"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/30 to-foreground/10 md:bg-gradient-to-r md:from-foreground/75 md:via-foreground/40 md:to-transparent" />
-            <div className="absolute inset-0 flex items-end md:items-center pb-14 md:pb-0">
+            <div className="absolute inset-0 flex items-center pb-0">
               <div className="container">
                 <motion.div
                   initial={{ y: 25, opacity: 0 }}
