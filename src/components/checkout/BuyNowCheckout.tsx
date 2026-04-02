@@ -282,9 +282,9 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     : Math.ceil(orderTotal + paymentConfig.nagadChargeFlat);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
+    <div className="fixed inset-0 z-[60] flex items-end md:items-center justify-center">
       <div className="absolute inset-0 bg-foreground/50" onClick={handleClose} />
-      <div className="relative bg-background w-full md:max-w-md md:rounded-xl rounded-t-2xl max-h-[90vh] overflow-y-auto">
+      <div className="relative z-[61] bg-background w-full md:max-w-md md:rounded-xl rounded-t-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
           {step === 'payment' && (
@@ -393,22 +393,18 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
                 <Loader2 className="w-4 h-4 animate-spin" /> কুরিয়ার হিস্ট্রি চেক হচ্ছে...
               </div>
             )}
-            {courierFraud && !courierChecking && (
+            {courierFraud && !courierChecking && courierFraud.riskLevel !== 'safe' && (
               <div className={`p-3 rounded-lg border text-sm space-y-1 ${
                 courierFraud.riskLevel === 'high' ? 'border-destructive/50 bg-destructive/5' :
-                courierFraud.riskLevel === 'medium' ? 'border-amber-500/50 bg-amber-50' :
-                'border-green-500/50 bg-green-50'
+                'border-amber-500/50 bg-amber-50'
               }`}>
                 <div className="flex items-center gap-2 font-medium">
-                  {courierFraud.riskLevel === 'safe' && <ShieldCheck className="w-4 h-4 text-green-600" />}
                   {courierFraud.riskLevel === 'medium' && <AlertTriangle className="w-4 h-4 text-amber-600" />}
                   {courierFraud.riskLevel === 'high' && <ShieldAlert className="w-4 h-4 text-destructive" />}
                   <span className={
-                    courierFraud.riskLevel === 'high' ? 'text-destructive' :
-                    courierFraud.riskLevel === 'medium' ? 'text-amber-700' : 'text-green-700'
+                    courierFraud.riskLevel === 'high' ? 'text-destructive' : 'text-amber-700'
                   }>
-                    {courierFraud.riskLevel === 'safe' ? '✅ কুরিয়ার হিস্ট্রি ভালো' :
-                     courierFraud.riskLevel === 'medium' ? '⚠️ রিটার্ন/বাতিল ইতিহাস আছে' :
+                    {courierFraud.riskLevel === 'medium' ? '⚠️ রিটার্ন/বাতিল ইতিহাস আছে' :
                      '🚫 উচ্চ রিটার্ন হার — ঝুঁকিপূর্ণ'}
                   </span>
                 </div>

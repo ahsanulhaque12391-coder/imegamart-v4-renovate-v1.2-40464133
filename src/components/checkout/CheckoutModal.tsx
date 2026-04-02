@@ -281,22 +281,18 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
                 <Loader2 className="w-4 h-4 animate-spin" /> কুরিয়ার হিস্ট্রি চেক হচ্ছে...
               </div>
             )}
-            {courierFraud && !courierChecking && (
+            {courierFraud && !courierChecking && courierFraud.riskLevel !== 'safe' && (
               <div className={`p-3 rounded-lg border text-sm space-y-1 ${
                 courierFraud.riskLevel === 'high' ? 'border-destructive/50 bg-destructive/5' :
-                courierFraud.riskLevel === 'medium' ? 'border-amber-500/50 bg-amber-50' :
-                'border-green-500/50 bg-green-50'
+                'border-amber-500/50 bg-amber-50'
               }`}>
                 <div className="flex items-center gap-2 font-medium">
-                  {courierFraud.riskLevel === 'safe' && <ShieldCheck className="w-4 h-4 text-green-600" />}
                   {courierFraud.riskLevel === 'medium' && <AlertTriangle className="w-4 h-4 text-amber-600" />}
                   {courierFraud.riskLevel === 'high' && <ShieldAlert className="w-4 h-4 text-destructive" />}
                   <span className={
-                    courierFraud.riskLevel === 'high' ? 'text-destructive' :
-                    courierFraud.riskLevel === 'medium' ? 'text-amber-700' : 'text-green-700'
+                    courierFraud.riskLevel === 'high' ? 'text-destructive' : 'text-amber-700'
                   }>
-                    {courierFraud.riskLevel === 'safe' ? '✅ কুরিয়ার হিস্ট্রি ভালো' :
-                     courierFraud.riskLevel === 'medium' ? '⚠️ কিছু রিটার্ন/বাতিল ইতিহাস আছে' :
+                    {courierFraud.riskLevel === 'medium' ? '⚠️ কিছু রিটার্ন/বাতিল ইতিহাস আছে' :
                      '🚫 উচ্চ রিটার্ন হার — ঝুঁকিপূর্ণ'}
                   </span>
                 </div>
