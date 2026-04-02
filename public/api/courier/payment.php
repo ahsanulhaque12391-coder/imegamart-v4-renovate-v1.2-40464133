@@ -47,6 +47,26 @@ try {
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
+    // Public endpoint: returns only payment type/enabled status (no credentials)
+    if (isset($_GET['public'])) {
+        try {
+            $stmt = $pdo->query("SELECT gateway_name, is_enabled, payment_type FROM payment_settings ORDER BY id");
+            $result = [];
+            foreach ($stmt->fetchAll() as $row) {
+                $gw = $row['gateway_name'] ?? '';
+                if ($gw === '') continue;
+                $result[$gw] = [
+                    'enabled' => (bool)($row['is_enabled'] ?? false),
+                    'payment_type' => $row['payment_type'] ?? 'number',
+                ];
+            }
+            jsonResponse(['success' => true, 'data' => $result]);
+        } catch (PDOException $e) {
+            jsonResponse(['success' => true, 'data' => []]);
+        }
+    }
+
+    // Admin endpoint: returns full config with masked credentials
     requireAdmin(['admin', 'moderator']);
 
     try {

@@ -10,6 +10,8 @@ import { trackPurchase, trackInitiateCheckout, trackAddPaymentInfo, trackAddShip
 import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { toast } from 'sonner';
+import { createBkashPayment, storePendingOrder } from '@/services/bkashService';
+import { getBkashPaymentType } from '@/services/paymentConfig';
 import bkashIcon from '@/assets/bkash.png';
 import nagadIcon from '@/assets/nagad.png';
 
@@ -37,13 +39,18 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const [apiError, setApiError] = useState('');
   const [fraudRecord, setFraudRecord] = useState<FraudRecord | null>(null);
   const [codBlocked, setCodBlocked] = useState(false);
+  const [bkashMerchantMode, setBkashMerchantMode] = useState(false);
+  const [bkashLoading, setBkashLoading] = useState(false);
   const trackedCheckout = useRef(false);
 
   useEffect(() => {
-    if (open && items.length > 0 && !trackedCheckout.current) {
-      const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
-      trackInitiateCheckout(subtotal, itemCount, ecomItems);
-      trackedCheckout.current = true;
+    if (open) {
+      getBkashPaymentType().then(type => setBkashMerchantMode(type === 'merchant')).catch(() => {});
+      if (items.length > 0 && !trackedCheckout.current) {
+        const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
+        trackInitiateCheckout(subtotal, itemCount, ecomItems);
+        trackedCheckout.current = true;
+      }
     }
     if (!open) trackedCheckout.current = false;
   }, [open, items.length, subtotal, itemCount]);
@@ -133,6 +140,25 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       status: 'pending',
       createdAt: new Date().toISOString(),
     };
+
+    // bKash Merchant API mode — tokenized checkout redirect
+    if (payment === 'bkash' && bkashMerchantMode) {
+      setBkashLoading(true);
+      setApiError('');
+      try {
+        const result = await createBkashPayment(orderTotal, id);
+        if (result.data?.bkashURL) {
+          storePendingOrder({ ...orderData, couponCode: appliedCoupon?.code });
+          window.location.href = result.data.bkashURL;
+          return;
+        }
+        throw new Error('bKash URL পাওয়া যায়নি');
+      } catch (err: any) {
+        setApiError(err.message || 'bKash পেমেন্ট শুরু করতে ব্যর্থ');
+        setBkashLoading(false);
+      }
+      return;
+    }
 
     // COD, bKash (number mode), or Nagad — direct order
     setLoading(true);
@@ -296,8 +322,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <div className="flex justify-between font-heading font-bold text-base border-t pt-2"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
 
-            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading || fraudRecord?.isBlacklisted}>
-              {loading ? 'অর্ডার হচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 অর্ডার ব্লক করা আছে' : '✅ অর্ডার নিশ্চিত করুন'}
+            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading || bkashLoading || fraudRecord?.isBlacklisted}>
+              {loading ? 'অর্ডার হচ্ছে...' : bkashLoading ? '🔄 bKash এ যাচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 অর্ডার ব্লক করা আছে' : payment === 'bkash' && bkashMerchantMode ? '💳 bKash দিয়ে পে করুন' : '✅ অর্ডার নিশ্চিত করুন'}
             </Button>
           </div>
         )}
