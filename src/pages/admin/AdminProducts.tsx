@@ -516,7 +516,7 @@ export default function AdminProducts() {
                   value={productImage || editProduct?.images[0]}
                   onUpload={({ url }) => setProductImage(url)}
                   onClear={() => setProductImage('')}
-                  optimizeOptions={{ maxWidth: 800, maxSizeMB: 0.3 }}
+                  optimizeOptions={{ maxWidth: 1200, maxSizeMB: 1, quality: 0.92 }}
                   label="প্রোডাক্ট ছবি আপলোড"
                 />
               </div>

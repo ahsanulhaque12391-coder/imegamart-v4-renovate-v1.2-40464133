@@ -109,7 +109,7 @@ function HeroManager() {
             compact
             value={slide.image}
             onUpload={({ url }) => updateSlide(i, 'image', url)}
-            optimizeOptions={{ maxWidth: 1280, maxSizeMB: 0.5 }}
+            optimizeOptions={{ maxWidth: 1920, maxSizeMB: 2, quality: 0.95 }}
             label="হিরো ছবি আপলোড"
           />
         </div>

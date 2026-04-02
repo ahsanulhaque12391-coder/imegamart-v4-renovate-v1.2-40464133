@@ -74,8 +74,8 @@ if (!is_dir($uploadDir)) {
 }
 
 // ─── Image Processing: Resize + WebP conversion ───
-$maxWidth = 1200;
-$quality = 82;
+$maxWidth = 1920;
+$quality = 92;
 $useWebP = function_exists('imagewebp');
 $finalExt = $useWebP ? 'webp' : strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 $filename = date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $finalExt;
@@ -115,7 +115,7 @@ if (function_exists('imagecreatefromjpeg')) {
         if ($useWebP) {
             $processed = imagewebp($srcImage, $destination, $quality);
         } elseif ($mime === 'image/jpeg') {
-            $processed = imagejpeg($srcImage, $destination, 85);
+            $processed = imagejpeg($srcImage, $destination, 92);
         } elseif ($mime === 'image/png') {
             $processed = imagepng($srcImage, $destination, 8);
         }

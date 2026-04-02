@@ -12,10 +12,10 @@ export interface OptimizeOptions {
 }
 
 const DEFAULT_OPTIONS: Required<OptimizeOptions> = {
-  maxWidth: 1200,
-  maxSizeMB: 0.5,
+  maxWidth: 1920,
+  maxSizeMB: 1.5,
   useWebP: true,
-  quality: 0.8,
+  quality: 0.92,
 };
 
 /**
