@@ -111,6 +111,17 @@ export default function Header() {
               {l.label}
             </Link>
           ))}
+          <Link
+            to="/track-order"
+            className={`px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 flex items-center gap-1 ${
+              location.pathname === '/track-order'
+                ? 'text-primary bg-primary/5'
+                : 'text-foreground/70 hover:text-foreground hover:bg-secondary/80'
+            }`}
+          >
+            <Truck className="w-3.5 h-3.5" />
+            অর্ডার ট্র্যাক
+          </Link>
           <div className="relative group">
             <button className="px-3 py-2 text-sm font-medium text-foreground/70 hover:text-foreground hover:bg-secondary/80 rounded-lg transition-all duration-200" aria-haspopup="true">
               {t('nav.categories')}
