@@ -203,7 +203,7 @@ function ProductMediaGallery({ images, media, productName, eager }: ProductMedia
   return (
     <div>
       {/* Main display */}
-      <div className="relative aspect-square bg-secondary rounded-lg overflow-hidden">
+      <div className="relative aspect-[4/5] bg-secondary rounded-lg overflow-hidden">
         {current.type === 'image' ? (
           <OptimizedImage
             src={current.url}
