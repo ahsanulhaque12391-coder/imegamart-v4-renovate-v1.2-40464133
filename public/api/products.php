@@ -162,6 +162,7 @@ if ($method === 'PUT') {
         'isFeatured' => 'is_featured', 'isTrending' => 'is_trending',
         'isBestSeller' => 'is_best_seller', 'isNewArrival' => 'is_new_arrival',
         'isFlashSale' => 'is_flash_sale', 'flashSaleEndDate' => 'flash_sale_end_date',
+        'weight' => 'weight', 'brand' => 'brand',
     ];
 
     foreach ($data as $k => $v) {
