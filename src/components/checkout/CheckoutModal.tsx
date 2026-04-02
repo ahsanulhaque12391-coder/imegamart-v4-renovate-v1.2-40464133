@@ -178,8 +178,29 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
 
     try {
       await createOrderApi(orderData);
-      setOrderId(id);
-      setSuccess(true);
+      clearCart();
+      onClose();
+      navigate('/order-confirmed', {
+        state: {
+          orderId: id,
+          customerName: sanitizedForm.name,
+          customerPhone: sanitizedForm.phone,
+          district: sanitizedForm.district,
+          address: sanitizedForm.address,
+          items: items.map(i => ({
+            productName: i.product.name,
+            quantity: i.quantity,
+            price: i.product.price,
+            variant: i.selectedVariant ? [i.selectedVariant.size, i.selectedVariant.color].filter(Boolean).join(' / ') : undefined,
+            image: i.product.images[0],
+          })),
+          subtotal,
+          delivery,
+          discount: couponDiscount,
+          total: orderTotal,
+          payment,
+        },
+      });
       recordOrder(form.phone, orderTotal);
       trackPurchase(
         id, orderTotal,
@@ -187,7 +208,6 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
         delivery, appliedCoupon?.code,
         { name: form.name, phone: form.phone, district: form.district },
       );
-      clearCart();
     } catch (err: any) {
       setApiError(err.message || 'অর্ডার তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
     } finally {
