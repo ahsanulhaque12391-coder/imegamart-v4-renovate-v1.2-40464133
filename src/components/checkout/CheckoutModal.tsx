@@ -10,6 +10,8 @@ import { trackPurchase, trackInitiateCheckout, trackAddPaymentInfo, trackAddShip
 import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { toast } from 'sonner';
+import { createBkashPayment, storePendingOrder } from '@/services/bkashService';
+import { getBkashPaymentType } from '@/services/paymentConfig';
 import bkashIcon from '@/assets/bkash.png';
 import nagadIcon from '@/assets/nagad.png';
 
