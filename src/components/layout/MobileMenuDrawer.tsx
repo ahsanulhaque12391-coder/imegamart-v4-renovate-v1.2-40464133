@@ -7,6 +7,7 @@ import { useSiteSettings } from '@/lib/siteSettings';
 
 const navLinks = [
   { label: 'হোম', href: '/' }, { label: 'শপ', href: '/shop' },
+  { label: 'অর্ডার ট্র্যাক', href: '/track-order', icon: Truck },
   { label: 'যোগাযোগ', href: '/contact' }, { label: 'FAQ', href: '/faq' },
 ];
 
