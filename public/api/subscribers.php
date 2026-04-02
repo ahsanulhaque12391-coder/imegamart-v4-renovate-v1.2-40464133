@@ -33,6 +33,7 @@ if ($method === 'GET') {
 if ($method === 'POST') {
     $data = getInput();
     $email = sanitize($data['email'] ?? '', 255);
+    $name = sanitize($data['name'] ?? '', 200);
     
     if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         logAndError('সঠিক ইমেইল দিন', 400);
@@ -42,6 +43,18 @@ if ($method === 'POST') {
         $stmt = $pdo->prepare("INSERT INTO subscribers (email) VALUES (?) ON DUPLICATE KEY UPDATE is_active = 1");
         $stmt->execute([$email]);
         serverLog("New subscriber: $email");
+
+        // Send welcome email (non-blocking — failure won't break signup)
+        try {
+            require_once __DIR__ . '/utils/mailer.php';
+            $displayName = $name ?: explode('@', $email)[0];
+            $welcomeHtml = buildWelcomeEmail($displayName);
+            sendEmailViaNoReply($email, 'Welcome to iMegaMart', $welcomeHtml);
+            serverLog("Welcome email sent to: $email", 'INFO');
+        } catch (Exception $mailErr) {
+            serverLog("Welcome email failed for {$email}: " . $mailErr->getMessage(), 'ERROR');
+        }
+
         jsonResponse(['success' => true, 'message' => 'সাবস্ক্রাইব সফল হয়েছে!']);
     } catch (Exception $e) {
         logAndError('সাবস্ক্রাইব করতে সমস্যা হয়েছে', 500);
