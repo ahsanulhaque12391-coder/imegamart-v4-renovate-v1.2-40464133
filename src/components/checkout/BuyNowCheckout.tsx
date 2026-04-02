@@ -35,6 +35,7 @@ interface BuyNowCheckoutProps {
 const getPaymentConfig = () => getSiteSettings().payment;
 
 export default function BuyNowCheckout({ open, onClose, product, quantity = 1, selectedVariant }: BuyNowCheckoutProps) {
+  const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', phone: '', district: '', address: '' });
   const [honeypot, setHoneypot] = useState('');
   const [payment, setPayment] = useState<'cod' | 'bkash' | 'nagad'>('cod');
