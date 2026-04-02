@@ -453,7 +453,13 @@ export default function AdminProducts() {
       toast.error('ছবি আপলোড শেষ হলে আবার সেভ করুন');
       return;
     }
+    // Warn if no image
+    if (!productImage && !editProduct?.images?.length) {
+      const proceed = confirm('কোনো ছবি যোগ করা হয়নি। ছবি ছাড়াই সেভ করতে চান?');
+      if (!proceed) return;
+    }
     setSaving(true);
+    console.log('[handleSave] productImage:', productImage, '| editProduct images:', editProduct?.images);
     const cat = categoryList.find(c => c.slug === formData.categorySlug);
     const payload = {
       name: formData.name.trim(),
@@ -889,11 +895,17 @@ export default function AdminProducts() {
                       onUpload={async (result) => {
                         setImageUploading(true);
                         try {
+                          console.log('[ImageUpload] Uploading to server...', { fileName: result.fileName, blobSize: result.blob.size, blobType: result.blob.type });
                           const uploaded = await uploadImage(new File([result.blob], result.fileName, { type: result.blob.type || 'image/webp' }));
+                          console.log('[ImageUpload] Upload success:', uploaded);
                           setProductImage(uploaded.url);
-                        } catch (err) {
+                          toast.success('ছবি আপলোড সফল হয়েছে');
+                        } catch (err: any) {
+                          console.error('[ImageUpload] Upload FAILED:', err);
+                          const errMsg = err?.message || 'ছবি আপলোড ব্যর্থ হয়েছে';
+                          toast.error(`ছবি আপলোড ব্যর্থ: ${errMsg}`, { duration: 10000 });
                           setProductImage('');
-                          throw err instanceof Error ? err : new Error('প্রোডাক্ট ছবি আপলোড করতে সমস্যা হয়েছে');
+                          throw err instanceof Error ? err : new Error(errMsg);
                         } finally {
                           setImageUploading(false);
                         }

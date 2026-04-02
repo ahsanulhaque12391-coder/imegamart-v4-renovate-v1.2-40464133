@@ -481,36 +481,69 @@ export async function uploadImage(file: File): Promise<{ url: string; filename: 
   formData.append('image', file);
 
   const token = getStoredAdminToken();
-  const res = await fetch(`${API_BASE}/upload.php`, {
+  const startTime = Date.now();
+  const debugEntry: ApiDebugEntry = {
+    id: `upload-${Date.now()}`,
+    timestamp: new Date().toISOString(),
     method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    body: formData,
-  });
+    url: `${API_BASE}/upload.php`,
+    requestBody: { fileName: file.name, fileSize: file.size, fileType: file.type },
+    status: 0,
+    responseBody: null,
+    duration: 0,
+  };
 
-  const rawBody = await res.text();
+  try {
+    const res = await fetch(`${API_BASE}/upload.php`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData,
+    });
 
-  if (isRawPhpSourceResponse(rawBody)) {
-    throw getPhpExecutionError();
-  }
+    const rawBody = await res.text();
+    debugEntry.status = res.status;
+    debugEntry.duration = Date.now() - startTime;
 
-  let parsed: any = null;
-  if (rawBody) {
-    try {
-      parsed = JSON.parse(rawBody);
-    } catch {
-      parsed = null;
+    if (isRawPhpSourceResponse(rawBody)) {
+      debugEntry.error = 'PHP not executing on server';
+      debugEntry.responseBody = rawBody.substring(0, 500);
+      addDebugEntry(debugEntry);
+      throw getPhpExecutionError();
     }
-  }
 
-  if (!res.ok) {
-    throw new Error(parsed?.error || 'Upload failed');
-  }
+    let parsed: any = null;
+    if (rawBody) {
+      try {
+        parsed = JSON.parse(rawBody);
+      } catch {
+        parsed = null;
+      }
+    }
 
-  if (!parsed) {
-    throw new Error('Server returned invalid JSON');
-  }
+    debugEntry.responseBody = parsed || rawBody?.substring(0, 1000);
+    
+    if (!res.ok) {
+      debugEntry.error = parsed?.error || `Upload failed (${res.status})`;
+      addDebugEntry(debugEntry);
+      throw new Error(parsed?.error || `Upload failed with status ${res.status}`);
+    }
 
-  return parsed;
+    if (!parsed) {
+      debugEntry.error = 'Server returned invalid JSON';
+      addDebugEntry(debugEntry);
+      throw new Error('Server returned invalid JSON');
+    }
+
+    addDebugEntry(debugEntry);
+    return parsed;
+  } catch (err) {
+    if (!debugEntry.error) {
+      debugEntry.error = err instanceof Error ? err.message : 'Network error';
+      debugEntry.duration = Date.now() - startTime;
+      addDebugEntry(debugEntry);
+    }
+    throw err;
+  }
 }
 
 // ─── Auth ───
