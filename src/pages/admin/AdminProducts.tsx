@@ -80,7 +80,7 @@ function VariantEditor({
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
 
   const addVariant = () => {
-    onChange([...variants, { id: crypto.randomUUID(), size: '', color: '', colorHex: '#000000', stock: 0, price: undefined, sku: '', image: '' }]);
+    onChange([...variants, { id: crypto.randomUUID(), size: '', color: '', colorHex: '#000000', stock: 0, price: undefined, sku: '', image: '', images: [] }]);
   };
   const updateVariant = (idx: number, field: keyof ProductVariant, value: any) => {
     const updated = variants.map((v, i) => i === idx ? { ...v, [field]: value } : v);

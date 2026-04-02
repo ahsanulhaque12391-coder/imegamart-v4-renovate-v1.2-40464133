@@ -19,6 +19,7 @@ export interface ProductVariant {
   price?: number;
   sku?: string;
   image?: string;
+  images?: string[];
 }
 
 export interface Product {
