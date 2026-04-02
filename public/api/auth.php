@@ -32,14 +32,14 @@ function handleAuthDbError(PDOException $e): void {
 
 // ─── Login ───
 if ($action === 'login') {
-    rateLimit('login', 5, 300);
-    
     $email = normalizeAdminEmail((string)($data['email'] ?? ''));
     $password = (string)($data['password'] ?? '');
 
     if (!$email || !$password) {
         logAndError('Email and password required', 400);
     }
+
+    rateLimit('login', 5, 300, $email);
 
     // Check server-side account lockout
     $lockKey = "account_lock:" . md5($email);
@@ -57,12 +57,12 @@ if ($action === 'login') {
 
     if (!$user || !password_verify($password, $user['password_hash'])) {
         serverLog("Failed login attempt for: $email", 'WARNING');
-        
+
         // Server-side failed attempt tracking
         $failKey = "login_fails:" . md5($email);
         $fails = cacheGet($failKey) ?: ['count' => 0];
         $fails['count']++;
-        
+
         if ($fails['count'] >= 5) {
             // Lock account for 15 minutes
             cacheSet($lockKey, ['locked_until' => time() + 900, 'email' => $email], 900);
@@ -70,7 +70,7 @@ if ($action === 'login') {
             serverLog("Account locked after 5 failed attempts: $email", 'WARNING');
             logAndError('Account locked after too many failed attempts. Try again in 15 minutes.', 429);
         }
-        
+
         cacheSet($failKey, $fails, 900);
         $remaining = 5 - $fails['count'];
         logAndError("Invalid credentials. {$remaining} attempts remaining.", 401);
@@ -81,9 +81,10 @@ if ($action === 'login') {
         logAndError('Account is inactive. Contact the main admin.', 403);
     }
 
-    // Clear failed attempts on successful login
+    // Clear failed attempts and successful-login throttle state
     cacheDelete("login_fails:" . md5($email));
     cacheDelete($lockKey);
+    clearRateLimit('login', $email);
 
     // Generate secure token
     $token = bin2hex(random_bytes(32));
