@@ -67,7 +67,8 @@ export default function AdminOrders() {
   const courierConfig = getCourierConfig();
   const hasPathao = courierConfig.pathao.enabled;
   const hasSteadfast = courierConfig.steadfast.enabled;
-  const hasCourier = hasPathao || hasSteadfast;
+  const hasRedx = courierConfig.redx.enabled;
+  const hasCourier = hasPathao || hasSteadfast || hasRedx;
 
   const canSendToCourier = (order: ApiOrder) => {
     return !['cancelled', 'delivered', 'returned', 'shipped'].includes(order.status);
