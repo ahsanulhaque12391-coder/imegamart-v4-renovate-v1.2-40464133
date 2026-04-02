@@ -4,16 +4,40 @@
  * Uses /tmp or a writable directory for rate tracking
  */
 
-function rateLimit($action = 'default', $maxAttempts = 30, $windowSeconds = 60) {
-    $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'unknown';
-    $key = md5($action . '_' . $ip);
-
+function rateLimitStorageDir(): string {
     $dir = sys_get_temp_dir() . '/rate_limits';
     if (!is_dir($dir)) {
         @mkdir($dir, 0700, true);
     }
 
-    $file = $dir . '/' . $key . '.json';
+    return $dir;
+}
+
+function rateLimitKey($action = 'default', ?string $identifier = null): string {
+    $ip = isset($_SERVER['REMOTE_ADDR']) ? (string) $_SERVER['REMOTE_ADDR'] : 'unknown';
+    $parts = [trim((string) $action), trim($ip)];
+    $normalizedIdentifier = $identifier !== null ? strtolower(trim($identifier)) : '';
+
+    if ($normalizedIdentifier !== '') {
+        $parts[] = $normalizedIdentifier;
+    }
+
+    return md5(implode('|', $parts));
+}
+
+function rateLimitFilePath($action = 'default', ?string $identifier = null): string {
+    return rateLimitStorageDir() . '/' . rateLimitKey($action, $identifier) . '.json';
+}
+
+function clearRateLimit($action = 'default', ?string $identifier = null): void {
+    $file = rateLimitFilePath($action, $identifier);
+    if (file_exists($file)) {
+        @unlink($file);
+    }
+}
+
+function rateLimit($action = 'default', $maxAttempts = 30, $windowSeconds = 60, ?string $identifier = null) {
+    $file = rateLimitFilePath($action, $identifier);
     $data = array('attempts' => array(), 'blocked_until' => 0);
 
     if (file_exists($file)) {

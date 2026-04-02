@@ -73,6 +73,12 @@ export async function adminLogin(email: string, password: string): Promise<{ suc
     }
     throw new Error('Invalid response');
   } catch (err: any) {
+    const errorMessage = err?.message || 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।';
+
+    if (/too many requests|rate limit|account locked/i.test(errorMessage)) {
+      return { success: false, error: errorMessage };
+    }
+
     const attempts = getAttempts();
     const newCount = attempts.count + 1;
     if (newCount >= MAX_ATTEMPTS) {
@@ -80,7 +86,7 @@ export async function adminLogin(email: string, password: string): Promise<{ suc
       return { success: false, error: `${MAX_ATTEMPTS} বার ভুল চেষ্টা হয়েছে। ১৫ মিনিট পর আবার চেষ্টা করুন।` };
     }
     setAttempts({ count: newCount });
-    return { success: false, error: err.message || `ইমেইল বা পাসওয়ার্ড সঠিক নয়। (${MAX_ATTEMPTS - newCount} বার চেষ্টা বাকি)` };
+    return { success: false, error: err?.message || `ইমেইল বা পাসওয়ার্ড সঠিক নয়। (${MAX_ATTEMPTS - newCount} বার চেষ্টা বাকি)` };
   }
 }
 
