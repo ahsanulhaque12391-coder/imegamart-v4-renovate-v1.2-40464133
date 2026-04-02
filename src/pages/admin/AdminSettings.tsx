@@ -90,11 +90,15 @@ export default function AdminSettings() {
     setSaving(false);
   };
 
+  const [copiedScript, setCopiedScript] = useState(false);
+  const [syncingSheets, setSyncingSheets] = useState(false);
+
   const tabs = [
     { key: 'general' as const, label: 'General', icon: Globe },
     { key: 'branding' as const, label: 'Branding', icon: Palette },
     { key: 'payment' as const, label: 'Payment', icon: CreditCard },
     { key: 'tracking' as const, label: 'Tracking', icon: BarChart3 },
+    { key: 'sync' as const, label: 'Google Sheets', icon: Sheet },
   ];
 
   return (
