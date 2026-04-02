@@ -218,7 +218,101 @@ export default function AdminProducts() {
     }
   };
 
-  const addVideo = () => {
+  const toggleSelect = (id: string) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === filtered.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(filtered.map(p => p.id)));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    if (!confirm(`${selectedIds.size} টি প্রোডাক্ট মুছে ফেলতে চান?`)) return;
+    setBulkDeleting(true);
+    try {
+      const ids = Array.from(selectedIds).join(',');
+      const token = localStorage.getItem('admin_token') || '';
+      await fetch(`/api/products.php?id=${ids}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      toast.success(`${selectedIds.size} টি প্রোডাক্ট মুছে ফেলা হয়েছে`);
+      setSelectedIds(new Set());
+      loadData();
+    } catch (err: any) {
+      toast.error(err.message || 'মুছতে সমস্যা হয়েছে');
+    }
+    setBulkDeleting(false);
+  };
+
+  const handleCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCsvUploading(true);
+    try {
+      const text = await file.text();
+      const lines = text.split('\n').filter(l => l.trim());
+      if (lines.length < 2) { toast.error('CSV ফাইলে কমপক্ষে ১টি প্রোডাক্ট থাকা দরকার'); setCsvUploading(false); return; }
+      
+      const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+      const nameIdx = headers.findIndex(h => h === 'name' || h === 'নাম');
+      const priceIdx = headers.findIndex(h => h === 'price' || h === 'দাম');
+      const stockIdx = headers.findIndex(h => h === 'stock' || h === 'স্টক');
+      const catIdx = headers.findIndex(h => h === 'category' || h === 'ক্যাটাগরি');
+      const descIdx = headers.findIndex(h => h === 'description' || h === 'বিবরণ');
+      const skuIdx = headers.findIndex(h => h === 'sku');
+      const origPriceIdx = headers.findIndex(h => h === 'original_price' || h === 'originalprice');
+      const imageIdx = headers.findIndex(h => h === 'image' || h === 'ছবি');
+
+      if (nameIdx === -1 || priceIdx === -1) {
+        toast.error('CSV এ "name" ও "price" কলাম আবশ্যক');
+        setCsvUploading(false);
+        return;
+      }
+
+      let success = 0, failed = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+        const name = cols[nameIdx];
+        const price = parseFloat(cols[priceIdx]);
+        if (!name || isNaN(price)) { failed++; continue; }
+
+        const catName = catIdx >= 0 ? cols[catIdx] : '';
+        const cat = categoryList.find(c => c.name === catName || c.slug === catName);
+
+        try {
+          await createProduct({
+            name,
+            slug: name.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '-').replace(/-+$/, ''),
+            price,
+            originalPrice: origPriceIdx >= 0 ? (parseFloat(cols[origPriceIdx]) || null) : null,
+            stock: stockIdx >= 0 ? (parseInt(cols[stockIdx]) || 0) : 0,
+            category: cat?.name || catName,
+            categorySlug: cat?.slug || catName.toLowerCase().replace(/\s+/g, '-'),
+            description: descIdx >= 0 ? cols[descIdx] : '',
+            sku: skuIdx >= 0 ? cols[skuIdx] : null,
+            images: imageIdx >= 0 && cols[imageIdx] ? [cols[imageIdx]] : [],
+          });
+          success++;
+        } catch { failed++; }
+      }
+      toast.success(`${success} টি প্রোডাক্ট আপলোড হয়েছে${failed > 0 ? `, ${failed} টি ব্যর্থ` : ''}`);
+      loadData();
+    } catch (err: any) {
+      toast.error('CSV পড়তে সমস্যা: ' + (err.message || ''));
+    }
+    setCsvUploading(false);
+    if (csvInputRef.current) csvInputRef.current.value = '';
+  };
     const url = newVideoUrl.trim();
     if (!url) return;
     const type = detectMediaType(url);
