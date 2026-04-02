@@ -270,7 +270,7 @@ export default function AdminCourier() {
               <InputField label="Secret Key" value={steadfastCreds.secret_key} onChange={(v: string) => setSteadfastCreds(p => ({ ...p, secret_key: v }))} type="password" mono />
               <InputField label="API Base URL" value={steadfastCreds.base_url} onChange={(v: string) => setSteadfastCreds(p => ({ ...p, base_url: v }))} mono
                 hint="Default: https://portal.packzy.com/api/v1" />
-              <Toggle checked={steadfastDefault} onChange={v => { setSteadfastDefault(v); if (v) setPathaoDefault(false); }} label="ডিফল্ট কুরিয়ার" />
+              <Toggle checked={steadfastDefault} onChange={v => { setSteadfastDefault(v); if (v) { setPathaoDefault(false); setRedxDefault(false); } }} label="ডিফল্ট কুরিয়ার" />
             </div>
 
             <div className="flex gap-2 pt-1">
