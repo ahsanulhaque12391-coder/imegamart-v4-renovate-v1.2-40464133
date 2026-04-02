@@ -42,7 +42,7 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
         <Link
           to={`/product/${product.slug}`}
           onClick={handleSelectItem}
-          className="block relative overflow-hidden bg-secondary/50 aspect-square"
+          className="block relative overflow-hidden bg-secondary/50 aspect-[4/5]"
           tabIndex={-1}
           aria-hidden="true"
         >

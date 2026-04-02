@@ -11,13 +11,16 @@ require_once __DIR__ . '/middleware/cache.php';
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
 
+// Read raw input once and cache it (php://input can only be read once)
+$_SERVER['_RAW_INPUT'] = file_get_contents('php://input');
+
 // Support _method override for hosts that block PUT/DELETE
 if ($method === 'POST') {
-    $input = json_decode(file_get_contents('php://input'), true);
+    $input = json_decode($_SERVER['_RAW_INPUT'], true);
     if (!empty($input['_method']) && in_array(strtoupper($input['_method']), ['PUT', 'DELETE'])) {
         $method = strtoupper($input['_method']);
-        // Re-encode remaining data for downstream use
-        $_SERVER['_OVERRIDE_INPUT'] = json_encode(array_diff_key($input, ['_method' => 1]));
+        // Store remaining data without _method key
+        $_SERVER['_RAW_INPUT'] = json_encode(array_diff_key($input, ['_method' => 1]));
     }
 }
 

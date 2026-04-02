@@ -91,7 +91,8 @@ function jsonResponse($data, int $code = 200): void {
 }
 
 function getInput(): array {
-    $raw = file_get_contents('php://input');
+    // Use cached raw input if available (products.php pre-reads it)
+    $raw = $_SERVER['_RAW_INPUT'] ?? file_get_contents('php://input');
     if (empty($raw)) return [];
     $data = json_decode($raw, true);
     if (!is_array($data)) return [];
