@@ -98,6 +98,9 @@ if ($method === 'POST') {
                     } elseif ($courierName === 'steadfast') {
                         require_once __DIR__ . '/SteadfastCourier.php';
                         $courier = new SteadfastCourier($config['credentials']);
+                    } elseif ($courierName === 'redx') {
+                        require_once __DIR__ . '/RedXCourier.php';
+                        $courier = new RedXCourier($config['credentials']);
                     } else {
                         logAndError("Unknown courier: $courierName", 400);
                     }
