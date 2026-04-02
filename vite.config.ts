@@ -40,6 +40,12 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('node_modules/@radix-ui')) {
             return 'ui';
           }
+          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-')) {
+            return 'charts';
+          }
+          if (id.includes('node_modules/framer-motion')) {
+            return 'motion';
+          }
         },
       },
     },
