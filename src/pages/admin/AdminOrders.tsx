@@ -37,7 +37,7 @@ export default function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [sendingCourier, setSendingCourier] = useState(false);
   const [courierChoice, setCourierChoice] = useState<'pathao' | 'steadfast' | 'redx' | null>(null);
-
+  const [syncingSheets, setSyncingSheets] = useState(false);
   const loadOrders = useCallback(async () => {
     setLoading(true);
     try {
