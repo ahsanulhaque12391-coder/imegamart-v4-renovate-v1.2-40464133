@@ -116,6 +116,7 @@ const App = () => (
             <TooltipProvider>
               <Toaster />
               <BrowserRouter>
+                <AppInitializer />
                 <ScrollToTop />
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
