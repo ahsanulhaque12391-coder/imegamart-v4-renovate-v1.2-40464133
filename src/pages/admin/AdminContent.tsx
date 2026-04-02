@@ -197,6 +197,7 @@ function ContactManager() {
     setSaving(true);
     try { await saveSetting('contact_info', JSON.stringify(info)); } catch {}
     localStorage.setItem('imegamart_contact_info', JSON.stringify(info));
+    invalidateSettingsCache();
     setSaving(false);
     toast.success('যোগাযোগ তথ্য সেভ হয়েছে');
   };
