@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Save, Plus, Trash2, Star, X, Loader2 } from 'lucide-react';
 import ImageUpload from '@/components/ui/image-upload';
-import { getSettings, saveSetting } from '@/services/api';
+import { getSettings, saveSetting, invalidateSettingsCache } from '@/services/api';
 import { toast } from 'sonner';
 import type { Review, HeroSlide } from '@/types';
 
