@@ -282,9 +282,9 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     : Math.ceil(orderTotal + paymentConfig.nagadChargeFlat);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
+    <div className="fixed inset-0 z-[60] flex items-end md:items-center justify-center">
       <div className="absolute inset-0 bg-foreground/50" onClick={handleClose} />
-      <div className="relative bg-background w-full md:max-w-md md:rounded-xl rounded-t-2xl max-h-[90vh] overflow-y-auto">
+      <div className="relative z-[61] bg-background w-full md:max-w-md md:rounded-xl rounded-t-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
           {step === 'payment' && (
