@@ -55,6 +55,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   useEffect(() => {
     if (open) {
       getDeliveryCharges().then(setDeliveryCharges).catch(() => {});
+      getBkashPaymentType().then(type => setBkashMerchantMode(type === 'merchant')).catch(() => {});
       if (!trackedCheckout.current) {
         const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
         trackInitiateCheckout(product.price * quantity, quantity, ecomItems);
