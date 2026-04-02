@@ -49,6 +49,7 @@ export default function AdminOrders() {
   const canManageOrders = hasAdminRole('admin', 'moderator');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [fraudFilter, setFraudFilter] = useState<'all' | 'safe' | 'medium' | 'high'>('all');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [selectedOrder, setSelectedOrder] = useState<ApiOrder | null>(null);
   const [orders, setOrders] = useState<ApiOrder[]>([]);
