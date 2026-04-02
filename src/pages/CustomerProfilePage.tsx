@@ -29,7 +29,7 @@ export default function CustomerProfilePage() {
       if (customer.phone) {
         setOrdersLoading(true);
         getOrders().then(all => {
-          const mine = all.filter(o => o.customer_phone === customer.phone || o.customer_email === customer.email);
+          const mine = all.filter(o => o.customer_phone === customer.phone || (o as any).customer_email === customer.email);
           setOrders(mine);
         }).catch(() => {}).finally(() => setOrdersLoading(false));
       }
