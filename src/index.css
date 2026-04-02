@@ -84,6 +84,13 @@
   }
 }
 
+  /* Prevent any element from causing horizontal overflow */
+  img, video, iframe, embed, object {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
 @layer utilities {
   .line-clamp-2 {
     display: -webkit-box;
