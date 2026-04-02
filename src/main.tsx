@@ -1,9 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import { applyFavicon } from "./lib/siteSettings";
-import { injectCSPMeta, generateCSRFToken } from "./lib/security";
-import { initTheme } from "./lib/themeEngine";
 
 function setupChunkLoadRecovery() {
   const RECOVERY_KEY = "imegamart_chunk_recovery_ts";
@@ -48,13 +45,36 @@ function setupChunkLoadRecovery() {
   });
 }
 
-// Apply custom favicon and theme
-applyFavicon();
-initTheme();
-setupChunkLoadRecovery();
+// All pre-render initialization wrapped in try-catch so app always boots
+try {
+  setupChunkLoadRecovery();
+} catch (e) {
+  console.warn("Chunk recovery setup failed:", e);
+}
 
-// Security initialization
-injectCSPMeta();
-generateCSRFToken();
+try {
+  const { applyFavicon } = await import("./lib/siteSettings");
+  applyFavicon();
+} catch (e) {
+  console.warn("Favicon init failed:", e);
+}
+
+try {
+  const { initTheme } = await import("./lib/themeEngine");
+  initTheme();
+} catch (e) {
+  console.warn("Theme init failed:", e);
+}
+
+try {
+  const { generateCSRFToken } = await import("./lib/security");
+  generateCSRFToken();
+} catch (e) {
+  console.warn("CSRF init failed:", e);
+}
+
+// NOTE: CSP is handled via .htaccess HTTP header — do NOT inject CSP meta tag
+// as dual CSP causes the browser to apply the most restrictive combination,
+// which can block Vite module scripts on production.
 
 createRoot(document.getElementById("root")!).render(<App />);
