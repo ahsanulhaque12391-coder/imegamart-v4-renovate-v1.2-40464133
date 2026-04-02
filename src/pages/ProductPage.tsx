@@ -32,6 +32,15 @@ export default function ProductPage() {
   const productReviews = useMemo(() => product ? allReviews.filter((r: Review) => r.productId === product.id) : [], [product, allReviews]);
   const related = useMemo(() => product ? allProducts.filter(p => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4) : [], [product, allProducts]);
 
+  // Collect variant images for selected color (must be before early returns)
+  const variantImages = useMemo(() => {
+    if (!selectedColor || !product?.variants) return undefined;
+    const imgs = product.variants
+      .filter(v => v.color === selectedColor && v.image)
+      .map(v => v.image!);
+    return imgs.length > 0 ? imgs : undefined;
+  }, [selectedColor, product?.variants]);
+
   useEffect(() => {
     if (product) {
       trackViewContent({ id: product.id, name: product.name, price: product.price, category: product.category });
@@ -68,20 +77,11 @@ export default function ProductPage() {
   const attributes = product.attributes ?? [];
   const hasAttributes = attributes.length > 0;
 
-  // Get variant-specific price and images
+  // Get variant-specific price
   const selectedVariantData = product.variants?.find(v =>
     (!selectedSize || v.size === selectedSize) && (!selectedColor || v.color === selectedColor)
   );
   const displayPrice = selectedVariantData?.price ?? product.price;
-
-  // Collect variant images for selected color
-  const variantImages = useMemo(() => {
-    if (!selectedColor || !product.variants) return undefined;
-    const imgs = product.variants
-      .filter(v => v.color === selectedColor && v.image)
-      .map(v => v.image!);
-    return imgs.length > 0 ? imgs : undefined;
-  }, [selectedColor, product.variants]);
 
   const variantLabel = [selectedSize, selectedColor].filter(Boolean).join('/') || undefined;
 
