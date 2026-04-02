@@ -85,10 +85,12 @@ if ($method === 'GET') {
                 'credentials' => $creds,
                 'is_default' => (bool)$row['is_default'],
                 'mode' => $row['mode'] ?? 'live',
+                'payment_type' => $row['payment_type'] ?? 'number',
             ];
         }
         jsonResponse(['success' => true, 'data' => $result]);
     } catch (PDOException $e) {
+        serverLog('Payment GET error: ' . $e->getMessage(), 'ERROR');
         jsonResponse(['success' => true, 'data' => []]);
     }
 }
