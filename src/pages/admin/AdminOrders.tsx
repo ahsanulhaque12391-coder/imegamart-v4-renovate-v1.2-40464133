@@ -322,8 +322,61 @@ export default function AdminOrders() {
                 <p className="text-sm text-muted-foreground">{selectedOrder.address}, {selectedOrder.district}</p>
               </div>
 
-              <div className="border rounded-lg p-3 space-y-1.5">
-                <h4 className="text-xs font-medium text-muted-foreground uppercase">Products</h4>
+              {/* Fraud Status Section */}
+              <div className={`border rounded-lg p-3 space-y-2 ${
+                fraudData?.riskLevel === 'high' ? 'border-destructive/50 bg-destructive/5' :
+                fraudData?.riskLevel === 'medium' ? 'border-yellow-500/50 bg-yellow-50/50' :
+                fraudData ? 'border-emerald-500/50 bg-emerald-50/50' : ''
+              }`}>
+                <h4 className="text-xs font-medium text-muted-foreground uppercase flex items-center gap-1.5">
+                  {fraudData?.riskLevel === 'high' ? <ShieldAlert className="w-3.5 h-3.5 text-destructive" /> :
+                   fraudData?.riskLevel === 'medium' ? <AlertTriangle className="w-3.5 h-3.5 text-yellow-600" /> :
+                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />}
+                  Fraud Check
+                </h4>
+                {fraudLoading ? (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> চেক করা হচ্ছে...
+                  </div>
+                ) : fraudData ? (
+                  <>
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        fraudData.riskLevel === 'high' ? 'bg-destructive/10 text-destructive' :
+                        fraudData.riskLevel === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                        'bg-emerald-100 text-emerald-800'
+                      }`}>
+                        {fraudData.riskLevel === 'high' ? '🔴 High Risk' : fraudData.riskLevel === 'medium' ? '🟡 Medium Risk' : '🟢 Safe'}
+                      </span>
+                      <span className="text-xs text-muted-foreground">Score: {fraudData.riskScore}</span>
+                      {fraudData.codBlocked && <span className="text-[10px] px-1.5 py-0.5 rounded bg-destructive/10 text-destructive font-medium">COD Blocked</span>}
+                    </div>
+                    {fraudData.courierData.map((c, i) => (
+                      <div key={i} className="text-xs space-y-1 pt-1 border-t border-border/50">
+                        <p className="font-medium capitalize">{c.source}</p>
+                        {c.available ? (
+                          <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-muted-foreground">
+                            <span>মোট পার্সেল: {c.totalParcels}</span>
+                            <span>ডেলিভারি: {c.totalDelivered}</span>
+                            <span>রিটার্ন: {c.totalReturned}</span>
+                            <span>বাতিল: {c.totalCancelled}</span>
+                            <span>ডেলিভারি রেট: {c.deliveryRate}%</span>
+                            <span>রিটার্ন রেট: {c.returnRate}%</span>
+                          </div>
+                        ) : (
+                          <p className="text-muted-foreground">❌ {c.error || 'Unavailable'}</p>
+                        )}
+                      </div>
+                    ))}
+                    {fraudData.courierData.length === 0 && (
+                      <p className="text-xs text-muted-foreground">কোনো কুরিয়ার ডেটা পাওয়া যায়নি</p>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-xs text-muted-foreground">ফ্রড চেক ডেটা পাওয়া যায়নি</p>
+                )}
+              </div>
+
                 {selectedOrder.items && selectedOrder.items.length > 0 ? (
                   selectedOrder.items.map((item, idx) => (
                     <div key={idx} className="text-sm">
