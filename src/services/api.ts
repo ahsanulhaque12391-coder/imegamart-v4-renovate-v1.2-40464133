@@ -484,7 +484,7 @@ export async function uploadImage(file: File): Promise<{ url: string; filename: 
   const startTime = Date.now();
   const debugEntry: ApiDebugEntry = {
     id: `upload-${Date.now()}`,
-    timestamp: Date.now(),
+    timestamp: new Date().toISOString(),
     method: 'POST',
     url: `${API_BASE}/upload.php`,
     requestBody: { fileName: file.name, fileSize: file.size, fileType: file.type },
