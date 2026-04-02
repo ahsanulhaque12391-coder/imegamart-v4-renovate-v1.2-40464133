@@ -115,7 +115,7 @@ if (function_exists('imagecreatefromjpeg')) {
         if ($useWebP) {
             $processed = imagewebp($srcImage, $destination, $quality);
         } elseif ($mime === 'image/jpeg') {
-            $processed = imagejpeg($srcImage, $destination, 85);
+            $processed = imagejpeg($srcImage, $destination, 92);
         } elseif ($mime === 'image/png') {
             $processed = imagepng($srcImage, $destination, 8);
         }
