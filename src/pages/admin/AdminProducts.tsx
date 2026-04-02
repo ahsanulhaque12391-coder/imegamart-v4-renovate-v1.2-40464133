@@ -453,7 +453,13 @@ export default function AdminProducts() {
       toast.error('ছবি আপলোড শেষ হলে আবার সেভ করুন');
       return;
     }
+    // Warn if no image
+    if (!productImage && !editProduct?.images?.length) {
+      const proceed = confirm('কোনো ছবি যোগ করা হয়নি। ছবি ছাড়াই সেভ করতে চান?');
+      if (!proceed) return;
+    }
     setSaving(true);
+    console.log('[handleSave] productImage:', productImage, '| editProduct images:', editProduct?.images);
     const cat = categoryList.find(c => c.slug === formData.categorySlug);
     const payload = {
       name: formData.name.trim(),
