@@ -257,6 +257,7 @@ export default function AdminOrders() {
                 {f === 'all' ? '🛡️ All' : f === 'high' ? '🔴 High Risk' : f === 'medium' ? '🟡 Medium' : '🟢 Safe'}
               </button>
             ))}
+          </div>
 
           <div className="flex gap-3 flex-wrap">
             <div className="relative flex-1 min-w-[200px]">
