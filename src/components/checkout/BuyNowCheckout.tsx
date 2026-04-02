@@ -3,8 +3,7 @@ import { createOrder as createOrderApi, getDeliveryCharges } from '@/services/ap
 import { ALL_DISTRICTS, isDhakaDistrict } from '@/lib/districts';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { CheckCircle, X, ShieldAlert, AlertTriangle, ArrowLeft, Copy, ShieldCheck, Loader2 } from 'lucide-react';
-import type { CourierFraudResult } from '@/lib/courierFraudCheck';
+import { CheckCircle, X, ShieldAlert, AlertTriangle, ArrowLeft, Copy, Loader2 } from 'lucide-react';
 import { z } from 'zod';
 import { trackPurchase, trackAddPaymentInfo, trackInitiateCheckout, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
 import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
@@ -51,9 +50,6 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   const [deliveryCharges, setDeliveryCharges] = useState<DeliveryCharges>({ insideDhaka: 80, outsideDhaka: 150 });
   const [bkashLoading, setBkashLoading] = useState(false);
   const [bkashMerchantMode, setBkashMerchantMode] = useState(false);
-  const [courierFraud, setCourierFraud] = useState<{ riskLevel: string; riskScore: number; codBlocked: boolean; courierData: CourierFraudResult[] } | null>(null);
-  const [courierChecking, setCourierChecking] = useState(false);
-  const courierCheckTimeout = useRef<ReturnType<typeof setTimeout>>();
   const trackedCheckout = useRef(false);
 
   useEffect(() => {
@@ -101,30 +97,20 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
       setCodBlocked(blocked);
       if (blocked && payment === 'cod') setPayment('bkash');
 
-      clearTimeout(courierCheckTimeout.current);
-      courierCheckTimeout.current = setTimeout(async () => {
-        setCourierChecking(true);
-        try {
-          const res = await fetch('/api/fraud-check.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phone: clean }),
-          });
-          if (res.ok) {
-            const json = await res.json();
-            setCourierFraud(json);
-            if (json.codBlocked) {
-              setCodBlocked(true);
-              if (payment === 'cod') setPayment('bkash');
-            }
-          }
-        } catch { /* API fail = don't block */ }
-        setCourierChecking(false);
-      }, 500);
+      // Background courier fraud check for COD blocking only
+      fetch('/api/fraud-check.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: clean }),
+      }).then(res => res.ok ? res.json() : null).then(json => {
+        if (json?.codBlocked) {
+          setCodBlocked(true);
+          if (payment === 'cod') setPayment('bkash');
+        }
+      }).catch(() => {});
     } else {
       setFraudRecord(null);
       setCodBlocked(false);
-      setCourierFraud(null);
     }
   };
 
@@ -149,7 +135,6 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     if (payment === 'cod' && codBlocked) { setErrors({ phone: 'এই নম্বরে ক্যাশ অন ডেলিভারি বন্ধ আছে।' }); return; }
 
     if (payment === 'bkash' && bkashMerchantMode) {
-      // bKash Merchant API — tokenized checkout redirect
       setBkashLoading(true);
       setApiError('');
       const id = 'IM' + Date.now().toString().slice(-8);
@@ -180,7 +165,6 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     }
 
     if (payment === 'bkash' || payment === 'nagad') {
-      // Number payment mode — manual Send Money
       const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
       trackAddPaymentInfo(orderTotal, payment, ecomItems);
       setStep('payment');
@@ -376,7 +360,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               <Alert variant="destructive"><AlertTriangle className="h-4 w-4" /><AlertDescription>{apiError}</AlertDescription></Alert>
             )}
 
-            {/* Fraud alerts */}
+            {/* Fraud alerts — only show blocking messages */}
             {fraudRecord?.isBlacklisted && (
               <Alert variant="destructive"><ShieldAlert className="h-4 w-4" /><AlertDescription>এই ফোন নম্বর ব্লকলিস্টে আছে।</AlertDescription></Alert>
             )}
@@ -387,95 +371,60 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               </Alert>
             )}
 
-            {/* Courier Fraud Check */}
-            {courierChecking && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground p-2 bg-secondary/30 rounded-lg">
-                <Loader2 className="w-4 h-4 animate-spin" /> কুরিয়ার হিস্ট্রি চেক হচ্ছে...
-              </div>
-            )}
-            {courierFraud && !courierChecking && courierFraud.riskLevel !== 'safe' && (
-              <div className={`p-3 rounded-lg border text-sm space-y-1 ${
-                courierFraud.riskLevel === 'high' ? 'border-destructive/50 bg-destructive/5' :
-                'border-amber-500/50 bg-amber-50'
-              }`}>
-                <div className="flex items-center gap-2 font-medium">
-                  {courierFraud.riskLevel === 'medium' && <AlertTriangle className="w-4 h-4 text-amber-600" />}
-                  {courierFraud.riskLevel === 'high' && <ShieldAlert className="w-4 h-4 text-destructive" />}
-                  <span className={
-                    courierFraud.riskLevel === 'high' ? 'text-destructive' : 'text-amber-700'
-                  }>
-                    {courierFraud.riskLevel === 'medium' ? '⚠️ রিটার্ন/বাতিল ইতিহাস আছে' :
-                     '🚫 উচ্চ রিটার্ন হার — ঝুঁকিপূর্ণ'}
-                  </span>
-                </div>
-                {courierFraud.courierData?.filter((c: CourierFraudResult) => c.available).map((c: CourierFraudResult) => (
-                  <div key={c.source} className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
-                    <span className="capitalize font-medium">{c.source}:</span>
-                    <span>ডেলিভারি {c.totalDelivered}</span>
-                    <span>রিটার্ন {c.totalReturned}</span>
-                    {c.totalParcels > 0 && <span className="font-medium">({c.deliveryRate}% সফল)</span>}
-                  </div>
-                ))}
-                {courierFraud.codBlocked && (
-                  <p className="text-xs text-destructive font-medium mt-1">ক্যাশ অন ডেলিভারি বন্ধ</p>
-                )}
-              </div>
-            )}
-
             <input type="text" name="website_url" value={honeypot} onChange={e => setHoneypot(e.target.value)}
               className="absolute -left-[9999px] opacity-0 h-0 w-0" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
-            {/* Form */}
+            {/* Customer form */}
             <div className="space-y-2.5">
-              <div>
-                <label htmlFor="buynow-name" className="sr-only">আপনার নাম</label>
-                <input id="buynow-name" value={form.name} onChange={e => handleChange('name', e.target.value)}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />
-                {errors.name && <p className="text-xs text-destructive mt-0.5">{errors.name}</p>}
-              </div>
-              <div>
-                <label htmlFor="buynow-phone" className="sr-only">ফোন নম্বর</label>
-                <input id="buynow-phone" type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
-                {errors.phone && <p className="text-xs text-destructive mt-0.5">{errors.phone}</p>}
-              </div>
-              <div>
-                <label htmlFor="buynow-district" className="sr-only">জেলা</label>
-                <select id="buynow-district" value={form.district} onChange={e => handleChange('district', e.target.value)}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-background">
-                  <option value="">জেলা নির্বাচন করুন *</option>
-                  {ALL_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
-                </select>
-                {errors.district && <p className="text-xs text-destructive mt-0.5">{errors.district}</p>}
-              </div>
-              <div>
-                <textarea value={form.address} onChange={e => handleChange('address', e.target.value)} rows={2}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" placeholder="সম্পূর্ণ ঠিকানা * (বাসা, রোড, এলাকা)" />
-                {errors.address && <p className="text-xs text-destructive mt-0.5">{errors.address}</p>}
-              </div>
+              <input value={form.name} onChange={e => handleChange('name', e.target.value)}
+                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />
+              {errors.name && <p className="text-xs text-destructive mt-0.5">{errors.name}</p>}
+
+              <input type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)}
+                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
+              {errors.phone && <p className="text-xs text-destructive mt-0.5">{errors.phone}</p>}
+
+              <select value={form.district} onChange={e => handleChange('district', e.target.value)}
+                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-background">
+                <option value="">জেলা নির্বাচন করুন *</option>
+                {ALL_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
+              </select>
+              {errors.district && <p className="text-xs text-destructive mt-0.5">{errors.district}</p>}
+
+              <textarea value={form.address} onChange={e => handleChange('address', e.target.value)} rows={2}
+                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" placeholder="সম্পূর্ণ ঠিকানা *" />
+              {errors.address && <p className="text-xs text-destructive mt-0.5">{errors.address}</p>}
             </div>
 
-            {/* Payment selection */}
-            <div className="flex gap-2">
-              {payments.map(p => (
-                <button key={p.id} onClick={() => !p.disabled && setPayment(p.id)} disabled={p.disabled}
-                  className={`flex-1 py-2 px-2 border rounded-lg text-xs font-medium text-center transition-colors flex flex-col items-center gap-1 ${p.disabled ? 'opacity-40 cursor-not-allowed' : ''} ${payment === p.id && !p.disabled ? 'border-primary bg-primary/5 text-primary' : 'hover:border-foreground/20'}`}>
-                  {p.icon ? <img src={p.icon} alt={p.label} className="w-6 h-6 object-contain" /> : null}
-                  <span>{p.label}</span>
-                  {p.disabled && <span className="block text-[10px] text-destructive">বন্ধ</span>}
-                </button>
-              ))}
+            {/* Payment */}
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">পেমেন্ট পদ্ধতি</p>
+              <div className="grid grid-cols-3 gap-2">
+                {payments.map(p => (
+                  <button key={p.id} disabled={p.disabled}
+                    onClick={() => setPayment(p.id)}
+                    className={`flex flex-col items-center gap-1 p-2.5 rounded-lg border text-xs font-medium transition-all ${
+                      payment === p.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-border hover:border-primary/30'
+                    } ${p.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}>
+                    {p.icon ? <img src={p.icon} alt={p.label} className="w-6 h-6 object-contain" /> : <span className="text-base">💵</span>}
+                    <span className="text-[10px] leading-tight text-center">{p.label}</span>
+                  </button>
+                ))}
+              </div>
+              {codBlocked && payment !== 'cod' && (
+                <p className="text-[10px] text-destructive">ক্যাশ অন ডেলিভারি বন্ধ আছে এই নম্বরে</p>
+              )}
             </div>
 
-            {/* Total */}
+            {/* Order summary */}
             <div className="border-t pt-2 space-y-1 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">সাবটোটাল</span><span>৳{subtotal.toLocaleString()}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{form.district ? (delivery === 0 ? 'ফ্রি!' : `৳${delivery}`) : '—'}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{!form.district ? '—' : delivery === 0 ? 'ফ্রি!' : `৳${delivery}`}</span></div>
               <div className="flex justify-between font-heading font-bold text-base border-t pt-1.5"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
 
-            <Button className="w-full h-11" onClick={handleFormSubmit} disabled={loading || bkashLoading || fraudRecord?.isBlacklisted}>
-              {loading ? 'অর্ডার হচ্ছে...' : bkashLoading ? '🔄 bKash এ যাচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 ব্লক করা আছে' : payment === 'cod' ? '✅ অর্ডার নিশ্চিত করুন' : payment === 'bkash' && bkashMerchantMode ? '💳 bKash দিয়ে পে করুন' : payment === 'bkash' ? '💳 bKash পেমেন্টে যান' : `➡️ Nagad পেমেন্টে যান`}
+            <Button className="w-full h-11 text-sm" onClick={handleFormSubmit} disabled={loading || bkashLoading}>
+              {bkashLoading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> bKash লোড হচ্ছে...</> : loading ? 'অর্ডার হচ্ছে...' : '✅ অর্ডার কনফার্ম করুন'}
             </Button>
           </div>
         )}

@@ -4,8 +4,7 @@ import { useCart } from '@/contexts/CartContext';
 import { ALL_DISTRICTS } from '@/lib/districts';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { CheckCircle, X, AlertTriangle, ShieldAlert, ShieldCheck, Loader2 } from 'lucide-react';
-import type { CourierFraudResult } from '@/lib/courierFraudCheck';
+import { CheckCircle, X, AlertTriangle, ShieldAlert, Loader2 } from 'lucide-react';
 import { z } from 'zod';
 import { trackPurchase, trackInitiateCheckout, trackAddPaymentInfo, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
 import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
@@ -42,9 +41,6 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const [codBlocked, setCodBlocked] = useState(false);
   const [bkashMerchantMode, setBkashMerchantMode] = useState(false);
   const [bkashLoading, setBkashLoading] = useState(false);
-  const [courierFraud, setCourierFraud] = useState<{ riskLevel: string; riskScore: number; codBlocked: boolean; courierData: CourierFraudResult[] } | null>(null);
-  const [courierChecking, setCourierChecking] = useState(false);
-  const courierCheckTimeout = useRef<ReturnType<typeof setTimeout>>();
   const trackedCheckout = useRef(false);
 
   useEffect(() => {
@@ -86,31 +82,20 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       setCodBlocked(blocked);
       if (blocked && payment === 'cod') setPayment('bkash');
 
-      // Courier API fraud check (debounced)
-      clearTimeout(courierCheckTimeout.current);
-      courierCheckTimeout.current = setTimeout(async () => {
-        setCourierChecking(true);
-        try {
-          const res = await fetch('/api/fraud-check.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phone: clean }),
-          });
-          if (res.ok) {
-            const json = await res.json();
-            setCourierFraud(json);
-            if (json.codBlocked) {
-              setCodBlocked(true);
-              if (payment === 'cod') setPayment('bkash');
-            }
-          }
-        } catch { /* API fail = don't block */ }
-        setCourierChecking(false);
-      }, 500);
+      // Background courier fraud check for COD blocking only
+      fetch('/api/fraud-check.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: clean }),
+      }).then(res => res.ok ? res.json() : null).then(json => {
+        if (json?.codBlocked) {
+          setCodBlocked(true);
+          if (payment === 'cod') setPayment('bkash');
+        }
+      }).catch(() => {});
     } else {
       setFraudRecord(null);
       setCodBlocked(false);
-      setCourierFraud(null);
     }
   };
 
@@ -168,7 +153,6 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       createdAt: new Date().toISOString(),
     };
 
-    // bKash Merchant API mode — tokenized checkout redirect
     if (payment === 'bkash' && bkashMerchantMode) {
       setBkashLoading(true);
       setApiError('');
@@ -187,7 +171,6 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       return;
     }
 
-    // COD, bKash (number mode), or Nagad — direct order
     setLoading(true);
     setApiError('');
 
@@ -219,9 +202,9 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
+    <div className="fixed inset-0 z-[60] flex items-end md:items-center justify-center">
       <div className="absolute inset-0 bg-foreground/50" onClick={success ? () => { setSuccess(false); onClose(); } : onClose} />
-      <div className="relative bg-background w-full md:max-w-lg md:rounded-xl rounded-t-2xl max-h-[90vh] overflow-y-auto">
+      <div className="relative z-[61] bg-background w-full md:max-w-lg md:rounded-xl rounded-t-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
           <h2 className="font-heading font-bold">{success ? 'অর্ডার সফল!' : 'অর্ডার করুন'}</h2>
@@ -255,7 +238,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               </Alert>
             )}
 
-            {/* Fraud Alert */}
+            {/* Fraud Alert — only blocking messages */}
             {fraudRecord?.isBlacklisted && (
               <Alert variant="destructive">
                 <ShieldAlert className="h-4 w-4" />
@@ -267,48 +250,6 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
                 <AlertTriangle className="h-4 w-4 text-destructive" />
                 <AlertDescription className="text-destructive">⚠️ এই নম্বরে ক্যাশ অন ডেলিভারি বন্ধ আছে। অনুগ্রহ করে bKash বা Nagad ব্যবহার করুন।</AlertDescription>
               </Alert>
-            )}
-            {!fraudRecord?.isBlacklisted && riskLevel === 'medium' && (
-              <Alert className="border-amber-500/50 bg-amber-500/5">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
-                <AlertDescription className="text-amber-700">এই নম্বরের পূর্ববর্তী অর্ডার ইতিহাসে কিছু সমস্যা পাওয়া গেছে।</AlertDescription>
-              </Alert>
-            )}
-
-            {/* Courier Fraud Check Status */}
-            {courierChecking && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground p-2 bg-secondary/30 rounded-lg">
-                <Loader2 className="w-4 h-4 animate-spin" /> কুরিয়ার হিস্ট্রি চেক হচ্ছে...
-              </div>
-            )}
-            {courierFraud && !courierChecking && courierFraud.riskLevel !== 'safe' && (
-              <div className={`p-3 rounded-lg border text-sm space-y-1 ${
-                courierFraud.riskLevel === 'high' ? 'border-destructive/50 bg-destructive/5' :
-                'border-amber-500/50 bg-amber-50'
-              }`}>
-                <div className="flex items-center gap-2 font-medium">
-                  {courierFraud.riskLevel === 'medium' && <AlertTriangle className="w-4 h-4 text-amber-600" />}
-                  {courierFraud.riskLevel === 'high' && <ShieldAlert className="w-4 h-4 text-destructive" />}
-                  <span className={
-                    courierFraud.riskLevel === 'high' ? 'text-destructive' : 'text-amber-700'
-                  }>
-                    {courierFraud.riskLevel === 'medium' ? '⚠️ কিছু রিটার্ন/বাতিল ইতিহাস আছে' :
-                     '🚫 উচ্চ রিটার্ন হার — ঝুঁকিপূর্ণ'}
-                  </span>
-                </div>
-                {courierFraud.courierData?.filter(c => c.available).map(c => (
-                  <div key={c.source} className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
-                    <span className="capitalize font-medium">{c.source}:</span>
-                    <span>ডেলিভারি {c.totalDelivered}</span>
-                    <span>রিটার্ন {c.totalReturned}</span>
-                    <span>বাতিল {c.totalCancelled}</span>
-                    {c.totalParcels > 0 && <span className="font-medium">({c.deliveryRate}% সফল)</span>}
-                  </div>
-                ))}
-                {courierFraud.codBlocked && (
-                  <p className="text-xs text-destructive font-medium mt-1">ক্যাশ অন ডেলিভারি বন্ধ — bKash/Nagad ব্যবহার করুন</p>
-                )}
-              </div>
             )}
 
             {/* Form */}
@@ -345,48 +286,35 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
             </div>
 
             {/* Payment */}
-            <div>
-              <p className="text-sm font-medium mb-2">পেমেন্ট পদ্ধতি</p>
-              <div className="space-y-2">
+            <div className="space-y-2">
+              <p className="text-sm font-medium">পেমেন্ট পদ্ধতি</p>
+              <div className="grid grid-cols-3 gap-2">
                 {payments.map(p => (
-                  <button key={p.id} onClick={() => !p.disabled && setPayment(p.id)} disabled={p.disabled}
-                    className={`w-full flex items-center gap-3 p-3 border rounded-lg text-left transition-colors ${p.disabled ? 'opacity-50 cursor-not-allowed bg-muted' : ''} ${payment === p.id && !p.disabled ? 'border-primary bg-primary/5' : 'hover:border-foreground/20'}`}>
-                    <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${payment === p.id ? 'border-primary' : 'border-border'}`}>
-                      {payment === p.id && <div className="w-2 h-2 rounded-full bg-primary" />}
-                    </div>
-                    <div className="flex-1 flex items-center gap-2">
-                      {p.icon && <img src={p.icon} alt={p.label} className="w-6 h-6 object-contain" />}
-                      <p className="text-sm font-medium">{p.label}</p>
-                      <p className="text-xs text-muted-foreground">{p.desc}</p>
-                    </div>
-                    {p.disabled && <span className="text-xs text-destructive font-medium">বন্ধ</span>}
+                  <button key={p.id} disabled={p.disabled}
+                    onClick={() => setPayment(p.id)}
+                    className={`flex flex-col items-center gap-1 p-3 rounded-lg border text-xs font-medium transition-all ${
+                      payment === p.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-border hover:border-primary/30'
+                    } ${p.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}>
+                    {p.icon ? <img src={p.icon} alt={p.label} className="w-7 h-7 object-contain" /> : <span className="text-lg">💵</span>}
+                    <span className="text-[11px]">{p.label}</span>
                   </button>
                 ))}
               </div>
-              {payment === 'bkash' && (
-                <div className="mt-2 p-3 bg-primary/5 border border-primary/20 rounded-lg text-sm">
-                  <p className="font-medium mb-1 text-primary">💳 bKash পেমেন্ট:</p>
-                  <p className="text-muted-foreground">অর্ডার কনফার্মের পর bKash পেমেন্ট নম্বর পাঠানো হবে।</p>
-                </div>
-              )}
-              {payment === 'nagad' && (
-                <div className="mt-2 p-3 bg-secondary/50 rounded-lg text-sm">
-                  <p className="font-medium mb-1">Nagad পেমেন্ট:</p>
-                  <p className="text-muted-foreground">অর্ডার কনফার্মের পর পেমেন্ট নম্বর পাঠানো হবে।</p>
-                </div>
+              {codBlocked && (
+                <p className="text-xs text-destructive">ক্যাশ অন ডেলিভারি বন্ধ আছে এই নম্বরে</p>
               )}
             </div>
 
-            {/* Total */}
-            <div className="border-t pt-3 space-y-1.5 text-sm">
+            {/* Order summary */}
+            <div className="border-t pt-3 space-y-1 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">সাবটোটাল</span><span>৳{subtotal.toLocaleString()}</span></div>
               {couponDiscount > 0 && <div className="flex justify-between text-success"><span>ডিসকাউন্ট</span><span>-৳{couponDiscount.toLocaleString()}</span></div>}
-              <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{form.district ? (delivery === 0 ? 'ফ্রি!' : `৳${delivery}`) : 'জেলা নির্বাচন করুন'}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{!form.district ? '—' : delivery === 0 ? 'ফ্রি!' : `৳${delivery}`}</span></div>
               <div className="flex justify-between font-heading font-bold text-base border-t pt-2"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
 
-            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading || bkashLoading || fraudRecord?.isBlacklisted}>
-              {loading ? 'অর্ডার হচ্ছে...' : bkashLoading ? '🔄 bKash এ যাচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 অর্ডার ব্লক করা আছে' : payment === 'bkash' && bkashMerchantMode ? '💳 bKash দিয়ে পে করুন' : '✅ অর্ডার নিশ্চিত করুন'}
+            <Button className="w-full h-12" onClick={handleSubmit} disabled={loading || bkashLoading}>
+              {bkashLoading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> bKash লোড হচ্ছে...</> : loading ? 'অর্ডার হচ্ছে...' : '✅ অর্ডার কনফার্ম করুন'}
             </Button>
           </div>
         )}
