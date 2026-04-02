@@ -190,15 +190,18 @@ $queries = [
     'customers' => "CREATE TABLE IF NOT EXISTS customers (
         id INT AUTO_INCREMENT PRIMARY KEY,
         name VARCHAR(200) NOT NULL,
-        phone VARCHAR(20) UNIQUE NOT NULL,
+        phone VARCHAR(20) DEFAULT NULL,
         email VARCHAR(255) DEFAULT NULL,
         district VARCHAR(100) DEFAULT NULL,
         address TEXT DEFAULT NULL,
+        password_hash VARCHAR(255) DEFAULT NULL,
+        is_active TINYINT(1) DEFAULT 1,
         total_orders INT DEFAULT 0,
         total_spent DECIMAL(12,2) DEFAULT 0,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        INDEX idx_phone (phone)
+        UNIQUE KEY uniq_customers_phone (phone),
+        UNIQUE KEY uniq_customers_email (email)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 
     'coupons' => "CREATE TABLE IF NOT EXISTS coupons (

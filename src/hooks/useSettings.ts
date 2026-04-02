@@ -1,8 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { getHeroSlides, getTrustBarItems, getDeliveryCharges, getContactInfo, getFlashSaleConfig, getCoupons, getReviews } from '@/services/api';
+import { getHeroSlides, getPromoBanners, getTrustBarItems, getDeliveryCharges, getContactInfo, getFlashSaleConfig, getCoupons, getReviews } from '@/services/api';
 
 export function useHeroSlides() {
   return useQuery({ queryKey: ['heroSlides'], queryFn: getHeroSlides, staleTime: 5 * 60_000 });
+}
+
+export function usePromoBanners() {
+  return useQuery({ queryKey: ['promoBanners'], queryFn: getPromoBanners, staleTime: 5 * 60_000 });
 }
 
 export function useTrustBar() {

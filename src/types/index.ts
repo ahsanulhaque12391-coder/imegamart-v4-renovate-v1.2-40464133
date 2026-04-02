@@ -131,6 +131,7 @@ export interface SiteContent {
   heroSlides: HeroSlide[];
   trustBarItems: { icon: string; text: string }[];
   promoBanner?: { image: string; link?: string; isActive: boolean };
+  promoBanners?: PromoBanner[];
   contactInfo: ContactInfo;
   deliveryCharges: DeliveryCharges;
   flashSale?: { title: string; endDate: string; isActive: boolean };
@@ -143,6 +144,18 @@ export interface HeroSlide {
   subtitle?: string;
   ctaText?: string;
   ctaLink?: string;
+  isActive: boolean;
+}
+
+export interface PromoBanner {
+  id: string;
+  image: string;
+  alt: string;
+  eyebrow?: string;
+  title: string;
+  subtitle: string;
+  ctaText: string;
+  ctaLink: string;
   isActive: boolean;
 }
 

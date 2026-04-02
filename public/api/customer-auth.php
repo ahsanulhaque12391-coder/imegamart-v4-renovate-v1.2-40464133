@@ -14,23 +14,105 @@ if ($method !== 'POST') {
     logAndError('Only POST method allowed', 405);
 }
 
-// Ensure customers table exists
-try {
-    $pdo->exec("CREATE TABLE IF NOT EXISTS customers (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(200) NOT NULL,
-        email VARCHAR(255) NOT NULL UNIQUE,
-        phone VARCHAR(20) DEFAULT NULL,
-        address TEXT DEFAULT NULL,
-        password_hash VARCHAR(255) NOT NULL,
-        is_active TINYINT(1) DEFAULT 1,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        INDEX idx_phone (phone)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-} catch (PDOException $e) {
-    serverLog('Customers table creation error: ' . $e->getMessage(), 'ERROR');
+function customerSchemaColumnExists(PDO $pdo, string $column): bool {
+    try {
+        $stmt = $pdo->prepare("SHOW COLUMNS FROM customers LIKE ?");
+        $stmt->execute([$column]);
+        return (bool)$stmt->fetch();
+    } catch (PDOException $e) {
+        return false;
+    }
 }
+
+function customerSchemaHasUniqueIndex(PDO $pdo, string $column): bool {
+    try {
+        $indexes = $pdo->query("SHOW INDEX FROM customers")->fetchAll();
+        foreach ($indexes as $index) {
+            if (($index['Column_name'] ?? '') === $column && (int)($index['Non_unique'] ?? 1) === 0) {
+                return true;
+            }
+        }
+    } catch (PDOException $e) {
+        return false;
+    }
+
+    return false;
+}
+
+function ensureCustomerSchema(PDO $pdo): void {
+    try {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS customers (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(200) NOT NULL,
+            phone VARCHAR(20) DEFAULT NULL,
+            email VARCHAR(255) DEFAULT NULL,
+            district VARCHAR(100) DEFAULT NULL,
+            address TEXT DEFAULT NULL,
+            password_hash VARCHAR(255) DEFAULT NULL,
+            is_active TINYINT(1) DEFAULT 1,
+            total_orders INT DEFAULT 0,
+            total_spent DECIMAL(12,2) DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uniq_customers_phone (phone),
+            UNIQUE KEY uniq_customers_email (email)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    } catch (PDOException $e) {
+        serverLog('Customers table creation error: ' . $e->getMessage(), 'ERROR');
+        return;
+    }
+
+    $schemaUpdates = [
+        "ALTER TABLE customers MODIFY COLUMN email VARCHAR(255) DEFAULT NULL",
+        "ALTER TABLE customers MODIFY COLUMN phone VARCHAR(20) DEFAULT NULL",
+    ];
+
+    foreach ($schemaUpdates as $query) {
+        try {
+            $pdo->exec($query);
+        } catch (PDOException $e) {
+            serverLog('Customer schema modify failed: ' . $e->getMessage(), 'ERROR');
+        }
+    }
+
+    $missingColumns = [
+        'district' => "ALTER TABLE customers ADD COLUMN district VARCHAR(100) DEFAULT NULL AFTER email",
+        'address' => "ALTER TABLE customers ADD COLUMN address TEXT DEFAULT NULL AFTER district",
+        'password_hash' => "ALTER TABLE customers ADD COLUMN password_hash VARCHAR(255) DEFAULT NULL AFTER address",
+        'is_active' => "ALTER TABLE customers ADD COLUMN is_active TINYINT(1) DEFAULT 1 AFTER password_hash",
+        'total_orders' => "ALTER TABLE customers ADD COLUMN total_orders INT DEFAULT 0 AFTER is_active",
+        'total_spent' => "ALTER TABLE customers ADD COLUMN total_spent DECIMAL(12,2) DEFAULT 0 AFTER total_orders",
+        'updated_at' => "ALTER TABLE customers ADD COLUMN updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP AFTER created_at",
+    ];
+
+    foreach ($missingColumns as $column => $query) {
+        if (!customerSchemaColumnExists($pdo, $column)) {
+            try {
+                $pdo->exec($query);
+            } catch (PDOException $e) {
+                serverLog("Customer schema column ensure failed for {$column}: " . $e->getMessage(), 'ERROR');
+            }
+        }
+    }
+
+    if (!customerSchemaHasUniqueIndex($pdo, 'email')) {
+        try {
+            $pdo->exec("ALTER TABLE customers ADD UNIQUE KEY uniq_customers_email (email)");
+        } catch (PDOException $e) {
+            serverLog('Customer email unique index ensure failed: ' . $e->getMessage(), 'ERROR');
+        }
+    }
+
+    if (!customerSchemaHasUniqueIndex($pdo, 'phone')) {
+        try {
+            $pdo->exec("ALTER TABLE customers ADD UNIQUE KEY uniq_customers_phone (phone)");
+        } catch (PDOException $e) {
+            serverLog('Customer phone unique index ensure failed: ' . $e->getMessage(), 'ERROR');
+        }
+    }
+}
+
+ensureCustomerSchema($pdo);
 
 $data = getInput();
 $action = $data['action'] ?? '';
@@ -100,7 +182,7 @@ if ($action === 'login') {
     $stmt->execute([$email]);
     $customer = $stmt->fetch();
 
-    if (!$customer || !password_verify($password, $customer['password_hash'])) {
+    if (!$customer || empty($customer['password_hash']) || !password_verify($password, (string)$customer['password_hash'])) {
         logAndError('ইমেইল বা পাসওয়ার্ড ভুল', 401);
     }
 
