@@ -43,7 +43,7 @@ export default function CategorySlider() {
                 </div>
                 <div className="text-center">
                   <span className="text-sm font-medium group-hover:text-primary transition-colors">{c.name}</span>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">{c.productCount} পণ্য</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">{c.productCount} {t('home.products')}</p>
                 </div>
               </Link>
             );
