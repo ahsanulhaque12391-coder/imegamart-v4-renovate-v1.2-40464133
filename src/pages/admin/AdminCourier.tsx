@@ -293,6 +293,47 @@ export default function AdminCourier() {
         </div>
       )}
 
+      {/* ─── RedX ─── */}
+      {activeTab === 'redx' && (
+        <div className="space-y-4">
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-primary" />
+                <h3 className="text-sm font-heading font-bold">RedX Courier</h3>
+              </div>
+              <Toggle checked={redxEnabled} onChange={setRedxEnabled} label="" />
+            </div>
+            <p className="text-xs text-muted-foreground">API Access Token authentication — সার্ভার-সাইড প্রক্সি।</p>
+
+            <div className="space-y-2.5">
+              <InputField label="API Access Token" value={redxCreds.api_token} onChange={(v: string) => setRedxCreds(p => ({ ...p, api_token: v }))} type="password" placeholder="RedX Merchant Panel থেকে পাবেন" mono />
+              <InputField label="Store ID (Optional)" value={redxCreds.store_id} onChange={(v: string) => setRedxCreds(p => ({ ...p, store_id: v }))} placeholder="Pickup Store ID" mono />
+              <InputField label="API Base URL" value={redxCreds.base_url} onChange={(v: string) => setRedxCreds(p => ({ ...p, base_url: v }))} mono
+                hint="Default: https://openapi.redx.com.bd/v1.0.0-beta" />
+              <Toggle checked={redxDefault} onChange={v => { setRedxDefault(v); if (v) { setPathaoDefault(false); setSteadfastDefault(false); } }} label="ডিফল্ট কুরিয়ার" />
+            </div>
+
+            <div className="flex gap-2 pt-1">
+              <Button size="sm" variant="outline" onClick={() => testConnection('redx')} disabled={testing === 'redx' || !redxCreds.api_token}>
+                {testing === 'redx' ? <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Wifi className="w-3.5 h-3.5 mr-1" />}
+                {testing === 'redx' ? 'টেস্ট হচ্ছে...' : 'কানেকশন টেস্ট'}
+              </Button>
+              <Button size="sm" onClick={() => saveCourierSettings('redx', redxCreds, redxEnabled, redxDefault)} disabled={saving}>
+                <Save className="w-3.5 h-3.5 mr-1" /> সেভ
+              </Button>
+            </div>
+          </div>
+
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+            <p className="text-xs text-amber-800 flex items-start gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span><strong>Credentials কোথায় পাবেন:</strong> <a href="https://redx.com.bd" target="_blank" rel="noopener noreferrer" className="underline font-medium">RedX Merchant Panel</a> → API Settings → Access Token</span>
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* ─── bKash ─── */}
       {activeTab === 'bkash' && (
         <div className="space-y-4">
