@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronRight, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, X, Truck } from 'lucide-react';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { useCategories } from '@/hooks/useCategories';
 import { useSiteSettings } from '@/lib/siteSettings';
