@@ -48,7 +48,7 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
         >
           <OptimizedImage
             src={product.images[0]}
-            alt=""
+            alt={product.name}
             widths={[300, 600]}
             className="w-full h-full group-hover:scale-105 transition-transform duration-500 ease-out"
           />

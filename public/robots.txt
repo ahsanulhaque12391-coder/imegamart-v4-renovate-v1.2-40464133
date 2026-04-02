@@ -2,12 +2,16 @@ User-agent: Googlebot
 Allow: /
 Disallow: /api/
 Disallow: /cart
+Disallow: /login
+Disallow: /profile
 Disallow: /manage-*
 
 User-agent: Bingbot
 Allow: /
 Disallow: /api/
 Disallow: /cart
+Disallow: /login
+Disallow: /profile
 Disallow: /manage-*
 
 User-agent: Twitterbot
@@ -20,7 +24,9 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /cart
+Disallow: /login
+Disallow: /profile
 Disallow: /manage-*
 Disallow: /bkash/
 
-Sitemap: https://immbd.com/sitemap.xml
+Sitemap: https://imegamartbd.com/sitemap.xml
