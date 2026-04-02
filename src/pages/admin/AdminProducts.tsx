@@ -291,7 +291,7 @@ export default function AdminProducts() {
     try {
       const [prods, cats] = await Promise.all([getProducts(), getCategories()]);
       setProductList(prods.map(mapApiProduct));
-      setCategoryList(cats.map(c => ({ name: c.name, slug: c.slug })));
+      setCategoryList(cats.map(c => ({ id: c.id, name: c.name, slug: c.slug })));
     } catch (err) {
       console.error('Failed to load products:', err);
       setProductList([]);
