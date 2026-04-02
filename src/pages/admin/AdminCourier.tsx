@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Save, Truck, Package, CheckCircle2, AlertTriangle, Wifi, RefreshCw, CreditCard, Loader2, Plus } from 'lucide-react';
+import { Save, Truck, Package, CheckCircle2, AlertTriangle, Wifi, RefreshCw, CreditCard, Loader2, Plus, Zap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const API_BASE = '/api';
@@ -32,7 +32,11 @@ async function paymentApi(body: Record<string, any>) {
   }
 }
 
-type Tab = 'pathao' | 'steadfast' | 'bkash' | 'delivery';
+type Tab = 'pathao' | 'steadfast' | 'redx' | 'bkash' | 'delivery';
+
+interface RedXCreds {
+  api_token: string; store_id: string; base_url: string;
+}
 
 interface CourierCreds {
   client_id: string; client_secret: string; username: string; password: string; base_url: string;
@@ -60,6 +64,11 @@ export default function AdminCourier() {
   const [steadfastEnabled, setSteadfastEnabled] = useState(false);
   const [steadfastDefault, setSteadfastDefault] = useState(false);
   const [steadfastCreds, setSteadfastCreds] = useState<SteadfastCreds>({ api_key: '', secret_key: '', base_url: 'https://portal.packzy.com/api/v1' });
+
+  // RedX
+  const [redxEnabled, setRedxEnabled] = useState(false);
+  const [redxDefault, setRedxDefault] = useState(false);
+  const [redxCreds, setRedxCreds] = useState<RedXCreds>({ api_token: '', store_id: '', base_url: 'https://openapi.redx.com.bd/v1.0.0-beta' });
 
   // bKash
   const [bkashEnabled, setBkashEnabled] = useState(false);
@@ -99,6 +108,12 @@ export default function AdminCourier() {
         setSteadfastEnabled(s.enabled);
         setSteadfastDefault(s.is_default);
         setSteadfastCreds(prev => ({ ...prev, ...s.credentials }));
+      }
+      if (courierRes?.data?.redx) {
+        const r = courierRes.data.redx;
+        setRedxEnabled(r.enabled);
+        setRedxDefault(r.is_default);
+        setRedxCreds(prev => ({ ...prev, ...r.credentials }));
       }
       if (paymentRes?.data?.bkash) {
         const b = paymentRes.data.bkash;
@@ -148,6 +163,7 @@ export default function AdminCourier() {
   const tabs = [
     { key: 'pathao' as const, label: 'Pathao', icon: Truck },
     { key: 'steadfast' as const, label: 'Steadfast', icon: Package },
+    { key: 'redx' as const, label: 'RedX', icon: Zap },
     { key: 'bkash' as const, label: 'bKash', icon: CreditCard },
     { key: 'delivery' as const, label: 'Delivery Charges', icon: CheckCircle2 },
   ];
@@ -213,7 +229,7 @@ export default function AdminCourier() {
               <InputField label="Password" value={pathaoCreds.password} onChange={(v: string) => setPathaoCreds(p => ({ ...p, password: v }))} type="password" />
               <InputField label="API Base URL" value={pathaoCreds.base_url} onChange={(v: string) => setPathaoCreds(p => ({ ...p, base_url: v }))} mono
                 hint="Production: https://api-hermes.pathao.com/aladdin/api/v1" />
-              <Toggle checked={pathaoDefault} onChange={v => { setPathaoDefault(v); if (v) setSteadfastDefault(false); }} label="ডিফল্ট কুরিয়ার" />
+              <Toggle checked={pathaoDefault} onChange={v => { setPathaoDefault(v); if (v) { setSteadfastDefault(false); setRedxDefault(false); } }} label="ডিফল্ট কুরিয়ার" />
             </div>
 
             <div className="flex gap-2 pt-1">
@@ -254,7 +270,7 @@ export default function AdminCourier() {
               <InputField label="Secret Key" value={steadfastCreds.secret_key} onChange={(v: string) => setSteadfastCreds(p => ({ ...p, secret_key: v }))} type="password" mono />
               <InputField label="API Base URL" value={steadfastCreds.base_url} onChange={(v: string) => setSteadfastCreds(p => ({ ...p, base_url: v }))} mono
                 hint="Default: https://portal.packzy.com/api/v1" />
-              <Toggle checked={steadfastDefault} onChange={v => { setSteadfastDefault(v); if (v) setPathaoDefault(false); }} label="ডিফল্ট কুরিয়ার" />
+              <Toggle checked={steadfastDefault} onChange={v => { setSteadfastDefault(v); if (v) { setPathaoDefault(false); setRedxDefault(false); } }} label="ডিফল্ট কুরিয়ার" />
             </div>
 
             <div className="flex gap-2 pt-1">
@@ -272,6 +288,47 @@ export default function AdminCourier() {
             <p className="text-xs text-amber-800 flex items-start gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span><strong>Credentials কোথায় পাবেন:</strong> <a href="https://portal.packzy.com" target="_blank" rel="noopener noreferrer" className="underline font-medium">Steadfast Portal</a> → Settings → API</span>
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* ─── RedX ─── */}
+      {activeTab === 'redx' && (
+        <div className="space-y-4">
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-primary" />
+                <h3 className="text-sm font-heading font-bold">RedX Courier</h3>
+              </div>
+              <Toggle checked={redxEnabled} onChange={setRedxEnabled} label="" />
+            </div>
+            <p className="text-xs text-muted-foreground">API Access Token authentication — সার্ভার-সাইড প্রক্সি।</p>
+
+            <div className="space-y-2.5">
+              <InputField label="API Access Token" value={redxCreds.api_token} onChange={(v: string) => setRedxCreds(p => ({ ...p, api_token: v }))} type="password" placeholder="RedX Merchant Panel থেকে পাবেন" mono />
+              <InputField label="Store ID (Optional)" value={redxCreds.store_id} onChange={(v: string) => setRedxCreds(p => ({ ...p, store_id: v }))} placeholder="Pickup Store ID" mono />
+              <InputField label="API Base URL" value={redxCreds.base_url} onChange={(v: string) => setRedxCreds(p => ({ ...p, base_url: v }))} mono
+                hint="Default: https://openapi.redx.com.bd/v1.0.0-beta" />
+              <Toggle checked={redxDefault} onChange={v => { setRedxDefault(v); if (v) { setPathaoDefault(false); setSteadfastDefault(false); } }} label="ডিফল্ট কুরিয়ার" />
+            </div>
+
+            <div className="flex gap-2 pt-1">
+              <Button size="sm" variant="outline" onClick={() => testConnection('redx')} disabled={testing === 'redx' || !redxCreds.api_token}>
+                {testing === 'redx' ? <RefreshCw className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Wifi className="w-3.5 h-3.5 mr-1" />}
+                {testing === 'redx' ? 'টেস্ট হচ্ছে...' : 'কানেকশন টেস্ট'}
+              </Button>
+              <Button size="sm" onClick={() => saveCourierSettings('redx', redxCreds, redxEnabled, redxDefault)} disabled={saving}>
+                <Save className="w-3.5 h-3.5 mr-1" /> সেভ
+              </Button>
+            </div>
+          </div>
+
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+            <p className="text-xs text-amber-800 flex items-start gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span><strong>Credentials কোথায় পাবেন:</strong> <a href="https://redx.com.bd" target="_blank" rel="noopener noreferrer" className="underline font-medium">RedX Merchant Panel</a> → API Settings → Access Token</span>
             </p>
           </div>
         </div>

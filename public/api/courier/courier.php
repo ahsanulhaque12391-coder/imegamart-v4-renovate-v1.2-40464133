@@ -55,7 +55,7 @@ if ($method === 'POST') {
             $isDefault = (bool)($data['is_default'] ?? false);
             
             if (!$courierName) logAndError('courier_name is required', 400);
-            if (!in_array($courierName, ['pathao', 'steadfast', 'bkash'])) {
+            if (!in_array($courierName, ['pathao', 'steadfast', 'redx', 'bkash'])) {
                 logAndError('Invalid courier/payment name', 400);
             }
 
@@ -98,6 +98,9 @@ if ($method === 'POST') {
                     } elseif ($courierName === 'steadfast') {
                         require_once __DIR__ . '/SteadfastCourier.php';
                         $courier = new SteadfastCourier($config['credentials']);
+                    } elseif ($courierName === 'redx') {
+                        require_once __DIR__ . '/RedXCourier.php';
+                        $courier = new RedXCourier($config['credentials']);
                     } else {
                         logAndError("Unknown courier: $courierName", 400);
                     }
@@ -113,6 +116,9 @@ if ($method === 'POST') {
                 } elseif ($courierName === 'steadfast') {
                     $balance = $courier->getBalance();
                     jsonResponse(['success' => true, 'message' => 'Steadfast সংযুক্ত হয়েছে!', 'data' => $balance]);
+                } elseif ($courierName === 'redx') {
+                    $stores = $courier->getStores();
+                    jsonResponse(['success' => true, 'message' => 'RedX সংযুক্ত হয়েছে!', 'data' => ['stores' => $stores]]);
                 }
             } catch (Exception $e) {
                 $errMsg = $e->getMessage();
