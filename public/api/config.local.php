@@ -14,7 +14,7 @@ define('SETUP_KEY', 'mySecretKey2024xyz');
 define('SMTP_HOST', 'mail.imegamartbd.com');
 define('SMTP_PORT', 465);
 define('SMTP_USER', 'forgotpass@imegamartbd.com');
-define('SMTP_PASS', 'QX%=m)u?!MSu[brU');
+define('SMTP_PASS', 'OgsXZa{jjGOmdn3$');
 define('SMTP_ENCRYPTION', 'ssl');
 define('SMTP_FROM_EMAIL', 'forgotpass@imegamartbd.com');
 define('SMTP_FROM_NAME', 'iMegaMart');
