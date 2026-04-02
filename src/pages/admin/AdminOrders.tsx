@@ -118,7 +118,8 @@ export default function AdminOrders() {
       o.customer_name.toLowerCase().includes(search.toLowerCase()) ||
       o.customer_phone.includes(search);
     const matchStatus = statusFilter === 'all' || o.status === statusFilter;
-    return matchSearch && matchStatus;
+    const matchFraud = fraudFilter === 'all' || (fraudCache[o.customer_phone]?.riskLevel === fraudFilter);
+    return matchSearch && matchStatus && matchFraud;
   }).sort((a, b) => {
     const da = new Date(a.created_at).getTime();
     const db = new Date(b.created_at).getTime();
