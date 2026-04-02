@@ -400,8 +400,8 @@ export default function AdminSettings() {
             </div>
           </div>
 
-          <Button onClick={handleSavePayment} className="w-full sm:w-auto">
-            <Save className="w-4 h-4 mr-1" /> Save Payment Settings
+          <Button onClick={handleSavePayment} className="w-full sm:w-auto" disabled={saving}>
+            {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />} Save Payment Settings
           </Button>
         </>
       )}
