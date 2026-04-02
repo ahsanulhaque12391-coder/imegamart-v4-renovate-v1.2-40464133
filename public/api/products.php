@@ -152,7 +152,7 @@ if ($method === 'PUT') {
     $id = intval($data['id'] ?? 0);
     if (!$id) logAndError('Product id is required', 400);
 
-    $allowed = ['name','slug','description','short_description','price','original_price','category','category_slug','category_id','stock','sku','is_featured','is_trending','is_best_seller','is_new_arrival','is_flash_sale','flash_sale_end_date'];
+    $allowed = ['name','slug','description','short_description','price','original_price','category','category_slug','category_id','stock','sku','weight','brand','is_featured','is_trending','is_best_seller','is_new_arrival','is_flash_sale','flash_sale_end_date'];
     $fields = [];
     $params = [];
 
