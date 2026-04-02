@@ -15,6 +15,18 @@ export interface HeroOverlaySettings {
   bgOpacity: number; // 0-50
 }
 
+export type SectionFilterType = 'featured' | 'trending' | 'bestSeller' | 'newArrival' | 'flashSale' | 'all';
+
+export interface HomeSectionConfig {
+  id: string;
+  title: string;
+  icon: string; // lucide icon name
+  filter: SectionFilterType;
+  visible: boolean;
+  scrollable: boolean;
+  sortOrder: number;
+}
+
 export interface SiteSettings {
   siteName: string;
   siteTagline: string;
@@ -25,6 +37,7 @@ export interface SiteSettings {
   whatsappUrl: string;
   heroOverlay: HeroOverlaySettings;
   googleSheetWebhookUrl: string;
+  homeSections: HomeSectionConfig[];
 }
 
 const defaultHeroOverlay: HeroOverlaySettings = {
@@ -32,6 +45,13 @@ const defaultHeroOverlay: HeroOverlaySettings = {
   blurLevel: 'sm',
   bgOpacity: 20,
 };
+
+export const defaultHomeSections: HomeSectionConfig[] = [
+  { id: 'featured', title: '⭐ ফিচার্ড প্রোডাক্ট', icon: 'Star', filter: 'featured', visible: true, scrollable: true, sortOrder: 1 },
+  { id: 'trending', title: '🔥 ট্রেন্ডিং', icon: 'TrendingUp', filter: 'trending', visible: true, scrollable: true, sortOrder: 2 },
+  { id: 'bestSeller', title: '🏆 বেস্ট সেলার', icon: 'Award', filter: 'bestSeller', visible: true, scrollable: true, sortOrder: 3 },
+  { id: 'newArrival', title: '🆕 নতুন পণ্য', icon: 'Sparkles', filter: 'newArrival', visible: true, scrollable: true, sortOrder: 4 },
+];
 
 const defaults: SiteSettings = {
   siteName: 'I Mega Mart',
@@ -47,6 +67,7 @@ const defaults: SiteSettings = {
   whatsappUrl: 'https://wa.me/8801700000000',
   heroOverlay: defaultHeroOverlay,
   googleSheetWebhookUrl: '',
+  homeSections: defaultHomeSections,
 };
 
 function readFromStorage(): SiteSettings {
@@ -59,6 +80,7 @@ function readFromStorage(): SiteSettings {
       ...parsed,
       payment: { ...defaults.payment, ...(parsed.payment || {}) },
       heroOverlay: { ...defaultHeroOverlay, ...(parsed.heroOverlay || {}) },
+      homeSections: parsed.homeSections?.length ? parsed.homeSections : defaultHomeSections,
     };
   } catch {
     return defaults;
@@ -107,6 +129,7 @@ export async function loadSiteSettingsFromApi(): Promise<SiteSettings> {
         ...parsed,
         payment: { ...defaults.payment, ...(parsed.payment || {}) },
         heroOverlay: { ...defaultHeroOverlay, ...(parsed.heroOverlay || {}) },
+        homeSections: parsed.homeSections?.length ? parsed.homeSections : defaultHomeSections,
       };
       useSiteSettingsStore.getState().setSettings(merged);
       return merged;
