@@ -8,6 +8,7 @@ import { redxCreateOrder } from '@/lib/redxApi';
 import { hasAdminRole } from '@/lib/adminAuth';
 import { toast } from 'sonner';
 import { getOrders, updateOrder, type ApiOrder } from '@/services/api';
+import { getSiteSettings } from '@/lib/siteSettings';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800',
