@@ -170,11 +170,22 @@ if ($method === 'GET') {
 // ─── POST: Create product (Admin only) ───
 if ($method === 'POST') {
     requireAdmin(['admin', 'moderator']);
-    ensureProductColumns($pdo);
+    
+    try {
+        ensureProductColumns($pdo);
+    } catch (Exception $e) {
+        serverLog("ensureProductColumns failed: " . $e->getMessage(), 'ERROR');
+        // Continue anyway — columns may already exist
+    }
+    
     $data = getInput();
 
     if (empty($data['name']) || empty($data['slug'])) {
-        logAndError('Product name and slug are required', 400);
+        // Also check if data was received at all
+        if (empty($data)) {
+            logAndError('No data received. Check Content-Type header and request body.', 400);
+        }
+        logAndError('Product name and slug are required. Received: ' . json_encode(array_keys($data)), 400);
     }
 
     try {
@@ -236,8 +247,20 @@ if ($method === 'POST') {
         serverLog("Product created: " . ($data['name'] ?? 'unnamed'));
         jsonResponse(['success' => true, 'id' => $pdo->lastInsertId()], 201);
     } catch (PDOException $e) {
-        serverLog("Product create failed: " . $e->getMessage(), 'ERROR');
-        logAndError('Failed to create product: ' . $e->getMessage(), 500, 'ERROR');
+        $errMsg = $e->getMessage();
+        serverLog("Product create failed: $errMsg | SQL: $sql | Params: " . json_encode($insertParams), 'ERROR');
+        // Return detailed error in response for debugging
+        jsonResponse([
+            'success' => false, 
+            'error' => 'Failed to create product: ' . $errMsg,
+            'debug' => [
+                'sql_state' => $e->getCode(),
+                'columns_attempted' => $insertCols,
+            ]
+        ], 500);
+    } catch (Exception $e) {
+        serverLog("Product create unexpected error: " . $e->getMessage(), 'ERROR');
+        jsonResponse(['success' => false, 'error' => 'Unexpected error: ' . $e->getMessage()], 500);
     }
 }
 

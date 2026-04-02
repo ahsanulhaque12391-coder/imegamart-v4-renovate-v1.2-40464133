@@ -387,7 +387,13 @@ export default function AdminProducts() {
       setShowForm(false);
       loadData();
     } catch (err: any) {
-      toast.error(err.message || 'সেভ করতে সমস্যা হয়েছে');
+      console.error('Product save error:', err);
+      const msg = err.message || 'সেভ করতে সমস্যা হয়েছে';
+      toast.error(msg, { duration: 8000 });
+      // Also show in alert for visibility
+      if (msg.includes('500') || msg.includes('unavailable') || msg.includes('Failed')) {
+        alert(`Product Save Error:\n\n${msg}\n\nPlease check server logs or contact support.`);
+      }
     }
     setSaving(false);
   };
