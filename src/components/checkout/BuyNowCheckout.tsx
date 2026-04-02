@@ -48,7 +48,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   const [paymentTxnId, setPaymentTxnId] = useState('');
   const [paymentErrors, setPaymentErrors] = useState<Record<string, string>>({});
   const [deliveryCharges, setDeliveryCharges] = useState<DeliveryCharges>({ insideDhaka: 80, outsideDhaka: 150 });
-  const [bkashLoading, setBkashLoading] = useState(false);
+  
   const trackedCheckout = useRef(false);
 
   useEffect(() => {
