@@ -250,7 +250,13 @@ export default function AdminOrders() {
                 {s === 'all' ? 'All' : statusLabels[s]} {s !== 'all' && `(${orders.filter(o => o.status === s).length})`}
               </button>
             ))}
-          </div>
+            <span className="w-px bg-border mx-1 shrink-0" />
+            {(['all', 'high', 'medium', 'safe'] as const).map(f => (
+              <button key={f} onClick={() => setFraudFilter(f)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md shrink-0 transition-colors ${fraudFilter === f ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-secondary/80'}`}>
+                {f === 'all' ? '🛡️ All' : f === 'high' ? '🔴 High Risk' : f === 'medium' ? '🟡 Medium' : '🟢 Safe'}
+              </button>
+            ))}
 
           <div className="flex gap-3 flex-wrap">
             <div className="relative flex-1 min-w-[200px]">
