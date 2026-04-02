@@ -357,6 +357,9 @@ $alterQueries = [
     ['coupons', 'is_demo', 'is_demo TINYINT(1) DEFAULT 0'],
     ['reviews', 'is_demo', 'is_demo TINYINT(1) DEFAULT 0'],
     ['admin_users', 'is_active', 'is_active TINYINT(1) DEFAULT 1 AFTER name'],
+    ['products', 'weight', 'weight VARCHAR(100) DEFAULT NULL AFTER sku'],
+    ['products', 'brand', 'brand VARCHAR(200) DEFAULT NULL AFTER weight'],
+    ['products', 'attributes', 'attributes TEXT DEFAULT NULL AFTER brand'],
 ];
 
 foreach ($alterQueries as $alter) {
