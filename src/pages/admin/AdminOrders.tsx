@@ -279,7 +279,7 @@ export default function AdminOrders() {
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground text-xs">{new Date(order.created_at).toLocaleDateString('bn-BD')}</td>
                     <td className="px-4 py-2.5 flex items-center gap-1">
-                      <button onClick={() => setSelectedOrder(order)} className="p-1.5 rounded hover:bg-secondary" title="View"><Eye className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => { setSelectedOrder(order); setFraudData(null); fetchFraudData(order.customer_phone); }} className="p-1.5 rounded hover:bg-secondary" title="View"><Eye className="w-3.5 h-3.5" /></button>
                       {canManageOrders && canSendToCourier(order) && hasCourier && (
                         <button onClick={() => { setSelectedOrder(order); setCourierChoice(courierConfig.defaultCourier !== 'none' ? courierConfig.defaultCourier : null); }}
                           className="p-1.5 rounded hover:bg-primary/10 text-primary" title="Send to Courier">
