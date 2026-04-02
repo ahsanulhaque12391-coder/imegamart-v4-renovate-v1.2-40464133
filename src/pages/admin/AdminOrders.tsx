@@ -58,6 +58,7 @@ export default function AdminOrders() {
   const [syncingSheets, setSyncingSheets] = useState(false);
   const [fraudData, setFraudData] = useState<FraudData | null>(null);
   const [fraudLoading, setFraudLoading] = useState(false);
+  const [fraudCache, setFraudCache] = useState<Record<string, FraudData>>({});
 
   const fetchFraudData = useCallback(async (phone: string) => {
     if (!phone || !/^01[3-9]\d{8}$/.test(phone)) { setFraudData(null); return; }
@@ -85,6 +86,22 @@ export default function AdminOrders() {
     try {
       const data = await getOrders();
       setOrders(data);
+      // Batch fraud check for unique phones
+      const phones = [...new Set(data.map(o => o.customer_phone).filter(p => /^01[3-9]\d{8}$/.test(p)))];
+      phones.forEach(async (phone) => {
+        if (fraudCache[phone]) return;
+        try {
+          const res = await fetch('/api/fraud-check.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone }),
+          });
+          if (res.ok) {
+            const json = await res.json();
+            setFraudCache(prev => ({ ...prev, [phone]: json }));
+          }
+        } catch {}
+      });
     } catch (err: any) {
       toast.error('Orders load failed: ' + err.message);
     } finally {
@@ -258,6 +275,7 @@ export default function AdminOrders() {
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Product</th>
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Total</th>
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Payment</th>
+                  <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Fraud</th>
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Status</th>
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Date</th>
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Actions</th>
@@ -272,6 +290,20 @@ export default function AdminOrders() {
                     <td className="px-4 py-2.5 text-muted-foreground max-w-[200px] truncate">{order.items?.map(i => i.product_name).join(', ') || '—'}</td>
                     <td className="px-4 py-2.5 font-medium">৳{Number(order.total).toLocaleString()}</td>
                     <td className="px-4 py-2.5"><span className="text-xs uppercase font-medium">{order.payment}</span></td>
+                    <td className="px-4 py-2.5">
+                      {fraudCache[order.customer_phone] ? (
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                          fraudCache[order.customer_phone].riskLevel === 'high' ? 'bg-destructive/10 text-destructive' :
+                          fraudCache[order.customer_phone].riskLevel === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-emerald-100 text-emerald-800'
+                        }`}>
+                          {fraudCache[order.customer_phone].riskLevel === 'high' ? '🔴 High' :
+                           fraudCache[order.customer_phone].riskLevel === 'medium' ? '🟡 Medium' : '🟢 Safe'}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-muted-foreground">—</span>
+                      )}
+                    </td>
                     <td className="px-4 py-2.5">
                       <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${statusColors[order.status] || 'bg-gray-100 text-gray-800'}`}>
                         {statusLabels[order.status] || order.status}
