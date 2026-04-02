@@ -70,9 +70,28 @@ export default function Header() {
       }`}
       role="banner"
     >
-      <div className="container flex items-center justify-between h-14 md:h-16 gap-2 sm:gap-3">
-        {/* Logo — centered on mobile */}
-        <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 md:order-none order-2 absolute left-1/2 -translate-x-1/2 md:relative md:left-auto md:translate-x-0" aria-label={`${settings.siteName} ${t('nav.home')}`}>
+      <div className="container relative flex items-center justify-between h-14 md:h-16">
+        {/* Left actions — mobile: search + lang | desktop: logo */}
+        <div className="flex items-center gap-0.5 order-1 z-10 md:hidden">
+          <button
+            onClick={() => setSearchOpen(!searchOpen)}
+            className={`p-2.5 rounded-xl transition-all duration-200 ${searchOpen ? 'bg-primary/10 text-primary' : 'hover:bg-secondary'}`}
+            aria-label={searchOpen ? t('search.close') : t('search.open')}
+            aria-expanded={searchOpen}
+          >
+            {searchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
+          </button>
+          <button
+            onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
+            className="p-2 rounded-xl hover:bg-secondary transition-all duration-200 text-xs font-bold text-foreground/60 hover:text-primary"
+            aria-label={lang === 'bn' ? 'Switch to English' : 'বাংলায় পড়ুন'}
+          >
+            <Globe className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Logo — centered on mobile, left on desktop */}
+        <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 absolute left-1/2 -translate-x-1/2 md:relative md:left-auto md:translate-x-0 order-2" aria-label={`${settings.siteName} ${t('nav.home')}`}>
           <LogoContent />
         </Link>
 
@@ -113,7 +132,7 @@ export default function Header() {
           </div>
         </nav>
 
-        {/* Search */}
+        {/* Desktop Search */}
         <form onSubmit={handleSearch} className="flex-1 max-w-sm hidden md:block" role="search">
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
@@ -129,27 +148,21 @@ export default function Header() {
           </div>
         </form>
 
-        {/* Right actions */}
-        <div className="flex items-center gap-0.5">
-          <button
-            onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
-            className="p-2 sm:p-2.5 rounded-xl hover:bg-secondary transition-all duration-200 text-xs font-bold text-foreground/60 hover:text-primary flex items-center gap-1"
-            aria-label={lang === 'bn' ? 'Switch to English' : 'বাংলায় পড়ুন'}
-          >
-            <Globe className="w-4 h-4" />
-            <span className="hidden sm:inline">{t('lang.switch')}</span>
-          </button>
-          <button
-            onClick={() => setSearchOpen(!searchOpen)}
-            className={`md:hidden p-2.5 rounded-xl transition-all duration-200 ${searchOpen ? 'bg-primary/10 text-primary' : 'hover:bg-secondary'}`}
-            aria-label={searchOpen ? t('search.close') : t('search.open')}
-            aria-expanded={searchOpen}
-          >
-            {searchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
-          </button>
+        {/* Desktop lang switch */}
+        <button
+          onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
+          className="hidden md:flex p-2 sm:p-2.5 rounded-xl hover:bg-secondary transition-all duration-200 text-xs font-bold text-foreground/60 hover:text-primary items-center gap-1"
+          aria-label={lang === 'bn' ? 'Switch to English' : 'বাংলায় পড়ুন'}
+        >
+          <Globe className="w-4 h-4" />
+          <span>{t('lang.switch')}</span>
+        </button>
+
+        {/* Right actions — mobile: cart + menu | desktop: user + cart */}
+        <div className="flex items-center gap-0.5 order-3 z-10">
           <Link
             to={customer ? '/profile' : '/login'}
-            className="relative p-2.5 rounded-xl hover:bg-secondary transition-all duration-200"
+            className="relative p-2.5 rounded-xl hover:bg-secondary transition-all duration-200 hidden md:flex"
             aria-label={customer ? 'প্রোফাইল' : 'লগইন'}
           >
             <User className="w-5 h-5" />
