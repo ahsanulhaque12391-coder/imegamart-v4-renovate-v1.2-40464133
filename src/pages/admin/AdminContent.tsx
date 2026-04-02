@@ -5,7 +5,8 @@ import { Save, Plus, Trash2, Star, X, Loader2 } from 'lucide-react';
 import ImageUpload from '@/components/ui/image-upload';
 import { getSettings, saveSetting, invalidateSettingsCache } from '@/services/api';
 import { toast } from 'sonner';
-import type { Review, HeroSlide } from '@/types';
+import type { Review, HeroSlide, PromoBanner } from '@/types';
+import { defaultPromoBanners, mergePromoBanners } from '@/lib/promoBanners';
 
 const defaultHeroSlides: HeroSlide[] = [
   { id: '1', title: '', subtitle: '', ctaText: 'Shop Now', ctaLink: '/shop', image: '', isActive: true },
@@ -24,10 +25,11 @@ async function loadSettings() {
 }
 
 export default function AdminContent() {
-  const [activeTab, setActiveTab] = useState<'hero' | 'trust' | 'contact' | 'delivery' | 'flash' | 'reviews'>('hero');
+  const [activeTab, setActiveTab] = useState<'hero' | 'promo' | 'trust' | 'contact' | 'delivery' | 'flash' | 'reviews'>('hero');
 
   const tabs = [
     { key: 'hero' as const, label: 'Hero Slides' },
+    { key: 'promo' as const, label: 'Promo Banners' },
     { key: 'trust' as const, label: 'Trust Bar' },
     { key: 'contact' as const, label: 'Contact Info' },
     { key: 'delivery' as const, label: 'Delivery Charges' },
@@ -48,12 +50,74 @@ export default function AdminContent() {
       </div>
       <div className="bg-background border rounded-lg p-4">
         {activeTab === 'hero' && <HeroManager />}
+        {activeTab === 'promo' && <PromoBannerManager />}
         {activeTab === 'trust' && <TrustBarManager />}
         {activeTab === 'contact' && <ContactManager />}
         {activeTab === 'delivery' && <DeliveryManager />}
         {activeTab === 'flash' && <FlashSaleManager />}
         {activeTab === 'reviews' && <ReviewsManager />}
       </div>
+    </div>
+  );
+}
+
+function PromoBannerManager() {
+  const [banners, setBanners] = useState<PromoBanner[]>(defaultPromoBanners);
+  const [saving, setSaving] = useState(false);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const s = await loadSettings();
+        setBanners(mergePromoBanners(s.promo_banners));
+      } catch {
+        setBanners(defaultPromoBanners);
+      }
+    })();
+  }, []);
+
+  const updateBanner = (id: string, isActive: boolean) => {
+    setBanners((prev) => prev.map((banner) => (banner.id === id ? { ...banner, isActive } : banner)));
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await saveSetting('promo_banners', JSON.stringify(banners));
+    } catch {}
+    invalidateSettingsCache();
+    queryClient.invalidateQueries({ queryKey: ['promoBanners'] });
+    queryClient.invalidateQueries({ queryKey: ['settings'] });
+    setSaving(false);
+    toast.success('প্রোমো ব্যানার সেভ হয়েছে');
+  };
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">হোমপেজের মাঝের promo banner দুইটি এখান থেকে active/inactive করুন।</p>
+      {banners.map((banner, i) => (
+        <div key={banner.id} className="border rounded-lg p-3 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium">Banner {i + 1}</p>
+              <p className="text-xs text-muted-foreground">{banner.title}</p>
+            </div>
+            <label className="inline-flex items-center gap-1.5 text-xs">
+              <input type="checkbox" checked={banner.isActive} onChange={e => updateBanner(banner.id, e.target.checked)} className="rounded" />
+              Active
+            </label>
+          </div>
+          <div className="overflow-hidden rounded-lg border">
+            <img src={banner.image} alt={banner.alt} className="h-28 w-full object-cover" loading="lazy" />
+          </div>
+          <p className="text-xs text-muted-foreground">লিংক: {banner.ctaLink}</p>
+        </div>
+      ))}
+      <Button size="sm" onClick={handleSave} disabled={saving}>
+        {saving && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
+        <Save className="w-4 h-4 mr-1" /> Save Changes
+      </Button>
     </div>
   );
 }

@@ -4,8 +4,9 @@
  * All data flows through backend API — no localStorage fallbacks
  */
 
-import type { Product, Category, Coupon, Review, HeroSlide, DeliveryCharges, ContactInfo } from '@/types';
+import type { Product, Category, Coupon, Review, HeroSlide, DeliveryCharges, ContactInfo, PromoBanner } from '@/types';
 import { demoProducts, demoCategories, demoHeroSlides, demoReviews, demoTrustBar, demoFlashSaleConfig } from '@/lib/demoData';
+import { defaultPromoBanners, mergePromoBanners } from '@/lib/promoBanners';
 
 const API_BASE = '/api';
 
@@ -307,6 +308,15 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
     return Array.isArray(slides) ? slides : demoHeroSlides;
   } catch {
     return demoHeroSlides;
+  }
+}
+
+export async function getPromoBanners(): Promise<PromoBanner[]> {
+  try {
+    const settings = await getSettings();
+    return mergePromoBanners(settings.promo_banners);
+  } catch {
+    return defaultPromoBanners.map((banner) => ({ ...banner }));
   }
 }
 
