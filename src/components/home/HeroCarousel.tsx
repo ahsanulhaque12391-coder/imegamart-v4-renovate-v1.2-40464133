@@ -90,7 +90,7 @@ export default function HeroCarousel() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative aspect-[16/7] md:aspect-[3/1]">
+      <div className="relative aspect-[4/3] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[3/1]">
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
