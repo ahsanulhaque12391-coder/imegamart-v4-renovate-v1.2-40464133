@@ -104,6 +104,7 @@ export default function AdminCourier() {
         const b = paymentRes.data.bkash;
         setBkashEnabled(b.enabled);
         setBkashMode((b.mode as 'live' | 'sandbox') || 'live');
+        setBkashPaymentType(b.payment_type || 'number');
         setBkashCreds(prev => ({ ...prev, ...b.credentials }));
       }
     } catch { /* first time — no settings yet */ }
