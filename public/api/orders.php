@@ -195,14 +195,35 @@ if ($method === 'POST') {
             }
         }
 
-        $custStmt = $pdo->prepare("INSERT INTO customers (name, phone, district, address, total_orders, total_spent) VALUES (?, ?, ?, ?, 1, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), district = VALUES(district), address = VALUES(address), total_orders = total_orders + 1, total_spent = total_spent + VALUES(total_spent)");
-        $custStmt->execute([
-            sanitize($data['customerName'], 200),
-            $phone,
-            sanitize($data['district'], 100),
-            sanitize($data['address'], 1000),
-            floatval($data['total'] ?? 0),
-        ]);
+        // Upsert customer by phone — only update non-auth fields, don't overwrite password_hash
+        $custCheckStmt = $pdo->prepare("SELECT id, password_hash FROM customers WHERE phone = ?");
+        $custCheckStmt->execute([$phone]);
+        $existingCust = $custCheckStmt->fetch();
+        
+        if ($existingCust) {
+            // Update existing customer stats (don't touch auth fields)
+            $pdo->prepare("UPDATE customers SET name = COALESCE(NULLIF(?, ''), name), district = COALESCE(NULLIF(?, ''), district), address = COALESCE(NULLIF(?, ''), address), total_orders = total_orders + 1, total_spent = total_spent + ? WHERE id = ?")->execute([
+                sanitize($data['customerName'], 200),
+                sanitize($data['district'], 100),
+                sanitize($data['address'], 1000),
+                $serverTotal,
+                $existingCust['id'],
+            ]);
+        } else {
+            // Insert new guest customer
+            try {
+                $pdo->prepare("INSERT INTO customers (name, phone, district, address, total_orders, total_spent) VALUES (?, ?, ?, ?, 1, ?)")->execute([
+                    sanitize($data['customerName'], 200),
+                    $phone,
+                    sanitize($data['district'], 100),
+                    sanitize($data['address'], 1000),
+                    $serverTotal,
+                ]);
+            } catch (PDOException $e) {
+                // Ignore duplicate key — customer may have been created by signup concurrently
+                serverLog("Customer insert skipped (likely exists): " . $e->getMessage(), 'INFO');
+            }
+        }
 
         // Increment coupon usage count if coupon was used
         $couponCode = $data['couponCode'] ?? null;
