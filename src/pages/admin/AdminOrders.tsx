@@ -87,7 +87,7 @@ export default function AdminOrders() {
     }
   };
 
-  const handleSendToCourier = async (order: ApiOrder, courier: 'pathao' | 'steadfast') => {
+  const handleSendToCourier = async (order: ApiOrder, courier: 'pathao' | 'steadfast' | 'redx') => {
     setSendingCourier(true);
     try {
       const codAmount = order.payment === 'cod' ? order.total : 0;
@@ -104,7 +104,7 @@ export default function AdminOrders() {
         const trackingId = result?.data?.consignment_id || `PTH${Date.now().toString().slice(-8)}`;
         await updateOrder(order.order_id, { status: 'shipped', trackingNumber: trackingId, courierName: 'Pathao' });
         toast.success(`Pathao parcel created! Tracking: ${trackingId}`);
-      } else {
+      } else if (courier === 'steadfast') {
         const result = await steadfastCreateOrder({
           invoice: order.order_id, recipient_name: order.customer_name,
           recipient_phone: order.customer_phone, recipient_address: fullAddress,
@@ -113,6 +113,17 @@ export default function AdminOrders() {
         const trackingId = result?.consignment?.consignment_id || `SF${Date.now().toString().slice(-8)}`;
         await updateOrder(order.order_id, { status: 'shipped', trackingNumber: trackingId, courierName: 'Steadfast' });
         toast.success(`Steadfast parcel created! Tracking: ${trackingId}`);
+      } else if (courier === 'redx') {
+        const result = await redxCreateOrder({
+          customer_name: order.customer_name, customer_phone: order.customer_phone,
+          delivery_area: order.district, delivery_address: fullAddress,
+          merchant_invoice_id: order.order_id,
+          cash_collection_amount: codAmount,
+          parcel_weight: 500, instruction: `Order ${order.order_id}`,
+        });
+        const trackingId = result?.tracking_id || `RDX${Date.now().toString().slice(-8)}`;
+        await updateOrder(order.order_id, { status: 'shipped', trackingNumber: trackingId, courierName: 'RedX' });
+        toast.success(`RedX parcel created! Tracking: ${trackingId}`);
       }
       loadOrders();
     } catch (err: any) {
