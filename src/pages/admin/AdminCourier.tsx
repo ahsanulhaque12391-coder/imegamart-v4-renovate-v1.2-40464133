@@ -64,6 +64,7 @@ export default function AdminCourier() {
   // bKash
   const [bkashEnabled, setBkashEnabled] = useState(false);
   const [bkashMode, setBkashMode] = useState<'live' | 'sandbox'>('live');
+  const [bkashPaymentType, setBkashPaymentType] = useState<'merchant' | 'number'>('number');
   const [bkashCreds, setBkashCreds] = useState<BkashCreds>({ app_key: '', app_secret: '', username: '', password: '', base_url: 'https://tokenized.pay.bka.sh/v1.2.0-beta' });
 
   // Delivery charges
