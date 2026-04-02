@@ -24,6 +24,7 @@ export interface SiteSettings {
   payment: PaymentSettings;
   whatsappUrl: string;
   heroOverlay: HeroOverlaySettings;
+  googleSheetWebhookUrl: string;
 }
 
 const defaultHeroOverlay: HeroOverlaySettings = {
