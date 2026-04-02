@@ -80,6 +80,7 @@ function readFromStorage(): SiteSettings {
       ...parsed,
       payment: { ...defaults.payment, ...(parsed.payment || {}) },
       heroOverlay: { ...defaultHeroOverlay, ...(parsed.heroOverlay || {}) },
+      homeSections: parsed.homeSections?.length ? parsed.homeSections : defaultHomeSections,
     };
   } catch {
     return defaults;
