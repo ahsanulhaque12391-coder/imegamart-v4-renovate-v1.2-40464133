@@ -33,6 +33,7 @@ const BkashCallback = lazy(() => import('./pages/BkashCallback'));
 const CustomerLoginPage = lazy(() => import('./pages/CustomerLoginPage'));
 const CustomerProfilePage = lazy(() => import('./pages/CustomerProfilePage'));
 const OrderConfirmation = lazy(() => import('./pages/OrderConfirmation'));
+const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage'));
 
 // Admin pages
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
