@@ -3,7 +3,8 @@ import { createOrder as createOrderApi, getDeliveryCharges } from '@/services/ap
 import { ALL_DISTRICTS, isDhakaDistrict } from '@/lib/districts';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { CheckCircle, X, ShieldAlert, AlertTriangle, ArrowLeft, Copy } from 'lucide-react';
+import { CheckCircle, X, ShieldAlert, AlertTriangle, ArrowLeft, Copy, ShieldCheck, Loader2 } from 'lucide-react';
+import type { CourierFraudResult } from '@/lib/courierFraudCheck';
 import { z } from 'zod';
 import { trackPurchase, trackAddPaymentInfo, trackInitiateCheckout, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
 import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
