@@ -1,9 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import { applyFavicon } from "./lib/siteSettings";
-import { generateCSRFToken } from "./lib/security";
-import { initTheme } from "./lib/themeEngine";
 
 function setupChunkLoadRecovery() {
   const RECOVERY_KEY = "imegamart_chunk_recovery_ts";
@@ -48,11 +45,22 @@ function setupChunkLoadRecovery() {
   });
 }
 
-// All pre-render initialization wrapped in try-catch so app always boots
 try { setupChunkLoadRecovery(); } catch (e) { console.warn("Chunk recovery setup failed:", e); }
-try { applyFavicon(); } catch (e) { console.warn("Favicon init failed:", e); }
-try { initTheme(); } catch (e) { console.warn("Theme init failed:", e); }
-try { generateCSRFToken(); } catch (e) { console.warn("CSRF init failed:", e); }
+
+// Lazy-init to avoid circular dependency issues in production bundles
+function lazyInit() {
+  try {
+    import("./lib/siteSettings").then(m => m.applyFavicon()).catch(() => {});
+  } catch {}
+  try {
+    import("./lib/themeEngine").then(m => m.initTheme()).catch(() => {});
+  } catch {}
+  try {
+    import("./lib/security").then(m => m.generateCSRFToken()).catch(() => {});
+  } catch {}
+}
+
+lazyInit();
 
 // NOTE: CSP is handled via .htaccess HTTP header — do NOT inject CSP meta tag
 
