@@ -26,6 +26,12 @@ export interface SiteSettings {
   heroOverlay: HeroOverlaySettings;
 }
 
+const defaultHeroOverlay: HeroOverlaySettings = {
+  enabled: true,
+  blurLevel: 'sm',
+  bgOpacity: 20,
+};
+
 const defaults: SiteSettings = {
   siteName: 'I Mega Mart',
   siteTagline: 'I Mega Mart Administration',
@@ -38,6 +44,7 @@ const defaults: SiteSettings = {
     nagadChargeFlat: 11.49,
   },
   whatsappUrl: 'https://wa.me/8801700000000',
+  heroOverlay: defaultHeroOverlay,
 };
 
 function readFromStorage(): SiteSettings {
