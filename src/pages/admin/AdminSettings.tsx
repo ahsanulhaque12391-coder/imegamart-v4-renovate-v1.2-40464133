@@ -427,6 +427,7 @@ export default function AdminSettings() {
             )}
           </div>
 
+          <Button onClick={handleSaveBranding} className="w-full sm:w-auto" disabled={saving}>
             {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />} Save Branding Settings
           </Button>
         </>
