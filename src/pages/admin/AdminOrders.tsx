@@ -201,6 +201,64 @@ export default function AdminOrders() {
     }
   };
 
+  const handleQuickSendToCourier = async (order: ApiOrder, courier: 'pathao' | 'steadfast' | 'redx') => {
+    setSendingQuickCourier(order.order_id);
+    try {
+      const codAmount = order.payment === 'cod' ? order.total : 0;
+      const fullAddress = `${order.address}, ${order.district}`;
+
+      if (courier === 'pathao') {
+        const result = await pathaoCreateOrder({
+          store_id: 1, merchant_order_id: order.order_id,
+          recipient_name: order.customer_name, recipient_phone: order.customer_phone,
+          recipient_address: fullAddress, recipient_city: 1, recipient_zone: 1,
+          delivery_type: 48, item_type: 2, item_quantity: 1, item_weight: 0.5,
+          amount_to_collect: codAmount, special_instruction: `Order ${order.order_id}`,
+        });
+        const trackingId = result?.data?.consignment_id || `PTH${Date.now().toString().slice(-8)}`;
+        await updateOrder(order.order_id, { status: 'shipped', trackingNumber: trackingId, courierName: 'Pathao' });
+        toast.success(`✅ Pathao — ${order.order_id} — Tracking: ${trackingId}`);
+      } else if (courier === 'steadfast') {
+        const result = await steadfastCreateOrder({
+          invoice: order.order_id, recipient_name: order.customer_name,
+          recipient_phone: order.customer_phone, recipient_address: fullAddress,
+          cod_amount: codAmount, note: `Order ${order.order_id}`,
+        });
+        const trackingId = result?.consignment?.consignment_id || `SF${Date.now().toString().slice(-8)}`;
+        await updateOrder(order.order_id, { status: 'shipped', trackingNumber: trackingId, courierName: 'Steadfast' });
+        toast.success(`✅ Steadfast — ${order.order_id} — Tracking: ${trackingId}`);
+      } else if (courier === 'redx') {
+        const result = await redxCreateOrder({
+          customer_name: order.customer_name, customer_phone: order.customer_phone,
+          delivery_area: order.district, delivery_address: fullAddress,
+          merchant_invoice_id: order.order_id,
+          cash_collection_amount: codAmount,
+          parcel_weight: 500, instruction: `Order ${order.order_id}`,
+        });
+        const trackingId = result?.tracking_id || `RDX${Date.now().toString().slice(-8)}`;
+        await updateOrder(order.order_id, { status: 'shipped', trackingNumber: trackingId, courierName: 'RedX' });
+        toast.success(`✅ RedX — ${order.order_id} — Tracking: ${trackingId}`);
+      }
+      setQuickCourierOrder(null);
+      loadOrders();
+    } catch (err: any) {
+      toast.error(`Courier error: ${err.message}`);
+    } finally {
+      setSendingQuickCourier(null);
+    }
+  };
+
+  // Close quick courier dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (quickCourierRef.current && !quickCourierRef.current.contains(e.target as Node)) {
+        setQuickCourierOrder(null);
+      }
+    };
+    if (quickCourierOrder) document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [quickCourierOrder]);
+
   const sheetWebhook = getSiteSettings().googleSheetWebhookUrl?.trim();
 
   const handleSyncToSheets = async () => {
