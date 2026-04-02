@@ -313,6 +313,8 @@ export default function AdminProducts() {
     setCsvUploading(false);
     if (csvInputRef.current) csvInputRef.current.value = '';
   };
+
+  const addVideo = () => {
     const url = newVideoUrl.trim();
     if (!url) return;
     const type = detectMediaType(url);
