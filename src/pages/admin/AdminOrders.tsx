@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { getCourierConfig } from '@/lib/courierConfig';
 import { pathaoCreateOrder } from '@/lib/pathaoApi';
 import { steadfastCreateOrder } from '@/lib/steadfastApi';
+import { redxCreateOrder } from '@/lib/redxApi';
 import { hasAdminRole } from '@/lib/adminAuth';
 import { toast } from 'sonner';
 import { getOrders, updateOrder, type ApiOrder } from '@/services/api';
