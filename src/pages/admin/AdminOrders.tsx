@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet } from 'lucide-react';
+import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet, ShieldCheck, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCourierConfig } from '@/lib/courierConfig';
 import { pathaoCreateOrder } from '@/lib/pathaoApi';
@@ -9,6 +9,24 @@ import { hasAdminRole } from '@/lib/adminAuth';
 import { toast } from 'sonner';
 import { getOrders, updateOrder, type ApiOrder } from '@/services/api';
 import { getSiteSettings } from '@/lib/siteSettings';
+
+interface FraudData {
+  riskLevel: 'safe' | 'medium' | 'high';
+  riskScore: number;
+  codBlocked: boolean;
+  courierData: Array<{
+    source: string;
+    available: boolean;
+    totalDelivered?: number;
+    totalReturned?: number;
+    totalCancelled?: number;
+    totalParcels?: number;
+    deliveryRate?: number;
+    returnRate?: number;
+    flagged?: boolean;
+    error?: string;
+  }>;
+}
 
 const statusColors: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800',
