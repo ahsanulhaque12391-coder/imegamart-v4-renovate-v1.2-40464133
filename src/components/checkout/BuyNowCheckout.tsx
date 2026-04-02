@@ -10,8 +10,8 @@ import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { toast } from 'sonner';
 import { getSiteSettings } from '@/lib/siteSettings';
-// bKash tokenized checkout imports kept for future merchant_api mode
-// import { createBkashPayment, storePendingOrder } from '@/services/bkashService';
+import { createBkashPayment, storePendingOrder } from '@/services/bkashService';
+import { getBkashPaymentType } from '@/services/paymentConfig';
 import bkashIcon from '@/assets/bkash.png';
 import nagadIcon from '@/assets/nagad.png';
 import type { Product, DeliveryCharges } from '@/types';
