@@ -65,6 +65,11 @@ export default function AdminCourier() {
   const [steadfastDefault, setSteadfastDefault] = useState(false);
   const [steadfastCreds, setSteadfastCreds] = useState<SteadfastCreds>({ api_key: '', secret_key: '', base_url: 'https://portal.packzy.com/api/v1' });
 
+  // RedX
+  const [redxEnabled, setRedxEnabled] = useState(false);
+  const [redxDefault, setRedxDefault] = useState(false);
+  const [redxCreds, setRedxCreds] = useState<RedXCreds>({ api_token: '', store_id: '', base_url: 'https://openapi.redx.com.bd/v1.0.0-beta' });
+
   // bKash
   const [bkashEnabled, setBkashEnabled] = useState(false);
   const [bkashMode, setBkashMode] = useState<'live' | 'sandbox'>('live');
