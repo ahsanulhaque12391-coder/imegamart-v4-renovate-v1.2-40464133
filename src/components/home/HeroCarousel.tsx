@@ -15,6 +15,21 @@ export default function HeroCarousel() {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
 
+  // Preload first banner image for instant display
+  useEffect(() => {
+    if (activeSlides.length > 0 && activeSlides[0].image) {
+      const link = document.querySelector('link[data-hero-preload]');
+      if (!link) {
+        const preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'image';
+        preload.href = activeSlides[0].image;
+        preload.setAttribute('data-hero-preload', 'true');
+        document.head.appendChild(preload);
+      }
+    }
+  }, [activeSlides]);
+
   const overlayClasses = useMemo(() => {
     if (!overlay.enabled) return '';
     const blurMap: Record<string, string> = { none: '', sm: 'backdrop-blur-sm', md: 'backdrop-blur-md', lg: 'backdrop-blur-lg', xl: 'backdrop-blur-xl' };
@@ -79,10 +94,10 @@ export default function HeroCarousel() {
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
-            initial={{ opacity: 0, scale: 1.03 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
             className="absolute inset-0"
             role="group"
             aria-roledescription="slide"
@@ -92,6 +107,7 @@ export default function HeroCarousel() {
               src={slide.image}
               alt={slide.title || 'প্রমোশনাল ব্যানার'}
               widths={[640, 960, 1280, 1920]}
+              priority={current === 0}
               loading={current === 0 ? 'eager' : 'lazy'}
               placeholder={false}
               className="w-full h-full"

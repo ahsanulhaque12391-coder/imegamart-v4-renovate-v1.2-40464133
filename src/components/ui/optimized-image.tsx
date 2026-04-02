@@ -10,14 +10,12 @@ interface OptimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 
   placeholder?: boolean;
   /** Aspect ratio class e.g. "aspect-square" */
   aspectRatio?: string;
+  /** High priority loading (above the fold) */
+  priority?: boolean;
 }
 
 const FALLBACK_IMAGE_SRC = '/placeholder.svg';
 
-/**
- * Generates srcSet for Unsplash URLs by appending width params.
- * For other URLs, returns undefined (browser uses src).
- */
 function buildSrcSet(src: string, widths: number[]): string | undefined {
   if (!src || !src.includes('unsplash.com')) return undefined;
   const base = src.replace(/[?&]w=\d+/g, '');
@@ -30,7 +28,6 @@ function buildSrcSet(src: string, widths: number[]): string | undefined {
 function buildSizes(widths: number[]): string {
   const sorted = [...widths].sort((a, b) => a - b);
   if (sorted.length <= 1) return '100vw';
-  // Generate responsive sizes hints
   return sorted
     .slice(0, -1)
     .map(w => `(max-width: ${w}px) ${w}px`)
@@ -38,7 +35,6 @@ function buildSizes(widths: number[]): string {
     .join(', ');
 }
 
-/** Optimized src with quality & format params for Unsplash */
 function optimizedSrc(src: string, width?: number): string {
   if (!src) return FALLBACK_IMAGE_SRC;
   if (!src.includes('unsplash.com')) return src;
@@ -55,14 +51,19 @@ const OptimizedImage = forwardRef<HTMLDivElement, OptimizedImageProps>(({
   placeholder = true,
   aspectRatio,
   className,
-  loading = 'lazy',
-  decoding = 'async',
+  loading,
+  decoding,
+  priority = false,
   ...rest
 }, ref) => {
   const normalizedSrc = typeof src === 'string' && src.trim().length > 0 ? src.trim() : FALLBACK_IMAGE_SRC;
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
+
+  // Priority images: eager load, no lazy, no fade delay
+  const effectiveLoading = priority ? 'eager' : (loading ?? 'lazy');
+  const effectiveDecoding = priority ? 'sync' : (decoding ?? 'async');
 
   useEffect(() => {
     setLoaded(false);
@@ -87,7 +88,7 @@ const OptimizedImage = forwardRef<HTMLDivElement, OptimizedImageProps>(({
 
   return (
     <div ref={ref} className={cn('relative overflow-hidden', aspectRatio, className)}>
-      {placeholder && !loaded && (
+      {placeholder && !loaded && !priority && (
         <div className="absolute inset-0 bg-secondary animate-pulse" />
       )}
       <img
@@ -96,13 +97,17 @@ const OptimizedImage = forwardRef<HTMLDivElement, OptimizedImageProps>(({
         srcSet={srcSet}
         sizes={sizes}
         alt={alt}
-        loading={loading}
-        decoding={decoding as 'sync' | 'async' | 'auto'}
+        loading={effectiveLoading}
+        decoding={effectiveDecoding as 'sync' | 'async' | 'auto'}
+        // @ts-ignore — fetchpriority is valid HTML but not yet in React types
+        fetchpriority={priority ? 'high' : undefined}
         onLoad={() => setLoaded(true)}
         onError={() => setError(true)}
         className={cn(
-          'w-full h-full object-cover transition-opacity duration-300',
-          loaded ? 'opacity-100' : 'opacity-0',
+          'w-full h-full object-cover',
+          priority
+            ? '' // No fade for priority images — instant display
+            : `transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`,
         )}
         {...rest}
       />
