@@ -109,6 +109,12 @@ export default function AdminCourier() {
         setSteadfastDefault(s.is_default);
         setSteadfastCreds(prev => ({ ...prev, ...s.credentials }));
       }
+      if (courierRes?.data?.redx) {
+        const r = courierRes.data.redx;
+        setRedxEnabled(r.enabled);
+        setRedxDefault(r.is_default);
+        setRedxCreds(prev => ({ ...prev, ...r.credentials }));
+      }
       if (paymentRes?.data?.bkash) {
         const b = paymentRes.data.bkash;
         setBkashEnabled(b.enabled);
