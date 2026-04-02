@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet, ShieldCheck, ShieldAlert, AlertTriangle } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet, ShieldCheck, ShieldAlert, AlertTriangle, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCourierConfig } from '@/lib/courierConfig';
 import { pathaoCreateOrder } from '@/lib/pathaoApi';
@@ -60,6 +60,9 @@ export default function AdminOrders() {
   const [fraudData, setFraudData] = useState<FraudData | null>(null);
   const [fraudLoading, setFraudLoading] = useState(false);
   const [fraudCache, setFraudCache] = useState<Record<string, FraudData>>({});
+  const [quickCourierOrder, setQuickCourierOrder] = useState<string | null>(null);
+  const [sendingQuickCourier, setSendingQuickCourier] = useState<string | null>(null);
+  const quickCourierRef = useRef<HTMLDivElement>(null);
 
   const fetchFraudData = useCallback(async (phone: string) => {
     if (!phone || !/^01[3-9]\d{8}$/.test(phone)) { setFraudData(null); return; }
@@ -198,6 +201,64 @@ export default function AdminOrders() {
     }
   };
 
+  const handleQuickSendToCourier = async (order: ApiOrder, courier: 'pathao' | 'steadfast' | 'redx') => {
+    setSendingQuickCourier(order.order_id);
+    try {
+      const codAmount = order.payment === 'cod' ? order.total : 0;
+      const fullAddress = `${order.address}, ${order.district}`;
+
+      if (courier === 'pathao') {
+        const result = await pathaoCreateOrder({
+          store_id: 1, merchant_order_id: order.order_id,
+          recipient_name: order.customer_name, recipient_phone: order.customer_phone,
+          recipient_address: fullAddress, recipient_city: 1, recipient_zone: 1,
+          delivery_type: 48, item_type: 2, item_quantity: 1, item_weight: 0.5,
+          amount_to_collect: codAmount, special_instruction: `Order ${order.order_id}`,
+        });
+        const trackingId = result?.data?.consignment_id || `PTH${Date.now().toString().slice(-8)}`;
+        await updateOrder(order.order_id, { status: 'shipped', trackingNumber: trackingId, courierName: 'Pathao' });
+        toast.success(`✅ Pathao — ${order.order_id} — Tracking: ${trackingId}`);
+      } else if (courier === 'steadfast') {
+        const result = await steadfastCreateOrder({
+          invoice: order.order_id, recipient_name: order.customer_name,
+          recipient_phone: order.customer_phone, recipient_address: fullAddress,
+          cod_amount: codAmount, note: `Order ${order.order_id}`,
+        });
+        const trackingId = result?.consignment?.consignment_id || `SF${Date.now().toString().slice(-8)}`;
+        await updateOrder(order.order_id, { status: 'shipped', trackingNumber: trackingId, courierName: 'Steadfast' });
+        toast.success(`✅ Steadfast — ${order.order_id} — Tracking: ${trackingId}`);
+      } else if (courier === 'redx') {
+        const result = await redxCreateOrder({
+          customer_name: order.customer_name, customer_phone: order.customer_phone,
+          delivery_area: order.district, delivery_address: fullAddress,
+          merchant_invoice_id: order.order_id,
+          cash_collection_amount: codAmount,
+          parcel_weight: 500, instruction: `Order ${order.order_id}`,
+        });
+        const trackingId = result?.tracking_id || `RDX${Date.now().toString().slice(-8)}`;
+        await updateOrder(order.order_id, { status: 'shipped', trackingNumber: trackingId, courierName: 'RedX' });
+        toast.success(`✅ RedX — ${order.order_id} — Tracking: ${trackingId}`);
+      }
+      setQuickCourierOrder(null);
+      loadOrders();
+    } catch (err: any) {
+      toast.error(`Courier error: ${err.message}`);
+    } finally {
+      setSendingQuickCourier(null);
+    }
+  };
+
+  // Close quick courier dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (quickCourierRef.current && !quickCourierRef.current.contains(e.target as Node)) {
+        setQuickCourierOrder(null);
+      }
+    };
+    if (quickCourierOrder) document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [quickCourierOrder]);
+
   const sheetWebhook = getSiteSettings().googleSheetWebhookUrl?.trim();
 
   const handleSyncToSheets = async () => {
@@ -321,14 +382,50 @@ export default function AdminOrders() {
                       </span>
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground text-xs">{new Date(order.created_at).toLocaleDateString('bn-BD')}</td>
-                    <td className="px-4 py-2.5 flex items-center gap-1">
-                      <button onClick={() => { setSelectedOrder(order); setFraudData(null); fetchFraudData(order.customer_phone); }} className="p-1.5 rounded hover:bg-secondary" title="View"><Eye className="w-3.5 h-3.5" /></button>
-                      {canManageOrders && canSendToCourier(order) && hasCourier && (
-                        <button onClick={() => { setSelectedOrder(order); setFraudData(null); fetchFraudData(order.customer_phone); setCourierChoice(courierConfig.defaultCourier !== 'none' ? courierConfig.defaultCourier : null); }}
-                          className="p-1.5 rounded hover:bg-primary/10 text-primary" title="Send to Courier">
-                          <Truck className="w-3.5 h-3.5" />
-                        </button>
-                      )}
+                    <td className="px-4 py-2.5">
+                      <div className="flex items-center gap-1 relative">
+                        <button onClick={() => { setSelectedOrder(order); setFraudData(null); fetchFraudData(order.customer_phone); }} className="p-1.5 rounded hover:bg-secondary" title="View"><Eye className="w-3.5 h-3.5" /></button>
+                        {canManageOrders && canSendToCourier(order) && hasCourier && (
+                          <>
+                            <button 
+                              onClick={() => setQuickCourierOrder(quickCourierOrder === order.order_id ? null : order.order_id)}
+                              className={`p-1.5 rounded transition-colors ${quickCourierOrder === order.order_id ? 'bg-primary text-primary-foreground' : 'hover:bg-primary/10 text-primary'}`} 
+                              title="Send to Courier"
+                              disabled={sendingQuickCourier === order.order_id}
+                            >
+                              {sendingQuickCourier === order.order_id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                            </button>
+                            {quickCourierOrder === order.order_id && (
+                              <div ref={quickCourierRef} className="absolute right-0 top-full mt-1 z-20 bg-background border rounded-lg shadow-lg p-2 min-w-[160px] space-y-1">
+                                <p className="text-[10px] text-muted-foreground font-medium uppercase px-2 pb-1">কুরিয়ার বাছাই করুন</p>
+                                {hasPathao && (
+                                  <button onClick={() => handleQuickSendToCourier(order, 'pathao')} disabled={!!sendingQuickCourier}
+                                    className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-secondary transition-colors flex items-center gap-2">
+                                    🚚 Pathao
+                                  </button>
+                                )}
+                                {hasSteadfast && (
+                                  <button onClick={() => handleQuickSendToCourier(order, 'steadfast')} disabled={!!sendingQuickCourier}
+                                    className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-secondary transition-colors flex items-center gap-2">
+                                    📦 Steadfast
+                                  </button>
+                                )}
+                                {hasRedx && (
+                                  <button onClick={() => handleQuickSendToCourier(order, 'redx')} disabled={!!sendingQuickCourier}
+                                    className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-secondary transition-colors flex items-center gap-2">
+                                    🔴 RedX
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </>
+                        )}
+                        {order.tracking_number && (
+                          <span className="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-mono font-medium" title={`${order.courier_name}: ${order.tracking_number}`}>
+                            ✓ {order.courier_name}
+                          </span>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
