@@ -160,9 +160,17 @@ export default function AdminOrders() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-heading font-bold">Orders ({orders.length})</h2>
-        <Button size="sm" variant="outline" onClick={loadOrders} disabled={loading}>
-          <RefreshCw className={`w-4 h-4 mr-1 ${loading ? 'animate-spin' : ''}`} /> Refresh
-        </Button>
+        <div className="flex gap-2">
+          {sheetWebhook && (
+            <Button size="sm" variant="outline" onClick={handleSyncToSheets} disabled={syncingSheets || orders.length === 0}>
+              {syncingSheets ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Sheet className="w-4 h-4 mr-1" />}
+              {syncingSheets ? 'Syncing...' : 'Sheets Sync'}
+            </Button>
+          )}
+          <Button size="sm" variant="outline" onClick={loadOrders} disabled={loading}>
+            <RefreshCw className={`w-4 h-4 mr-1 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </Button>
+        </div>
       </div>
 
       {loading && orders.length === 0 ? (
