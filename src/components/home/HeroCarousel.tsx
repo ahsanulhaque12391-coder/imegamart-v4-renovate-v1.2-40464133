@@ -84,17 +84,17 @@ export default function HeroCarousel() {
               placeholder={false}
               className="w-full h-full"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/15 to-transparent md:bg-gradient-to-r md:from-foreground/65 md:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/30 to-foreground/10 md:bg-gradient-to-r md:from-foreground/75 md:via-foreground/40 md:to-transparent" />
             <div className="absolute inset-0 flex items-end md:items-center pb-14 md:pb-0">
               <div className="container">
                 <motion.div
                   initial={{ y: 25, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.15, duration: 0.45 }}
-                  className="max-w-lg"
+                  className="max-w-lg bg-foreground/20 backdrop-blur-sm rounded-2xl p-5 md:p-8"
                 >
                   {slide.title && (
-                    <h2 className="text-xl md:text-4xl font-heading font-extrabold text-background mb-2 md:mb-3 leading-tight drop-shadow-sm">
+                    <h2 className="text-xl md:text-4xl font-heading font-extrabold text-background mb-2 md:mb-3 leading-tight drop-shadow-md [text-shadow:_0_2px_8px_rgb(0_0_0_/_40%)]">
                       {slide.title}
                     </h2>
                   )}
