@@ -377,6 +377,8 @@ export default function AdminOrders() {
                 )}
               </div>
 
+              <div className="border rounded-lg p-3 space-y-1.5">
+                <h4 className="text-xs font-medium text-muted-foreground uppercase">Products</h4>
                 {selectedOrder.items && selectedOrder.items.length > 0 ? (
                   selectedOrder.items.map((item, idx) => (
                     <div key={idx} className="text-sm">
