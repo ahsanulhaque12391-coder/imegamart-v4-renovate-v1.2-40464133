@@ -2,12 +2,13 @@
 /**
  * Reviews API
  * GET: Public — list approved reviews (optionally by product)
- * POST: Public — submit a review (pending approval)
+ * POST: Public — submit a review (pending approval, rate limited)
  * PUT: Admin — approve/reject review
  * DELETE: Admin — delete review
  */
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware/auth.php';
+require_once __DIR__ . '/middleware/rate_limit.php';
 
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -56,6 +57,7 @@ if ($method === 'GET') {
 
 // ─── POST: Submit review (public) ───
 if ($method === 'POST') {
+    rateLimit('review_submit', 5, 300);
     $data = getInput();
     
     $productId = sanitize($data['productId'] ?? $data['product_id'] ?? '', 50);

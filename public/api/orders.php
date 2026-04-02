@@ -110,14 +110,22 @@ if ($method === 'POST') {
         ]];
     }
 
+    if (empty($items)) {
+        logAndError('At least one item is required', 400);
+    }
+
     $pdo->beginTransaction();
     
     try {
-        // Validate stock for all items
+        // Validate stock AND enforce server-side pricing for all items
+        $serverSubtotal = 0;
         foreach ($items as &$item) {
             $productId = intval($item['productId'] ?? 0);
+            $qty = max(1, intval($item['quantity'] ?? 1));
+            $item['quantity'] = $qty;
+            
             if ($productId > 0) {
-                $stockStmt = $pdo->prepare("SELECT id, name, stock FROM products WHERE id = ? FOR UPDATE");
+                $stockStmt = $pdo->prepare("SELECT id, name, price, stock FROM products WHERE id = ? FOR UPDATE");
                 $stockStmt->execute([$productId]);
                 $product = $stockStmt->fetch();
                 
@@ -125,15 +133,26 @@ if ($method === 'POST') {
                     throw new Exception("Product not found: ID $productId");
                 }
                 
-                $qty = intval($item['quantity'] ?? 1);
                 if ($product['stock'] < $qty) {
                     throw new Exception("Insufficient stock for '{$product['name']}'. Available: {$product['stock']}, Requested: $qty");
                 }
                 
+                // SECURITY: Use server-side price, ignore client-sent price
+                $item['price'] = floatval($product['price']);
                 $item['_dbProductId'] = $product['id'];
             }
+            
+            $serverSubtotal += floatval($item['price']) * $qty;
         }
         unset($item);
+        
+        // Recalculate total server-side to prevent price manipulation
+        $deliveryCharge = floatval($data['delivery'] ?? 0);
+        $discount = floatval($data['discount'] ?? 0);
+        if ($deliveryCharge < 0) $deliveryCharge = 0;
+        if ($discount < 0) $discount = 0;
+        if ($discount > $serverSubtotal) $discount = $serverSubtotal;
+        $serverTotal = $serverSubtotal + $deliveryCharge - $discount;
 
         $stmt = $pdo->prepare("INSERT INTO orders (order_id, customer_name, customer_phone, district, address, subtotal, delivery, discount, total, payment, payment_phone, payment_txn_id, coupon_code, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')");
         $stmt->execute([
@@ -142,10 +161,10 @@ if ($method === 'POST') {
             $phone,
             sanitize($data['district'], 100),
             sanitize($data['address'], 1000),
-            floatval($data['subtotal'] ?? 0),
-            floatval($data['delivery'] ?? 0),
-            floatval($data['discount'] ?? 0),
-            floatval($data['total'] ?? 0),
+            $serverSubtotal,
+            $deliveryCharge,
+            $discount,
+            $serverTotal,
             sanitize($data['payment'] ?? 'cod', 20),
             $data['paymentPhone'] ?? null,
             $data['paymentTxnId'] ?? null,

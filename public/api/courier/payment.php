@@ -270,18 +270,50 @@ if ($method === 'POST') {
             $paymentID = sanitize($data['paymentID'] ?? $_GET['paymentID'] ?? '', 100);
             $status = sanitize($data['status'] ?? $_GET['status'] ?? '', 50);
 
+            // Validate paymentID format
+            if (!$paymentID || !preg_match('/^[A-Za-z0-9]+$/', $paymentID)) {
+                jsonResponse(['success' => false, 'error' => 'Invalid paymentID'], 400);
+            }
+
             if ($status === 'success' && $paymentID) {
                 $bkash = getBkashInstance($pdo);
                 if ($bkash) {
                     try {
                         $result = $bkash->executePayment($paymentID);
+                        
+                        // SECURITY: Verify payment amount matches order
                         if (($result['statusCode'] ?? '') === '0000') {
+                            $stmt = $pdo->prepare("SELECT order_id FROM payment_transactions WHERE payment_id = ?");
+                            $stmt->execute([$paymentID]);
+                            $txnOrderId = $stmt->fetchColumn();
+                            
+                            if ($txnOrderId) {
+                                // Verify amount matches
+                                $orderStmt = $pdo->prepare("SELECT total FROM orders WHERE order_id = ?");
+                                $orderStmt->execute([$txnOrderId]);
+                                $orderTotal = floatval($orderStmt->fetchColumn());
+                                $paidAmount = floatval($result['amount'] ?? 0);
+                                
+                                if (abs($orderTotal - $paidAmount) > 1) {
+                                    serverLog("bKash amount mismatch: order=$orderTotal, paid=$paidAmount for $paymentID", 'ERROR');
+                                    $pdo->prepare("UPDATE payment_transactions SET status = 'amount_mismatch', raw_response = ? WHERE payment_id = ?")
+                                        ->execute([json_encode($result), $paymentID]);
+                                    jsonResponse(['success' => false, 'error' => 'Payment amount mismatch'], 400);
+                                }
+                            }
+
                             $pdo->prepare("UPDATE payment_transactions SET status = 'completed', trx_id = ?, amount = ?, raw_response = ? WHERE payment_id = ?")
                                 ->execute([$result['trxID'] ?? '', $result['amount'] ?? 0, json_encode($result), $paymentID]);
+
+                            if ($txnOrderId) {
+                                $pdo->prepare("UPDATE orders SET payment = 'bkash', payment_txn_id = ?, status = 'confirmed' WHERE order_id = ?")
+                                    ->execute([$result['trxID'] ?? '', $txnOrderId]);
+                            }
 
                             jsonResponse(['success' => true, 'message' => 'Payment completed', 'data' => $result]);
                         }
                     } catch (Exception $e) {
+                        serverLog("bKash callback error: " . $e->getMessage(), 'ERROR');
                     }
                 }
             }
