@@ -148,6 +148,16 @@ export default function Header() {
             {searchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
           </button>
           <Link
+            to={customer ? '/profile' : '/login'}
+            className="relative p-2.5 rounded-xl hover:bg-secondary transition-all duration-200"
+            aria-label={customer ? 'প্রোফাইল' : 'লগইন'}
+          >
+            <User className="w-5 h-5" />
+            {customer && (
+              <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-background" />
+            )}
+          </Link>
+          <Link
             to="/cart"
             className="relative p-2.5 rounded-xl hover:bg-secondary transition-all duration-200"
             aria-label={`${t('nav.cart')}${itemCount > 0 ? ` (${itemCount})` : ''}`}
