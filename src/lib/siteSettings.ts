@@ -104,6 +104,7 @@ export async function loadSiteSettingsFromApi(): Promise<SiteSettings> {
         ...defaults,
         ...parsed,
         payment: { ...defaults.payment, ...(parsed.payment || {}) },
+        heroOverlay: { ...defaultHeroOverlay, ...(parsed.heroOverlay || {}) },
       };
       useSiteSettingsStore.getState().setSettings(merged);
       return merged;
