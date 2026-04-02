@@ -1,24 +1,49 @@
-export const ADMIN_PATH = '/manage-imx9k2v';
+import { useSiteSettingsStore } from '@/lib/siteSettings';
 
-export const adminRoutes = {
-  login: `${ADMIN_PATH}/login`,
-  forgotPassword: `${ADMIN_PATH}/forgot-password`,
-  resetPassword: `${ADMIN_PATH}/reset-password`,
-  dashboard: ADMIN_PATH,
-  products: `${ADMIN_PATH}/products`,
-  orders: `${ADMIN_PATH}/orders`,
-  categories: `${ADMIN_PATH}/categories`,
-  coupons: `${ADMIN_PATH}/coupons`,
-  courier: `${ADMIN_PATH}/courier`,
-  payments: `${ADMIN_PATH}/payments`,
-  content: `${ADMIN_PATH}/content`,
-  fraud: `${ADMIN_PATH}/fraud`,
-  tracking: `${ADMIN_PATH}/tracking`,
-  settings: `${ADMIN_PATH}/settings`,
-  systemMonitor: `${ADMIN_PATH}/system-monitor`,
-  backups: `${ADMIN_PATH}/backups`,
-  systemLogs: `${ADMIN_PATH}/system-logs`,
-  themes: `${ADMIN_PATH}/themes`,
-  reviews: `${ADMIN_PATH}/reviews`,
-  subscribers: `${ADMIN_PATH}/subscribers`,
-};
+// Default admin path — can be overridden from API settings
+const DEFAULT_ADMIN_PATH = '/loginto@dmin';
+
+export function getAdminPath(): string {
+  try {
+    const settings = useSiteSettingsStore.getState().settings;
+    const customPath = (settings as any).adminPath;
+    if (customPath && typeof customPath === 'string' && customPath.startsWith('/')) {
+      return customPath;
+    }
+  } catch {
+    // Store not ready yet
+  }
+  return DEFAULT_ADMIN_PATH;
+}
+
+// For static imports that need a constant (used in route definitions)
+// This will be the initial value; the app re-renders when settings load
+export const ADMIN_PATH = DEFAULT_ADMIN_PATH;
+
+export function getAdminRoutes(basePath?: string) {
+  const base = basePath || getAdminPath();
+  return {
+    login: `${base}/login`,
+    forgotPassword: `${base}/forgot-password`,
+    resetPassword: `${base}/reset-password`,
+    dashboard: base,
+    products: `${base}/products`,
+    orders: `${base}/orders`,
+    categories: `${base}/categories`,
+    coupons: `${base}/coupons`,
+    courier: `${base}/courier`,
+    payments: `${base}/payments`,
+    content: `${base}/content`,
+    fraud: `${base}/fraud`,
+    tracking: `${base}/tracking`,
+    settings: `${base}/settings`,
+    systemMonitor: `${base}/system-monitor`,
+    backups: `${base}/backups`,
+    systemLogs: `${base}/system-logs`,
+    themes: `${base}/themes`,
+    reviews: `${base}/reviews`,
+    subscribers: `${base}/subscribers`,
+  };
+}
+
+export const adminRoutes = getAdminRoutes(DEFAULT_ADMIN_PATH);
