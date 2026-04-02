@@ -86,6 +86,22 @@ export default function AdminOrders() {
     try {
       const data = await getOrders();
       setOrders(data);
+      // Batch fraud check for unique phones
+      const phones = [...new Set(data.map(o => o.customer_phone).filter(p => /^01[3-9]\d{8}$/.test(p)))];
+      phones.forEach(async (phone) => {
+        if (fraudCache[phone]) return;
+        try {
+          const res = await fetch('/api/fraud-check.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone }),
+          });
+          if (res.ok) {
+            const json = await res.json();
+            setFraudCache(prev => ({ ...prev, [phone]: json }));
+          }
+        } catch {}
+      });
     } catch (err: any) {
       toast.error('Orders load failed: ' + err.message);
     } finally {
