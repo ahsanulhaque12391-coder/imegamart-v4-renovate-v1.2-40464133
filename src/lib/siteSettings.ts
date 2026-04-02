@@ -56,6 +56,7 @@ function readFromStorage(): SiteSettings {
       ...defaults,
       ...parsed,
       payment: { ...defaults.payment, ...(parsed.payment || {}) },
+      heroOverlay: { ...defaultHeroOverlay, ...(parsed.heroOverlay || {}) },
     };
   } catch {
     return defaults;
