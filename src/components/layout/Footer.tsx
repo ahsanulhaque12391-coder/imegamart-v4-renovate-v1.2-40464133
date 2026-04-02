@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, ChevronRight } from 'lucide-react';
 import { useContactInfo } from '@/hooks/useSettings';
-import { getSiteSettings } from '@/lib/siteSettings';
+import { useSiteSettings } from '@/lib/siteSettings';
 import { useI18n } from '@/lib/i18n';
 import bkashIcon from '@/assets/bkash.png';
 import nagadIcon from '@/assets/nagad.png';
