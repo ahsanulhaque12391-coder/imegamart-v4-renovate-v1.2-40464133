@@ -244,9 +244,17 @@ if ($method === 'POST') {
 // ─── PUT: Update product (Admin only) ───
 if ($method === 'PUT') {
     requireAdmin(['admin', 'moderator']);
+    ensureProductColumns($pdo);
     $data = getInput();
     $id = intval($data['id'] ?? 0);
     if (!$id) logAndError('Product id is required', 400);
+
+    // Get actual table columns
+    $existingCols = [];
+    $result = $pdo->query("SHOW COLUMNS FROM products");
+    while ($col = $result->fetch()) {
+        $existingCols[] = $col['Field'];
+    }
 
     $allowed = ['name','slug','description','short_description','price','original_price','category','category_slug','category_id','stock','sku','weight','brand','is_featured','is_trending','is_best_seller','is_new_arrival','is_flash_sale','flash_sale_end_date'];
     $fields = [];
@@ -263,25 +271,28 @@ if ($method === 'PUT') {
 
     foreach ($data as $k => $v) {
         $col = $camelMap[$k] ?? $k;
-        if (in_array($col, $allowed)) { $fields[] = "$col = ?"; $params[] = $v; }
+        if (in_array($col, $allowed) && in_array($col, $existingCols)) { $fields[] = "$col = ?"; $params[] = $v; }
     }
-    if (isset($data['images'])) { $fields[] = "images = ?"; $params[] = json_encode($data['images'], JSON_UNESCAPED_UNICODE); }
-    if (isset($data['tags'])) { $fields[] = "tags = ?"; $params[] = json_encode($data['tags'], JSON_UNESCAPED_UNICODE); }
-    if (isset($data['variants'])) { $fields[] = "variants = ?"; $params[] = json_encode($data['variants'], JSON_UNESCAPED_UNICODE); }
-    if (isset($data['attributes'])) { $fields[] = "attributes = ?"; $params[] = json_encode($data['attributes'], JSON_UNESCAPED_UNICODE); }
-    if (isset($data['specifications'])) { $fields[] = "specifications = ?"; $params[] = json_encode($data['specifications'], JSON_UNESCAPED_UNICODE); }
-    if (isset($data['media'])) { $fields[] = "media = ?"; $params[] = json_encode($data['media'], JSON_UNESCAPED_UNICODE); }
+    $jsonFields = ['images', 'tags', 'variants', 'attributes', 'specifications', 'media'];
+    foreach ($jsonFields as $jf) {
+        if (isset($data[$jf]) && in_array($jf, $existingCols)) {
+            $fields[] = "$jf = ?";
+            $params[] = json_encode($data[$jf], JSON_UNESCAPED_UNICODE);
+        }
+    }
 
     if (empty($fields)) logAndError('No fields to update', 400);
     
-    $params[] = $id;
-    $pdo->prepare("UPDATE products SET " . implode(', ', $fields) . " WHERE id = ?")->execute($params);
-
-    // Invalidate product caches
-    cacheInvalidate('products:');
-
-    serverLog("Product updated: ID=$id");
-    jsonResponse(['success' => true]);
+    try {
+        $params[] = $id;
+        $pdo->prepare("UPDATE products SET " . implode(', ', $fields) . " WHERE id = ?")->execute($params);
+        cacheInvalidate('products:');
+        serverLog("Product updated: ID=$id");
+        jsonResponse(['success' => true]);
+    } catch (PDOException $e) {
+        serverLog("Product update failed: " . $e->getMessage(), 'ERROR');
+        logAndError('Failed to update product: ' . $e->getMessage(), 500, 'ERROR');
+    }
 }
 
 // ─── DELETE: Remove product(s) (Admin only) ───

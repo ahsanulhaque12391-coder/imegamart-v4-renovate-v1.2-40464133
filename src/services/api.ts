@@ -181,11 +181,11 @@ export async function createCategory(data: Record<string, any>): Promise<any> {
 }
 
 export async function updateCategory(id: number | string, data: Record<string, any>): Promise<any> {
-  return apiCall('categories.php', { method: 'PUT', body: JSON.stringify({ id, ...data }) });
+  return apiCall('categories.php', { method: 'POST', body: JSON.stringify({ id, ...data, _method: 'PUT' }) });
 }
 
 export async function deleteCategory(id: number | string): Promise<any> {
-  return apiCall(`categories.php?id=${id}`, { method: 'DELETE' });
+  return apiCall(`categories.php?id=${id}`, { method: 'POST', body: JSON.stringify({ _method: 'DELETE' }) });
 }
 
 // ─── Orders ───
