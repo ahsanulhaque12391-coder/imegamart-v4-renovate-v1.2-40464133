@@ -241,8 +241,33 @@ export default function TrackOrderPage() {
           </div>
         )}
 
+        {/* Multiple orders list */}
+        {orders.length > 0 && (
+          <div className="space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <h3 className="font-heading font-bold text-sm text-muted-foreground">আপনার {orders.length}টি অর্ডার পাওয়া গেছে — বিস্তারিত দেখতে ক্লিক করুন:</h3>
+            {orders.map(o => {
+              const sc = STATUS_CONFIG[o.status] || STATUS_CONFIG.pending;
+              return (
+                <button key={o.orderId} onClick={() => selectOrder(o)}
+                  className="w-full text-left border rounded-2xl p-4 hover:border-primary/40 hover:shadow-sm transition-all flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-mono font-bold">#{o.orderId}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {new Date(o.createdAt).toLocaleDateString('bn-BD')} — ৳{o.total.toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-medium border ${sc.color}`}>{sc.label}</span>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* No result */}
-        {searched && !loading && !order && !error && (
+        {searched && !loading && !order && orders.length === 0 && !error && (
           <div className="text-center py-8 text-muted-foreground">
             <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p>কোনো অর্ডার পাওয়া যায়নি</p>
