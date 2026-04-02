@@ -99,7 +99,7 @@ export default function HeroCarousel() {
                     </h2>
                   )}
                   {slide.subtitle && (
-                    <p className="text-xs md:text-lg text-background/80 mb-4 md:mb-5 line-clamp-2">
+                    <p className="text-xs md:text-lg text-background/90 mb-4 md:mb-5 line-clamp-2 drop-shadow [text-shadow:_0_1px_4px_rgb(0_0_0_/_30%)]">
                       {slide.subtitle}
                     </p>
                   )}
