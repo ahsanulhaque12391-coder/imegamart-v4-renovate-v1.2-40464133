@@ -236,8 +236,20 @@ if ($method === 'POST') {
         serverLog("Product created: " . ($data['name'] ?? 'unnamed'));
         jsonResponse(['success' => true, 'id' => $pdo->lastInsertId()], 201);
     } catch (PDOException $e) {
-        serverLog("Product create failed: " . $e->getMessage(), 'ERROR');
-        logAndError('Failed to create product: ' . $e->getMessage(), 500, 'ERROR');
+        $errMsg = $e->getMessage();
+        serverLog("Product create failed: $errMsg | SQL: $sql | Params: " . json_encode($insertParams), 'ERROR');
+        // Return detailed error in response for debugging
+        jsonResponse([
+            'success' => false, 
+            'error' => 'Failed to create product: ' . $errMsg,
+            'debug' => [
+                'sql_state' => $e->getCode(),
+                'columns_attempted' => $insertCols,
+            ]
+        ], 500);
+    } catch (Exception $e) {
+        serverLog("Product create unexpected error: " . $e->getMessage(), 'ERROR');
+        jsonResponse(['success' => false, 'error' => 'Unexpected error: ' . $e->getMessage()], 500);
     }
 }
 
