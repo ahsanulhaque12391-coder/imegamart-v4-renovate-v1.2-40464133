@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2, Upload, CheckSquare, Square, Palette, Ruler, Tag, Package } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2, Upload, CheckSquare, Square, Palette, Ruler, Tag, Package, Bug, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ImageUpload from '@/components/ui/image-upload';
-import { getProducts, createProduct, updateProduct, deleteProduct, getCategories, uploadImage } from '@/services/api';
+import { getProducts, createProduct, updateProduct, deleteProduct, getCategories, uploadImage, getApiDebugLog, clearApiDebugLog, onDebugLogChange } from '@/services/api';
+import type { ApiDebugEntry } from '@/services/api';
 import { toast } from 'sonner';
 import type { Product, ProductMedia, ProductVariant, ProductAttribute } from '@/types';
 
@@ -252,6 +253,110 @@ function mapApiProduct(p: any): Product {
     createdAt: p.created_at || '',
     updatedAt: p.updated_at || '',
   };
+}
+
+// ── API Debug Panel ──
+function ApiDebugPanel() {
+  const [open, setOpen] = useState(false);
+  const [entries, setEntries] = useState<ApiDebugEntry[]>(getApiDebugLog());
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return onDebugLogChange(() => setEntries([...getApiDebugLog()]));
+  }, []);
+
+  const productEntries = entries.filter(e => e.url.includes('products.php'));
+
+  if (productEntries.length === 0 && !open) return null;
+
+  return (
+    <div className="border border-border rounded-xl overflow-hidden bg-card">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium bg-muted/50 hover:bg-muted transition-colors"
+      >
+        <span className="flex items-center gap-2">
+          <Bug className="w-4 h-4 text-orange-500" />
+          API Debug Log
+          {productEntries.some(e => e.error) && (
+            <span className="bg-destructive text-destructive-foreground text-[10px] px-1.5 py-0.5 rounded-full">
+              {productEntries.filter(e => e.error).length} error{productEntries.filter(e => e.error).length > 1 ? 's' : ''}
+            </span>
+          )}
+        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">{productEntries.length} requests</span>
+          {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </div>
+      </button>
+
+      {open && (
+        <div className="p-3 space-y-2 max-h-[400px] overflow-y-auto">
+          <div className="flex justify-end">
+            <Button variant="ghost" size="sm" onClick={() => { clearApiDebugLog(); setEntries([]); }} className="h-6 text-xs">
+              Clear Log
+            </Button>
+          </div>
+          {productEntries.length === 0 && (
+            <p className="text-xs text-muted-foreground text-center py-4">No product API requests yet. Try saving a product.</p>
+          )}
+          {productEntries.map(entry => (
+            <div
+              key={entry.id}
+              className={`border rounded-lg text-xs ${entry.error ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-background'}`}
+            >
+              <button
+                onClick={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
+                className="w-full flex items-center gap-2 px-3 py-2 text-left"
+              >
+                <span className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10px] ${
+                  entry.method === 'POST' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                  entry.method === 'GET' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
+                  'bg-muted text-muted-foreground'
+                }`}>
+                  {entry.method}
+                </span>
+                <span className={`font-mono px-1.5 py-0.5 rounded ${
+                  !entry.status ? 'bg-muted text-muted-foreground' :
+                  entry.status >= 200 && entry.status < 300 ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                  entry.status >= 400 ? 'bg-destructive/20 text-destructive' : 'bg-muted text-muted-foreground'
+                }`}>
+                  {entry.status || 'ERR'}
+                </span>
+                <span className="text-muted-foreground truncate flex-1">{entry.url.replace('/api/', '')}</span>
+                <span className="text-muted-foreground">{entry.duration}ms</span>
+                <span className="text-muted-foreground">{new Date(entry.timestamp).toLocaleTimeString()}</span>
+              </button>
+
+              {expandedId === entry.id && (
+                <div className="px-3 pb-3 space-y-2 border-t border-border">
+                  {entry.error && (
+                    <div className="mt-2 p-2 rounded bg-destructive/10 text-destructive font-medium break-all">
+                      ❌ {entry.error}
+                    </div>
+                  )}
+                  {entry.requestBody && (
+                    <div>
+                      <p className="font-semibold text-muted-foreground mt-2 mb-1">Request Body:</p>
+                      <pre className="bg-muted p-2 rounded overflow-x-auto max-h-40 text-[11px]">
+                        {JSON.stringify(entry.requestBody, null, 2)}
+                      </pre>
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-semibold text-muted-foreground mt-2 mb-1">Response:</p>
+                    <pre className="bg-muted p-2 rounded overflow-x-auto max-h-40 text-[11px]">
+                      {typeof entry.responseBody === 'string' ? entry.responseBody : JSON.stringify(entry.responseBody, null, 2)}
+                    </pre>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function AdminProducts() {
@@ -543,6 +648,7 @@ export default function AdminProducts() {
 
   return (
     <div className="space-y-5">
+      <ApiDebugPanel />
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h2 className="!mb-0">Products ({productList.length})</h2>
         <div className="flex items-center gap-2">
