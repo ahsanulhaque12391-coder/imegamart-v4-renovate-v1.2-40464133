@@ -109,6 +109,35 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
+function DynamicAdminRoutes() {
+  const adminPath = useSiteSettingsStore((s) => (s.settings as any).adminPath) || ADMIN_PATH;
+  
+  return (
+    <>
+      <Route path={`${adminPath}/login`} element={<AdminLogin />} />
+      <Route path={`${adminPath}/forgot-password`} element={<AdminForgotPassword />} />
+      <Route path={`${adminPath}/reset-password`} element={<AdminResetPassword />} />
+      <Route path={adminPath} element={<AdminGuard><AdminLayout /></AdminGuard>}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="products" element={<AdminProducts />} />
+        <Route path="orders" element={<AdminOrders />} />
+        <Route path="categories" element={<AdminCategories />} />
+        <Route path="coupons" element={<AdminCoupons />} />
+        <Route path="courier" element={<AdminCourier />} />
+        <Route path="fraud" element={<AdminFraudChecker />} />
+        <Route path="content" element={<AdminContent />} />
+        <Route path="settings" element={<AdminSettings />} />
+        <Route path="system-monitor" element={<AdminSystemMonitor />} />
+        <Route path="system-logs" element={<AdminSystemLogs />} />
+        <Route path="backups" element={<AdminBackups />} />
+        <Route path="themes" element={<AdminThemes />} />
+        <Route path="reviews" element={<AdminReviews />} />
+        <Route path="subscribers" element={<AdminSubscribers />} />
+      </Route>
+    </>
+  );
+}
+
 const App = () => (
   <ErrorBoundary>
     <HelmetProvider>
@@ -134,27 +163,8 @@ const App = () => (
                   <Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
                   <Route path="/bkash/callback" element={<PublicLayout><BkashCallback /></PublicLayout>} />
 
-                  {/* Admin routes */}
-                  <Route path={`${ADMIN_PATH}/login`} element={<AdminLogin />} />
-                  <Route path={`${ADMIN_PATH}/forgot-password`} element={<AdminForgotPassword />} />
-                  <Route path={`${ADMIN_PATH}/reset-password`} element={<AdminResetPassword />} />
-                  <Route path={ADMIN_PATH} element={<AdminGuard><AdminLayout /></AdminGuard>}>
-                    <Route index element={<AdminDashboard />} />
-                    <Route path="products" element={<AdminProducts />} />
-                    <Route path="orders" element={<AdminOrders />} />
-                    <Route path="categories" element={<AdminCategories />} />
-                    <Route path="coupons" element={<AdminCoupons />} />
-                    <Route path="courier" element={<AdminCourier />} />
-                    <Route path="fraud" element={<AdminFraudChecker />} />
-                    <Route path="content" element={<AdminContent />} />
-                    <Route path="settings" element={<AdminSettings />} />
-                    <Route path="system-monitor" element={<AdminSystemMonitor />} />
-                    <Route path="system-logs" element={<AdminSystemLogs />} />
-                    <Route path="backups" element={<AdminBackups />} />
-                    <Route path="themes" element={<AdminThemes />} />
-                    <Route path="reviews" element={<AdminReviews />} />
-                    <Route path="subscribers" element={<AdminSubscribers />} />
-                  </Route>
+                  {/* Admin routes — dynamic path from settings */}
+                  <DynamicAdminRoutes />
 
                   {/* 404 */}
                   <Route path="*" element={<PublicLayout><NotFound /></PublicLayout>} />
