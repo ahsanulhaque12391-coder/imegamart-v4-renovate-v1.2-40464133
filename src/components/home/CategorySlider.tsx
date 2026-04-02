@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useCategories } from '@/hooks/useCategories';
+import { useI18n } from '@/lib/i18n';
 import OptimizedImage from '@/components/ui/optimized-image';
 import { Smartphone, Shirt, Home, Sparkles, Dumbbell, BookOpen, ShoppingBasket, Baby } from 'lucide-react';
 
@@ -10,6 +11,7 @@ const iconColors = ['text-primary', 'text-blue-600', 'text-emerald-600', 'text-p
 
 export default function CategorySlider() {
   const { data: categories = [] } = useCategories();
+  const { t } = useI18n();
   const active = categories.filter(c => c.isActive);
 
   if (active.length === 0) return null;
@@ -17,7 +19,7 @@ export default function CategorySlider() {
   return (
     <section className="section-padding">
       <div className="container">
-        <h2 className="mb-4 md:mb-6">ক্যাটাগরি</h2>
+        <h2 className="mb-4 md:mb-6">{t('home.categories')}</h2>
         <div className="grid grid-cols-4 gap-3 md:hidden">
           {active.map((c, i) => {
             const Icon = iconMap[c.icon] || ShoppingBasket;

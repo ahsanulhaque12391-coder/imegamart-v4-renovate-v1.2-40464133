@@ -158,6 +158,8 @@ const translations: Record<string, Record<Lang, string>> = {
   'shop.viewAll': { bn: 'সব দেখুন', en: 'View All' },
 
   // ── Home Page sections ──
+  'home.categories': { bn: 'ক্যাটাগরি', en: 'Categories' },
+  'home.products': { bn: 'পণ্য', en: 'Products' },
   'home.featured': { bn: '⭐ ফিচার্ড পণ্য', en: '⭐ Featured Products' },
   'home.trending': { bn: '🔥 ট্রেন্ডিং', en: '🔥 Trending' },
   'home.bestSellers': { bn: '🏆 বেস্ট সেলার', en: '🏆 Best Sellers' },
