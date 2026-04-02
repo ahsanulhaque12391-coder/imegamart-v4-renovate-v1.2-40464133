@@ -9,6 +9,60 @@ require_once __DIR__ . '/middleware/auth.php';
 require_once __DIR__ . '/middleware/cache.php';
 
 $pdo = getDB();
+
+// Auto-add missing product columns if needed
+function ensureProductColumns(PDO $pdo): void {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+
+    $existing = [];
+    $result = $pdo->query("SHOW COLUMNS FROM products");
+    while ($col = $result->fetch()) {
+        $existing[] = $col['Field'];
+    }
+
+    $required = [
+        'name' => 'VARCHAR(500) NOT NULL',
+        'slug' => 'VARCHAR(500) NOT NULL',
+        'description' => 'LONGTEXT',
+        'short_description' => 'TEXT',
+        'price' => 'DECIMAL(10,2) DEFAULT 0',
+        'original_price' => 'DECIMAL(10,2) DEFAULT NULL',
+        'images' => 'JSON',
+        'media' => 'JSON',
+        'category' => 'VARCHAR(200)',
+        'category_slug' => 'VARCHAR(200)',
+        'category_id' => 'INT DEFAULT NULL',
+        'stock' => 'INT DEFAULT 0',
+        'sku' => 'VARCHAR(100) DEFAULT NULL',
+        'weight' => 'VARCHAR(50) DEFAULT NULL',
+        'brand' => 'VARCHAR(200) DEFAULT NULL',
+        'is_featured' => 'TINYINT(1) DEFAULT 0',
+        'is_trending' => 'TINYINT(1) DEFAULT 0',
+        'is_best_seller' => 'TINYINT(1) DEFAULT 0',
+        'is_new_arrival' => 'TINYINT(1) DEFAULT 0',
+        'is_flash_sale' => 'TINYINT(1) DEFAULT 0',
+        'flash_sale_end_date' => 'DATETIME DEFAULT NULL',
+        'rating' => 'DECIMAL(2,1) DEFAULT 0',
+        'review_count' => 'INT DEFAULT 0',
+        'tags' => 'JSON',
+        'variants' => 'JSON',
+        'attributes' => 'JSON',
+        'specifications' => 'JSON',
+    ];
+
+    foreach ($required as $col => $definition) {
+        if (!in_array($col, $existing)) {
+            try {
+                $pdo->exec("ALTER TABLE products ADD COLUMN `$col` $definition");
+                serverLog("Auto-added missing column: products.$col", 'INFO');
+            } catch (PDOException $e) {
+                serverLog("Failed to add column products.$col: " . $e->getMessage(), 'WARNING');
+            }
+        }
+    }
+}
 $method = $_SERVER['REQUEST_METHOD'];
 
 // Read raw input once and cache it (php://input can only be read once)
