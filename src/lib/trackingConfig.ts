@@ -1,3 +1,5 @@
+import { getSettings, saveSetting } from '@/services/api';
+
 const TRACKING_KEY = 'imegamart_tracking';
 
 export interface TrackingConfig {
@@ -29,4 +31,27 @@ export function getTrackingConfig(): TrackingConfig {
 
 export function saveTrackingConfig(config: TrackingConfig): void {
   localStorage.setItem(TRACKING_KEY, JSON.stringify(config));
+}
+
+/** Load tracking config from backend API */
+export async function loadTrackingConfigFromApi(): Promise<TrackingConfig> {
+  try {
+    const remote = await getSettings();
+    const tracking = remote.tracking_config;
+    if (tracking) {
+      const parsed = typeof tracking === 'string' ? JSON.parse(tracking) : tracking;
+      const merged = { ...defaults, ...parsed };
+      localStorage.setItem(TRACKING_KEY, JSON.stringify(merged));
+      return merged;
+    }
+  } catch {
+    // API unavailable
+  }
+  return getTrackingConfig();
+}
+
+/** Persist tracking config to both localStorage and backend API */
+export async function persistTrackingConfig(config: TrackingConfig): Promise<void> {
+  localStorage.setItem(TRACKING_KEY, JSON.stringify(config));
+  await saveSetting('tracking_config', config);
 }

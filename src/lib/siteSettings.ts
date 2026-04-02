@@ -1,3 +1,5 @@
+import { getSettings, saveSetting } from '@/services/api';
+
 const SETTINGS_KEY = 'imegamart_site_settings';
 
 export interface PaymentSettings {
@@ -47,6 +49,33 @@ export function getSiteSettings(): SiteSettings {
 
 export function saveSiteSettings(settings: SiteSettings) {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+/** Load settings from backend API and merge into localStorage */
+export async function loadSiteSettingsFromApi(): Promise<SiteSettings> {
+  try {
+    const remote = await getSettings();
+    const branding = remote.site_branding;
+    if (branding) {
+      const parsed = typeof branding === 'string' ? JSON.parse(branding) : branding;
+      const merged: SiteSettings = {
+        ...defaults,
+        ...parsed,
+        payment: { ...defaults.payment, ...(parsed.payment || {}) },
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));
+      return merged;
+    }
+  } catch {
+    // API unavailable — use local cache
+  }
+  return getSiteSettings();
+}
+
+/** Persist settings to both localStorage and backend API */
+export async function persistSiteSettings(settings: SiteSettings): Promise<void> {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  await saveSetting('site_branding', settings);
 }
 
 export function applyFavicon(url?: string) {

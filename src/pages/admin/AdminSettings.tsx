@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Save, Eye, EyeOff, BarChart3, Globe, Palette, Image, CreditCard, MessageCircle, RefreshCw, Loader2, Shield, UserPlus, Pencil, Trash2 } from 'lucide-react';
-import { getTrackingConfig, saveTrackingConfig, type TrackingConfig } from '@/lib/trackingConfig';
-import { getSiteSettings, saveSiteSettings, applyFavicon, type SiteSettings } from '@/lib/siteSettings';
+import { getTrackingConfig, saveTrackingConfig, persistTrackingConfig, loadTrackingConfigFromApi, type TrackingConfig } from '@/lib/trackingConfig';
+import { getSiteSettings, saveSiteSettings, persistSiteSettings, loadSiteSettingsFromApi, applyFavicon, type SiteSettings } from '@/lib/siteSettings';
 import { useToast } from '@/hooks/use-toast';
 import ImageUpload from '@/components/ui/image-upload';
 import { getAdminSession, hasAdminRole } from '@/lib/adminAuth';
@@ -44,20 +44,50 @@ export default function AdminSettings() {
     }
   }, [activeTab, isMainAdmin]);
 
-  const handleSaveTracking = () => {
-    saveTrackingConfig(tracking);
-    toast({ title: 'Tracking settings saved', description: 'Reload the site for changes to take effect.' });
+  const [saving, setSaving] = useState(false);
+
+  // Load from API on mount
+  useEffect(() => {
+    loadSiteSettingsFromApi().then(setBranding).catch(() => {});
+    loadTrackingConfigFromApi().then(setTracking).catch(() => {});
+  }, []);
+
+  const handleSaveTracking = async () => {
+    setSaving(true);
+    try {
+      await persistTrackingConfig(tracking);
+      toast({ title: 'Tracking settings saved', description: 'Reload the site for changes to take effect.' });
+    } catch (err: any) {
+      saveTrackingConfig(tracking); // fallback local
+      toast({ title: 'Saved locally', description: err.message, variant: 'destructive' });
+    }
+    setSaving(false);
   };
 
-  const handleSaveBranding = () => {
-    saveSiteSettings(branding);
-    applyFavicon(branding.faviconUrl);
-    toast({ title: 'Branding settings saved', description: 'Reload the site to see changes across all pages.' });
+  const handleSaveBranding = async () => {
+    setSaving(true);
+    try {
+      await persistSiteSettings(branding);
+      applyFavicon(branding.faviconUrl);
+      toast({ title: 'Branding settings saved', description: 'Changes saved to server.' });
+    } catch (err: any) {
+      saveSiteSettings(branding);
+      applyFavicon(branding.faviconUrl);
+      toast({ title: 'Saved locally only', description: err.message, variant: 'destructive' });
+    }
+    setSaving(false);
   };
 
-  const handleSavePayment = () => {
-    saveSiteSettings(branding);
-    toast({ title: 'Payment settings saved', description: 'Changes will apply to new orders immediately.' });
+  const handleSavePayment = async () => {
+    setSaving(true);
+    try {
+      await persistSiteSettings(branding);
+      toast({ title: 'Payment settings saved', description: 'Changes will apply to new orders immediately.' });
+    } catch (err: any) {
+      saveSiteSettings(branding);
+      toast({ title: 'Saved locally only', description: err.message, variant: 'destructive' });
+    }
+    setSaving(false);
   };
 
   const tabs = [
@@ -314,8 +344,8 @@ export default function AdminSettings() {
             </div>
           </div>
 
-          <Button onClick={handleSaveBranding} className="w-full sm:w-auto">
-            <Save className="w-4 h-4 mr-1" /> Save Branding Settings
+          <Button onClick={handleSaveBranding} className="w-full sm:w-auto" disabled={saving}>
+            {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />} Save Branding Settings
           </Button>
         </>
       )}
@@ -370,8 +400,8 @@ export default function AdminSettings() {
             </div>
           </div>
 
-          <Button onClick={handleSavePayment} className="w-full sm:w-auto">
-            <Save className="w-4 h-4 mr-1" /> Save Payment Settings
+          <Button onClick={handleSavePayment} className="w-full sm:w-auto" disabled={saving}>
+            {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />} Save Payment Settings
           </Button>
         </>
       )}
@@ -429,8 +459,8 @@ export default function AdminSettings() {
             </div>
           </div>
 
-          <Button onClick={handleSaveTracking} className="w-full sm:w-auto">
-            <Save className="w-4 h-4 mr-1" /> Save Tracking Settings
+          <Button onClick={handleSaveTracking} className="w-full sm:w-auto" disabled={saving}>
+            {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />} Save Tracking Settings
           </Button>
 
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
