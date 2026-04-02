@@ -32,7 +32,11 @@ async function paymentApi(body: Record<string, any>) {
   }
 }
 
-type Tab = 'pathao' | 'steadfast' | 'bkash' | 'delivery';
+type Tab = 'pathao' | 'steadfast' | 'redx' | 'bkash' | 'delivery';
+
+interface RedXCreds {
+  api_token: string; store_id: string; base_url: string;
+}
 
 interface CourierCreds {
   client_id: string; client_secret: string; username: string; password: string; base_url: string;
