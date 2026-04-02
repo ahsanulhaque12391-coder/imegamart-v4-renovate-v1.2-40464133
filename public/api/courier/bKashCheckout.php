@@ -199,22 +199,45 @@ class BkashCheckout {
             'Accept: application/json',
         ], $extraHeaders);
 
-        $ch = curl_init($this->baseUrl . $endpoint);
+        $url = $this->baseUrl . $endpoint;
+        $jsonBody = json_encode($body);
+
+        $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode($body),
+            CURLOPT_POSTFIELDS => $jsonBody,
             CURLOPT_TIMEOUT => 30,
             CURLOPT_HTTPHEADER => $headers,
             CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_FOLLOWLOCATION => true,
         ]);
         
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $error = curl_error($ch);
+        $errno = curl_errno($ch);
         curl_close($ch);
 
-        if ($error) throw new Exception("bKash HTTP Error: $error");
+        // Log for debugging
+        if (function_exists('serverLog')) {
+            serverLog("bKash API Call: $endpoint | HTTP $httpCode | cURL errno: $errno", $error ? 'ERROR' : 'INFO');
+            if ($error) {
+                serverLog("bKash cURL Error: $error", 'ERROR');
+            }
+            if ($httpCode >= 400 || !empty($error)) {
+                serverLog("bKash Response: " . substr($response ?: '', 0, 500), 'ERROR');
+            }
+        }
+
+        if ($error) {
+            // Common SSL issues on shared hosting
+            if ($errno === 60 || $errno === 77) {
+                throw new Exception("bKash SSL Error: সার্ভারে SSL certificate সমস্যা। হোস্টিং প্রোভাইডারকে CA bundle আপডেট করতে বলুন। ($error)");
+            }
+            throw new Exception("bKash HTTP Error: $error");
+        }
         
         $data = json_decode($response, true);
         if ($httpCode >= 400) {
@@ -224,7 +247,7 @@ class BkashCheckout {
         // Check bKash-specific error codes
         if (!empty($data['statusCode']) && $data['statusCode'] !== '0000') {
             if (!empty($data['bkashURL'])) return $data; // createPayment returns URL even with statusCode
-            throw new Exception('bKash Error: ' . ($data['statusMessage'] ?? $data['errorMessage'] ?? json_encode($data)));
+            throw new Exception('bKash Error [' . ($data['statusCode'] ?? '') . ']: ' . ($data['statusMessage'] ?? $data['errorMessage'] ?? json_encode($data)));
         }
 
         return $data ?? [];
