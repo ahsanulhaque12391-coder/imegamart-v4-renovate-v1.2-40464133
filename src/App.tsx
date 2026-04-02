@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CartProvider } from '@/contexts/CartContext';
 import { MobileMenuProvider } from '@/contexts/MobileMenuContext';
+import { CustomerAuthProvider } from '@/contexts/CustomerAuthContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
