@@ -47,30 +47,43 @@ export default function TrackOrderPage() {
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [searched, setSearched] = useState(false);
 
+  const [orders, setOrders] = useState<TrackedOrder[]>([]);
+
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!orderId.trim() || !phone.trim()) {
-      setError('অর্ডার আইডি এবং ফোন নম্বর দিন');
+    if (!phone.trim()) {
+      setError('ফোন নম্বর দিন');
       return;
     }
     setLoading(true);
     setError('');
     setOrder(null);
+    setOrders([]);
     setSearched(true);
 
     try {
-      const res = await fetch(`/api/track-order.php?order_id=${encodeURIComponent(orderId.trim())}&phone=${encodeURIComponent(phone.trim())}`);
+      const params = new URLSearchParams({ phone: phone.trim() });
+      if (orderId.trim()) params.set('order_id', orderId.trim());
+      const res = await fetch(`/api/track-order.php?${params}`);
       const data = await res.json();
       if (!res.ok || !data.success) {
         setError(data.error || 'অর্ডার খুঁজে পাওয়া যায়নি');
-      } else {
+      } else if (data.order) {
         setOrder(data.order);
+      } else if (data.orders) {
+        setOrders(data.orders);
       }
     } catch {
       setError('সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
     } finally {
       setLoading(false);
     }
+  };
+
+  const selectOrder = (o: TrackedOrder) => {
+    setOrder(o);
+    setOrders([]);
+    setOrderId(o.orderId);
   };
 
   const statusConfig = order ? (STATUS_CONFIG[order.status] || STATUS_CONFIG.pending) : null;
