@@ -240,6 +240,7 @@ function DeliveryManager() {
     setSaving(true);
     try { await saveSetting('delivery_charges', JSON.stringify(charges)); } catch {}
     localStorage.setItem('imegamart_delivery_charges', JSON.stringify(charges));
+    invalidateSettingsCache();
     setSaving(false);
     toast.success('ডেলিভারি চার্জ সেভ হয়েছে');
   };
