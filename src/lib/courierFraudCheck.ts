@@ -1,4 +1,4 @@
-import { getApiUrl } from './api';
+const API_BASE = '/api';
 
 export interface CourierFraudResult {
   source: 'steadfast' | 'pathao';
