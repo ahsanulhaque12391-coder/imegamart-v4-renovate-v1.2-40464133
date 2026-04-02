@@ -355,6 +355,7 @@ export default function AdminProducts() {
       media: mediaList,
       category: cat?.name || '',
       categorySlug: formData.categorySlug,
+      categoryId: cat?.id ? Number(cat.id) : null,
       stock: parseInt(formData.stock) || 0,
       sku: formData.sku || null,
       weight: formData.weight || null,
