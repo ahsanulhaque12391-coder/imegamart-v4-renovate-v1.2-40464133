@@ -64,6 +64,7 @@ export default function AdminCourier() {
   // bKash
   const [bkashEnabled, setBkashEnabled] = useState(false);
   const [bkashMode, setBkashMode] = useState<'live' | 'sandbox'>('live');
+  const [bkashPaymentType, setBkashPaymentType] = useState<'merchant' | 'number'>('number');
   const [bkashCreds, setBkashCreds] = useState<BkashCreds>({ app_key: '', app_secret: '', username: '', password: '', base_url: 'https://tokenized.pay.bka.sh/v1.2.0-beta' });
 
   // Delivery charges
@@ -103,6 +104,7 @@ export default function AdminCourier() {
         const b = paymentRes.data.bkash;
         setBkashEnabled(b.enabled);
         setBkashMode((b.mode as 'live' | 'sandbox') || 'live');
+        setBkashPaymentType(b.payment_type || 'number');
         setBkashCreds(prev => ({ ...prev, ...b.credentials }));
       }
     } catch { /* first time — no settings yet */ }
@@ -120,9 +122,9 @@ export default function AdminCourier() {
     }
   };
 
-  const savePaymentSettings = async (name: string, credentials: any, enabled: boolean, mode: string) => {
+  const savePaymentSettings = async (name: string, credentials: any, enabled: boolean, mode: string, paymentType?: string) => {
     setSaving(true);
-    const res = await paymentApi({ action: 'save_settings', gateway_name: name, credentials, enabled, mode });
+    const res = await paymentApi({ action: 'save_settings', gateway_name: name, credentials, enabled, mode, payment_type: paymentType });
     setSaving(false);
     if (res.success) {
       toast({ title: '✅ সেভ হয়েছে', description: `${name} পেমেন্ট সেটিংস আপডেট হয়েছে।` });
@@ -281,43 +283,68 @@ export default function AdminCourier() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-primary" />
-                <h3 className="text-sm font-heading font-bold">bKash Payment Gateway</h3>
+                <h3 className="text-sm font-heading font-bold">bKash Payment</h3>
               </div>
               <Toggle checked={bkashEnabled} onChange={setBkashEnabled} label="" />
             </div>
-            <p className="text-xs text-muted-foreground">bKash Tokenized Checkout — সার্ভার-সাইড payment verification সহ।</p>
 
-            <div className="space-y-2.5">
-              <div>
-                <label htmlFor="bkash-mode" className="text-sm font-medium mb-1 block">Mode</label>
-                <select id="bkash-mode" value={bkashMode} onChange={e => setBkashMode(e.target.value as 'live' | 'sandbox')}
-                  className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
-                  <option value="live">🟢 Live (Production)</option>
-                  <option value="sandbox">🟡 Sandbox (Testing)</option>
-                </select>
+            {/* Payment Type Selection */}
+            <div>
+              <label className="text-sm font-medium mb-2 block">পেমেন্ট টাইপ</label>
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={() => setBkashPaymentType('number')}
+                  className={`p-3 border rounded-lg text-left transition-colors ${bkashPaymentType === 'number' ? 'border-primary bg-primary/5' : 'hover:border-foreground/20'}`}>
+                  <p className="text-sm font-medium">📱 নম্বর পেমেন্ট</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">Send Money নম্বর (Nagad এর মতো)</p>
+                </button>
+                <button onClick={() => setBkashPaymentType('merchant')}
+                  className={`p-3 border rounded-lg text-left transition-colors ${bkashPaymentType === 'merchant' ? 'border-primary bg-primary/5' : 'hover:border-foreground/20'}`}>
+                  <p className="text-sm font-medium">🏪 Merchant API</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">Tokenized Checkout (API)</p>
+                </button>
               </div>
-              <InputField label="App Key" value={bkashCreds.app_key} onChange={(v: string) => setBkashCreds(p => ({ ...p, app_key: v }))} mono placeholder="bKash Merchant থেকে পাবেন" />
-              <InputField label="App Secret" value={bkashCreds.app_secret} onChange={(v: string) => setBkashCreds(p => ({ ...p, app_secret: v }))} type="password" mono />
-              <InputField label="Username" value={bkashCreds.username} onChange={(v: string) => setBkashCreds(p => ({ ...p, username: v }))} placeholder="bKash API Username" />
-              <InputField label="Password" value={bkashCreds.password} onChange={(v: string) => setBkashCreds(p => ({ ...p, password: v }))} type="password" />
             </div>
 
-            <Button size="sm" onClick={() => savePaymentSettings('bkash', bkashCreds, bkashEnabled, bkashMode)} disabled={saving}>
+            {bkashPaymentType === 'merchant' && (
+              <div className="space-y-2.5">
+                <p className="text-xs text-muted-foreground">bKash Tokenized Checkout — সার্ভার-সাইড payment verification সহ।</p>
+                <div>
+                  <label htmlFor="bkash-mode" className="text-sm font-medium mb-1 block">Mode</label>
+                  <select id="bkash-mode" value={bkashMode} onChange={e => setBkashMode(e.target.value as 'live' | 'sandbox')}
+                    className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
+                    <option value="live">🟢 Live (Production)</option>
+                    <option value="sandbox">🟡 Sandbox (Testing)</option>
+                  </select>
+                </div>
+                <InputField label="App Key" value={bkashCreds.app_key} onChange={(v: string) => setBkashCreds(p => ({ ...p, app_key: v }))} mono placeholder="bKash Merchant থেকে পাবেন" />
+                <InputField label="App Secret" value={bkashCreds.app_secret} onChange={(v: string) => setBkashCreds(p => ({ ...p, app_secret: v }))} type="password" mono />
+                <InputField label="Username" value={bkashCreds.username} onChange={(v: string) => setBkashCreds(p => ({ ...p, username: v }))} placeholder="bKash API Username" />
+                <InputField label="Password" value={bkashCreds.password} onChange={(v: string) => setBkashCreds(p => ({ ...p, password: v }))} type="password" />
+              </div>
+            )}
+
+            {bkashPaymentType === 'number' && (
+              <div className="space-y-2.5">
+                <p className="text-xs text-muted-foreground">কাস্টমার আপনার bKash নম্বরে Send Money করবে, তারপর ট্রানজেকশন আইডি দিবে — Nagad এর মতোই।</p>
+                <div className="bg-primary/5 border border-primary/20 rounded-lg p-3">
+                  <p className="text-xs text-muted-foreground">💡 bKash নম্বর Settings → Payment ট্যাব থেকে সেট করুন (পেমেন্ট নম্বর ফিল্ড)। bKash ও Nagad দুটোর জন্য একই নম্বর ব্যবহার হবে।</p>
+                </div>
+              </div>
+            )}
+
+            <Button size="sm" onClick={() => savePaymentSettings('bkash', bkashPaymentType === 'merchant' ? bkashCreds : {}, bkashEnabled, bkashMode, bkashPaymentType)} disabled={saving}>
               <Save className="w-3.5 h-3.5 mr-1" /> সেভ
             </Button>
           </div>
 
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-1">
-            <p className="text-xs text-blue-800 flex items-start gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-              <span><strong>bKash Merchant Account প্রয়োজন:</strong> <a href="https://developer.bka.sh" target="_blank" rel="noopener noreferrer" className="underline font-medium">bKash Developer Portal</a> থেকে API credentials পাবেন।</span>
-            </p>
-            <p className="text-[11px] text-blue-700 ml-5">
-              • Tokenized Checkout flow ব্যবহার হচ্ছে — সবচেয়ে সিকিউর<br/>
-              • Payment verification সার্ভার-সাইডে হয়<br/>
-              • SSL certificate আবশ্যক (HTTPS)
-            </p>
-          </div>
+          {bkashPaymentType === 'merchant' && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-1">
+              <p className="text-xs text-blue-800 flex items-start gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <span><strong>bKash Merchant Account প্রয়োজন:</strong> <a href="https://developer.bka.sh" target="_blank" rel="noopener noreferrer" className="underline font-medium">bKash Developer Portal</a> থেকে API credentials পাবেন।</span>
+              </p>
+            </div>
+          )}
         </div>
       )}
 

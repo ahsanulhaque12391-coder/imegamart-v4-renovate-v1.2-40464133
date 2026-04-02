@@ -9,7 +9,6 @@ import { z } from 'zod';
 import { trackPurchase, trackInitiateCheckout, trackAddPaymentInfo, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
 import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
-import { createBkashPayment, storePendingOrder } from '@/services/bkashService';
 import { toast } from 'sonner';
 import bkashIcon from '@/assets/bkash.png';
 import nagadIcon from '@/assets/nagad.png';
@@ -37,7 +36,6 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const [orderId, setOrderId] = useState('');
   const [apiError, setApiError] = useState('');
   const [fraudRecord, setFraudRecord] = useState<FraudRecord | null>(null);
-  const [bkashLoading, setBkashLoading] = useState(false);
   const [codBlocked, setCodBlocked] = useState(false);
   const trackedCheckout = useRef(false);
 
@@ -136,26 +134,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       createdAt: new Date().toISOString(),
     };
 
-    // bKash Pay — redirect to bKash
-    if (payment === 'bkash') {
-      setBkashLoading(true);
-      setApiError('');
-      try {
-        const result = await createBkashPayment(orderTotal, id);
-        if (result.data?.bkashURL) {
-          storePendingOrder(orderData);
-          window.location.href = result.data.bkashURL;
-          return;
-        }
-        throw new Error('bKash URL পাওয়া যায়নি');
-      } catch (err: any) {
-        setApiError(err.message || 'bKash পেমেন্ট শুরু করতে ব্যর্থ');
-        setBkashLoading(false);
-        return;
-      }
-    }
-
-    // COD or Nagad — direct order
+    // COD, bKash (number mode), or Nagad — direct order
     setLoading(true);
     setApiError('');
 
@@ -298,7 +277,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               {payment === 'bkash' && (
                 <div className="mt-2 p-3 bg-primary/5 border border-primary/20 rounded-lg text-sm">
                   <p className="font-medium mb-1 text-primary">💳 bKash পেমেন্ট:</p>
-                  <p className="text-muted-foreground">অর্ডার বাটনে ক্লিক করলে bKash পেমেন্ট পেজে নিয়ে যাওয়া হবে।</p>
+                  <p className="text-muted-foreground">অর্ডার কনফার্মের পর bKash পেমেন্ট নম্বর পাঠানো হবে।</p>
                 </div>
               )}
               {payment === 'nagad' && (
@@ -317,8 +296,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <div className="flex justify-between font-heading font-bold text-base border-t pt-2"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
 
-            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading || bkashLoading || fraudRecord?.isBlacklisted}>
-              {loading ? 'অর্ডার হচ্ছে...' : bkashLoading ? '🔄 bKash এ যাচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 অর্ডার ব্লক করা আছে' : payment === 'bkash' ? '💳 bKash দিয়ে পে করুন' : '✅ অর্ডার নিশ্চিত করুন'}
+            <Button className="w-full h-11" onClick={handleSubmit} disabled={loading || fraudRecord?.isBlacklisted}>
+              {loading ? 'অর্ডার হচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 অর্ডার ব্লক করা আছে' : '✅ অর্ডার নিশ্চিত করুন'}
             </Button>
           </div>
         )}
