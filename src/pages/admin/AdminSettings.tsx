@@ -10,7 +10,7 @@ import { createAdminUser, getAdminUsers, updateAdminUser, deleteAdminUser, type 
 
 export default function AdminSettings() {
   const [showPassword, setShowPassword] = useState(false);
-  const [activeTab, setActiveTab] = useState<'general' | 'branding' | 'payment' | 'tracking'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'branding' | 'payment' | 'tracking' | 'sync'>('general');
   const [tracking, setTracking] = useState<TrackingConfig>(getTrackingConfig);
   const [branding, setBranding] = useState<SiteSettings>(getSiteSettings);
   const [currentPass, setCurrentPass] = useState('');
