@@ -111,7 +111,7 @@ export default function TrackOrderPage() {
             <Truck className="w-8 h-8 text-primary" />
           </div>
           <h1 className="text-2xl md:text-3xl font-heading font-bold mb-2">অর্ডার ট্র্যাক করুন</h1>
-          <p className="text-muted-foreground text-sm">আপনার অর্ডার আইডি এবং ফোন নম্বর দিয়ে অর্ডারের বর্তমান অবস্থা জানুন</p>
+          <p className="text-muted-foreground text-sm">শুধু ফোন নম্বর দিয়েই আপনার সব অর্ডারের অবস্থা জানুন</p>
         </div>
 
         {/* Search Form */}

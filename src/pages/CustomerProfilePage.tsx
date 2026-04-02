@@ -129,9 +129,14 @@ export default function CustomerProfilePage() {
                     {new Date(o.created_at).toLocaleDateString('bn-BD')} — ৳{Number(o.total).toLocaleString()}
                   </p>
                 </div>
-                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${statusColors[o.status] || 'bg-secondary'}`}>
-                  {statusLabels[o.status] || o.status}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${statusColors[o.status] || 'bg-secondary'}`}>
+                    {statusLabels[o.status] || o.status}
+                  </span>
+                  <Link to={`/track-order?oid=${o.order_id}`} className="p-1.5 rounded-lg hover:bg-secondary transition-colors" title="ট্র্যাক করুন">
+                    <Truck className="w-4 h-4 text-primary" />
+                  </Link>
+                </div>
               </div>
             ))}
           </div>

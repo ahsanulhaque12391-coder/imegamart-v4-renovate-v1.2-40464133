@@ -73,7 +73,11 @@ export default function MobileMenuDrawer() {
             <Link key={l.href} to={l.href} onClick={handleClose}
               className={`flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${location.pathname === l.href ? 'bg-primary/10 text-primary' : 'hover:bg-secondary'}`}
               style={{ transitionDelay: isVisible ? `${60 + i * 40}ms` : '0ms', opacity: isVisible ? 1 : 0, transform: isVisible ? 'translateX(0)' : 'translateX(12px)' }}>
-              {l.label}<ChevronRight className="w-4 h-4 text-muted-foreground" />
+              <span className="flex items-center gap-2">
+                {(l as any).icon && <((l as any).icon) className="w-4 h-4" />}
+                {l.label}
+              </span>
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
             </Link>
           ))}
           <div className="pt-3 mt-3 border-t">
