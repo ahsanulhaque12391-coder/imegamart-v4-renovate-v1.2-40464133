@@ -15,6 +15,18 @@ export interface HeroOverlaySettings {
   bgOpacity: number; // 0-50
 }
 
+export type SectionFilterType = 'featured' | 'trending' | 'bestSeller' | 'newArrival' | 'flashSale' | 'all';
+
+export interface HomeSectionConfig {
+  id: string;
+  title: string;
+  icon: string; // lucide icon name
+  filter: SectionFilterType;
+  visible: boolean;
+  scrollable: boolean;
+  sortOrder: number;
+}
+
 export interface SiteSettings {
   siteName: string;
   siteTagline: string;
@@ -25,6 +37,7 @@ export interface SiteSettings {
   whatsappUrl: string;
   heroOverlay: HeroOverlaySettings;
   googleSheetWebhookUrl: string;
+  homeSections: HomeSectionConfig[];
 }
 
 const defaultHeroOverlay: HeroOverlaySettings = {
