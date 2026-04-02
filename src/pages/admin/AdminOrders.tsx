@@ -275,6 +275,7 @@ export default function AdminOrders() {
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Product</th>
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Total</th>
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Payment</th>
+                  <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Fraud</th>
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Status</th>
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Date</th>
                   <th className="text-left px-4 py-2.5 font-medium text-muted-foreground">Actions</th>
