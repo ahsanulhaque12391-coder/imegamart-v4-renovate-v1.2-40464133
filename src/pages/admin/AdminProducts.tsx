@@ -398,6 +398,13 @@ export default function AdminProducts() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-secondary/30">
+              <th className="px-3 py-3 w-10">
+                <button onClick={toggleSelectAll} className="p-0.5">
+                  {selectedIds.size === filtered.length && filtered.length > 0
+                    ? <CheckSquare className="w-4 h-4 text-primary" />
+                    : <Square className="w-4 h-4 text-muted-foreground" />}
+                </button>
+              </th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Image</th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Name</th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Category</th>
@@ -412,8 +419,12 @@ export default function AdminProducts() {
             {filtered.map(p => {
               const videoCount = (p.media ?? []).filter(m => m.type !== 'image').length;
               return (
-                <tr key={p.id} className="border-b last:border-0 hover:bg-secondary/20 transition-colors">
-                  <td className="px-4 py-2">
+                <tr key={p.id} className={`border-b last:border-0 hover:bg-secondary/20 transition-colors ${selectedIds.has(p.id) ? 'bg-primary/5' : ''}`}>
+                  <td className="px-3 py-2">
+                    <button onClick={() => toggleSelect(p.id)} className="p-0.5">
+                      {selectedIds.has(p.id) ? <CheckSquare className="w-4 h-4 text-primary" /> : <Square className="w-4 h-4 text-muted-foreground" />}
+                    </button>
+                  </td>
                     <img src={p.images[0] || '/placeholder.svg'} alt={p.name} className="w-10 h-10 rounded object-cover" />
                   </td>
                   <td className="px-4 py-2">
