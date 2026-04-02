@@ -11,6 +11,18 @@ require_once __DIR__ . '/middleware/cache.php';
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
 
+// Read raw input once and cache it
+$_SERVER['_RAW_INPUT'] = file_get_contents('php://input');
+
+// Support _method override for hosts that block PUT/DELETE
+if ($method === 'POST') {
+    $input = json_decode($_SERVER['_RAW_INPUT'], true);
+    if (!empty($input['_method']) && in_array(strtoupper($input['_method']), ['PUT', 'DELETE'])) {
+        $method = strtoupper($input['_method']);
+        $_SERVER['_RAW_INPUT'] = json_encode(array_diff_key($input, ['_method' => 1]));
+    }
+}
+
 // ─── GET: Public (cached) ───
 if ($method === 'GET') {
     $cacheKey = 'categories:all';
