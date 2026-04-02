@@ -50,14 +50,14 @@ export default function Header() {
       height="60"
       loading="eager"
       fetchPriority="high"
-      style={{ width: '150px', height: '30px', minHeight: '30px' }}
+      style={{ width: '180px', height: '40px', minHeight: '40px' }}
     />
   ) : (
     <>
-      <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-sm" aria-hidden="true">
-        <span className="text-primary-foreground font-heading font-extrabold text-sm tracking-tight">{settings.siteName.substring(0, 2)}</span>
+      <div className="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-sm" aria-hidden="true">
+        <span className="text-primary-foreground font-heading font-extrabold text-base tracking-tight">{settings.siteName.substring(0, 2)}</span>
       </div>
-      <span className="font-heading font-bold text-base sm:text-lg md:text-xl bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text">{settings.siteName}</span>
+      <span className="font-heading font-bold text-lg sm:text-xl md:text-2xl bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text">{settings.siteName}</span>
     </>
   );
 
@@ -71,8 +71,8 @@ export default function Header() {
       role="banner"
     >
       <div className="container flex items-center justify-between h-14 md:h-16 gap-2 sm:gap-3">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label={`${settings.siteName} ${t('nav.home')}`}>
+        {/* Logo — centered on mobile */}
+        <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 md:order-none order-2 absolute left-1/2 -translate-x-1/2 md:relative md:left-auto md:translate-x-0" aria-label={`${settings.siteName} ${t('nav.home')}`}>
           <LogoContent />
         </Link>
 
