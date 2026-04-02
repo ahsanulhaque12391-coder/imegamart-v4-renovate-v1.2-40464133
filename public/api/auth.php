@@ -188,8 +188,16 @@ if ($action === 'verify') {
 // ─── Change Password ───
 if ($action === 'change_password') {
     $token = $data['token'] ?? '';
-    $currentPassword = $data['currentPassword'] ?? '';
-    $newPassword = $data['newPassword'] ?? '';
+    $currentPassword = $data['currentPassword'] ?? $data['current_password'] ?? '';
+    $newPassword = $data['newPassword'] ?? $data['new_password'] ?? '';
+
+    if (!$token || strlen($token) !== 64) {
+        logAndError('Invalid or missing authentication token. Please re-login.', 401);
+    }
+
+    if (!$currentPassword) {
+        logAndError('Current password is required', 400);
+    }
 
     if (strlen($newPassword) < 8) {
         logAndError('New password must be at least 8 characters', 400);
@@ -208,11 +216,15 @@ if ($action === 'change_password') {
     } catch (PDOException $e) {
         handleAuthDbError($e);
     }
-    if (!$row) logAndError('Unauthorized', 401);
+    if (!$row) logAndError('Session expired. Please login again.', 401);
 
     $tokenData = json_decode($row['setting_value'], true);
-    if (!$tokenData || strtotime($tokenData['expiry']) < time()) logAndError('Session expired', 401);
-    $userId = $tokenData['userId'];
+    if (!$tokenData || strtotime($tokenData['expiry']) < time()) logAndError('Session expired. Please login again.', 401);
+    $userId = (int)($tokenData['userId'] ?? 0);
+
+    if ($userId <= 0) {
+        logAndError('Invalid session data. Please login again.', 401);
+    }
 
     // Verify current password
     try {
@@ -223,19 +235,36 @@ if ($action === 'change_password') {
         handleAuthDbError($e);
     }
 
-    if (!$user || (int)$user['is_active'] !== 1) {
+    if (!$user) {
+        logAndError('Admin account not found', 404);
+    }
+
+    if ((int)$user['is_active'] !== 1) {
         logAndError('Account is inactive', 403);
     }
 
-    if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
+    // Check password_hash column exists and is not empty
+    $storedHash = $user['password_hash'] ?? '';
+    if (empty($storedHash)) {
+        serverLog("Password change failed: password_hash is empty for user ID {$userId}. DB schema may need migration.", 'ERROR');
+        logAndError('Account password data is corrupted. Please contact admin or run setup again.', 500);
+    }
+
+    if (!password_verify($currentPassword, $storedHash)) {
+        serverLog("Password change failed: wrong current password for user ID {$userId}", 'WARNING');
         logAndError('Current password is incorrect', 400);
     }
 
-    $newHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
-    $pdo->prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?")->execute([$newHash, $userId]);
+    try {
+        $newHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+        $pdo->prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?")->execute([$newHash, $userId]);
+    } catch (PDOException $e) {
+        serverLog("Password update DB error: " . $e->getMessage(), 'ERROR');
+        logAndError('Failed to update password. Please try again.', 500);
+    }
 
-    serverLog("Password changed for user ID: $userId");
-    jsonResponse(['success' => true]);
+    serverLog("Password changed successfully for user ID: $userId");
+    jsonResponse(['success' => true, 'message' => 'Password updated successfully']);
 }
 
 // ─── Logout ───
