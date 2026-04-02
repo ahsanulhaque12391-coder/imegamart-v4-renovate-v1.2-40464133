@@ -44,10 +44,13 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const trackedCheckout = useRef(false);
 
   useEffect(() => {
-    if (open && items.length > 0 && !trackedCheckout.current) {
-      const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
-      trackInitiateCheckout(subtotal, itemCount, ecomItems);
-      trackedCheckout.current = true;
+    if (open) {
+      getBkashPaymentType().then(type => setBkashMerchantMode(type === 'merchant')).catch(() => {});
+      if (items.length > 0 && !trackedCheckout.current) {
+        const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
+        trackInitiateCheckout(subtotal, itemCount, ecomItems);
+        trackedCheckout.current = true;
+      }
     }
     if (!open) trackedCheckout.current = false;
   }, [open, items.length, subtotal, itemCount]);
