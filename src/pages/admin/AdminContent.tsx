@@ -63,6 +63,7 @@ export default function AdminContent() {
 function HeroManager() {
   const [slides, setSlides] = useState<HeroSlide[]>(defaultHeroSlides);
   const [saving, setSaving] = useState(false);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     (async () => {
@@ -80,12 +81,11 @@ function HeroManager() {
     setSaving(true);
     try { 
       await saveSetting('hero_slides', JSON.stringify(slides));
-      // Invalidate react-query cache so frontend shows updated data immediately
-      const { QueryClient } = await import('@tanstack/react-query');
     } catch {}
     localStorage.setItem('imegamart_hero_slides', JSON.stringify(slides));
-    // Force react-query to refetch hero slides
-    window.dispatchEvent(new CustomEvent('settings-updated'));
+    // Invalidate caches so changes reflect immediately
+    queryClient.invalidateQueries({ queryKey: ['heroSlides'] });
+    queryClient.invalidateQueries({ queryKey: ['settings'] });
     setSaving(false);
     toast.success('হিরো স্লাইড সেভ হয়েছে');
   };
