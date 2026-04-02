@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Save, Plus, Trash2, Star, X, Loader2 } from 'lucide-react';
+import { Save, Plus, Trash2, Star, X, Loader2, GripVertical } from 'lucide-react';
 import ImageUpload from '@/components/ui/image-upload';
 import { getSettings, saveSetting, invalidateSettingsCache } from '@/services/api';
 import { toast } from 'sonner';
 import type { Review, HeroSlide, PromoBanner } from '@/types';
 import { defaultPromoBanners, mergePromoBanners } from '@/lib/promoBanners';
+import { defaultHomeSections, type HomeSectionConfig, type SectionFilterType } from '@/lib/siteSettings';
+import { useSiteSettings, persistSiteSettings } from '@/lib/siteSettings';
 
 const defaultHeroSlides: HeroSlide[] = [
   { id: '1', title: '', subtitle: '', ctaText: 'Shop Now', ctaLink: '/shop', image: '', isActive: true },
@@ -20,20 +22,32 @@ const defaultContact = { phone: '', email: '', address: '', whatsapp: '', facebo
 const defaultDelivery = { insideDhaka: 80, outsideDhaka: 150, freeDeliveryMinAmount: undefined as number | undefined };
 const defaultFlash = { title: '', endDate: '', isActive: false };
 
+const ICON_SUGGESTIONS = ['Truck', 'Shield', 'Clock', 'Star', 'Heart', 'Award', 'Gift', 'Zap', 'Package', 'ShieldCheck', 'BadgeCheck', 'Headphones', 'CreditCard', 'RefreshCw', 'ThumbsUp', 'CheckCircle', 'Lock', 'Banknote'];
+
+const FILTER_OPTIONS: { value: SectionFilterType; label: string }[] = [
+  { value: 'featured', label: 'ফিচার্ড' },
+  { value: 'trending', label: 'ট্রেন্ডিং' },
+  { value: 'bestSeller', label: 'বেস্ট সেলার' },
+  { value: 'newArrival', label: 'নতুন পণ্য' },
+  { value: 'flashSale', label: 'ফ্ল্যাশ সেল' },
+  { value: 'all', label: 'সকল পণ্য' },
+];
+
 async function loadSettings() {
   try { return await getSettings(); } catch { return {}; }
 }
 
 export default function AdminContent() {
-  const [activeTab, setActiveTab] = useState<'hero' | 'promo' | 'trust' | 'contact' | 'delivery' | 'flash' | 'reviews'>('hero');
+  const [activeTab, setActiveTab] = useState<'hero' | 'promo' | 'trust' | 'sections' | 'contact' | 'delivery' | 'flash' | 'reviews'>('hero');
 
   const tabs = [
-    { key: 'hero' as const, label: 'Hero Slides' },
-    { key: 'promo' as const, label: 'Promo Banners' },
-    { key: 'trust' as const, label: 'Trust Bar' },
-    { key: 'contact' as const, label: 'Contact Info' },
-    { key: 'delivery' as const, label: 'Delivery Charges' },
-    { key: 'flash' as const, label: 'Flash Sale' },
+    { key: 'hero' as const, label: '🖼 Hero Slides' },
+    { key: 'promo' as const, label: '📢 Promo Banners' },
+    { key: 'trust' as const, label: '🛡 Trust Bar' },
+    { key: 'sections' as const, label: '📋 Sections' },
+    { key: 'contact' as const, label: '📞 Contact' },
+    { key: 'delivery' as const, label: '🚚 Delivery' },
+    { key: 'flash' as const, label: '⚡ Flash Sale' },
     { key: 'reviews' as const, label: '💬 Reviews' },
   ];
 
@@ -52,6 +66,7 @@ export default function AdminContent() {
         {activeTab === 'hero' && <HeroManager />}
         {activeTab === 'promo' && <PromoBannerManager />}
         {activeTab === 'trust' && <TrustBarManager />}
+        {activeTab === 'sections' && <SectionsManager />}
         {activeTab === 'contact' && <ContactManager />}
         {activeTab === 'delivery' && <DeliveryManager />}
         {activeTab === 'flash' && <FlashSaleManager />}
@@ -61,9 +76,12 @@ export default function AdminContent() {
   );
 }
 
+// ─── Promo Banner Manager (Full CRUD) ───
+
 function PromoBannerManager() {
   const [banners, setBanners] = useState<PromoBanner[]>(defaultPromoBanners);
   const [saving, setSaving] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -77,10 +95,6 @@ function PromoBannerManager() {
     })();
   }, []);
 
-  const updateBanner = (id: string, isActive: boolean) => {
-    setBanners((prev) => prev.map((banner) => (banner.id === id ? { ...banner, isActive } : banner)));
-  };
-
   const handleSave = async () => {
     setSaving(true);
     try {
@@ -93,27 +107,89 @@ function PromoBannerManager() {
     toast.success('প্রোমো ব্যানার সেভ হয়েছে');
   };
 
+  const addBanner = () => {
+    const newBanner: PromoBanner = {
+      id: `promo-${Date.now()}`,
+      image: '',
+      alt: 'নতুন ব্যানার',
+      eyebrow: '',
+      title: 'নতুন ব্যানার',
+      subtitle: 'বিবরণ লিখুন',
+      ctaText: 'Shop Now',
+      ctaLink: '/shop',
+      isActive: true,
+    };
+    setBanners(prev => [...prev, newBanner]);
+    setEditId(newBanner.id);
+  };
+
+  const removeBanner = (id: string) => {
+    setBanners(prev => prev.filter(b => b.id !== id));
+  };
+
+  const updateBanner = (id: string, field: string, value: any) => {
+    setBanners(prev => prev.map(b => b.id === id ? { ...b, [field]: value } : b));
+  };
+
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">হোমপেজের মাঝের promo banner দুইটি এখান থেকে active/inactive করুন।</p>
-      {banners.map((banner, i) => (
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">হোমপেজের promo banner ম্যানেজ করুন। নতুন যোগ করুন, মুছুন বা এডিট করুন।</p>
+        <Button size="sm" onClick={addBanner}><Plus className="w-3.5 h-3.5 mr-1" /> নতুন ব্যানার</Button>
+      </div>
+      {banners.map((banner) => (
         <div key={banner.id} className="border rounded-lg p-3 space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-medium">Banner {i + 1}</p>
-              <p className="text-xs text-muted-foreground">{banner.title}</p>
+            <div className="flex-1">
+              <p className="text-sm font-medium">{banner.title}</p>
+              <p className="text-xs text-muted-foreground">{banner.subtitle}</p>
             </div>
-            <label className="inline-flex items-center gap-1.5 text-xs">
-              <input type="checkbox" checked={banner.isActive} onChange={e => updateBanner(banner.id, e.target.checked)} className="rounded" />
-              Active
-            </label>
+            <div className="flex items-center gap-2">
+              <label className="inline-flex items-center gap-1.5 text-xs">
+                <input type="checkbox" checked={banner.isActive} onChange={e => updateBanner(banner.id, 'isActive', e.target.checked)} className="rounded" />
+                Active
+              </label>
+              <button onClick={() => setEditId(editId === banner.id ? null : banner.id)} className="p-1 text-muted-foreground hover:text-primary rounded">
+                <Save className="w-4 h-4" />
+              </button>
+              <button onClick={() => removeBanner(banner.id)} className="p-1 text-muted-foreground hover:text-destructive rounded">
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-          <div className="overflow-hidden rounded-lg border">
-            <img src={banner.image} alt={banner.alt} className="h-28 w-full object-cover" loading="lazy" />
-          </div>
-          <p className="text-xs text-muted-foreground">লিংক: {banner.ctaLink}</p>
+          {banner.image && (
+            <div className="overflow-hidden rounded-lg border">
+              <img src={banner.image} alt={banner.alt} className="h-28 w-full object-cover" loading="lazy" />
+            </div>
+          )}
+          {editId === banner.id && (
+            <div className="space-y-2 pt-2 border-t">
+              <input value={banner.title} onChange={e => updateBanner(banner.id, 'title', e.target.value)}
+                className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Title" />
+              <input value={banner.subtitle} onChange={e => updateBanner(banner.id, 'subtitle', e.target.value)}
+                className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Subtitle" />
+              <input value={banner.eyebrow || ''} onChange={e => updateBanner(banner.id, 'eyebrow', e.target.value)}
+                className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Eyebrow text (e.g. সীমিত সময়)" />
+              <div className="grid grid-cols-2 gap-2">
+                <input value={banner.ctaText} onChange={e => updateBanner(banner.id, 'ctaText', e.target.value)}
+                  className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="CTA Text" />
+                <input value={banner.ctaLink} onChange={e => updateBanner(banner.id, 'ctaLink', e.target.value)}
+                  className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="CTA Link" />
+              </div>
+              <input value={banner.alt} onChange={e => updateBanner(banner.id, 'alt', e.target.value)}
+                className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Alt text" />
+              <ImageUpload
+                compact
+                value={banner.image}
+                onUpload={({ url }) => updateBanner(banner.id, 'image', url)}
+                optimizeOptions={{ maxWidth: 1920, maxSizeMB: 2, quality: 0.95 }}
+                label="ব্যানার ছবি আপলোড"
+              />
+            </div>
+          )}
         </div>
       ))}
+      {banners.length === 0 && <p className="text-sm text-muted-foreground text-center py-6">কোনো ব্যানার নেই। নতুন যোগ করুন।</p>}
       <Button size="sm" onClick={handleSave} disabled={saving}>
         {saving && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
         <Save className="w-4 h-4 mr-1" /> Save Changes
@@ -141,6 +217,14 @@ function HeroManager() {
     })();
   }, []);
 
+  const addSlide = () => {
+    setSlides(prev => [...prev, { id: `slide-${Date.now()}`, title: '', subtitle: '', ctaText: 'Shop Now', ctaLink: '/shop', image: '', isActive: true }]);
+  };
+
+  const removeSlide = (id: string) => {
+    setSlides(prev => prev.filter(s => s.id !== id));
+  };
+
   const handleSave = async () => {
     setSaving(true);
     try { 
@@ -160,15 +244,23 @@ function HeroManager() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">Manage hero carousel slides on the homepage.</p>
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">Manage hero carousel slides on the homepage.</p>
+        <Button size="sm" onClick={addSlide}><Plus className="w-3.5 h-3.5 mr-1" /> Add Slide</Button>
+      </div>
       {slides.map((slide, i) => (
         <div key={slide.id} className="border rounded-lg p-3 space-y-2">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-muted-foreground">Slide {i + 1}</p>
-            <label className="inline-flex items-center gap-1.5 text-xs">
-              <input type="checkbox" checked={slide.isActive} onChange={e => updateSlide(i, 'isActive', e.target.checked)} className="rounded" />
-              Active
-            </label>
+            <div className="flex items-center gap-2">
+              <label className="inline-flex items-center gap-1.5 text-xs">
+                <input type="checkbox" checked={slide.isActive} onChange={e => updateSlide(i, 'isActive', e.target.checked)} className="rounded" />
+                Active
+              </label>
+              <button onClick={() => removeSlide(slide.id)} className="p-1 text-muted-foreground hover:text-destructive rounded">
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
           <input value={slide.title || ''} onChange={e => updateSlide(i, 'title', e.target.value)} className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Title" />
           <input value={slide.subtitle || ''} onChange={e => updateSlide(i, 'subtitle', e.target.value)} className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="Subtitle" />
@@ -193,11 +285,12 @@ function HeroManager() {
   );
 }
 
-// ─── Trust Bar Manager ───
+// ─── Trust Bar Manager (Full CRUD) ───
 
 function TrustBarManager() {
   const [items, setItems] = useState(defaultTrustItems);
   const [saving, setSaving] = useState(false);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     (async () => {
@@ -211,29 +304,153 @@ function TrustBarManager() {
     })();
   }, []);
 
+  const addItem = () => {
+    setItems(prev => [...prev, { icon: 'Star', text: '' }]);
+  };
+
+  const removeItem = (idx: number) => {
+    setItems(prev => prev.filter((_, i) => i !== idx));
+  };
+
   const handleSave = async () => {
     setSaving(true);
     try { await saveSetting('trust_bar', JSON.stringify(items)); } catch {}
     localStorage.setItem('imegamart_trust_bar', JSON.stringify(items));
     invalidateSettingsCache();
+    queryClient.invalidateQueries({ queryKey: ['trustBar'] });
+    queryClient.invalidateQueries({ queryKey: ['settings'] });
     setSaving(false);
     toast.success('ট্রাস্ট বার সেভ হয়েছে');
   };
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">Edit trust bar items shown below the hero.</p>
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">Trust bar items — হিরোর নিচে দেখায়। আইকন, টেক্সট এডিট, যোগ বা মুছুন।</p>
+        <Button size="sm" onClick={addItem}><Plus className="w-3.5 h-3.5 mr-1" /> নতুন</Button>
+      </div>
       {items.map((item, i) => (
-        <div key={i} className="grid grid-cols-3 gap-2">
-          <input value={item.icon} onChange={e => setItems(prev => prev.map((it, idx) => idx === i ? { ...it, icon: e.target.value } : it))}
-            className="px-3 py-2 text-sm border rounded-lg" placeholder="Icon name" />
-          <input value={item.text} onChange={e => setItems(prev => prev.map((it, idx) => idx === i ? { ...it, text: e.target.value } : it))}
-            className="col-span-2 px-3 py-2 text-sm border rounded-lg" placeholder="Text" />
+        <div key={i} className="flex items-center gap-2">
+          <GripVertical className="w-4 h-4 text-muted-foreground/50 shrink-0" />
+          <div className="relative flex-shrink-0">
+            <select
+              value={item.icon}
+              onChange={e => setItems(prev => prev.map((it, idx) => idx === i ? { ...it, icon: e.target.value } : it))}
+              className="px-3 py-2 text-sm border rounded-lg bg-background w-[130px] focus:outline-none focus:ring-1 focus:ring-primary"
+            >
+              {ICON_SUGGESTIONS.map(ic => (
+                <option key={ic} value={ic}>{ic}</option>
+              ))}
+            </select>
+          </div>
+          <input
+            value={item.text}
+            onChange={e => setItems(prev => prev.map((it, idx) => idx === i ? { ...it, text: e.target.value } : it))}
+            className="flex-1 px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
+            placeholder="Text"
+          />
+          <button onClick={() => removeItem(i)} className="p-1.5 text-muted-foreground hover:text-destructive rounded hover:bg-destructive/10">
+            <Trash2 className="w-4 h-4" />
+          </button>
         </div>
       ))}
+      {items.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">কোনো আইটেম নেই। নতুন যোগ করুন।</p>}
       <Button size="sm" onClick={handleSave} disabled={saving}>
         {saving && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
         <Save className="w-4 h-4 mr-1" /> Save
+      </Button>
+    </div>
+  );
+}
+
+// ─── Homepage Sections Manager ───
+
+function SectionsManager() {
+  const settings = useSiteSettings();
+  const sections = settings.homeSections?.length ? settings.homeSections : defaultHomeSections;
+  const [items, setItems] = useState<HomeSectionConfig[]>(sections);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setItems(settings.homeSections?.length ? settings.homeSections : defaultHomeSections);
+  }, [settings.homeSections]);
+
+  const addSection = () => {
+    setItems(prev => [...prev, {
+      id: `section_${Date.now()}`,
+      title: '🆕 নতুন সেকশন',
+      icon: 'Package',
+      filter: 'all' as SectionFilterType,
+      visible: true,
+      scrollable: true,
+      sortOrder: prev.length + 1,
+    }]);
+  };
+
+  const removeSection = (id: string) => {
+    setItems(prev => prev.filter(s => s.id !== id));
+  };
+
+  const updateSection = (id: string, field: string, value: any) => {
+    setItems(prev => prev.map(s => s.id === id ? { ...s, [field]: value } : s));
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    await persistSiteSettings({ ...settings, homeSections: items });
+    setSaving(false);
+    toast.success('সেকশন সেভ হয়েছে');
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">হোমপেজের product section গুলো ম্যানেজ করুন — title, filter, visibility।</p>
+        <Button size="sm" onClick={addSection}><Plus className="w-3.5 h-3.5 mr-1" /> নতুন সেকশন</Button>
+      </div>
+      {items.map((section) => (
+        <div key={section.id} className="border rounded-lg p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-1">
+              <GripVertical className="w-4 h-4 text-muted-foreground/50 shrink-0" />
+              <input
+                value={section.title}
+                onChange={e => updateSection(section.id, 'title', e.target.value)}
+                className="flex-1 px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
+                placeholder="Section title"
+              />
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <label className="inline-flex items-center gap-1.5 text-xs">
+                <input type="checkbox" checked={section.visible} onChange={e => updateSection(section.id, 'visible', e.target.checked)} className="rounded" />
+                Show
+              </label>
+              <button onClick={() => removeSection(section.id)} className="p-1 text-muted-foreground hover:text-destructive rounded">
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              value={section.filter}
+              onChange={e => updateSection(section.id, 'filter', e.target.value)}
+              className="px-3 py-2 text-sm border rounded-lg bg-background focus:outline-none focus:ring-1 focus:ring-primary"
+            >
+              {FILTER_OPTIONS.map(o => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+            <label className="inline-flex items-center gap-2 text-sm px-3 py-2">
+              <input type="checkbox" checked={section.scrollable} onChange={e => updateSection(section.id, 'scrollable', e.target.checked)} className="rounded" />
+              Scrollable
+            </label>
+          </div>
+        </div>
+      ))}
+      {items.length === 0 && <p className="text-sm text-muted-foreground text-center py-4">কোনো সেকশন নেই।</p>}
+      <Button size="sm" onClick={handleSave} disabled={saving}>
+        {saving && <Loader2 className="w-4 h-4 mr-1 animate-spin" />}
+        <Save className="w-4 h-4 mr-1" /> Save Sections
       </Button>
     </div>
   );
