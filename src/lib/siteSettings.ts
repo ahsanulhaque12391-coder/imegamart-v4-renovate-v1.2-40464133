@@ -9,6 +9,12 @@ export interface PaymentSettings {
   nagadChargeFlat: number;
 }
 
+export interface HeroOverlaySettings {
+  enabled: boolean;
+  blurLevel: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+  bgOpacity: number; // 0-50
+}
+
 export interface SiteSettings {
   siteName: string;
   siteTagline: string;
@@ -17,7 +23,14 @@ export interface SiteSettings {
   categoryImages: Record<string, string>;
   payment: PaymentSettings;
   whatsappUrl: string;
+  heroOverlay: HeroOverlaySettings;
 }
+
+const defaultHeroOverlay: HeroOverlaySettings = {
+  enabled: true,
+  blurLevel: 'sm',
+  bgOpacity: 20,
+};
 
 const defaults: SiteSettings = {
   siteName: 'I Mega Mart',
@@ -31,6 +44,7 @@ const defaults: SiteSettings = {
     nagadChargeFlat: 11.49,
   },
   whatsappUrl: 'https://wa.me/8801700000000',
+  heroOverlay: defaultHeroOverlay,
 };
 
 function readFromStorage(): SiteSettings {
@@ -42,6 +56,7 @@ function readFromStorage(): SiteSettings {
       ...defaults,
       ...parsed,
       payment: { ...defaults.payment, ...(parsed.payment || {}) },
+      heroOverlay: { ...defaultHeroOverlay, ...(parsed.heroOverlay || {}) },
     };
   } catch {
     return defaults;
@@ -89,6 +104,7 @@ export async function loadSiteSettingsFromApi(): Promise<SiteSettings> {
         ...defaults,
         ...parsed,
         payment: { ...defaults.payment, ...(parsed.payment || {}) },
+        heroOverlay: { ...defaultHeroOverlay, ...(parsed.heroOverlay || {}) },
       };
       useSiteSettingsStore.getState().setSettings(merged);
       return merged;

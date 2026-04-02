@@ -1,16 +1,28 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useHeroSlides } from '@/hooks/useSettings';
 import { motion, AnimatePresence } from 'framer-motion';
 import OptimizedImage from '@/components/ui/optimized-image';
+import { useSiteSettings } from '@/lib/siteSettings';
 import type { HeroSlide } from '@/types';
 
 export default function HeroCarousel() {
   const { data: slides = [] } = useHeroSlides();
+  const siteSettings = useSiteSettings();
+  const overlay = siteSettings.heroOverlay || { enabled: true, blurLevel: 'sm', bgOpacity: 20 };
   const activeSlides = slides.filter((s: HeroSlide) => s.isActive);
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
+
+  const overlayClasses = useMemo(() => {
+    if (!overlay.enabled) return '';
+    const blurMap: Record<string, string> = { none: '', sm: 'backdrop-blur-sm', md: 'backdrop-blur-md', lg: 'backdrop-blur-lg', xl: 'backdrop-blur-xl' };
+    const blur = blurMap[overlay.blurLevel] || 'backdrop-blur-sm';
+    const opacityMap: Record<number, string> = { 0: 'bg-foreground/0', 5: 'bg-foreground/5', 10: 'bg-foreground/10', 15: 'bg-foreground/[0.15]', 20: 'bg-foreground/20', 25: 'bg-foreground/[0.25]', 30: 'bg-foreground/30', 35: 'bg-foreground/[0.35]', 40: 'bg-foreground/40', 45: 'bg-foreground/[0.45]', 50: 'bg-foreground/50' };
+    const bg = opacityMap[overlay.bgOpacity] || 'bg-foreground/20';
+    return `${bg} ${blur} rounded-2xl p-5 md:p-8`;
+  }, [overlay.enabled, overlay.blurLevel, overlay.bgOpacity]);
 
   useEffect(() => {
     if (activeSlides.length > 0 && current >= activeSlides.length) setCurrent(0);
@@ -91,7 +103,7 @@ export default function HeroCarousel() {
                   initial={{ y: 25, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.15, duration: 0.45 }}
-                  className="max-w-lg bg-foreground/20 backdrop-blur-sm rounded-2xl p-5 md:p-8"
+                  className={`max-w-lg ${overlay.enabled ? overlayClasses : ''}`}
                 >
                   {slide.title && (
                     <h2 className="text-xl md:text-4xl font-heading font-extrabold text-background mb-2 md:mb-3 leading-tight drop-shadow-md [text-shadow:_0_2px_8px_rgb(0_0_0_/_40%)]">

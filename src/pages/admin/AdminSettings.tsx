@@ -378,6 +378,55 @@ export default function AdminSettings() {
             </div>
           </div>
 
+          {/* Hero Banner Overlay */}
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Palette className="w-4 h-4 text-primary" />
+              <h3 className="text-sm font-heading font-bold">Hero Banner Overlay</h3>
+            </div>
+            <p className="text-xs text-muted-foreground">ব্যানারে টেক্সট ওভারলে এর ব্লার ও অপাসিটি কন্ট্রোল করুন।</p>
+
+            <label className="flex items-center gap-2 cursor-pointer">
+              <div className="relative inline-flex items-center">
+                <input type="checkbox" checked={branding.heroOverlay?.enabled ?? true}
+                  onChange={e => setBranding({ ...branding, heroOverlay: { ...(branding.heroOverlay || { blurLevel: 'sm', bgOpacity: 20 }), enabled: e.target.checked } })}
+                  className="sr-only peer" />
+                <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
+              </div>
+              <span className="text-sm font-medium">টেক্সট ওভারলে চালু</span>
+            </label>
+
+            {(branding.heroOverlay?.enabled ?? true) && (
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="blur-level" className="text-sm font-medium mb-1 block">Blur Level</label>
+                  <select id="blur-level" value={branding.heroOverlay?.blurLevel || 'sm'}
+                    onChange={e => setBranding({ ...branding, heroOverlay: { ...branding.heroOverlay, enabled: branding.heroOverlay?.enabled ?? true, bgOpacity: branding.heroOverlay?.bgOpacity ?? 20, blurLevel: e.target.value as any } })}
+                    className="w-full px-3 py-2 text-sm border rounded-lg bg-background">
+                    <option value="none">None — কোন ব্লার নেই</option>
+                    <option value="sm">Small — হালকা ব্লার</option>
+                    <option value="md">Medium — মাঝারি ব্লার</option>
+                    <option value="lg">Large — বেশি ব্লার</option>
+                    <option value="xl">Extra Large — সর্বোচ্চ ব্লার</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="bg-opacity" className="text-sm font-medium mb-1 block">
+                    Background Opacity: {branding.heroOverlay?.bgOpacity ?? 20}%
+                  </label>
+                  <input id="bg-opacity" type="range" min={0} max={50} step={5}
+                    value={branding.heroOverlay?.bgOpacity ?? 20}
+                    onChange={e => setBranding({ ...branding, heroOverlay: { ...branding.heroOverlay, enabled: branding.heroOverlay?.enabled ?? true, blurLevel: branding.heroOverlay?.blurLevel || 'sm', bgOpacity: Number(e.target.value) } })}
+                    className="w-full accent-primary" />
+                  <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
+                    <span>স্বচ্ছ</span>
+                    <span>গাঢ়</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
           <Button onClick={handleSaveBranding} className="w-full sm:w-auto" disabled={saving}>
             {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />} Save Branding Settings
           </Button>
