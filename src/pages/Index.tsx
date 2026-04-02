@@ -59,7 +59,7 @@ export default function HomePage() {
         </LazySection>
 
         <LazySection minHeight="400px">
-          <ProductSection title={t('home.bestSellers')} products={bestSellers} viewAllLink="/shop" />
+          <ProductSection title={t('home.bestSellers')} products={bestSellers} viewAllLink="/shop" scrollable />
         </LazySection>
 
         <LazySection minHeight="400px">
