@@ -51,19 +51,19 @@ export default function HomePage() {
         </LazySection>
 
         <LazySection minHeight="400px">
-          <MemoProductSection title={t('home.featured')} products={featured} viewAllLink="/shop" />
+          <ProductSection title={t('home.featured')} products={featured} viewAllLink="/shop" />
         </LazySection>
 
         <LazySection minHeight="300px">
-          <MemoProductSection title={t('home.trending')} products={trending} viewAllLink="/shop" scrollable />
+          <ProductSection title={t('home.trending')} products={trending} viewAllLink="/shop" scrollable />
         </LazySection>
 
         <LazySection minHeight="400px">
-          <MemoProductSection title={t('home.bestSellers')} products={bestSellers} viewAllLink="/shop" />
+          <ProductSection title={t('home.bestSellers')} products={bestSellers} viewAllLink="/shop" />
         </LazySection>
 
         <LazySection minHeight="400px">
-          <MemoProductSection title={t('home.newArrivals')} products={newArrivals} viewAllLink="/shop" />
+          <ProductSection title={t('home.newArrivals')} products={newArrivals} viewAllLink="/shop" />
         </LazySection>
 
         <LazySection minHeight="200px">
