@@ -10,6 +10,43 @@ require_once __DIR__ . '/../middleware/auth.php';
 require_once __DIR__ . '/bKashCheckout.php';
 
 $pdo = getDB();
+
+// Ensure payment_settings table exists
+try {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS payment_settings (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        gateway_name VARCHAR(50) UNIQUE NOT NULL,
+        credentials TEXT NOT NULL,
+        is_enabled TINYINT(1) DEFAULT 0,
+        is_default TINYINT(1) DEFAULT 0,
+        mode VARCHAR(20) DEFAULT 'live',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+} catch (PDOException $e) {
+    serverLog('payment_settings table ensure failed: ' . $e->getMessage(), 'ERROR');
+}
+
+// Ensure payment_transactions table exists
+try {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS payment_transactions (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        order_id VARCHAR(50) NOT NULL,
+        payment_method VARCHAR(30) NOT NULL,
+        payment_id VARCHAR(100) DEFAULT NULL,
+        trx_id VARCHAR(100) DEFAULT NULL,
+        amount DECIMAL(10,2) DEFAULT 0,
+        payer_reference VARCHAR(100) DEFAULT NULL,
+        status VARCHAR(30) DEFAULT 'initiated',
+        raw_response TEXT DEFAULT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_order_id (order_id),
+        INDEX idx_payment_id (payment_id),
+        INDEX idx_status (status)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+} catch (PDOException $e) { /* ignore */ }
+
 $method = $_SERVER['REQUEST_METHOD'];
 
 // ─── GET: Payment gateway settings ───
@@ -54,8 +91,10 @@ if ($method === 'POST') {
             $isDefault = (bool)($data['is_default'] ?? false);
             $mode = sanitize($data['mode'] ?? 'live', 20);
             
+            serverLog("Payment save_settings called: gateway={$gateway}, enabled=" . ($enabled ? 'true' : 'false') . ", mode={$mode}, creds_keys=" . implode(',', array_keys($credentials)), 'INFO');
+
             if (!$gateway || !in_array($gateway, ['bkash', 'cod', 'nagad'])) {
-                logAndError('Invalid gateway name', 400);
+                logAndError('Invalid gateway name: ' . $gateway, 400);
             }
 
             // Preserve masked secrets
