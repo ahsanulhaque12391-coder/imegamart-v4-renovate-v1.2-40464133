@@ -425,6 +425,7 @@ export default function AdminProducts() {
                       {selectedIds.has(p.id) ? <CheckSquare className="w-4 h-4 text-primary" /> : <Square className="w-4 h-4 text-muted-foreground" />}
                     </button>
                   </td>
+                  <td className="px-4 py-2">
                     <img src={p.images[0] || '/placeholder.svg'} alt={p.name} className="w-10 h-10 rounded object-cover" />
                   </td>
                   <td className="px-4 py-2">
