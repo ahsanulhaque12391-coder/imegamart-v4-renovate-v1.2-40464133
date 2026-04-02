@@ -108,7 +108,7 @@ if ($method === 'POST') {
             $enabled = (bool)($data['enabled'] ?? false);
             $isDefault = (bool)($data['is_default'] ?? false);
             $mode = sanitize($data['mode'] ?? 'live', 20);
-            
+            $paymentType = sanitize($data['payment_type'] ?? 'number', 20);
             serverLog("Payment save_settings called: gateway={$gateway}, enabled=" . ($enabled ? 'true' : 'false') . ", mode={$mode}, creds_keys=" . implode(',', array_keys($credentials)), 'INFO');
 
             if (!$gateway || !in_array($gateway, ['bkash', 'cod', 'nagad'])) {
