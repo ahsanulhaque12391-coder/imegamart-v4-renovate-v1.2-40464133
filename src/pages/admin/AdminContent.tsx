@@ -83,7 +83,7 @@ function HeroManager() {
       await saveSetting('hero_slides', JSON.stringify(slides));
     } catch {}
     localStorage.setItem('imegamart_hero_slides', JSON.stringify(slides));
-    // Invalidate caches so changes reflect immediately
+    invalidateSettingsCache();
     queryClient.invalidateQueries({ queryKey: ['heroSlides'] });
     queryClient.invalidateQueries({ queryKey: ['settings'] });
     setSaving(false);
