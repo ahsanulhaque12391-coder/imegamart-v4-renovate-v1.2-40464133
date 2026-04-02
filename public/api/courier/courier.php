@@ -219,6 +219,68 @@ if ($method === 'POST') {
             }
             break;
 
+        case 'fraud_check':
+            requireAdmin(['admin', 'moderator']);
+            $phone = sanitize($data['phone'] ?? '', 20);
+            if (!$phone) logAndError('ফোন নম্বর আবশ্যক', 400);
+            
+            $results = [];
+            $manager = new CourierManager($pdo);
+            $settings = $manager->getSettings();
+            
+            // Steadfast fraud check
+            if (!empty($settings['steadfast']['credentials']['api_key'])) {
+                try {
+                    require_once __DIR__ . '/SteadfastCourier.php';
+                    $sf = new SteadfastCourier($settings['steadfast']['credentials']);
+                    $sfData = $sf->fraudCheck($phone);
+                    $d = $sfData['data'] ?? $sfData;
+                    $delivered = intval($d['delivery_count'] ?? $d['total_delivered'] ?? $d['delivered'] ?? 0);
+                    $returned = intval($d['return_count'] ?? $d['total_return'] ?? $d['returned'] ?? 0);
+                    $partial = intval($d['partial_delivered_count'] ?? $d['partial'] ?? 0);
+                    $cancelled = intval($d['cancelled_count'] ?? $d['cancelled'] ?? 0);
+                    $total = intval($d['total_parcel'] ?? $d['total_count'] ?? 0) ?: ($delivered + $returned + $partial + $cancelled);
+                    $flagged = ($d['fraud_status'] ?? 0) == 1 || !empty($d['is_fraud']) || !empty($d['flagged']);
+                    
+                    $results[] = [
+                        'source' => 'steadfast',
+                        'available' => true,
+                        'totalDelivered' => $delivered,
+                        'totalReturned' => $returned,
+                        'totalPartial' => $partial,
+                        'totalCancelled' => $cancelled,
+                        'totalParcels' => $total,
+                        'deliveryRate' => $total > 0 ? round(($delivered / $total) * 100) : 0,
+                        'returnRate' => $total > 0 ? round(($returned / $total) * 100) : 0,
+                        'flagged' => $flagged,
+                    ];
+                } catch (Exception $e) {
+                    $results[] = [
+                        'source' => 'steadfast',
+                        'available' => false,
+                        'error' => $e->getMessage(),
+                        'totalDelivered' => 0, 'totalReturned' => 0, 'totalPartial' => 0,
+                        'totalCancelled' => 0, 'totalParcels' => 0,
+                        'deliveryRate' => 0, 'returnRate' => 0, 'flagged' => false,
+                    ];
+                }
+            }
+            
+            // Pathao - no public fraud API
+            if (!empty($settings['pathao']['credentials']['client_id'])) {
+                $results[] = [
+                    'source' => 'pathao',
+                    'available' => false,
+                    'error' => 'Pathao তে Fraud Check API নেই',
+                    'totalDelivered' => 0, 'totalReturned' => 0, 'totalPartial' => 0,
+                    'totalCancelled' => 0, 'totalParcels' => 0,
+                    'deliveryRate' => 0, 'returnRate' => 0, 'flagged' => false,
+                ];
+            }
+            
+            jsonResponse(['success' => true, 'data' => $results]);
+            break;
+
         case 'get_locations':
             requireAdmin(['admin', 'moderator']);
             $locationType = $data['type'] ?? '';
