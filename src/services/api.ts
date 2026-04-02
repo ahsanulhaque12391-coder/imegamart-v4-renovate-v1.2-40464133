@@ -157,7 +157,7 @@ export async function createProduct(data: Record<string, any>): Promise<any> {
 }
 
 export async function updateProduct(id: number | string, data: Record<string, any>): Promise<any> {
-  return apiCall('products.php', { method: 'PUT', body: JSON.stringify({ id, ...data }) });
+  return apiCall('products.php', { method: 'POST', body: JSON.stringify({ id, ...data, _method: 'PUT' }) });
 }
 
 export async function deleteProduct(id: number | string): Promise<any> {
