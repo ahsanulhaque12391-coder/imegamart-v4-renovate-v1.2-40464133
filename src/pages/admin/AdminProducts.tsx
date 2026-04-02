@@ -140,34 +140,53 @@ function VariantEditor({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 pt-1 border-t border-border/50">
-            {v.image && (
-              <div className="relative w-10 h-10 rounded-lg overflow-hidden border bg-secondary shrink-0">
-                <img src={v.image} alt="" className="w-full h-full object-cover" />
-                <button onClick={() => updateVariant(i, 'image', '')}
-                  className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-[8px]">
-                  <X className="w-2.5 h-2.5" />
-                </button>
+          <div className="space-y-2 pt-1 border-t border-border/50">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] text-muted-foreground font-medium">Variant Images ({(v.images || []).length})</span>
+              {uploadingIdx === i && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
+            </div>
+
+            {(v.images && v.images.length > 0) && (
+              <div className="flex flex-wrap gap-1.5">
+                {v.images.map((img, imgIdx) => (
+                  <div key={imgIdx} className="relative group w-12 h-14 rounded-lg overflow-hidden border bg-secondary">
+                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    {imgIdx === 0 && (
+                      <span className="absolute top-0 left-0 bg-primary text-primary-foreground text-[6px] font-bold px-0.5 rounded-br">1st</span>
+                    )}
+                    <button onClick={() => {
+                      const newImages = (v.images || []).filter((_, ii) => ii !== imgIdx);
+                      updateVariant(i, 'images', newImages);
+                      updateVariant(i, 'image', newImages[0] || '');
+                    }}
+                      className="absolute top-0 right-0 w-4 h-4 bg-destructive text-destructive-foreground rounded-bl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                      <X className="w-2.5 h-2.5" />
+                    </button>
+                  </div>
+                ))}
               </div>
             )}
+
             <ImageUpload
               compact
               value=""
-              label={v.image ? 'Change Image' : 'Variant Image'}
+              label={`${(v.images || []).length === 0 ? 'ছবি যোগ করুন' : 'আরও ছবি'}`}
               onUpload={async (result) => {
                 setUploadingIdx(i);
                 try {
                   const url = await serverUploadImage(result.blob, result.fileName);
-                  updateVariant(i, 'image', url);
+                  const currentImages = v.images || [];
+                  const newImages = [...currentImages, url];
+                  updateVariant(i, 'images', newImages);
+                  updateVariant(i, 'image', newImages[0]);
                 } catch {
                   toast.error('Variant ছবি আপলোড ব্যর্থ');
                 }
                 setUploadingIdx(null);
               }}
-              onClear={() => updateVariant(i, 'image', '')}
+              onClear={() => {}}
               optimizeOptions={{ maxWidth: 800, maxHeight: 1000, targetRatioW: 4, targetRatioH: 5, maxSizeMB: 0.5, quality: 0.85 }}
             />
-            {uploadingIdx === i && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
           </div>
         </div>
       ))}
