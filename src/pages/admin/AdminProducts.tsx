@@ -790,7 +790,7 @@ export default function AdminProducts() {
                         setImageUploading(false);
                         setProductImage('');
                       }}
-                      optimizeOptions={{ maxWidth: 1200, maxSizeMB: 1, quality: 0.92 }}
+                      optimizeOptions={{ maxWidth: 1200, maxHeight: 1500, targetRatioW: 4, targetRatioH: 5, maxSizeMB: 1, quality: 0.92 }}
                       label="প্রোডাক্ট ছবি আপলোড"
                     />
                   </div>

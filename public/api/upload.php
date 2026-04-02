@@ -74,7 +74,8 @@ if (!is_dir($uploadDir)) {
 }
 
 // ─── Image Processing: Resize + WebP conversion ───
-$maxWidth = 1920;
+$maxWidth = 1200;
+$targetHeight = 1500;
 $quality = 92;
 $useWebP = function_exists('imagewebp');
 $finalExt = $useWebP ? 'webp' : strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
@@ -93,24 +94,35 @@ if (function_exists('imagecreatefromjpeg')) {
     }
 
     if ($srcImage) {
-        // Strip EXIF data (privacy + smaller file)
         $origW = imagesx($srcImage);
         $origH = imagesy($srcImage);
 
-        if ($origW > $maxWidth) {
-            $newW = $maxWidth;
-            $newH = intval($origH * ($maxWidth / $origW));
-            $resized = imagecreatetruecolor($newW, $newH);
-            
-            if ($mime === 'image/png') {
-                imagealphablending($resized, false);
-                imagesavealpha($resized, true);
-            }
-            
-            imagecopyresampled($resized, $srcImage, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-            imagedestroy($srcImage);
-            $srcImage = $resized;
+        // Center-crop to 4:5 ratio then resize to 1200x1500
+        $targetRatio = $maxWidth / $targetHeight; // 0.8
+        $srcRatio = $origW / $origH;
+
+        $sx = 0; $sy = 0; $sw = $origW; $sh = $origH;
+        if ($srcRatio > $targetRatio) {
+            // Source is wider — crop sides
+            $sw = intval($origH * $targetRatio);
+            $sx = intval(($origW - $sw) / 2);
+        } elseif ($srcRatio < $targetRatio) {
+            // Source is taller — crop top/bottom
+            $sh = intval($origW / $targetRatio);
+            $sy = intval(($origH - $sh) / 2);
         }
+
+        $newW = $maxWidth;
+        $newH = $targetHeight;
+
+        $resized = imagecreatetruecolor($newW, $newH);
+        if ($mime === 'image/png') {
+            imagealphablending($resized, false);
+            imagesavealpha($resized, true);
+        }
+        imagecopyresampled($resized, $srcImage, 0, 0, $sx, $sy, $newW, $newH, $sw, $sh);
+        imagedestroy($srcImage);
+        $srcImage = $resized;
 
         if ($useWebP) {
             $processed = imagewebp($srcImage, $destination, $quality);
