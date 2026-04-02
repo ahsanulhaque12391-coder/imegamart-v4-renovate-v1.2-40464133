@@ -182,15 +182,20 @@ if ($method === 'PUT') {
     jsonResponse(['success' => true]);
 }
 
-// ─── DELETE: Remove product (Admin only) ───
+// ─── DELETE: Remove product(s) (Admin only) ───
 if ($method === 'DELETE') {
     requireAdmin(['admin', 'moderator']);
-    $id = intval($_GET['id'] ?? 0);
-    if (!$id) logAndError('Product id is required', 400);
     
-    $pdo->prepare("DELETE FROM products WHERE id = ?")->execute([$id]);
+    // Support bulk delete via comma-separated ids
+    $idParam = $_GET['id'] ?? '';
+    $ids = array_filter(array_map('intval', explode(',', $idParam)));
+    
+    if (empty($ids)) logAndError('Product id is required', 400);
+    
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $pdo->prepare("DELETE FROM products WHERE id IN ($placeholders)")->execute($ids);
     cacheInvalidate('products:');
 
-    serverLog("Product deleted: ID=$id");
-    jsonResponse(['success' => true]);
+    serverLog("Product(s) deleted: IDs=" . implode(',', $ids));
+    jsonResponse(['success' => true, 'deleted' => count($ids)]);
 }
