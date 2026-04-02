@@ -48,6 +48,9 @@ class CourierManager {
             case 'steadfast':
                 require_once __DIR__ . '/SteadfastCourier.php';
                 return new SteadfastCourier($config['credentials']);
+            case 'redx':
+                require_once __DIR__ . '/RedXCourier.php';
+                return new RedXCourier($config['credentials']);
             default:
                 return null;
         }

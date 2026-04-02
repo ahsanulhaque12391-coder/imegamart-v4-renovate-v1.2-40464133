@@ -116,6 +116,9 @@ if ($method === 'POST') {
                 } elseif ($courierName === 'steadfast') {
                     $balance = $courier->getBalance();
                     jsonResponse(['success' => true, 'message' => 'Steadfast সংযুক্ত হয়েছে!', 'data' => $balance]);
+                } elseif ($courierName === 'redx') {
+                    $stores = $courier->getStores();
+                    jsonResponse(['success' => true, 'message' => 'RedX সংযুক্ত হয়েছে!', 'data' => ['stores' => $stores]]);
                 }
             } catch (Exception $e) {
                 $errMsg = $e->getMessage();
