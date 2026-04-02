@@ -49,6 +49,7 @@ export default function AdminOrders() {
   const canManageOrders = hasAdminRole('admin', 'moderator');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [fraudFilter, setFraudFilter] = useState<'all' | 'safe' | 'medium' | 'high'>('all');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [selectedOrder, setSelectedOrder] = useState<ApiOrder | null>(null);
   const [orders, setOrders] = useState<ApiOrder[]>([]);
@@ -117,7 +118,8 @@ export default function AdminOrders() {
       o.customer_name.toLowerCase().includes(search.toLowerCase()) ||
       o.customer_phone.includes(search);
     const matchStatus = statusFilter === 'all' || o.status === statusFilter;
-    return matchSearch && matchStatus;
+    const matchFraud = fraudFilter === 'all' || (fraudCache[o.customer_phone]?.riskLevel === fraudFilter);
+    return matchSearch && matchStatus && matchFraud;
   }).sort((a, b) => {
     const da = new Date(a.created_at).getTime();
     const db = new Date(b.created_at).getTime();
@@ -246,6 +248,13 @@ export default function AdminOrders() {
               <button key={s} onClick={() => setStatusFilter(s)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md shrink-0 transition-colors ${statusFilter === s ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-secondary/80'}`}>
                 {s === 'all' ? 'All' : statusLabels[s]} {s !== 'all' && `(${orders.filter(o => o.status === s).length})`}
+              </button>
+            ))}
+            <span className="w-px bg-border mx-1 shrink-0" />
+            {(['all', 'high', 'medium', 'safe'] as const).map(f => (
+              <button key={f} onClick={() => setFraudFilter(f)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md shrink-0 transition-colors ${fraudFilter === f ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-secondary/80'}`}>
+                {f === 'all' ? '🛡️ All' : f === 'high' ? '🔴 High Risk' : f === 'medium' ? '🟡 Medium' : '🟢 Safe'}
               </button>
             ))}
           </div>
