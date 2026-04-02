@@ -151,6 +151,7 @@ function TrustBarManager() {
     setSaving(true);
     try { await saveSetting('trust_bar', JSON.stringify(items)); } catch {}
     localStorage.setItem('imegamart_trust_bar', JSON.stringify(items));
+    invalidateSettingsCache();
     setSaving(false);
     toast.success('ট্রাস্ট বার সেভ হয়েছে');
   };
