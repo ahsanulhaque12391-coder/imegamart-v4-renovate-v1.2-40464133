@@ -298,7 +298,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               {payment === 'bkash' && (
                 <div className="mt-2 p-3 bg-primary/5 border border-primary/20 rounded-lg text-sm">
                   <p className="font-medium mb-1 text-primary">💳 bKash পেমেন্ট:</p>
-                  <p className="text-muted-foreground">অর্ডার বাটনে ক্লিক করলে bKash পেমেন্ট পেজে নিয়ে যাওয়া হবে।</p>
+                  <p className="text-muted-foreground">অর্ডার কনফার্মের পর bKash পেমেন্ট নম্বর পাঠানো হবে।</p>
                 </div>
               )}
               {payment === 'nagad' && (
