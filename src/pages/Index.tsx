@@ -23,20 +23,20 @@ export default function HomePage() {
       <Helmet>
         <title>I Mega Mart — বাংলাদেশের সেরা অনলাইন শপ | ক্যাশ অন ডেলিভারি</title>
         <meta name="description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন, ক্যাশ অন ডেলিভারি, দ্রুত ডেলিভারি। ইলেকট্রনিক্স, ফ্যাশন, হোম।" />
-        <link rel="canonical" href="https://immbd.com" />
+        <link rel="canonical" href="https://imegamartbd.com" />
         <meta property="og:title" content="I Mega Mart — বাংলাদেশের সেরা অনলাইন শপ" />
         <meta property="og:description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন।" />
-        <meta property="og:url" content="https://immbd.com" />
+        <meta property="og:url" content="https://imegamartbd.com" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="I Mega Mart" />
-        <meta property="og:image" content="https://immbd.com/og-image.jpg" />
+        <meta property="og:image" content="https://imegamartbd.com/og-image.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content="I Mega Mart অনলাইন শপ" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="I Mega Mart — বাংলাদেশের সেরা অনলাইন শপ" />
         <meta name="twitter:description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন।" />
-        <meta name="twitter:image" content="https://immbd.com/og-image.jpg" />
+        <meta name="twitter:image" content="https://imegamartbd.com/og-image.jpg" />
       </Helmet>
       <WebsiteJsonLd name="I Mega Mart" url="https://immbd.com" description="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" />
       <OrganizationJsonLd />
