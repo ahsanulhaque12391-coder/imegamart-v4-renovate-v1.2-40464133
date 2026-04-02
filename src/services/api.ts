@@ -311,9 +311,9 @@ export async function getContactInfo(): Promise<ContactInfo> {
     const settings = await getSettings();
     const ci = settings.contact_info;
     const parsed = typeof ci === 'string' ? JSON.parse(ci) : ci;
-    return parsed || { phone: '+880 1700-000000', email: 'info@immbd.com', address: 'ঢাকা, বাংলাদেশ', whatsapp: '8801700000000' };
+    return parsed || { phone: '+880 1318-736644', email: 'info@imegamartbd.com', address: 'ঢাকা, বাংলাদেশ', whatsapp: '8801318736644' };
   } catch {
-    return { phone: '+880 1700-000000', email: 'info@immbd.com', address: 'ঢাকা, বাংলাদেশ', whatsapp: '8801700000000' };
+    return { phone: '+880 1318-736644', email: 'info@imegamartbd.com', address: 'ঢাকা, বাংলাদেশ', whatsapp: '8801318736644' };
   }
 }
 

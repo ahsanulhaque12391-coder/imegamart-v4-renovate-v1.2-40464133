@@ -222,7 +222,4 @@ if ($method === 'POST') {
     }
 }
 
-function logAndError(string $msg, int $code = 400): void {
-    serverLog("Courier API: $msg", 'ERROR');
-    jsonResponse(['success' => false, 'error' => $msg], $code);
-}
+// logAndError is inherited from logger.php via config.php

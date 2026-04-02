@@ -301,10 +301,7 @@ function getBkashInstance(PDO $pdo): ?BkashCheckout {
     }
 }
 
-function logAndError(string $msg, int $code = 400): void {
-    serverLog("Payment API: $msg", 'ERROR');
-    jsonResponse(['success' => false, 'error' => $msg], $code);
-}
+// logAndError is inherited from logger.php via config.php
 
 function ensurePaymentSettingsSchema(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS payment_settings (
