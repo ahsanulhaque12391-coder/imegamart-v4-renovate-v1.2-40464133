@@ -84,19 +84,47 @@ if ($method === 'POST') {
             $courier = $manager->getCourier($courierName);
             
             if (!$courier) {
-                logAndError("Courier '$courierName' not configured or disabled", 400);
+                // Try to instantiate directly with provided or stored credentials even if not enabled
+                $settings = $manager->getSettings();
+                $config = $settings[$courierName] ?? null;
+                if (!$config || empty($config['credentials'])) {
+                    logAndError("'$courierName' কনফিগার করা হয়নি। প্রথমে credentials সেভ করুন তারপর টেস্ট করুন।", 400);
+                }
+                // Temporarily create courier instance for testing
+                try {
+                    if ($courierName === 'pathao') {
+                        require_once __DIR__ . '/PathaoCourier.php';
+                        $courier = new PathaoCourier($pdo, $config['credentials']);
+                    } elseif ($courierName === 'steadfast') {
+                        require_once __DIR__ . '/SteadfastCourier.php';
+                        $courier = new SteadfastCourier($config['credentials']);
+                    } else {
+                        logAndError("Unknown courier: $courierName", 400);
+                    }
+                } catch (Exception $e) {
+                    jsonResponse(['success' => false, 'error' => 'Courier তৈরি করতে ব্যর্থ: ' . $e->getMessage()], 400);
+                }
             }
             
             try {
                 if ($courierName === 'pathao') {
                     $stores = $courier->getStores();
-                    jsonResponse(['success' => true, 'message' => 'Pathao connected!', 'data' => ['stores' => $stores]]);
+                    jsonResponse(['success' => true, 'message' => 'Pathao সংযুক্ত হয়েছে!', 'data' => ['stores' => $stores]]);
                 } elseif ($courierName === 'steadfast') {
                     $balance = $courier->getBalance();
-                    jsonResponse(['success' => true, 'message' => 'Steadfast connected!', 'data' => $balance]);
+                    jsonResponse(['success' => true, 'message' => 'Steadfast সংযুক্ত হয়েছে!', 'data' => $balance]);
                 }
             } catch (Exception $e) {
-                jsonResponse(['success' => false, 'error' => $e->getMessage()], 400);
+                $errMsg = $e->getMessage();
+                // Add helpful hints for common Pathao errors
+                if ($courierName === 'pathao') {
+                    if (strpos($errMsg, '401') !== false || strpos($errMsg, 'Unauthorized') !== false) {
+                        $errMsg .= ' — Client ID, Secret, Username বা Password ভুল হতে পারে।';
+                    } elseif (strpos($errMsg, 'Could not resolve') !== false || strpos($errMsg, 'curl') !== false) {
+                        $errMsg .= ' — Base URL চেক করুন। Production: https://api-hermes.pathao.com/aladdin/api/v1';
+                    }
+                }
+                jsonResponse(['success' => false, 'error' => $errMsg], 400);
             }
             break;
 

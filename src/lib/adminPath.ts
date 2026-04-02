@@ -20,4 +20,5 @@ export const adminRoutes = {
   systemLogs: `${ADMIN_PATH}/system-logs`,
   themes: `${ADMIN_PATH}/themes`,
   reviews: `${ADMIN_PATH}/reviews`,
+  subscribers: `${ADMIN_PATH}/subscribers`,
 };

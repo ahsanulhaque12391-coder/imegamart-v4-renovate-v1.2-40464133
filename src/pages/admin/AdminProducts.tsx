@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2 } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2, Upload, CheckSquare, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ImageUpload from '@/components/ui/image-upload';
 import { getProducts, createProduct, updateProduct, deleteProduct, getCategories } from '@/services/api';
@@ -105,6 +105,10 @@ export default function AdminProducts() {
   const [mediaList, setMediaList] = useState<ProductMedia[]>([]);
   const [newVideoUrl, setNewVideoUrl] = useState('');
   const [videoError, setVideoError] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [csvUploading, setCsvUploading] = useState(false);
+  const csvInputRef = useRef<HTMLInputElement>(null);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -214,6 +218,102 @@ export default function AdminProducts() {
     }
   };
 
+  const toggleSelect = (id: string) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === filtered.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(filtered.map(p => p.id)));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    if (!confirm(`${selectedIds.size} টি প্রোডাক্ট মুছে ফেলতে চান?`)) return;
+    setBulkDeleting(true);
+    try {
+      const ids = Array.from(selectedIds).join(',');
+      const token = localStorage.getItem('admin_token') || '';
+      await fetch(`/api/products.php?id=${ids}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      toast.success(`${selectedIds.size} টি প্রোডাক্ট মুছে ফেলা হয়েছে`);
+      setSelectedIds(new Set());
+      loadData();
+    } catch (err: any) {
+      toast.error(err.message || 'মুছতে সমস্যা হয়েছে');
+    }
+    setBulkDeleting(false);
+  };
+
+  const handleCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCsvUploading(true);
+    try {
+      const text = await file.text();
+      const lines = text.split('\n').filter(l => l.trim());
+      if (lines.length < 2) { toast.error('CSV ফাইলে কমপক্ষে ১টি প্রোডাক্ট থাকা দরকার'); setCsvUploading(false); return; }
+      
+      const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+      const nameIdx = headers.findIndex(h => h === 'name' || h === 'নাম');
+      const priceIdx = headers.findIndex(h => h === 'price' || h === 'দাম');
+      const stockIdx = headers.findIndex(h => h === 'stock' || h === 'স্টক');
+      const catIdx = headers.findIndex(h => h === 'category' || h === 'ক্যাটাগরি');
+      const descIdx = headers.findIndex(h => h === 'description' || h === 'বিবরণ');
+      const skuIdx = headers.findIndex(h => h === 'sku');
+      const origPriceIdx = headers.findIndex(h => h === 'original_price' || h === 'originalprice');
+      const imageIdx = headers.findIndex(h => h === 'image' || h === 'ছবি');
+
+      if (nameIdx === -1 || priceIdx === -1) {
+        toast.error('CSV এ "name" ও "price" কলাম আবশ্যক');
+        setCsvUploading(false);
+        return;
+      }
+
+      let success = 0, failed = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+        const name = cols[nameIdx];
+        const price = parseFloat(cols[priceIdx]);
+        if (!name || isNaN(price)) { failed++; continue; }
+
+        const catName = catIdx >= 0 ? cols[catIdx] : '';
+        const cat = categoryList.find(c => c.name === catName || c.slug === catName);
+
+        try {
+          await createProduct({
+            name,
+            slug: name.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '-').replace(/-+$/, ''),
+            price,
+            originalPrice: origPriceIdx >= 0 ? (parseFloat(cols[origPriceIdx]) || null) : null,
+            stock: stockIdx >= 0 ? (parseInt(cols[stockIdx]) || 0) : 0,
+            category: cat?.name || catName,
+            categorySlug: cat?.slug || catName.toLowerCase().replace(/\s+/g, '-'),
+            description: descIdx >= 0 ? cols[descIdx] : '',
+            sku: skuIdx >= 0 ? cols[skuIdx] : null,
+            images: imageIdx >= 0 && cols[imageIdx] ? [cols[imageIdx]] : [],
+          });
+          success++;
+        } catch { failed++; }
+      }
+      toast.success(`${success} টি প্রোডাক্ট আপলোড হয়েছে${failed > 0 ? `, ${failed} টি ব্যর্থ` : ''}`);
+      loadData();
+    } catch (err: any) {
+      toast.error('CSV পড়তে সমস্যা: ' + (err.message || ''));
+    }
+    setCsvUploading(false);
+    if (csvInputRef.current) csvInputRef.current.value = '';
+  };
+
   const addVideo = () => {
     const url = newVideoUrl.trim();
     if (!url) return;
@@ -245,12 +345,29 @@ export default function AdminProducts() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <h2 className="!mb-0">Products ({productList.length})</h2>
-        <Button size="sm" onClick={() => openForm(null)} className="inline-flex items-center gap-1.5">
-          <Plus className="w-3.5 h-3.5 shrink-0" /> Add Product
-        </Button>
+        <div className="flex items-center gap-2">
+          <input ref={csvInputRef} type="file" accept=".csv" onChange={handleCsvUpload} className="hidden" />
+          <Button size="sm" variant="outline" onClick={() => csvInputRef.current?.click()} disabled={csvUploading} className="inline-flex items-center gap-1.5">
+            {csvUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} CSV Import
+          </Button>
+          <Button size="sm" onClick={() => openForm(null)} className="inline-flex items-center gap-1.5">
+            <Plus className="w-3.5 h-3.5 shrink-0" /> Add Product
+          </Button>
+        </div>
       </div>
+
+      {/* Bulk action bar */}
+      {selectedIds.size > 0 && (
+        <div className="flex items-center gap-3 bg-primary/5 border border-primary/20 rounded-xl px-4 py-2.5">
+          <span className="text-sm font-medium">{selectedIds.size} টি সিলেক্টেড</span>
+          <Button size="sm" variant="destructive" onClick={handleBulkDelete} disabled={bulkDeleting} className="h-8 gap-1.5">
+            {bulkDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />} সব মুছুন
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())} className="h-8 text-xs">বাতিল</Button>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="flex gap-3 flex-wrap">
@@ -281,6 +398,13 @@ export default function AdminProducts() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-secondary/30">
+              <th className="px-3 py-3 w-10">
+                <button onClick={toggleSelectAll} className="p-0.5">
+                  {selectedIds.size === filtered.length && filtered.length > 0
+                    ? <CheckSquare className="w-4 h-4 text-primary" />
+                    : <Square className="w-4 h-4 text-muted-foreground" />}
+                </button>
+              </th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Image</th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Name</th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Category</th>
@@ -295,7 +419,12 @@ export default function AdminProducts() {
             {filtered.map(p => {
               const videoCount = (p.media ?? []).filter(m => m.type !== 'image').length;
               return (
-                <tr key={p.id} className="border-b last:border-0 hover:bg-secondary/20 transition-colors">
+                <tr key={p.id} className={`border-b last:border-0 hover:bg-secondary/20 transition-colors ${selectedIds.has(p.id) ? 'bg-primary/5' : ''}`}>
+                  <td className="px-3 py-2">
+                    <button onClick={() => toggleSelect(p.id)} className="p-0.5">
+                      {selectedIds.has(p.id) ? <CheckSquare className="w-4 h-4 text-primary" /> : <Square className="w-4 h-4 text-muted-foreground" />}
+                    </button>
+                  </td>
                   <td className="px-4 py-2">
                     <img src={p.images[0] || '/placeholder.svg'} alt={p.name} className="w-10 h-10 rounded object-cover" />
                   </td>

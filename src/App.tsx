@@ -49,6 +49,7 @@ const AdminBackups = lazy(() => import('./pages/admin/AdminBackups'));
 const AdminSystemLogs = lazy(() => import('./pages/admin/AdminSystemLogs'));
 const AdminThemes = lazy(() => import('./pages/admin/AdminThemes'));
 const AdminReviews = lazy(() => import('./pages/admin/AdminReviews'));
+const AdminSubscribers = lazy(() => import('./pages/admin/AdminSubscribers'));
 
 // Optimized QueryClient with deduplication & caching
 const queryClient = new QueryClient({
@@ -152,6 +153,7 @@ const App = () => (
                     <Route path="backups" element={<AdminBackups />} />
                     <Route path="themes" element={<AdminThemes />} />
                     <Route path="reviews" element={<AdminReviews />} />
+                    <Route path="subscribers" element={<AdminSubscribers />} />
                   </Route>
 
                   {/* 404 */}

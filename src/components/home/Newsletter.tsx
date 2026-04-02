@@ -9,12 +9,11 @@ const Newsletter = forwardRef<HTMLElement>(function Newsletter(_, ref) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    // Save subscriber via API (subscribers table)
     try {
-      await fetch('/api/settings.php', {
+      await fetch('/api/subscribers.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'subscribe', email }),
+        body: JSON.stringify({ email }),
       });
     } catch {
       // Silently fail — still show success to user
