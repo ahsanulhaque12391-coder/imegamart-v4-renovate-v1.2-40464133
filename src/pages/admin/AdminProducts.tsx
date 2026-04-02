@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2, Upload, CheckSquare, Square } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2, Upload, CheckSquare, Square, Palette, Ruler, Tag, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ImageUpload from '@/components/ui/image-upload';
 import { getProducts, createProduct, updateProduct, deleteProduct, getCategories } from '@/services/api';
 import { toast } from 'sonner';
-import type { Product, ProductMedia } from '@/types';
+import type { Product, ProductMedia, ProductVariant, ProductAttribute } from '@/types';
 
 function detectMediaType(url: string): ProductMedia['type'] {
   if (/youtube\.com|youtu\.be/i.test(url)) return 'youtube';
@@ -59,7 +59,167 @@ function MediaThumbnail({ media }: { media: ProductMedia }) {
   return <img src={media.url} alt={media.alt || ''} className="w-full h-full object-cover rounded" />;
 }
 
-// Map API snake_case to Product type
+// ── Variant Editor Component ──
+function VariantEditor({ variants, onChange }: { variants: ProductVariant[]; onChange: (v: ProductVariant[]) => void }) {
+  const addVariant = () => {
+    onChange([...variants, { id: crypto.randomUUID(), size: '', color: '', colorHex: '#000000', stock: 0, price: undefined, sku: '' }]);
+  };
+  const updateVariant = (idx: number, field: keyof ProductVariant, value: any) => {
+    const updated = variants.map((v, i) => i === idx ? { ...v, [field]: value } : v);
+    onChange(updated);
+  };
+  const removeVariant = (idx: number) => onChange(variants.filter((_, i) => i !== idx));
+
+  return (
+    <div className="border rounded-xl p-4 space-y-3 bg-secondary/20">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Palette className="w-4 h-4 text-primary" />
+          <span className="text-sm font-medium">Variants (Size / Color)</span>
+        </div>
+        <Button type="button" size="sm" variant="outline" onClick={addVariant} className="h-7 text-xs gap-1">
+          <Plus className="w-3 h-3" /> Add Variant
+        </Button>
+      </div>
+      {variants.length === 0 && (
+        <p className="text-xs text-muted-foreground py-2">No variants added. Add size/color combinations.</p>
+      )}
+      {variants.map((v, i) => (
+        <div key={v.id} className="grid grid-cols-6 gap-2 items-end bg-card border rounded-lg p-3">
+          <div>
+            <label className="text-[10px] text-muted-foreground mb-1 block">Size</label>
+            <input value={v.size || ''} onChange={e => updateVariant(i, 'size', e.target.value)} placeholder="XL, L, M..."
+              className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+          </div>
+          <div>
+            <label className="text-[10px] text-muted-foreground mb-1 block">Color</label>
+            <input value={v.color || ''} onChange={e => updateVariant(i, 'color', e.target.value)} placeholder="Red, Blue..."
+              className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+          </div>
+          <div>
+            <label className="text-[10px] text-muted-foreground mb-1 block">Hex</label>
+            <div className="flex items-center gap-1.5">
+              <input type="color" value={v.colorHex || '#000000'} onChange={e => updateVariant(i, 'colorHex', e.target.value)}
+                className="w-7 h-7 rounded border cursor-pointer p-0" />
+              <span className="text-[10px] text-muted-foreground">{v.colorHex}</span>
+            </div>
+          </div>
+          <div>
+            <label className="text-[10px] text-muted-foreground mb-1 block">Price (৳)</label>
+            <input type="number" value={v.price ?? ''} onChange={e => updateVariant(i, 'price', e.target.value ? Number(e.target.value) : undefined)} placeholder="Optional"
+              className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+          </div>
+          <div>
+            <label className="text-[10px] text-muted-foreground mb-1 block">Stock</label>
+            <input type="number" value={v.stock} onChange={e => updateVariant(i, 'stock', Number(e.target.value) || 0)}
+              className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+          </div>
+          <div className="flex justify-end">
+            <button onClick={() => removeVariant(i)} className="p-1.5 rounded-lg hover:bg-destructive/10 text-destructive transition-colors">
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Attribute Editor Component ──
+function AttributeEditor({ attributes, onChange }: { attributes: ProductAttribute[]; onChange: (a: ProductAttribute[]) => void }) {
+  const addAttribute = () => {
+    onChange([...attributes, { name: '', value: '' }]);
+  };
+  const updateAttr = (idx: number, field: 'name' | 'value', value: string) => {
+    const updated = attributes.map((a, i) => i === idx ? { ...a, [field]: value } : a);
+    onChange(updated);
+  };
+  const removeAttr = (idx: number) => onChange(attributes.filter((_, i) => i !== idx));
+
+  const commonNames = ['Brand', 'Material', 'Weight', 'Dimensions', 'Color', 'Warranty', 'Origin', 'Model'];
+
+  return (
+    <div className="border rounded-xl p-4 space-y-3 bg-secondary/20">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Tag className="w-4 h-4 text-primary" />
+          <span className="text-sm font-medium">Attributes</span>
+        </div>
+        <Button type="button" size="sm" variant="outline" onClick={addAttribute} className="h-7 text-xs gap-1">
+          <Plus className="w-3 h-3" /> Add Attribute
+        </Button>
+      </div>
+      {attributes.length === 0 && (
+        <p className="text-xs text-muted-foreground py-2">No attributes. Add brand, material, weight etc.</p>
+      )}
+      {/* Quick-add buttons */}
+      {attributes.length === 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {commonNames.map(n => (
+            <button key={n} type="button" onClick={() => onChange([...attributes, { name: n, value: '' }])}
+              className="px-2.5 py-1 text-[10px] font-medium border rounded-lg hover:bg-secondary transition-colors">
+              + {n}
+            </button>
+          ))}
+        </div>
+      )}
+      {attributes.map((a, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <input value={a.name} onChange={e => updateAttr(i, 'name', e.target.value)} placeholder="Attribute name"
+            list="common-attrs"
+            className="flex-1 px-2.5 py-2 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+          <input value={a.value} onChange={e => updateAttr(i, 'value', e.target.value)} placeholder="Value"
+            className="flex-1 px-2.5 py-2 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+          <button onClick={() => removeAttr(i)} className="p-1.5 rounded-lg hover:bg-destructive/10 text-destructive transition-colors shrink-0">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      ))}
+      <datalist id="common-attrs">
+        {commonNames.map(n => <option key={n} value={n} />)}
+      </datalist>
+    </div>
+  );
+}
+
+// ── Specifications Editor ──
+function SpecEditor({ specs, onChange }: { specs: { key: string; value: string }[]; onChange: (s: { key: string; value: string }[]) => void }) {
+  const addSpec = () => onChange([...specs, { key: '', value: '' }]);
+  const updateSpec = (idx: number, field: 'key' | 'value', value: string) => {
+    const updated = specs.map((s, i) => i === idx ? { ...s, [field]: value } : s);
+    onChange(updated);
+  };
+  const removeSpec = (idx: number) => onChange(specs.filter((_, i) => i !== idx));
+
+  return (
+    <div className="border rounded-xl p-4 space-y-3 bg-secondary/20">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Ruler className="w-4 h-4 text-primary" />
+          <span className="text-sm font-medium">Specifications</span>
+        </div>
+        <Button type="button" size="sm" variant="outline" onClick={addSpec} className="h-7 text-xs gap-1">
+          <Plus className="w-3 h-3" /> Add Spec
+        </Button>
+      </div>
+      {specs.length === 0 && (
+        <p className="text-xs text-muted-foreground py-2">No specifications added.</p>
+      )}
+      {specs.map((s, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <input value={s.key} onChange={e => updateSpec(i, 'key', e.target.value)} placeholder="Spec name"
+            className="flex-1 px-2.5 py-2 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+          <input value={s.value} onChange={e => updateSpec(i, 'value', e.target.value)} placeholder="Value"
+            className="flex-1 px-2.5 py-2 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+          <button onClick={() => removeSpec(i)} className="p-1.5 rounded-lg hover:bg-destructive/10 text-destructive transition-colors shrink-0">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function mapApiProduct(p: any): Product {
   return {
     id: String(p.id),
@@ -75,6 +235,8 @@ function mapApiProduct(p: any): Product {
     categorySlug: p.category_slug || '',
     stock: Number(p.stock),
     sku: p.sku || undefined,
+    weight: p.weight || undefined,
+    brand: p.brand || undefined,
     isFeatured: !!p.is_featured,
     isTrending: !!p.is_trending,
     isBestSeller: !!p.is_best_seller,
@@ -85,6 +247,7 @@ function mapApiProduct(p: any): Product {
     reviewCount: Number(p.review_count || 0),
     tags: p.tags || [],
     variants: p.variants || undefined,
+    attributes: p.attributes || undefined,
     specifications: p.specifications || undefined,
     createdAt: p.created_at || '',
     updatedAt: p.updated_at || '',
@@ -114,9 +277,14 @@ export default function AdminProducts() {
   const [formData, setFormData] = useState({
     name: '', slug: '', description: '', shortDescription: '',
     price: '', originalPrice: '', stock: '', sku: '', categorySlug: '',
+    weight: '', brand: '',
     isFeatured: false, isTrending: false, isBestSeller: false,
     isNewArrival: false, isFlashSale: false,
   });
+  const [variantList, setVariantList] = useState<ProductVariant[]>([]);
+  const [attributeList, setAttributeList] = useState<ProductAttribute[]>([]);
+  const [specList, setSpecList] = useState<{ key: string; value: string }[]>([]);
+  const [activeFormTab, setActiveFormTab] = useState<'basic' | 'media' | 'variants' | 'attributes'>('basic');
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -151,12 +319,17 @@ export default function AdminProducts() {
     setProductImage(product?.images[0] || '');
     setNewVideoUrl('');
     setVideoError('');
+    setVariantList(product?.variants ?? []);
+    setAttributeList(product?.attributes ?? []);
+    setSpecList(product?.specifications ?? []);
+    setActiveFormTab('basic');
     setFormData({
       name: product?.name || '', slug: product?.slug || '',
       description: product?.description || '', shortDescription: product?.shortDescription || '',
       price: product?.price?.toString() || '', originalPrice: product?.originalPrice?.toString() || '',
       stock: product?.stock?.toString() || '', sku: product?.sku || '',
       categorySlug: product?.categorySlug || categoryList[0]?.slug || '',
+      weight: product?.weight || '', brand: product?.brand || '',
       isFeatured: product?.isFeatured || false, isTrending: product?.isTrending || false,
       isBestSeller: product?.isBestSeller || false, isNewArrival: product?.isNewArrival || false,
       isFlashSale: product?.isFlashSale || false,
@@ -184,11 +357,16 @@ export default function AdminProducts() {
       categorySlug: formData.categorySlug,
       stock: parseInt(formData.stock) || 0,
       sku: formData.sku || null,
+      weight: formData.weight || null,
+      brand: formData.brand || null,
       isFeatured: formData.isFeatured ? 1 : 0,
       isTrending: formData.isTrending ? 1 : 0,
       isBestSeller: formData.isBestSeller ? 1 : 0,
       isNewArrival: formData.isNewArrival ? 1 : 0,
       isFlashSale: formData.isFlashSale ? 1 : 0,
+      variants: variantList.length > 0 ? variantList : null,
+      attributes: attributeList.filter(a => a.name && a.value),
+      specifications: specList.filter(s => s.key && s.value),
     };
 
     try {
@@ -343,6 +521,13 @@ export default function AdminProducts() {
     );
   }
 
+  const formTabs = [
+    { id: 'basic' as const, label: 'Basic Info', icon: Package },
+    { id: 'media' as const, label: 'Media', icon: Video },
+    { id: 'variants' as const, label: `Variants (${variantList.length})`, icon: Palette },
+    { id: 'attributes' as const, label: `Attributes (${attributeList.length + specList.length})`, icon: Tag },
+  ];
+
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-2">
@@ -410,14 +595,15 @@ export default function AdminProducts() {
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Category</th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Price</th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Stock</th>
-              <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Media</th>
+              <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Variants</th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Status</th>
               <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map(p => {
-              const videoCount = (p.media ?? []).filter(m => m.type !== 'image').length;
+              const variantCount = (p.variants ?? []).length;
+              const attrCount = (p.attributes ?? []).length;
               return (
                 <tr key={p.id} className={`border-b last:border-0 hover:bg-secondary/20 transition-colors ${selectedIds.has(p.id) ? 'bg-primary/5' : ''}`}>
                   <td className="px-3 py-2">
@@ -443,13 +629,15 @@ export default function AdminProducts() {
                     </span>
                   </td>
                   <td className="px-4 py-2">
-                    {videoCount > 0 ? (
-                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Video className="w-3 h-3" /> {videoCount} video{videoCount > 1 ? 's' : ''}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    )}
+                    <div className="flex gap-1">
+                      {variantCount > 0 && (
+                        <span className="px-1.5 py-0.5 bg-violet-50 text-violet-700 text-[10px] rounded">{variantCount} var</span>
+                      )}
+                      {attrCount > 0 && (
+                        <span className="px-1.5 py-0.5 bg-cyan-50 text-cyan-700 text-[10px] rounded">{attrCount} attr</span>
+                      )}
+                      {variantCount === 0 && attrCount === 0 && <span className="text-xs text-muted-foreground">—</span>}
+                    </div>
                   </td>
                   <td className="px-4 py-2">
                     <div className="flex gap-1 flex-wrap">
@@ -476,124 +664,179 @@ export default function AdminProducts() {
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-foreground/50 backdrop-blur-sm" onClick={() => setShowForm(false)} />
-          <div className="relative bg-card rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto m-4 p-6 shadow-xl">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="!mb-0">{editProduct ? 'Edit Product' : 'Add Product'}</h3>
-              <button onClick={() => setShowForm(false)} className="p-1.5 rounded-lg hover:bg-secondary transition-colors"><X className="w-4 h-4" /></button>
-            </div>
-            <div className="space-y-4">
-              <div className="grid md:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="prod-name" className="text-xs font-medium mb-1.5 block text-muted-foreground">Name</label>
-                  <input id="prod-name" value={formData.name} onChange={e => updateField('name', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Product name" />
-                </div>
-                <div>
-                  <label htmlFor="prod-slug" className="text-xs font-medium mb-1.5 block text-muted-foreground">Slug</label>
-                  <input id="prod-slug" value={formData.slug} onChange={e => updateField('slug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="product-slug" />
-                </div>
+          <div className="relative bg-card rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto m-4 shadow-xl">
+            {/* Modal header */}
+            <div className="sticky top-0 bg-card z-10 border-b px-6 pt-5 pb-0 rounded-t-2xl">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="!mb-0">{editProduct ? 'Edit Product' : 'Add Product'}</h3>
+                <button onClick={() => setShowForm(false)} className="p-1.5 rounded-lg hover:bg-secondary transition-colors"><X className="w-4 h-4" /></button>
               </div>
-              <div>
-                <label htmlFor="prod-desc" className="text-xs font-medium mb-1.5 block text-muted-foreground">Description</label>
-                <textarea id="prod-desc" value={formData.description} onChange={e => updateField('description', e.target.value)} rows={3} className="w-full px-3.5 py-2.5 text-sm border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
-              </div>
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label htmlFor="prod-price" className="text-xs font-medium mb-1.5 block text-muted-foreground">Price (৳)</label>
-                  <input id="prod-price" type="number" value={formData.price} onChange={e => updateField('price', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
-                </div>
-                <div>
-                  <label htmlFor="prod-orig-price" className="text-xs font-medium mb-1.5 block text-muted-foreground">Original Price</label>
-                  <input id="prod-orig-price" type="number" value={formData.originalPrice} onChange={e => updateField('originalPrice', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
-                </div>
-                <div>
-                  <label htmlFor="prod-stock" className="text-xs font-medium mb-1.5 block text-muted-foreground">Stock</label>
-                  <input id="prod-stock" type="number" value={formData.stock} onChange={e => updateField('stock', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
-                </div>
-              </div>
-              <div>
-                <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Product Image</label>
-                <ImageUpload
-                  value={productImage || editProduct?.images[0]}
-                  onUpload={({ url }) => setProductImage(url)}
-                  onClear={() => setProductImage('')}
-                  optimizeOptions={{ maxWidth: 1200, maxSizeMB: 1, quality: 0.92 }}
-                  label="প্রোডাক্ট ছবি আপলোড"
-                />
-              </div>
-
-              {/* Video / Media Section */}
-              <div className="border rounded-xl p-4 space-y-3 bg-secondary/20">
-                <div className="flex items-center gap-2">
-                  <Video className="w-4 h-4 text-primary" />
-                  <label className="text-sm font-medium">Videos / Media</label>
-                </div>
-
-                {mediaList.filter(m => m.type !== 'image').length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {mediaList.filter(m => m.type !== 'image').map((m, i) => (
-                      <div key={i} className="relative group w-20 h-16 border rounded-lg overflow-hidden bg-secondary">
-                        <MediaThumbnail media={m} />
-                        <button
-                          onClick={() => removeMedia(mediaList.indexOf(m))}
-                          className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <X className="w-2.5 h-2.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
-                    <Link className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                    <input
-                      value={newVideoUrl}
-                      onChange={e => { setNewVideoUrl(e.target.value); setVideoError(''); }}
-                      placeholder="YouTube, Vimeo, or MP4 URL..."
-                      aria-label="Video URL"
-                      className="w-full pl-8 pr-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
-                      onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addVideo())}
-                    />
-                  </div>
-                  <Button type="button" size="sm" variant="outline" onClick={addVideo} className="shrink-0">
-                    <Plus className="w-3.5 h-3.5 mr-1" /> Add
-                  </Button>
-                </div>
-                {videoError && <p className="text-xs text-destructive">{videoError}</p>}
-
-                <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
-                  <span className="inline-flex items-center gap-1"><Youtube className="w-3 h-3 shrink-0" /> YouTube</span>
-                  <span className="inline-flex items-center gap-1"><Film className="w-3 h-3 shrink-0" /> Vimeo</span>
-                  <span className="inline-flex items-center gap-1"><Video className="w-3 h-3 shrink-0" /> MP4 Direct</span>
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="prod-category" className="text-xs font-medium mb-1.5 block text-muted-foreground">Category</label>
-                  <select id="prod-category" value={formData.categorySlug} onChange={e => updateField('categorySlug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg bg-card focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
-                    {categoryList.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="prod-sku" className="text-xs font-medium mb-1.5 block text-muted-foreground">SKU</label>
-                  <input id="prod-sku" value={formData.sku} onChange={e => updateField('sku', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="SKU-001" />
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-4 pt-3">
-                {([
-                  ['isFeatured', 'Featured'],
-                  ['isTrending', 'Trending'],
-                  ['isBestSeller', 'Best Seller'],
-                  ['isNewArrival', 'New Arrival'],
-                  ['isFlashSale', 'Flash Sale'],
-                ] as const).map(([key, label]) => (
-                  <label key={key} className="inline-flex items-center gap-2 text-sm cursor-pointer">
-                    <input type="checkbox" checked={formData[key]} onChange={e => updateField(key, e.target.checked)} className="rounded accent-primary w-4 h-4" /> {label}
-                  </label>
+              {/* Form tabs */}
+              <div className="flex gap-0 overflow-x-auto">
+                {formTabs.map(tab => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveFormTab(tab.id)}
+                    className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium border-b-2 transition-colors shrink-0 ${
+                      activeFormTab === tab.id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <tab.icon className="w-3.5 h-3.5" />
+                    {tab.label}
+                  </button>
                 ))}
               </div>
+            </div>
+
+            <div className="p-6 space-y-4">
+              {/* Basic Info Tab */}
+              {activeFormTab === 'basic' && (
+                <>
+                  <div className="grid md:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="prod-name" className="text-xs font-medium mb-1.5 block text-muted-foreground">Name *</label>
+                      <input id="prod-name" value={formData.name} onChange={e => updateField('name', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Product name" />
+                    </div>
+                    <div>
+                      <label htmlFor="prod-slug" className="text-xs font-medium mb-1.5 block text-muted-foreground">Slug</label>
+                      <input id="prod-slug" value={formData.slug} onChange={e => updateField('slug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="product-slug" />
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="prod-short-desc" className="text-xs font-medium mb-1.5 block text-muted-foreground">Short Description</label>
+                    <input id="prod-short-desc" value={formData.shortDescription} onChange={e => updateField('shortDescription', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="One line summary" />
+                  </div>
+                  <div>
+                    <label htmlFor="prod-desc" className="text-xs font-medium mb-1.5 block text-muted-foreground">Description</label>
+                    <textarea id="prod-desc" value={formData.description} onChange={e => updateField('description', e.target.value)} rows={4} className="w-full px-3.5 py-2.5 text-sm border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div>
+                      <label htmlFor="prod-price" className="text-xs font-medium mb-1.5 block text-muted-foreground">Price (৳) *</label>
+                      <input id="prod-price" type="number" value={formData.price} onChange={e => updateField('price', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                    </div>
+                    <div>
+                      <label htmlFor="prod-orig-price" className="text-xs font-medium mb-1.5 block text-muted-foreground">Original Price</label>
+                      <input id="prod-orig-price" type="number" value={formData.originalPrice} onChange={e => updateField('originalPrice', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                    </div>
+                    <div>
+                      <label htmlFor="prod-stock" className="text-xs font-medium mb-1.5 block text-muted-foreground">Stock</label>
+                      <input id="prod-stock" type="number" value={formData.stock} onChange={e => updateField('stock', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" />
+                    </div>
+                    <div>
+                      <label htmlFor="prod-sku" className="text-xs font-medium mb-1.5 block text-muted-foreground">SKU</label>
+                      <input id="prod-sku" value={formData.sku} onChange={e => updateField('sku', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="SKU-001" />
+                    </div>
+                  </div>
+                  <div className="grid md:grid-cols-3 gap-3">
+                    <div>
+                      <label htmlFor="prod-category" className="text-xs font-medium mb-1.5 block text-muted-foreground">Category</label>
+                      <select id="prod-category" value={formData.categorySlug} onChange={e => updateField('categorySlug', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg bg-card focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all">
+                        {categoryList.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="prod-brand" className="text-xs font-medium mb-1.5 block text-muted-foreground">Brand</label>
+                      <input id="prod-brand" value={formData.brand} onChange={e => updateField('brand', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Brand name" />
+                    </div>
+                    <div>
+                      <label htmlFor="prod-weight" className="text-xs font-medium mb-1.5 block text-muted-foreground">Weight</label>
+                      <input id="prod-weight" value={formData.weight} onChange={e => updateField('weight', e.target.value)} className="w-full px-3.5 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="250g, 1kg..." />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-4 pt-3">
+                    {([
+                      ['isFeatured', 'Featured'],
+                      ['isTrending', 'Trending'],
+                      ['isBestSeller', 'Best Seller'],
+                      ['isNewArrival', 'New Arrival'],
+                      ['isFlashSale', 'Flash Sale'],
+                    ] as const).map(([key, label]) => (
+                      <label key={key} className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                        <input type="checkbox" checked={formData[key]} onChange={e => updateField(key, e.target.checked)} className="rounded accent-primary w-4 h-4" /> {label}
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {/* Media Tab */}
+              {activeFormTab === 'media' && (
+                <>
+                  <div>
+                    <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Product Image</label>
+                    <ImageUpload
+                      value={productImage || editProduct?.images[0]}
+                      onUpload={({ url }) => setProductImage(url)}
+                      onClear={() => setProductImage('')}
+                      optimizeOptions={{ maxWidth: 1200, maxSizeMB: 1, quality: 0.92 }}
+                      label="প্রোডাক্ট ছবি আপলোড"
+                    />
+                  </div>
+
+                  <div className="border rounded-xl p-4 space-y-3 bg-secondary/20">
+                    <div className="flex items-center gap-2">
+                      <Video className="w-4 h-4 text-primary" />
+                      <label className="text-sm font-medium">Videos / Media</label>
+                    </div>
+
+                    {mediaList.filter(m => m.type !== 'image').length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {mediaList.filter(m => m.type !== 'image').map((m, i) => (
+                          <div key={i} className="relative group w-20 h-16 border rounded-lg overflow-hidden bg-secondary">
+                            <MediaThumbnail media={m} />
+                            <button
+                              onClick={() => removeMedia(mediaList.indexOf(m))}
+                              className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <X className="w-2.5 h-2.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Link className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                        <input
+                          value={newVideoUrl}
+                          onChange={e => { setNewVideoUrl(e.target.value); setVideoError(''); }}
+                          placeholder="YouTube, Vimeo, or MP4 URL..."
+                          aria-label="Video URL"
+                          className="w-full pl-8 pr-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
+                          onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addVideo())}
+                        />
+                      </div>
+                      <Button type="button" size="sm" variant="outline" onClick={addVideo} className="shrink-0">
+                        <Plus className="w-3.5 h-3.5 mr-1" /> Add
+                      </Button>
+                    </div>
+                    {videoError && <p className="text-xs text-destructive">{videoError}</p>}
+
+                    <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
+                      <span className="inline-flex items-center gap-1"><Youtube className="w-3 h-3 shrink-0" /> YouTube</span>
+                      <span className="inline-flex items-center gap-1"><Film className="w-3 h-3 shrink-0" /> Vimeo</span>
+                      <span className="inline-flex items-center gap-1"><Video className="w-3 h-3 shrink-0" /> MP4 Direct</span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Variants Tab */}
+              {activeFormTab === 'variants' && (
+                <VariantEditor variants={variantList} onChange={setVariantList} />
+              )}
+
+              {/* Attributes Tab */}
+              {activeFormTab === 'attributes' && (
+                <>
+                  <AttributeEditor attributes={attributeList} onChange={setAttributeList} />
+                  <SpecEditor specs={specList} onChange={setSpecList} />
+                </>
+              )}
+
+              {/* Save buttons */}
               <div className="flex gap-2.5 pt-4 border-t">
                 <Button className="flex-1 h-10" onClick={handleSave} disabled={saving}>
                   {saving && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
