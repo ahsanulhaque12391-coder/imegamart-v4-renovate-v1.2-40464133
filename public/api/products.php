@@ -170,6 +170,7 @@ if ($method === 'GET') {
 // ─── POST: Create product (Admin only) ───
 if ($method === 'POST') {
     requireAdmin(['admin', 'moderator']);
+    ensureProductColumns($pdo);
     $data = getInput();
 
     if (empty($data['name']) || empty($data['slug'])) {
