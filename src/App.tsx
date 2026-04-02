@@ -14,6 +14,7 @@ import MobileMenuDrawer from '@/components/layout/MobileMenuDrawer';
 import TrackingScripts from '@/components/TrackingScripts';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { ADMIN_PATH } from '@/lib/adminPath';
+import { loadSiteSettingsFromApi, applyFavicon } from '@/lib/siteSettings';
 
 // Public pages
 const HomePage = lazy(() => import('./pages/Index'));
