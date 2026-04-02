@@ -56,6 +56,30 @@ export default function AdminOrders() {
   const [sendingCourier, setSendingCourier] = useState(false);
   const [courierChoice, setCourierChoice] = useState<'pathao' | 'steadfast' | 'redx' | null>(null);
   const [syncingSheets, setSyncingSheets] = useState(false);
+  const [fraudData, setFraudData] = useState<FraudData | null>(null);
+  const [fraudLoading, setFraudLoading] = useState(false);
+
+  const fetchFraudData = useCallback(async (phone: string) => {
+    if (!phone || !/^01[3-9]\d{8}$/.test(phone)) { setFraudData(null); return; }
+    setFraudLoading(true);
+    try {
+      const res = await fetch('/api/fraud-check.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setFraudData(json);
+      } else {
+        setFraudData(null);
+      }
+    } catch {
+      setFraudData(null);
+    }
+    setFraudLoading(false);
+  }, []);
+
   const loadOrders = useCallback(async () => {
     setLoading(true);
     try {
