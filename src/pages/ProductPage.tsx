@@ -11,6 +11,7 @@ import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
 import { ProductJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import ProductMediaGallery from '@/components/product/ProductMediaGallery';
+import { useI18n } from '@/lib/i18n';
 import type { Review } from '@/types';
 
 export default function ProductPage() {
@@ -25,6 +26,7 @@ export default function ProductPage() {
   const [selectedColor, setSelectedColor] = useState<string>();
   const [activeTab, setActiveTab] = useState<'desc' | 'spec' | 'reviews'>('desc');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const { t } = useI18n();
 
   const productReviews = useMemo(() => product ? allReviews.filter((r: Review) => r.productId === product.id) : [], [product, allReviews]);
   const related = useMemo(() => product ? allProducts.filter(p => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4) : [], [product, allProducts]);
@@ -49,8 +51,8 @@ export default function ProductPage() {
   if (!product) {
     return (
       <div className="container py-16 text-center">
-        <h1 className="text-xl font-heading font-bold mb-2">পণ্য পাওয়া যায়নি</h1>
-        <Link to="/shop" className="text-primary hover:underline text-sm">শপে ফিরে যান</Link>
+        <h1 className="text-xl font-heading font-bold mb-2">{t('product.notFound')}</h1>
+        <Link to="/shop" className="text-primary hover:underline text-sm">{t('product.backToShop')}</Link>
       </div>
     );
   }
@@ -75,6 +77,13 @@ export default function ProductPage() {
     setCheckoutOpen(true);
   };
 
+  const stockLabel = product.stock > 0
+    ? (product.stock < 5 ? `✅ ${t('product.onlyLeft', { count: product.stock })}` : `✅ ${t('product.inStock')}`)
+    : `❌ ${t('product.outOfStock')}`;
+  const stockLabelDesktop = product.stock > 0
+    ? (product.stock < 5 ? `✅ ${t('product.onlyLeft', { count: product.stock })}` : `✅ ${t('product.inStockCount', { count: product.stock })}`)
+    : `❌ ${t('product.outOfStock')}`;
+
   return (
     <>
       <Helmet>
@@ -96,8 +105,8 @@ export default function ProductPage() {
       </Helmet>
       <ProductJsonLd name={product.name} description={product.description} image={product.images[0]} price={product.price} sku={product.sku} rating={product.rating} reviewCount={product.reviewCount} inStock={product.stock > 0} url={productUrl} />
       <BreadcrumbJsonLd items={[
-        { name: 'হোম', url: 'https://immbd.com' },
-        { name: 'শপ', url: 'https://immbd.com/shop' },
+        { name: t('nav.home'), url: 'https://immbd.com' },
+        { name: t('nav.shop'), url: 'https://immbd.com/shop' },
         { name: product.category, url: `https://immbd.com/shop?cat=${product.categorySlug}` },
         { name: product.name, url: productUrl },
       ]} />
@@ -120,28 +129,24 @@ export default function ProductPage() {
                 {[...Array(5)].map((_, i) => <Star key={i} className={`w-3.5 h-3.5 ${i < Math.round(product.rating) ? 'fill-accent text-accent' : 'text-border'}`} />)}
               </div>
               <span className="text-xs font-medium">{product.rating}</span>
-              <span className="text-xs text-muted-foreground">({product.reviewCount} রিভিউ)</span>
+              <span className="text-xs text-muted-foreground">({product.reviewCount} {t('product.reviews')})</span>
             </div>
             <div className="flex items-center gap-2.5 bg-secondary/50 rounded-xl px-3 py-2.5">
               <span className="text-2xl font-heading font-extrabold text-primary">৳{product.price.toLocaleString()}</span>
               {product.originalPrice && (
                 <>
                   <span className="text-sm text-muted-foreground line-through">৳{product.originalPrice.toLocaleString()}</span>
-                  <span className="text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">-{discount}% ছাড়</span>
+                  <span className="text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">-{discount}% {t('product.discount')}</span>
                 </>
               )}
             </div>
             <div className="flex items-center justify-between">
-              {product.stock > 0 ? (
-                <span className="text-xs font-medium text-success bg-success/10 px-2.5 py-1 rounded-full">✅ {product.stock < 5 ? `মাত্র ${product.stock}টি বাকি!` : `স্টকে আছে`}</span>
-              ) : (
-                <span className="text-xs font-medium text-destructive bg-destructive/10 px-2.5 py-1 rounded-full">❌ স্টক শেষ</span>
-              )}
-              {product.reviewCount > 50 && <span className="text-[11px] text-muted-foreground flex items-center gap-1">🔥 {Math.floor(product.reviewCount * 1.2)}+ বিক্রি</span>}
+              <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${product.stock > 0 ? 'text-success bg-success/10' : 'text-destructive bg-destructive/10'}`}>{stockLabel}</span>
+              {product.reviewCount > 50 && <span className="text-[11px] text-muted-foreground flex items-center gap-1">🔥 {Math.floor(product.reviewCount * 1.2)}+ {t('product.sold')}</span>}
             </div>
             {sizes.length > 0 && (
               <div>
-                <p className="text-xs font-semibold mb-2 text-muted-foreground uppercase tracking-wide">সাইজ</p>
+                <p className="text-xs font-semibold mb-2 text-muted-foreground uppercase tracking-wide">{t('product.size')}</p>
                 <div className="flex gap-2 flex-wrap">
                   {sizes.map(s => (
                     <button key={s} onClick={() => setSelectedSize(s)}
@@ -154,7 +159,7 @@ export default function ProductPage() {
             )}
             {colors.length > 0 && (
               <div>
-                <p className="text-xs font-semibold mb-2 text-muted-foreground uppercase tracking-wide">রং {selectedColor && <span className="normal-case font-normal">— {selectedColor}</span>}</p>
+                <p className="text-xs font-semibold mb-2 text-muted-foreground uppercase tracking-wide">{t('product.color')} {selectedColor && <span className="normal-case font-normal">— {selectedColor}</span>}</p>
                 <div className="flex gap-2.5">
                   {colors.map(c => (
                     <button key={c.color} onClick={() => setSelectedColor(c.color)} title={c.color}
@@ -165,7 +170,7 @@ export default function ProductPage() {
               </div>
             )}
             <div>
-              <p className="text-xs font-semibold mb-2 text-muted-foreground uppercase tracking-wide">পরিমাণ</p>
+              <p className="text-xs font-semibold mb-2 text-muted-foreground uppercase tracking-wide">{t('product.quantity')}</p>
               <div className="flex items-center gap-0 border rounded-xl w-fit overflow-hidden">
                 <button onClick={() => setQuantity(q => Math.max(1, q - 1))} className="px-3.5 py-2.5 hover:bg-secondary transition-colors"><Minus className="w-4 h-4" /></button>
                 <span className="px-5 py-2.5 text-sm font-bold border-x min-w-[48px] text-center bg-secondary/30">{quantity}</span>
@@ -173,9 +178,9 @@ export default function ProductPage() {
               </div>
             </div>
             <div className="grid grid-cols-3 gap-2 py-2">
-              <div className="flex flex-col items-center gap-1 text-center p-2 rounded-xl bg-secondary/40"><Truck className="w-4 h-4 text-primary" /><span className="text-[10px] font-medium text-muted-foreground leading-tight">দ্রুত ডেলিভারি</span></div>
-              <div className="flex flex-col items-center gap-1 text-center p-2 rounded-xl bg-secondary/40"><Shield className="w-4 h-4 text-primary" /><span className="text-[10px] font-medium text-muted-foreground leading-tight">নিরাপদ পেমেন্ট</span></div>
-              <div className="flex flex-col items-center gap-1 text-center p-2 rounded-xl bg-secondary/40"><RotateCcw className="w-4 h-4 text-primary" /><span className="text-[10px] font-medium text-muted-foreground leading-tight">সহজ রিটার্ন</span></div>
+              <div className="flex flex-col items-center gap-1 text-center p-2 rounded-xl bg-secondary/40"><Truck className="w-4 h-4 text-primary" /><span className="text-[10px] font-medium text-muted-foreground leading-tight">{t('product.fastDelivery')}</span></div>
+              <div className="flex flex-col items-center gap-1 text-center p-2 rounded-xl bg-secondary/40"><Shield className="w-4 h-4 text-primary" /><span className="text-[10px] font-medium text-muted-foreground leading-tight">{t('product.safePayment')}</span></div>
+              <div className="flex flex-col items-center gap-1 text-center p-2 rounded-xl bg-secondary/40"><RotateCcw className="w-4 h-4 text-primary" /><span className="text-[10px] font-medium text-muted-foreground leading-tight">{t('product.easyReturn')}</span></div>
             </div>
           </div>
         </div>
@@ -183,11 +188,11 @@ export default function ProductPage() {
         {/* Desktop */}
         <div className="container hidden md:block py-6">
           <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
-            <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-foreground hover:text-primary transition-colors font-medium"><ArrowLeft className="w-4 h-4" /> ফিরে যান</button>
+            <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-foreground hover:text-primary transition-colors font-medium"><ArrowLeft className="w-4 h-4" /> {t('product.goBack')}</button>
             <span className="text-border">|</span>
-            <Link to="/" className="hover:text-primary transition-colors">হোম</Link>
+            <Link to="/" className="hover:text-primary transition-colors">{t('nav.home')}</Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <Link to="/shop" className="hover:text-primary transition-colors">শপ</Link>
+            <Link to="/shop" className="hover:text-primary transition-colors">{t('nav.shop')}</Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-foreground font-medium line-clamp-1">{product.name}</span>
           </nav>
@@ -199,7 +204,7 @@ export default function ProductPage() {
               <div className="flex items-center gap-2 mb-3">
                 <div className="flex items-center gap-0.5">{[...Array(5)].map((_, i) => <Star key={i} className={`w-4 h-4 ${i < Math.round(product.rating) ? 'fill-accent text-accent' : 'text-border'}`} />)}</div>
                 <span className="text-sm font-medium">{product.rating}</span>
-                <span className="text-sm text-muted-foreground">({product.reviewCount} রিভিউ)</span>
+                <span className="text-sm text-muted-foreground">({product.reviewCount} {t('product.reviews')})</span>
               </div>
               <div className="flex items-baseline gap-3 mb-4">
                 <span className="text-2xl font-heading font-extrabold text-primary">৳{product.price.toLocaleString()}</span>
@@ -211,18 +216,14 @@ export default function ProductPage() {
                 )}
               </div>
               <div className="mb-4">
-                {product.stock > 0 ? (
-                  <span className="text-sm text-success font-medium">✅ {product.stock < 5 ? `মাত্র ${product.stock}টি বাকি!` : `${product.stock}টি আছে`}</span>
-                ) : (
-                  <span className="text-sm text-destructive font-medium">❌ স্টক শেষ</span>
-                )}
+                <span className={`text-sm font-medium ${product.stock > 0 ? 'text-success' : 'text-destructive'}`}>{stockLabelDesktop}</span>
               </div>
               {product.reviewCount > 50 && (
-                <p className="text-xs text-muted-foreground mb-4 flex items-center gap-1"><AlertTriangle className="w-3 h-3 text-accent" /> এই সপ্তাহে {Math.floor(product.reviewCount * 1.2)}+ জন কিনেছেন</p>
+                <p className="text-xs text-muted-foreground mb-4 flex items-center gap-1"><AlertTriangle className="w-3 h-3 text-accent" /> {t('product.boughtThisWeek', { count: Math.floor(product.reviewCount * 1.2) })}</p>
               )}
               {sizes.length > 0 && (
                 <div className="mb-4">
-                  <p className="text-sm font-medium mb-2">সাইজ:</p>
+                  <p className="text-sm font-medium mb-2">{t('product.size')}:</p>
                   <div className="flex gap-2">
                     {sizes.map(s => (
                       <button key={s} onClick={() => setSelectedSize(s)} className={`px-3 py-1.5 border rounded-md text-sm font-medium transition-colors ${selectedSize === s ? 'border-primary bg-primary/10 text-primary' : 'hover:border-foreground/30'}`}>{s}</button>
@@ -232,7 +233,7 @@ export default function ProductPage() {
               )}
               {colors.length > 0 && (
                 <div className="mb-4">
-                  <p className="text-sm font-medium mb-2">রং:</p>
+                  <p className="text-sm font-medium mb-2">{t('product.color')}:</p>
                   <div className="flex gap-2">
                     {colors.map(c => (
                       <button key={c.color} onClick={() => setSelectedColor(c.color)} title={c.color}
@@ -243,7 +244,7 @@ export default function ProductPage() {
                 </div>
               )}
               <div className="mb-5">
-                <p className="text-sm font-medium mb-2">পরিমাণ:</p>
+                <p className="text-sm font-medium mb-2">{t('product.quantity')}:</p>
                 <div className="flex items-center gap-0 border rounded-lg w-fit">
                   <button onClick={() => setQuantity(q => Math.max(1, q - 1))} className="px-3 py-2 hover:bg-secondary transition-colors"><Minus className="w-4 h-4" /></button>
                   <span className="px-4 py-2 text-sm font-medium border-x min-w-[40px] text-center">{quantity}</span>
@@ -251,12 +252,12 @@ export default function ProductPage() {
                 </div>
               </div>
               <div className="flex gap-3 mb-5">
-                <Button className="flex-1 h-11" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="w-4 h-4 mr-2" /> কার্টে যোগ করুন</Button>
-                <Button variant="outline" className="flex-1 h-11 border-primary text-primary hover:bg-primary hover:text-primary-foreground" onClick={handleBuyNow} disabled={product.stock === 0}><Zap className="w-4 h-4 mr-2" /> এখনই কিনুন</Button>
+                <Button className="flex-1 h-11" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="w-4 h-4 mr-2" /> {t('product.addToCart')}</Button>
+                <Button variant="outline" className="flex-1 h-11 border-primary text-primary hover:bg-primary hover:text-primary-foreground" onClick={handleBuyNow} disabled={product.stock === 0}><Zap className="w-4 h-4 mr-2" /> {t('product.buyNow')}</Button>
               </div>
               <div className="space-y-2 text-sm text-muted-foreground border-t pt-4">
-                <p className="flex items-center gap-2"><Truck className="w-4 h-4" /> ঢাকায় ২-৩ দিনে ডেলিভারি</p>
-                <p className="flex items-center gap-2"><Truck className="w-4 h-4" /> ঢাকার বাইরে ৩-৫ দিনে ডেলিভারি</p>
+                <p className="flex items-center gap-2"><Truck className="w-4 h-4" /> {t('product.dhakaDelivery')}</p>
+                <p className="flex items-center gap-2"><Truck className="w-4 h-4" /> {t('product.outsideDhakaDelivery')}</p>
               </div>
             </div>
           </div>
@@ -268,7 +269,7 @@ export default function ProductPage() {
             {(['desc', 'spec', 'reviews'] as const).map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab)}
                 className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors shrink-0 ${activeTab === tab ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
-                {tab === 'desc' ? 'বিবরণ' : tab === 'spec' ? 'স্পেসিফিকেশন' : `রিভিউ (${productReviews.length})`}
+                {tab === 'desc' ? t('product.description') : tab === 'spec' ? t('product.specifications') : `${t('product.reviews')} (${productReviews.length})`}
               </button>
             ))}
           </div>
@@ -292,7 +293,7 @@ export default function ProductPage() {
                   </div>
                   <p className="text-sm text-muted-foreground">{r.comment}</p>
                 </div>
-              )) : <p className="text-sm text-muted-foreground py-4">এখনো কোনো রিভিউ নেই।</p>}
+              )) : <p className="text-sm text-muted-foreground py-4">{t('product.noReviews')}</p>}
             </div>
           )}
         </div>
@@ -300,7 +301,7 @@ export default function ProductPage() {
         {/* Related */}
         {related.length > 0 && (
           <div className="container mt-8">
-            <h2 className="mb-4">সম্পর্কিত পণ্য</h2>
+            <h2 className="mb-4">{t('product.related')}</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-4">
               {related.map(p => <ProductCard key={p.id} product={p} />)}
             </div>
@@ -309,8 +310,8 @@ export default function ProductPage() {
 
         {/* Sticky CTA Mobile */}
         <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-3 flex gap-2 md:hidden z-30">
-          <Button className="flex-1 h-11" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="w-4 h-4 mr-2" /> কার্টে</Button>
-          <Button variant="outline" className="flex-1 h-11 border-primary text-primary" onClick={handleBuyNow} disabled={product.stock === 0}><Zap className="w-4 h-4 mr-2" /> এখনই কিনুন</Button>
+          <Button className="flex-1 h-11" onClick={handleAddToCart} disabled={product.stock === 0}><ShoppingCart className="w-4 h-4 mr-2" /> {t('product.addToCartShort')}</Button>
+          <Button variant="outline" className="flex-1 h-11 border-primary text-primary" onClick={handleBuyNow} disabled={product.stock === 0}><Zap className="w-4 h-4 mr-2" /> {t('product.buyNow')}</Button>
         </div>
       </main>
 
