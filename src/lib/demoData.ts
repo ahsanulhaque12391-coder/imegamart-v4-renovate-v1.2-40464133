@@ -89,18 +89,18 @@ export const demoCategories: Category[] = [
 export const demoHeroSlides: HeroSlide[] = [
   {
     id: '1', image: '/images/hero-banner-1.jpg',
-    title: 'মেগা সেল শুরু হয়েছে!', subtitle: '৫০% পর্যন্ত ছাড় সব পণ্যে',
+    title: 'আপনার শিশুর জন্য সেরা পণ্য', subtitle: 'প্রিমিয়াম বেবি গিয়ার ও হোম ডেকর — নিরাপদ, স্টাইলিশ ও সাশ্রয়ী',
     ctaText: 'এখনই কিনুন', ctaLink: '/shop', isActive: true,
   },
   {
     id: '2', image: '/images/hero-banner-2.jpg',
-    title: 'নতুন কালেকশন এসেছে', subtitle: 'প্রিমিয়াম পণ্য সেরা দামে',
-    ctaText: 'দেখুন', ctaLink: '/shop?cat=fashion', isActive: true,
+    title: 'নতুন কালেকশন এসেছে', subtitle: 'বেবি ওয়াকার, ট্রাইসাইকেল ও বাউন্সার — সেরা দামে',
+    ctaText: 'দেখুন', ctaLink: '/shop', isActive: true,
   },
   {
     id: '3', image: '/images/hero-banner-3.jpg',
-    title: 'ফ্ল্যাশ সেল চলছে!', subtitle: 'সীমিত সময়ের জন্য বিশেষ ছাড়',
-    ctaText: 'অফার দেখুন', ctaLink: '/shop?cat=electronics', isActive: true,
+    title: '৩০% পর্যন্ত ছাড়!', subtitle: 'বেবি এসেনশিয়ালস এ বিশেষ অফার',
+    ctaText: 'অফার দেখুন', ctaLink: '/shop', isActive: true,
   },
 ];
 
