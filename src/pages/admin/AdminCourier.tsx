@@ -15,8 +15,21 @@ async function courierApi(body: Record<string, any>) {
 }
 
 async function paymentApi(body: Record<string, any>) {
-  const res = await fetch(`${API_BASE}/courier/payment.php`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(body) });
-  return res.json();
+  try {
+    const res = await fetch(`${API_BASE}/courier/payment.php`, { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(body) });
+    const text = await res.text();
+    if (!text || text.trim() === '') {
+      return { success: false, error: 'সার্ভার থেকে খালি রেসপন্স। payment_settings টেবিল আছে কিনা চেক করুন (setup.php রান করুন)।' };
+    }
+    try {
+      return JSON.parse(text);
+    } catch {
+      console.error('Payment API non-JSON response:', text.substring(0, 300));
+      return { success: false, error: 'সার্ভার থেকে ভুল রেসপন্স এসেছে। সার্ভার লগ চেক করুন।' };
+    }
+  } catch (err: any) {
+    return { success: false, error: err.message || 'নেটওয়ার্ক ত্রুটি' };
+  }
 }
 
 type Tab = 'pathao' | 'steadfast' | 'bkash' | 'delivery';
