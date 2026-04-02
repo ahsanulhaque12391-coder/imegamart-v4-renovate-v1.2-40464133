@@ -85,9 +85,32 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       const blocked = shouldBlockCOD(clean);
       setCodBlocked(blocked);
       if (blocked && payment === 'cod') setPayment('bkash');
+
+      // Courier API fraud check (debounced)
+      clearTimeout(courierCheckTimeout.current);
+      courierCheckTimeout.current = setTimeout(async () => {
+        setCourierChecking(true);
+        try {
+          const res = await fetch('/api/fraud-check.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: clean }),
+          });
+          if (res.ok) {
+            const json = await res.json();
+            setCourierFraud(json);
+            if (json.codBlocked) {
+              setCodBlocked(true);
+              if (payment === 'cod') setPayment('bkash');
+            }
+          }
+        } catch { /* API fail = don't block */ }
+        setCourierChecking(false);
+      }, 500);
     } else {
       setFraudRecord(null);
       setCodBlocked(false);
+      setCourierFraud(null);
     }
   };
 
