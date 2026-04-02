@@ -10,6 +10,15 @@ import { defaultPromoBanners, mergePromoBanners } from '@/lib/promoBanners';
 
 const API_BASE = '/api';
 
+function isRawPhpSourceResponse(rawBody: string): boolean {
+  const trimmed = rawBody.trim();
+  return trimmed.startsWith('<?php') || trimmed.includes("require_once __DIR__") || trimmed.includes('function getInput()');
+}
+
+function getPhpExecutionError(): Error {
+  return new Error('এই environment-এ PHP API execute হচ্ছে না, তাই product save হবে না। Live PHP hosting-এ test করুন বা latest frontend publish/update দিন।');
+}
+
 function getStoredAdminToken(): string | null {
   const directToken = localStorage.getItem('admin_token');
   if (directToken) return directToken;
@@ -43,6 +52,10 @@ async function apiCall<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const contentType = res.headers.get('content-type') || '';
   const rawBody = await res.text();
   const isJson = contentType.includes('application/json');
+
+  if (isRawPhpSourceResponse(rawBody)) {
+    throw getPhpExecutionError();
+  }
 
   let body: any = null;
   if (rawBody && isJson) {
@@ -411,11 +424,30 @@ export async function uploadImage(file: File): Promise<{ url: string; filename: 
     body: formData,
   });
 
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: 'Upload failed' }));
-    throw new Error(err.error || 'Upload failed');
+  const rawBody = await res.text();
+
+  if (isRawPhpSourceResponse(rawBody)) {
+    throw getPhpExecutionError();
   }
-  return res.json();
+
+  let parsed: any = null;
+  if (rawBody) {
+    try {
+      parsed = JSON.parse(rawBody);
+    } catch {
+      parsed = null;
+    }
+  }
+
+  if (!res.ok) {
+    throw new Error(parsed?.error || 'Upload failed');
+  }
+
+  if (!parsed) {
+    throw new Error('Server returned invalid JSON');
+  }
+
+  return parsed;
 }
 
 // ─── Auth ───
