@@ -122,9 +122,9 @@ export default function AdminCourier() {
     }
   };
 
-  const savePaymentSettings = async (name: string, credentials: any, enabled: boolean, mode: string) => {
+  const savePaymentSettings = async (name: string, credentials: any, enabled: boolean, mode: string, paymentType?: string) => {
     setSaving(true);
-    const res = await paymentApi({ action: 'save_settings', gateway_name: name, credentials, enabled, mode });
+    const res = await paymentApi({ action: 'save_settings', gateway_name: name, credentials, enabled, mode, payment_type: paymentType });
     setSaving(false);
     if (res.success) {
       toast({ title: '✅ সেভ হয়েছে', description: `${name} পেমেন্ট সেটিংস আপডেট হয়েছে।` });
