@@ -8,7 +8,7 @@ import nagadIcon from '@/assets/nagad.png';
 
 export default function Footer() {
   const { data: contactInfo } = useContactInfo();
-  const settings = getSiteSettings();
+  const settings = useSiteSettings();
   const { t } = useI18n();
 
   const quickLinks = [

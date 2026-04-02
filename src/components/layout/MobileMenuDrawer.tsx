@@ -13,7 +13,7 @@ const navLinks = [
 export default function MobileMenuDrawer() {
   const { isOpen, close } = useMobileMenu();
   const location = useLocation();
-  const settings = getSiteSettings();
+  const settings = useSiteSettings();
   const { data: categories = [] } = useCategories();
   const [phase, setPhase] = useState<'closed' | 'entering' | 'open' | 'leaving'>('closed');
   const [catOpen, setCatOpen] = useState(false);
