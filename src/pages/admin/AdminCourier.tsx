@@ -74,9 +74,17 @@ export default function AdminCourier() {
   const loadSettings = async () => {
     setLoading(true);
     try {
+      const safeFetch = async (url: string) => {
+        try {
+          const r = await fetch(url, { headers: getAuthHeaders() });
+          const text = await r.text();
+          if (!text || text.trim() === '') return { success: false, data: {} };
+          try { return JSON.parse(text); } catch { return { success: false, data: {} }; }
+        } catch { return { success: false, data: {} }; }
+      };
       const [courierRes, paymentRes] = await Promise.all([
-        fetch(`${API_BASE}/courier/courier.php`, { headers: getAuthHeaders() }).then(r => r.json()),
-        fetch(`${API_BASE}/courier/payment.php`, { headers: getAuthHeaders() }).then(r => r.json()),
+        safeFetch(`${API_BASE}/courier/courier.php`),
+        safeFetch(`${API_BASE}/courier/payment.php`),
       ]);
 
       if (courierRes?.data?.pathao) {
