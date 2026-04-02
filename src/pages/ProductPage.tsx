@@ -35,9 +35,16 @@ export default function ProductPage() {
   // Collect variant images for selected color (must be before early returns)
   const variantImages = useMemo(() => {
     if (!selectedColor || !product?.variants) return undefined;
-    const imgs = product.variants
-      .filter(v => v.color === selectedColor && v.image)
-      .map(v => v.image!);
+    const imgs: string[] = [];
+    product.variants
+      .filter(v => v.color === selectedColor)
+      .forEach(v => {
+        if (v.images && v.images.length > 0) {
+          imgs.push(...v.images);
+        } else if (v.image) {
+          imgs.push(v.image);
+        }
+      });
     return imgs.length > 0 ? imgs : undefined;
   }, [selectedColor, product?.variants]);
 
