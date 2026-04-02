@@ -57,6 +57,7 @@ if ($method === 'GET') {
 
 // ─── POST: Submit review (public) ───
 if ($method === 'POST') {
+    rateLimit('review_submit', 5, 300);
     $data = getInput();
     
     $productId = sanitize($data['productId'] ?? $data['product_id'] ?? '', 50);
