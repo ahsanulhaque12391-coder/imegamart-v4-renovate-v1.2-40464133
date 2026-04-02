@@ -19,8 +19,8 @@ export default function MobileBottomNav() {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden">
-      <div className="bg-background/90 backdrop-blur-lg border-t border-border/60 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
-        <div className="flex items-center justify-around h-16 max-w-md mx-auto">
+      <div className="bg-background/95 backdrop-blur-xl border-t border-border/50 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div className="flex items-center justify-around h-[60px] max-w-md mx-auto">
           {tabs.map(tab => {
             const isActive = !tab.isMenu && (
               tab.href === '/'
@@ -33,10 +33,10 @@ export default function MobileBottomNav() {
                 <button
                   key="menu"
                   onClick={openMenu}
-                  className="flex flex-col items-center justify-center gap-1 flex-1 h-full text-muted-foreground transition-all duration-200"
+                  className="flex flex-col items-center justify-center gap-0.5 flex-1 h-full text-muted-foreground active:scale-95 transition-all duration-200"
                 >
                   <div className="p-1.5 rounded-xl">
-                    <Menu className="w-5 h-5" />
+                    <Menu className="w-[22px] h-[22px]" />
                   </div>
                   <span className="text-[10px] leading-none font-medium">{tab.label}</span>
                 </button>
@@ -47,19 +47,16 @@ export default function MobileBottomNav() {
               <Link
                 key={tab.href}
                 to={tab.href!}
-                className={`flex flex-col items-center justify-center gap-1 flex-1 h-full relative transition-all duration-200 ${
+                className={`flex flex-col items-center justify-center gap-0.5 flex-1 h-full relative active:scale-95 transition-all duration-200 ${
                   isActive ? 'text-primary' : 'text-muted-foreground'
                 }`}
               >
                 <div className="relative">
-                  {isActive && (
-                    <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full" />
-                  )}
-                  <div className={`p-1.5 rounded-xl transition-colors duration-200 ${isActive ? 'bg-primary/10' : ''}`}>
-                    <tab.icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 2} />
+                  <div className={`p-1.5 rounded-xl transition-all duration-200 ${isActive ? 'bg-primary/10' : ''}`}>
+                    <tab.icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.5 : 1.8} />
                   </div>
                   {tab.showBadge && itemCount > 0 && (
-                    <span className="absolute -top-1 -right-1.5 min-w-[16px] h-4 px-1 bg-primary text-primary-foreground text-[9px] font-bold rounded-full flex items-center justify-center shadow-sm">
+                    <span className="absolute -top-1 -right-1.5 min-w-[17px] h-[17px] px-1 bg-primary text-primary-foreground text-[9px] font-bold rounded-full flex items-center justify-center shadow-sm">
                       {itemCount}
                     </span>
                   )}

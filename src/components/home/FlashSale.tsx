@@ -34,31 +34,40 @@ export default function FlashSale() {
   return (
     <section className="section-padding">
       <div className="container">
-        <div className="bg-gradient-to-r from-primary to-primary/80 rounded-xl p-3 md:p-4 mb-3 md:mb-4">
+        {/* Flash sale header */}
+        <div className="bg-gradient-to-r from-primary to-primary/85 rounded-2xl p-4 md:p-5 mb-4 md:mb-5 shadow-[var(--shadow-md)]">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 md:w-10 md:h-10 rounded-lg bg-primary-foreground/15 flex items-center justify-center shrink-0"><Zap className="w-4 h-4 md:w-5 md:h-5 text-primary-foreground" /></div>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-primary-foreground/15 flex items-center justify-center shrink-0 backdrop-blur-sm">
+                <Zap className="w-5 h-5 md:w-5.5 md:h-5.5 text-primary-foreground" />
+              </div>
               <div>
                 <h2 className="!text-sm md:!text-xl !text-primary-foreground !mb-0">{flash.title}</h2>
-                <p className="text-[10px] md:text-xs text-primary-foreground/70 mt-0.5">সীমিত সময়ের অফার!</p>
+                <p className="text-[10px] md:text-xs text-primary-foreground/65 mt-0.5 font-medium">সীমিত সময়ের অফার!</p>
               </div>
             </div>
-            <div className="flex items-center gap-1 md:gap-1.5">
+            <div className="flex items-center gap-1.5 md:gap-2">
               {timeUnits.map((t, i) => (
                 <div key={i} className="flex items-center gap-1 md:gap-1.5">
-                  {i > 0 && <span className="text-primary-foreground/50 text-xs font-bold">:</span>}
+                  {i > 0 && <span className="text-primary-foreground/40 text-xs font-bold">:</span>}
                   <div className="flex flex-col items-center">
-                    <span className="bg-primary-foreground/20 backdrop-blur-sm text-primary-foreground px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-md text-xs md:text-sm font-mono font-bold min-w-[28px] md:min-w-[36px] text-center">{pad(t.v)}</span>
-                    <span className="text-[8px] md:text-[10px] text-primary-foreground/60 mt-0.5">{t.l}</span>
+                    <span className="bg-primary-foreground/15 backdrop-blur-sm text-primary-foreground px-2 md:px-3 py-1 md:py-1.5 rounded-lg text-xs md:text-sm font-mono font-bold min-w-[30px] md:min-w-[40px] text-center">
+                      {pad(t.v)}
+                    </span>
+                    <span className="text-[8px] md:text-[10px] text-primary-foreground/50 mt-1 font-medium">{t.l}</span>
                   </div>
                 </div>
               ))}
             </div>
           </div>
         </div>
-        <div className="flex gap-2.5 md:gap-4 overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
+
+        {/* Products */}
+        <div className="flex gap-3 md:gap-4 overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
           {flashProducts.map(p => (
-            <div key={p.id} className="shrink-0 w-[155px] md:w-[220px] snap-start"><ProductCard product={p} compact /></div>
+            <div key={p.id} className="shrink-0 w-[165px] md:w-[230px] snap-start">
+              <ProductCard product={p} compact />
+            </div>
           ))}
         </div>
       </div>

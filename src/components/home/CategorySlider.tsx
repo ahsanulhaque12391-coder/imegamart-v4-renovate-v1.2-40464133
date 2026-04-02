@@ -19,30 +19,49 @@ export default function CategorySlider() {
   return (
     <section className="section-padding">
       <div className="container">
-        <h2 className="mb-4 md:mb-6">{t('home.categories')}</h2>
+        <div className="flex items-center gap-2.5 mb-5 md:mb-6">
+          <div className="w-1 h-6 md:h-7 rounded-full bg-primary" />
+          <h2 className="!mb-0">{t('home.categories')}</h2>
+        </div>
+
+        {/* Mobile: compact grid */}
         <div className="grid grid-cols-4 gap-3 md:hidden">
           {active.map((c, i) => {
             const Icon = iconMap[c.icon] || ShoppingBasket;
             return (
-              <Link key={c.slug} to={`/shop?cat=${c.slug}`} className="flex flex-col items-center gap-1.5 group">
-                <div className={`w-14 h-14 rounded-2xl ${bgColors[i % bgColors.length]} flex items-center justify-center group-hover:scale-105 transition-transform overflow-hidden`}>
-                  {c.image ? <OptimizedImage src={c.image} alt={c.name} widths={[56, 112]} placeholder={false} className="w-full h-full rounded-2xl" /> : <Icon className={`w-6 h-6 ${iconColors[i % iconColors.length]} transition-colors`} />}
+              <Link key={c.slug} to={`/shop?cat=${c.slug}`} className="flex flex-col items-center gap-2 group">
+                <div className={`w-14 h-14 rounded-2xl ${bgColors[i % bgColors.length]} flex items-center justify-center group-hover:scale-105 transition-all duration-300 overflow-hidden shadow-sm`}>
+                  {c.image ? (
+                    <OptimizedImage src={c.image} alt={c.name} widths={[56, 112]} placeholder={false} className="w-full h-full rounded-2xl" />
+                  ) : (
+                    <Icon className={`w-6 h-6 ${iconColors[i % iconColors.length]} transition-colors`} />
+                  )}
                 </div>
                 <span className="text-[11px] font-medium text-center leading-tight line-clamp-2">{c.name}</span>
               </Link>
             );
           })}
         </div>
+
+        {/* Desktop: card grid */}
         <div className="hidden md:grid md:grid-cols-4 lg:grid-cols-8 gap-4">
           {active.map((c, i) => {
             const Icon = iconMap[c.icon] || ShoppingBasket;
             return (
-              <Link key={c.slug} to={`/shop?cat=${c.slug}`} className="group flex flex-col items-center gap-3 p-4 rounded-xl border bg-card hover:border-primary/30 hover:shadow-sm transition-all">
-                <div className={`w-14 h-14 rounded-2xl ${bgColors[i % bgColors.length]} flex items-center justify-center group-hover:scale-110 transition-transform overflow-hidden`}>
-                  {c.image ? <OptimizedImage src={c.image} alt={c.name} widths={[56, 112]} placeholder={false} className="w-full h-full rounded-2xl" /> : <Icon className={`w-7 h-7 ${iconColors[i % iconColors.length]} transition-colors`} />}
+              <Link
+                key={c.slug}
+                to={`/shop?cat=${c.slug}`}
+                className="group flex flex-col items-center gap-3 p-5 rounded-2xl border border-border/60 bg-card hover:border-primary/30 hover:shadow-[var(--shadow-md)] transition-all duration-300"
+              >
+                <div className={`w-14 h-14 rounded-2xl ${bgColors[i % bgColors.length]} flex items-center justify-center group-hover:scale-110 transition-transform duration-300 overflow-hidden`}>
+                  {c.image ? (
+                    <OptimizedImage src={c.image} alt={c.name} widths={[56, 112]} placeholder={false} className="w-full h-full rounded-2xl" />
+                  ) : (
+                    <Icon className={`w-7 h-7 ${iconColors[i % iconColors.length]} transition-colors`} />
+                  )}
                 </div>
                 <div className="text-center">
-                  <span className="text-sm font-medium group-hover:text-primary transition-colors">{c.name}</span>
+                  <span className="text-sm font-medium group-hover:text-primary transition-colors duration-200">{c.name}</span>
                   <p className="text-[11px] text-muted-foreground mt-0.5">{c.productCount} {t('home.products')}</p>
                 </div>
               </Link>

@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, memo, useState } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Route, Routes, useLocation, Navigate } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -13,7 +13,7 @@ import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import MobileMenuDrawer from '@/components/layout/MobileMenuDrawer';
 import TrackingScripts from '@/components/TrackingScripts';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { ADMIN_PATH, getAdminPath } from '@/lib/adminPath';
+import { ADMIN_PATH } from '@/lib/adminPath';
 import { loadSiteSettingsFromApi, applyFavicon, useSiteSettingsStore } from '@/lib/siteSettings';
 
 // Public pages
@@ -51,15 +51,14 @@ const AdminThemes = lazy(() => import('./pages/admin/AdminThemes'));
 const AdminReviews = lazy(() => import('./pages/admin/AdminReviews'));
 const AdminSubscribers = lazy(() => import('./pages/admin/AdminSubscribers'));
 
-// Optimized QueryClient with deduplication & caching
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 5 * 60_000, // 5 min default
-      gcTime: 10 * 60_000, // 10 min garbage collection
+      staleTime: 5 * 60_000,
+      gcTime: 10 * 60_000,
       refetchOnWindowFocus: false,
       retry: 1,
-      refetchOnMount: false, // prevents duplicate requests
+      refetchOnMount: false,
     },
   },
 });
@@ -68,10 +67,10 @@ function PageLoader() {
   return (
     <div className="container py-10">
       <div className="animate-pulse space-y-4">
-        <div className="h-8 bg-secondary rounded w-1/3" />
-        <div className="h-64 bg-secondary rounded" />
+        <div className="h-8 bg-secondary rounded-lg w-1/3" />
+        <div className="h-64 bg-secondary rounded-xl" />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[1,2,3,4].map(i => <div key={i} className="h-48 bg-secondary rounded" />)}
+          {[1,2,3,4].map(i => <div key={i} className="h-48 bg-secondary rounded-xl" />)}
         </div>
       </div>
     </div>
@@ -109,11 +108,28 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-function DynamicAdminRoutes() {
-  const adminPath = useSiteSettingsStore((s) => (s.settings as any).adminPath) || ADMIN_PATH;
-  
+function useAdminPath() {
+  return useSiteSettingsStore((s) => (s.settings as any).adminPath) || ADMIN_PATH;
+}
+
+function AppRoutes() {
+  const adminPath = useAdminPath();
+
   return (
-    <>
+    <Routes>
+      {/* Public routes */}
+      <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+      <Route path="/shop" element={<PublicLayout><ShopPage /></PublicLayout>} />
+      <Route path="/product/:slug" element={<PublicLayout><ProductPage /></PublicLayout>} />
+      <Route path="/cart" element={<PublicLayout><CartPage /></PublicLayout>} />
+      <Route path="/contact" element={<PublicLayout><ContactPage /></PublicLayout>} />
+      <Route path="/faq" element={<PublicLayout><FAQPage /></PublicLayout>} />
+      <Route path="/shipping-policy" element={<PublicLayout><ShippingPolicy /></PublicLayout>} />
+      <Route path="/return-policy" element={<PublicLayout><ReturnPolicy /></PublicLayout>} />
+      <Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
+      <Route path="/bkash/callback" element={<PublicLayout><BkashCallback /></PublicLayout>} />
+
+      {/* Admin routes — dynamic path from settings */}
       <Route path={`${adminPath}/login`} element={<AdminLogin />} />
       <Route path={`${adminPath}/forgot-password`} element={<AdminForgotPassword />} />
       <Route path={`${adminPath}/reset-password`} element={<AdminResetPassword />} />
@@ -134,7 +150,10 @@ function DynamicAdminRoutes() {
         <Route path="reviews" element={<AdminReviews />} />
         <Route path="subscribers" element={<AdminSubscribers />} />
       </Route>
-    </>
+
+      {/* 404 */}
+      <Route path="*" element={<PublicLayout><NotFound /></PublicLayout>} />
+    </Routes>
   );
 }
 
@@ -150,27 +169,9 @@ const App = () => (
                 <AppInitializer />
                 <ScrollToTop />
                 <Suspense fallback={<PageLoader />}>
-                  <Routes>
-                  {/* Public routes */}
-                  <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
-                  <Route path="/shop" element={<PublicLayout><ShopPage /></PublicLayout>} />
-                  <Route path="/product/:slug" element={<PublicLayout><ProductPage /></PublicLayout>} />
-                  <Route path="/cart" element={<PublicLayout><CartPage /></PublicLayout>} />
-                  <Route path="/contact" element={<PublicLayout><ContactPage /></PublicLayout>} />
-                  <Route path="/faq" element={<PublicLayout><FAQPage /></PublicLayout>} />
-                  <Route path="/shipping-policy" element={<PublicLayout><ShippingPolicy /></PublicLayout>} />
-                  <Route path="/return-policy" element={<PublicLayout><ReturnPolicy /></PublicLayout>} />
-                  <Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
-                  <Route path="/bkash/callback" element={<PublicLayout><BkashCallback /></PublicLayout>} />
-
-                  {/* Admin routes — dynamic path from settings */}
-                  <DynamicAdminRoutes />
-
-                  {/* 404 */}
-                  <Route path="*" element={<PublicLayout><NotFound /></PublicLayout>} />
-                </Routes>
-              </Suspense>
-            </BrowserRouter>
+                  <AppRoutes />
+                </Suspense>
+              </BrowserRouter>
             </TooltipProvider>
           </MobileMenuProvider>
         </CartProvider>
