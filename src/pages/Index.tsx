@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import HeroCarousel from '@/components/home/HeroCarousel';
 import TrustBar from '@/components/home/TrustBar';
@@ -11,8 +10,6 @@ import { useFeaturedProducts, useTrendingProducts, useBestSellers, useNewArrival
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
 import LazySection from '@/components/ui/lazy-section';
 import { useI18n } from '@/lib/i18n';
-
-const MemoProductSection = memo(ProductSection);
 
 export default function HomePage() {
   const { data: featured = [] } = useFeaturedProducts();
