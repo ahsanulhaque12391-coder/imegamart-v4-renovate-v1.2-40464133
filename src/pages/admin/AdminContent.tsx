@@ -398,7 +398,7 @@ function ReviewsManager() {
                     <Star key={s} className={`w-3 h-3 ${s <= r.rating ? 'fill-accent text-accent' : 'text-border'}`} />
                   ))}
                 </div>
-                {r.isVerified && <span className="text-[10px] text-emerald-600 font-medium">✓ Verified</span>}
+                {r.isVerified && <span className="text-[10px] text-success font-medium">✓ Verified</span>}
               </div>
               <p className="text-xs text-muted-foreground mt-1 line-clamp-2">"{r.comment}"</p>
             </div>
