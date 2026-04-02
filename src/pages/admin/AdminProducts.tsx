@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2, Upload, CheckSquare, Square, Palette, Ruler, Tag, Package, Bug, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2, Upload, CheckSquare, Square, Palette, Ruler, Tag, Package, Bug, ChevronDown, ChevronUp, ImagePlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ImageUpload from '@/components/ui/image-upload';
 import { getProducts, createProduct, updateProduct, deleteProduct, getCategories, uploadImage, getApiDebugLog, clearApiDebugLog, onDebugLogChange } from '@/services/api';
@@ -60,10 +60,27 @@ function MediaThumbnail({ media }: { media: ProductMedia }) {
   return <img src={media.url} alt={media.alt || ''} className="w-full h-full object-cover rounded" />;
 }
 
-// ── Variant Editor Component ──
-function VariantEditor({ variants, onChange }: { variants: ProductVariant[]; onChange: (v: ProductVariant[]) => void }) {
+async function serverUploadImage(blob: Blob, fileName: string): Promise<string> {
+  try {
+    const uploaded = await uploadImage(new File([blob], fileName, { type: blob.type || 'image/webp' }));
+    return uploaded.url;
+  } catch (err) {
+    console.warn('[serverUploadImage] Failed:', err);
+    throw err;
+  }
+}
+
+function VariantEditor({
+  variants,
+  onChange,
+}: {
+  variants: ProductVariant[];
+  onChange: (v: ProductVariant[]) => void;
+}) {
+  const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
+
   const addVariant = () => {
-    onChange([...variants, { id: crypto.randomUUID(), size: '', color: '', colorHex: '#000000', stock: 0, price: undefined, sku: '' }]);
+    onChange([...variants, { id: crypto.randomUUID(), size: '', color: '', colorHex: '#000000', stock: 0, price: undefined, sku: '', image: '' }]);
   };
   const updateVariant = (idx: number, field: keyof ProductVariant, value: any) => {
     const updated = variants.map((v, i) => i === idx ? { ...v, [field]: value } : v);
@@ -86,39 +103,71 @@ function VariantEditor({ variants, onChange }: { variants: ProductVariant[]; onC
         <p className="text-xs text-muted-foreground py-2">No variants added. Add size/color combinations.</p>
       )}
       {variants.map((v, i) => (
-        <div key={v.id} className="grid grid-cols-6 gap-2 items-end bg-card border rounded-lg p-3">
-          <div>
-            <label className="text-[10px] text-muted-foreground mb-1 block">Size</label>
-            <input value={v.size || ''} onChange={e => updateVariant(i, 'size', e.target.value)} placeholder="XL, L, M..."
-              className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
-          </div>
-          <div>
-            <label className="text-[10px] text-muted-foreground mb-1 block">Color</label>
-            <input value={v.color || ''} onChange={e => updateVariant(i, 'color', e.target.value)} placeholder="Red, Blue..."
-              className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
-          </div>
-          <div>
-            <label className="text-[10px] text-muted-foreground mb-1 block">Hex</label>
-            <div className="flex items-center gap-1.5">
-              <input type="color" value={v.colorHex || '#000000'} onChange={e => updateVariant(i, 'colorHex', e.target.value)}
-                className="w-7 h-7 rounded border cursor-pointer p-0" />
-              <span className="text-[10px] text-muted-foreground">{v.colorHex}</span>
+        <div key={v.id} className="bg-card border rounded-lg p-3 space-y-2">
+          <div className="grid grid-cols-6 gap-2 items-end">
+            <div>
+              <label className="text-[10px] text-muted-foreground mb-1 block">Size</label>
+              <input value={v.size || ''} onChange={e => updateVariant(i, 'size', e.target.value)} placeholder="XL, L, M..."
+                className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+            </div>
+            <div>
+              <label className="text-[10px] text-muted-foreground mb-1 block">Color</label>
+              <input value={v.color || ''} onChange={e => updateVariant(i, 'color', e.target.value)} placeholder="Red, Blue..."
+                className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+            </div>
+            <div>
+              <label className="text-[10px] text-muted-foreground mb-1 block">Hex</label>
+              <div className="flex items-center gap-1.5">
+                <input type="color" value={v.colorHex || '#000000'} onChange={e => updateVariant(i, 'colorHex', e.target.value)}
+                  className="w-7 h-7 rounded border cursor-pointer p-0" />
+                <span className="text-[10px] text-muted-foreground">{v.colorHex}</span>
+              </div>
+            </div>
+            <div>
+              <label className="text-[10px] text-muted-foreground mb-1 block">Price (৳)</label>
+              <input type="number" value={v.price ?? ''} onChange={e => updateVariant(i, 'price', e.target.value ? Number(e.target.value) : undefined)} placeholder="Optional"
+                className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+            </div>
+            <div>
+              <label className="text-[10px] text-muted-foreground mb-1 block">Stock</label>
+              <input type="number" value={v.stock} onChange={e => updateVariant(i, 'stock', Number(e.target.value) || 0)}
+                className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
+            </div>
+            <div className="flex justify-end">
+              <button onClick={() => removeVariant(i)} className="p-1.5 rounded-lg hover:bg-destructive/10 text-destructive transition-colors">
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
             </div>
           </div>
-          <div>
-            <label className="text-[10px] text-muted-foreground mb-1 block">Price (৳)</label>
-            <input type="number" value={v.price ?? ''} onChange={e => updateVariant(i, 'price', e.target.value ? Number(e.target.value) : undefined)} placeholder="Optional"
-              className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
-          </div>
-          <div>
-            <label className="text-[10px] text-muted-foreground mb-1 block">Stock</label>
-            <input type="number" value={v.stock} onChange={e => updateVariant(i, 'stock', Number(e.target.value) || 0)}
-              className="w-full px-2.5 py-1.5 text-xs border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" />
-          </div>
-          <div className="flex justify-end">
-            <button onClick={() => removeVariant(i)} className="p-1.5 rounded-lg hover:bg-destructive/10 text-destructive transition-colors">
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
+
+          <div className="flex items-center gap-2 pt-1 border-t border-border/50">
+            {v.image && (
+              <div className="relative w-10 h-10 rounded-lg overflow-hidden border bg-secondary shrink-0">
+                <img src={v.image} alt="" className="w-full h-full object-cover" />
+                <button onClick={() => updateVariant(i, 'image', '')}
+                  className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-[8px]">
+                  <X className="w-2.5 h-2.5" />
+                </button>
+              </div>
+            )}
+            <ImageUpload
+              compact
+              value=""
+              label={v.image ? 'Change Image' : 'Variant Image'}
+              onUpload={async (result) => {
+                setUploadingIdx(i);
+                try {
+                  const url = await serverUploadImage(result.blob, result.fileName);
+                  updateVariant(i, 'image', url);
+                } catch {
+                  toast.error('Variant ছবি আপলোড ব্যর্থ');
+                }
+                setUploadingIdx(null);
+              }}
+              onClear={() => updateVariant(i, 'image', '')}
+              optimizeOptions={{ maxWidth: 800, maxHeight: 1000, targetRatioW: 4, targetRatioH: 5, maxSizeMB: 0.5, quality: 0.85 }}
+            />
+            {uploadingIdx === i && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
           </div>
         </div>
       ))}
@@ -126,7 +175,6 @@ function VariantEditor({ variants, onChange }: { variants: ProductVariant[]; onC
   );
 }
 
-// ── Attribute Editor Component ──
 function AttributeEditor({ attributes, onChange }: { attributes: ProductAttribute[]; onChange: (a: ProductAttribute[]) => void }) {
   const addAttribute = () => {
     onChange([...attributes, { name: '', value: '' }]);
@@ -153,7 +201,6 @@ function AttributeEditor({ attributes, onChange }: { attributes: ProductAttribut
       {attributes.length === 0 && (
         <p className="text-xs text-muted-foreground py-2">No attributes. Add brand, material, weight etc.</p>
       )}
-      {/* Quick-add buttons */}
       {attributes.length === 0 && (
         <div className="flex flex-wrap gap-1.5">
           {commonNames.map(n => (
@@ -183,7 +230,6 @@ function AttributeEditor({ attributes, onChange }: { attributes: ProductAttribut
   );
 }
 
-// ── Specifications Editor ──
 function SpecEditor({ specs, onChange }: { specs: { key: string; value: string }[]; onChange: (s: { key: string; value: string }[]) => void }) {
   const addSpec = () => onChange([...specs, { key: '', value: '' }]);
   const updateSpec = (idx: number, field: 'key' | 'value', value: string) => {
@@ -203,9 +249,6 @@ function SpecEditor({ specs, onChange }: { specs: { key: string; value: string }
           <Plus className="w-3 h-3" /> Add Spec
         </Button>
       </div>
-      {specs.length === 0 && (
-        <p className="text-xs text-muted-foreground py-2">No specifications added.</p>
-      )}
       {specs.map((s, i) => (
         <div key={i} className="flex items-center gap-2">
           <input value={s.key} onChange={e => updateSpec(i, 'key', e.target.value)} placeholder="Spec name"
@@ -255,7 +298,6 @@ function mapApiProduct(p: any): Product {
   };
 }
 
-// ── API Debug Panel ──
 function ApiDebugPanel() {
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<ApiDebugEntry[]>(getApiDebugLog());
@@ -275,21 +317,15 @@ function ApiDebugPanel() {
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between px-4 py-2.5 text-sm font-medium bg-muted/50 hover:bg-muted transition-colors"
       >
-        <span className="flex items-center gap-2">
-          <Bug className="w-4 h-4 text-orange-500" />
-          API Debug Log
-          {productEntries.some(e => e.error) && (
-            <span className="bg-destructive text-destructive-foreground text-[10px] px-1.5 py-0.5 rounded-full">
-              {productEntries.filter(e => e.error).length} error{productEntries.filter(e => e.error).length > 1 ? 's' : ''}
-            </span>
-          )}
-        </span>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">{productEntries.length} requests</span>
-          {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          <Bug className="w-4 h-4 text-primary" />
+          <span>API Debug Log</span>
+        </div>
+        <div className="flex items-center gap-2 text-muted-foreground text-xs">
+          <span>{productEntries.length} requests</span>
+          {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         </div>
       </button>
-
       {open && (
         <div className="p-3 space-y-2 max-h-[400px] overflow-y-auto">
           <div className="flex justify-end">
@@ -297,26 +333,19 @@ function ApiDebugPanel() {
               Clear Log
             </Button>
           </div>
-          {productEntries.length === 0 && (
-            <p className="text-xs text-muted-foreground text-center py-4">No product API requests yet. Try saving a product.</p>
-          )}
           {productEntries.map(entry => (
             <div
               key={entry.id}
-              className={`border rounded-lg text-xs ${entry.error ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-background'}`}
+              className={`border rounded-lg overflow-hidden text-xs ${
+                entry.error ? 'border-destructive/30 bg-destructive/5' :
+                entry.status && entry.status >= 200 && entry.status < 300 ? 'border-green-200 bg-green-50/50 dark:border-green-800 dark:bg-green-950/20' : 'border-border'
+              }`}
             >
               <button
                 onClick={() => setExpandedId(expandedId === entry.id ? null : entry.id)}
                 className="w-full flex items-center gap-2 px-3 py-2 text-left"
               >
-                <span className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10px] ${
-                  entry.method === 'POST' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                  entry.method === 'GET' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                  'bg-muted text-muted-foreground'
-                }`}>
-                  {entry.method}
-                </span>
-                <span className={`font-mono px-1.5 py-0.5 rounded ${
+                <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
                   !entry.status ? 'bg-muted text-muted-foreground' :
                   entry.status >= 200 && entry.status < 300 ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
                   entry.status >= 400 ? 'bg-destructive/20 text-destructive' : 'bg-muted text-muted-foreground'
@@ -370,7 +399,7 @@ export default function AdminProducts() {
   const [imageUploading, setImageUploading] = useState(false);
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [productImage, setProductImage] = useState<string>('');
+  const [productImages, setProductImages] = useState<string[]>([]);
   const [mediaList, setMediaList] = useState<ProductMedia[]>([]);
   const [newVideoUrl, setNewVideoUrl] = useState('');
   const [videoError, setVideoError] = useState('');
@@ -379,7 +408,6 @@ export default function AdminProducts() {
   const [csvUploading, setCsvUploading] = useState(false);
   const csvInputRef = useRef<HTMLInputElement>(null);
 
-  // Form state
   const [formData, setFormData] = useState({
     name: '', slug: '', description: '', shortDescription: '',
     price: '', originalPrice: '', stock: '', sku: '', categorySlug: '',
@@ -422,7 +450,7 @@ export default function AdminProducts() {
   const openForm = (product: Product | null) => {
     setEditProduct(product);
     setMediaList(product?.media ?? []);
-    setProductImage(product?.images[0] || '');
+    setProductImages(product?.images?.length ? [...product.images] : []);
     setNewVideoUrl('');
     setVideoError('');
     setImageUploading(false);
@@ -453,22 +481,18 @@ export default function AdminProducts() {
       toast.error('ছবি আপলোড শেষ হলে আবার সেভ করুন');
       return;
     }
-    // Warn if no image (toast instead of confirm to avoid blocking)
-    if (!productImage && !editProduct?.images?.length) {
+    if (productImages.length === 0) {
       toast.warning('কোনো ছবি যোগ করা হয়নি — placeholder ব্যবহার হবে', { duration: 3000 });
     }
     setSaving(true);
 
-    // CRITICAL: Never send base64 data URLs to the API — they're too large
-    // Only use server URLs or placeholder
-    let safeImage = productImage || '';
-    if (safeImage.startsWith('data:')) {
-      console.warn('[handleSave] Stripping data URL from images — too large for API');
-      safeImage = '/placeholder.svg';
-      toast.warning('সার্ভারে ছবি আপলোড হয়নি — placeholder ব্যবহার হচ্ছে। সার্ভার কনফিগারেশন চেক করুন।', { duration: 5000 });
+    const safeImages = productImages.filter(img => !img.startsWith('data:'));
+    if (safeImages.length < productImages.length) {
+      toast.warning('কিছু ছবি সার্ভারে আপলোড হয়নি — বাদ দেওয়া হয়েছে', { duration: 3000 });
     }
 
-    console.log('[handleSave] image:', safeImage?.substring(0, 80), '| editProduct images:', editProduct?.images);
+    const finalImages = safeImages.length > 0 ? safeImages : ['/placeholder.svg'];
+
     const cat = categoryList.find(c => c.slug === formData.categorySlug);
     const payload = {
       name: formData.name.trim(),
@@ -477,7 +501,7 @@ export default function AdminProducts() {
       shortDescription: formData.shortDescription || null,
       price: parseFloat(formData.price),
       originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : null,
-      images: safeImage ? [safeImage] : editProduct?.images || ['/placeholder.svg'],
+      images: finalImages,
       media: mediaList,
       category: cat?.name || '',
       categorySlug: formData.categorySlug,
@@ -642,6 +666,33 @@ export default function AdminProducts() {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  const addProductImage = async (result: { blob: Blob; fileName: string; dataUrl: string }) => {
+    setImageUploading(true);
+    try {
+      const url = await serverUploadImage(result.blob, result.fileName);
+      setProductImages(prev => [...prev, url]);
+      toast.success('ছবি আপলোড হয়েছে');
+    } catch {
+      toast.error('সার্ভারে ছবি আপলোড ব্যর্থ — সার্ভার কনফিগারেশন চেক করুন', { duration: 5000 });
+    } finally {
+      setImageUploading(false);
+    }
+  };
+
+  const removeProductImage = (idx: number) => {
+    setProductImages(prev => prev.filter((_, i) => i !== idx));
+  };
+
+  const moveImage = (idx: number, direction: -1 | 1) => {
+    setProductImages(prev => {
+      const next = [...prev];
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= next.length) return prev;
+      [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
+      return next;
+    });
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -652,7 +703,7 @@ export default function AdminProducts() {
 
   const formTabs = [
     { id: 'basic' as const, label: 'Basic Info', icon: Package },
-    { id: 'media' as const, label: 'Media', icon: Video },
+    { id: 'media' as const, label: `Media (${productImages.length})`, icon: Video },
     { id: 'variants' as const, label: `Variants (${variantList.length})`, icon: Palette },
     { id: 'attributes' as const, label: `Attributes (${attributeList.length + specList.length})`, icon: Tag },
   ];
@@ -673,7 +724,6 @@ export default function AdminProducts() {
         </div>
       </div>
 
-      {/* Bulk action bar */}
       {selectedIds.size > 0 && (
         <div className="flex items-center gap-3 bg-primary/5 border border-primary/20 rounded-xl px-4 py-2.5">
           <span className="text-sm font-medium">{selectedIds.size} টি সিলেক্টেড</span>
@@ -684,7 +734,6 @@ export default function AdminProducts() {
         </div>
       )}
 
-      {/* Filters */}
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -708,7 +757,6 @@ export default function AdminProducts() {
         </select>
       </div>
 
-      {/* Table */}
       <div className="bg-card border rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -734,6 +782,7 @@ export default function AdminProducts() {
             {filtered.map(p => {
               const variantCount = (p.variants ?? []).length;
               const attrCount = (p.attributes ?? []).length;
+              const imgCount = (p.images ?? []).length;
               return (
                 <tr key={p.id} className={`border-b last:border-0 hover:bg-secondary/20 transition-colors ${selectedIds.has(p.id) ? 'bg-primary/5' : ''}`}>
                   <td className="px-3 py-2">
@@ -742,7 +791,14 @@ export default function AdminProducts() {
                     </button>
                   </td>
                   <td className="px-4 py-2">
-                    <img src={p.images[0] || '/placeholder.svg'} alt={p.name} className="w-10 h-10 rounded object-cover" />
+                    <div className="relative">
+                      <img src={p.images[0] || '/placeholder.svg'} alt={p.name} className="w-10 h-10 rounded object-cover" />
+                      {imgCount > 1 && (
+                        <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                          {imgCount}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-2">
                     <p className="font-medium truncate max-w-[200px]">{p.name}</p>
@@ -790,18 +846,15 @@ export default function AdminProducts() {
         {filtered.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">No products found</p>}
       </div>
 
-      {/* Product Form Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-foreground/50 backdrop-blur-sm" onClick={() => setShowForm(false)} />
           <div className="relative bg-card rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto m-4 shadow-xl">
-            {/* Modal header */}
             <div className="sticky top-0 bg-card z-10 border-b px-6 pt-5 pb-0 rounded-t-2xl">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="!mb-0">{editProduct ? 'Edit Product' : 'Add Product'}</h3>
                 <button onClick={() => setShowForm(false)} className="p-1.5 rounded-lg hover:bg-secondary transition-colors"><X className="w-4 h-4" /></button>
               </div>
-              {/* Form tabs */}
               <div className="flex gap-0 overflow-x-auto">
                 {formTabs.map(tab => (
                   <button
@@ -819,7 +872,6 @@ export default function AdminProducts() {
             </div>
 
             <div className="p-6 space-y-4">
-              {/* Basic Info Tab */}
               {activeFormTab === 'basic' && (
                 <>
                   <div className="grid md:grid-cols-2 gap-3">
@@ -890,44 +942,65 @@ export default function AdminProducts() {
                 </>
               )}
 
-              {/* Media Tab */}
               {activeFormTab === 'media' && (
                 <>
-                  <div>
-                    <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Product Image</label>
+                  <div className="border rounded-xl p-4 space-y-3 bg-secondary/20">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <ImagePlus className="w-4 h-4 text-primary" />
+                        <label className="text-sm font-medium">Product Images ({productImages.length})</label>
+                      </div>
+                      <span className="text-[10px] text-muted-foreground">প্রথম ছবিটি প্রধান ছবি হিসেবে দেখাবে</span>
+                    </div>
+
+                    {productImages.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {productImages.map((img, idx) => (
+                          <div key={idx} className="relative group w-20 h-24 rounded-lg overflow-hidden border bg-secondary">
+                            <img src={img} alt={`Product ${idx + 1}`} className="w-full h-full object-cover" />
+                            {idx === 0 && (
+                              <span className="absolute top-0.5 left-0.5 bg-primary text-primary-foreground text-[7px] font-bold px-1 rounded">MAIN</span>
+                            )}
+                            <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/30 transition-colors flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100">
+                              {idx > 0 && (
+                                <button onClick={() => moveImage(idx, -1)} className="w-5 h-5 bg-background/90 rounded flex items-center justify-center text-[10px]">←</button>
+                              )}
+                              {idx < productImages.length - 1 && (
+                                <button onClick={() => moveImage(idx, 1)} className="w-5 h-5 bg-background/90 rounded flex items-center justify-center text-[10px]">→</button>
+                              )}
+                              <button onClick={() => removeProductImage(idx)} className="w-5 h-5 bg-destructive text-destructive-foreground rounded flex items-center justify-center">
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     <ImageUpload
-                      value={productImage || editProduct?.images[0]}
-                      onUpload={async (result) => {
-                        setImageUploading(true);
-                        try {
-                          // Try server upload first, fallback to data URL
-                          let imageUrl = result.dataUrl;
-                          try {
-                            const uploaded = await uploadImage(new File([result.blob], result.fileName, { type: result.blob.type || 'image/webp' }));
-                            imageUrl = uploaded.url;
-                            console.log('[ImageUpload] Server upload success:', uploaded.url);
-                          } catch (uploadErr) {
-                            console.warn('[ImageUpload] Server upload failed, using data URL instead:', uploadErr);
-                            toast.info('সার্ভার আপলোড ব্যর্থ — ছবি সরাসরি সংরক্ষণ করা হচ্ছে', { duration: 3000 });
-                          }
-                          setProductImage(imageUrl);
-                          toast.success('ছবি প্রস্তুত হয়েছে');
-                        } catch (err: any) {
-                          console.error('[ImageUpload] Error:', err);
-                          toast.error('ছবি প্রক্রিয়া ব্যর্থ', { duration: 5000 });
-                          setProductImage('');
-                        } finally {
-                          setImageUploading(false);
-                        }
-                      }}
-                      onClear={() => {
-                        setImageUploading(false);
-                        setProductImage('');
-                      }}
+                      compact
+                      value=""
+                      onUpload={addProductImage}
+                      onClear={() => {}}
                       optimizeOptions={{ maxWidth: 1200, maxHeight: 1500, targetRatioW: 4, targetRatioH: 5, maxSizeMB: 1, quality: 0.92 }}
-                      label="প্রোডাক্ট ছবি আপলোড"
+                      label={productImages.length === 0 ? 'প্রথম ছবি আপলোড করুন' : 'আরও ছবি যোগ করুন'}
                     />
+
+                    {imageUploading && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" /> আপলোড হচ্ছে...
+                      </div>
+                    )}
                   </div>
+
+                  {variantList.some(v => v.color) && (
+                    <div className="bg-primary/5 border border-primary/20 rounded-xl p-3">
+                      <p className="text-xs text-muted-foreground">
+                        💡 <strong>Variant Images:</strong> প্রতিটি কালার variant-এ আলাদা ছবি সেট করতে "Variants" ট্যাবে যান।
+                        কাস্টমার color সিলেক্ট করলে সেই variant-এর ছবি দেখবে।
+                      </p>
+                    </div>
+                  )}
 
                   <div className="border rounded-xl p-4 space-y-3 bg-secondary/20">
                     <div className="flex items-center gap-2">
@@ -978,12 +1051,10 @@ export default function AdminProducts() {
                 </>
               )}
 
-              {/* Variants Tab */}
               {activeFormTab === 'variants' && (
                 <VariantEditor variants={variantList} onChange={setVariantList} />
               )}
 
-              {/* Attributes Tab */}
               {activeFormTab === 'attributes' && (
                 <>
                   <AttributeEditor attributes={attributeList} onChange={setAttributeList} />
@@ -991,7 +1062,6 @@ export default function AdminProducts() {
                 </>
               )}
 
-              {/* Save buttons */}
               <div className="flex gap-2.5 pt-4 border-t">
                 <Button className="flex-1 h-10" onClick={handleSave} disabled={saving || imageUploading}>
                   {(saving || imageUploading) && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
