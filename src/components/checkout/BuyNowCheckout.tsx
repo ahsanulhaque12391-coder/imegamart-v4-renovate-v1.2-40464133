@@ -10,7 +10,8 @@ import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { toast } from 'sonner';
 import { getSiteSettings } from '@/lib/siteSettings';
-import { createBkashPayment, storePendingOrder } from '@/services/bkashService';
+// bKash tokenized checkout imports kept for future merchant_api mode
+// import { createBkashPayment, storePendingOrder } from '@/services/bkashService';
 import bkashIcon from '@/assets/bkash.png';
 import nagadIcon from '@/assets/nagad.png';
 import type { Product, DeliveryCharges } from '@/types';
@@ -47,7 +48,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
   const [paymentTxnId, setPaymentTxnId] = useState('');
   const [paymentErrors, setPaymentErrors] = useState<Record<string, string>>({});
   const [deliveryCharges, setDeliveryCharges] = useState<DeliveryCharges>({ insideDhaka: 80, outsideDhaka: 150 });
-  const [bkashLoading, setBkashLoading] = useState(false);
+  
   const trackedCheckout = useRef(false);
 
   useEffect(() => {
@@ -119,38 +120,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     }
     if (payment === 'cod' && codBlocked) { setErrors({ phone: 'এই নম্বরে ক্যাশ অন ডেলিভারি বন্ধ আছে।' }); return; }
 
-    if (payment === 'bkash') {
-      // bKash Pay — redirect to bKash gateway
-      setBkashLoading(true);
-      setApiError('');
-      const id = 'IM' + Date.now().toString().slice(-8);
-      const variantStr = selectedVariant ? [selectedVariant.size, selectedVariant.color].filter(Boolean).join(' / ') : undefined;
-      const orderData = {
-        orderId: id,
-        customerName: sanitizeHTML(form.name),
-        customerPhone: sanitizePhone(form.phone),
-        district: sanitizeHTML(form.district),
-        address: sanitizeHTML(form.address),
-        items: [{ productId: product.id, productName: product.name, quantity, price: product.price, variant: variantStr }],
-        subtotal, delivery, total: orderTotal, payment: 'bkash',
-        status: 'pending', createdAt: new Date().toISOString(),
-      };
-      try {
-        const result = await createBkashPayment(orderTotal, id);
-        if (result.data?.bkashURL) {
-          storePendingOrder(orderData);
-          window.location.href = result.data.bkashURL;
-          return;
-        }
-        throw new Error('bKash URL পাওয়া যায়নি');
-      } catch (err: any) {
-        setApiError(err.message || 'bKash পেমেন্ট শুরু করতে ব্যর্থ');
-        setBkashLoading(false);
-      }
-      return;
-    }
-
-    if (payment === 'nagad') {
+    if (payment === 'bkash' || payment === 'nagad') {
       const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
       trackAddPaymentInfo(orderTotal, payment, ecomItems);
       setStep('payment');
@@ -409,8 +379,8 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               <div className="flex justify-between font-heading font-bold text-base border-t pt-1.5"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
 
-            <Button className="w-full h-11" onClick={handleFormSubmit} disabled={loading || bkashLoading || fraudRecord?.isBlacklisted}>
-              {loading ? 'অর্ডার হচ্ছে...' : bkashLoading ? '🔄 bKash এ যাচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 ব্লক করা আছে' : payment === 'cod' ? '✅ অর্ডার নিশ্চিত করুন' : payment === 'bkash' ? '💳 bKash দিয়ে পে করুন' : `➡️ Nagad পেমেন্টে যান`}
+            <Button className="w-full h-11" onClick={handleFormSubmit} disabled={loading || fraudRecord?.isBlacklisted}>
+              {loading ? 'অর্ডার হচ্ছে...' : fraudRecord?.isBlacklisted ? '🚫 ব্লক করা আছে' : payment === 'cod' ? '✅ অর্ডার নিশ্চিত করুন' : payment === 'bkash' ? '💳 bKash পেমেন্টে যান' : `➡️ Nagad পেমেন্টে যান`}
             </Button>
           </div>
         )}
