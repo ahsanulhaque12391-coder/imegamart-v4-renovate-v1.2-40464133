@@ -281,6 +281,7 @@ function FlashSaleManager() {
     setSaving(true);
     try { await saveSetting('flash_sale', JSON.stringify(flash)); } catch {}
     localStorage.setItem('imegamart_flash_sale', JSON.stringify(flash));
+    invalidateSettingsCache();
     queryClient.invalidateQueries({ queryKey: ['flashSale'] });
     queryClient.invalidateQueries({ queryKey: ['settings'] });
     setSaving(false);
