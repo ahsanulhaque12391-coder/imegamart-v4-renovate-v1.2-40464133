@@ -266,7 +266,7 @@ export default function ProductPage() {
           </nav>
 
           <div className="grid md:grid-cols-2 gap-10">
-            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager />
+            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager variantImages={variantImages} />
             <div>
               <Link to={`/shop?cat=${product.categorySlug}`} className="text-xs text-primary font-medium hover:underline">{product.category}</Link>
               <h1 className="text-2xl font-heading font-bold mt-1.5 mb-2.5">{product.name}</h1>
