@@ -153,6 +153,7 @@ const App = () => (
                     <Route path="backups" element={<AdminBackups />} />
                     <Route path="themes" element={<AdminThemes />} />
                     <Route path="reviews" element={<AdminReviews />} />
+                    <Route path="subscribers" element={<AdminSubscribers />} />
                   </Route>
 
                   {/* 404 */}
