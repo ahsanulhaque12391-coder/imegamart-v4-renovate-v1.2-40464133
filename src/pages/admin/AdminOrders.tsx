@@ -58,6 +58,7 @@ export default function AdminOrders() {
   const [syncingSheets, setSyncingSheets] = useState(false);
   const [fraudData, setFraudData] = useState<FraudData | null>(null);
   const [fraudLoading, setFraudLoading] = useState(false);
+  const [fraudCache, setFraudCache] = useState<Record<string, FraudData>>({});
 
   const fetchFraudData = useCallback(async (phone: string) => {
     if (!phone || !/^01[3-9]\d{8}$/.test(phone)) { setFraudData(null); return; }
