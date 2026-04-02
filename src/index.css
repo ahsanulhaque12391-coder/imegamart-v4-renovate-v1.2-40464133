@@ -82,7 +82,6 @@
   select {
     @apply text-sm;
   }
-}
 
   /* Prevent any element from causing horizontal overflow */
   img, video, iframe, embed, object {
