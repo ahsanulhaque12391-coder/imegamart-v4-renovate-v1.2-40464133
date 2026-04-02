@@ -132,10 +132,10 @@ if ($method === 'POST') {
                     $pdo->exec("UPDATE payment_settings SET is_default = 0");
                 }
                 
-                $stmt = $pdo->prepare("INSERT INTO payment_settings (gateway_name, credentials, is_enabled, is_default, mode) 
-                    VALUES (?, ?, ?, ?, ?) 
-                    ON DUPLICATE KEY UPDATE credentials = VALUES(credentials), is_enabled = VALUES(is_enabled), is_default = VALUES(is_default), mode = VALUES(mode)");
-                $stmt->execute([$gateway, json_encode($credentials), $enabled ? 1 : 0, $isDefault ? 1 : 0, $mode]);
+                $stmt = $pdo->prepare("INSERT INTO payment_settings (gateway_name, credentials, is_enabled, is_default, mode, payment_type) 
+                    VALUES (?, ?, ?, ?, ?, ?) 
+                    ON DUPLICATE KEY UPDATE credentials = VALUES(credentials), is_enabled = VALUES(is_enabled), is_default = VALUES(is_default), mode = VALUES(mode), payment_type = VALUES(payment_type)");
+                $stmt->execute([$gateway, json_encode($credentials), $enabled ? 1 : 0, $isDefault ? 1 : 0, $mode, $paymentType]);
                 
                 serverLog("Payment settings saved: $gateway");
                 jsonResponse(['success' => true, 'message' => 'Settings saved']);
