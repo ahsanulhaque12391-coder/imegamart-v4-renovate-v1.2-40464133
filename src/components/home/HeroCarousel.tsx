@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useHeroSlides } from '@/hooks/useSettings';
 import { motion, AnimatePresence } from 'framer-motion';
 import OptimizedImage from '@/components/ui/optimized-image';
+import { useSiteSettings } from '@/lib/siteSettings';
 import type { HeroSlide } from '@/types';
 
 export default function HeroCarousel() {
