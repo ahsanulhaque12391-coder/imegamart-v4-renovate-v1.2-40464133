@@ -47,30 +47,43 @@ export default function TrackOrderPage() {
   const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [searched, setSearched] = useState(false);
 
+  const [orders, setOrders] = useState<TrackedOrder[]>([]);
+
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!orderId.trim() || !phone.trim()) {
-      setError('অর্ডার আইডি এবং ফোন নম্বর দিন');
+    if (!phone.trim()) {
+      setError('ফোন নম্বর দিন');
       return;
     }
     setLoading(true);
     setError('');
     setOrder(null);
+    setOrders([]);
     setSearched(true);
 
     try {
-      const res = await fetch(`/api/track-order.php?order_id=${encodeURIComponent(orderId.trim())}&phone=${encodeURIComponent(phone.trim())}`);
+      const params = new URLSearchParams({ phone: phone.trim() });
+      if (orderId.trim()) params.set('order_id', orderId.trim());
+      const res = await fetch(`/api/track-order.php?${params}`);
       const data = await res.json();
       if (!res.ok || !data.success) {
         setError(data.error || 'অর্ডার খুঁজে পাওয়া যায়নি');
-      } else {
+      } else if (data.order) {
         setOrder(data.order);
+      } else if (data.orders) {
+        setOrders(data.orders);
       }
     } catch {
       setError('সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
     } finally {
       setLoading(false);
     }
+  };
+
+  const selectOrder = (o: TrackedOrder) => {
+    setOrder(o);
+    setOrders([]);
+    setOrderId(o.orderId);
   };
 
   const statusConfig = order ? (STATUS_CONFIG[order.status] || STATUS_CONFIG.pending) : null;
@@ -98,22 +111,22 @@ export default function TrackOrderPage() {
             <Truck className="w-8 h-8 text-primary" />
           </div>
           <h1 className="text-2xl md:text-3xl font-heading font-bold mb-2">অর্ডার ট্র্যাক করুন</h1>
-          <p className="text-muted-foreground text-sm">আপনার অর্ডার আইডি এবং ফোন নম্বর দিয়ে অর্ডারের বর্তমান অবস্থা জানুন</p>
+          <p className="text-muted-foreground text-sm">শুধু ফোন নম্বর দিয়েই আপনার সব অর্ডারের অবস্থা জানুন</p>
         </div>
 
         {/* Search Form */}
         <form onSubmit={handleTrack} className="border rounded-2xl p-5 mb-6 space-y-3">
           <div>
-            <label htmlFor="track-oid" className="text-sm font-medium mb-1 block">অর্ডার আইডি</label>
-            <input id="track-oid" value={orderId} onChange={e => { setOrderId(e.target.value); setError(''); }}
-              className="w-full px-4 py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 font-mono"
-              placeholder="যেমন: IM12345678" />
-          </div>
-          <div>
-            <label htmlFor="track-phone" className="text-sm font-medium mb-1 block">ফোন নম্বর</label>
+            <label htmlFor="track-phone" className="text-sm font-medium mb-1 block">ফোন নম্বর <span className="text-destructive">*</span></label>
             <input id="track-phone" type="tel" value={phone} onChange={e => { setPhone(e.target.value); setError(''); }}
               className="w-full px-4 py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30"
               placeholder="01XXXXXXXXX" />
+          </div>
+          <div>
+            <label htmlFor="track-oid" className="text-sm font-medium mb-1 block">অর্ডার আইডি <span className="text-muted-foreground text-xs">(ঐচ্ছিক)</span></label>
+            <input id="track-oid" value={orderId} onChange={e => { setOrderId(e.target.value); setError(''); }}
+              className="w-full px-4 py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 font-mono"
+              placeholder="যেমন: IM12345678" />
           </div>
           {error && (
             <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/5 border border-destructive/20 rounded-xl p-3">
@@ -228,8 +241,33 @@ export default function TrackOrderPage() {
           </div>
         )}
 
+        {/* Multiple orders list */}
+        {orders.length > 0 && (
+          <div className="space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <h3 className="font-heading font-bold text-sm text-muted-foreground">আপনার {orders.length}টি অর্ডার পাওয়া গেছে — বিস্তারিত দেখতে ক্লিক করুন:</h3>
+            {orders.map(o => {
+              const sc = STATUS_CONFIG[o.status] || STATUS_CONFIG.pending;
+              return (
+                <button key={o.orderId} onClick={() => selectOrder(o)}
+                  className="w-full text-left border rounded-2xl p-4 hover:border-primary/40 hover:shadow-sm transition-all flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-mono font-bold">#{o.orderId}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {new Date(o.createdAt).toLocaleDateString('bn-BD')} — ৳{o.total.toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-medium border ${sc.color}`}>{sc.label}</span>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* No result */}
-        {searched && !loading && !order && !error && (
+        {searched && !loading && !order && orders.length === 0 && !error && (
           <div className="text-center py-8 text-muted-foreground">
             <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p>কোনো অর্ডার পাওয়া যায়নি</p>

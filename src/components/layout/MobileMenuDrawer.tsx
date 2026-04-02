@@ -1,12 +1,13 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronRight, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, X, Truck } from 'lucide-react';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { useCategories } from '@/hooks/useCategories';
 import { useSiteSettings } from '@/lib/siteSettings';
 
 const navLinks = [
   { label: 'হোম', href: '/' }, { label: 'শপ', href: '/shop' },
+  { label: 'অর্ডার ট্র্যাক', href: '/track-order', icon: Truck },
   { label: 'যোগাযোগ', href: '/contact' }, { label: 'FAQ', href: '/faq' },
 ];
 
@@ -68,13 +69,20 @@ export default function MobileMenuDrawer() {
           <button type="button" onClick={handleClose} className="p-2 rounded-full hover:bg-secondary transition-colors" aria-label="মেনু বন্ধ করুন"><X className="w-5 h-5" /></button>
         </div>
         <nav className="flex-1 overflow-y-auto p-3 space-y-0.5">
-          {navLinks.map((l, i) => (
-            <Link key={l.href} to={l.href} onClick={handleClose}
-              className={`flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${location.pathname === l.href ? 'bg-primary/10 text-primary' : 'hover:bg-secondary'}`}
-              style={{ transitionDelay: isVisible ? `${60 + i * 40}ms` : '0ms', opacity: isVisible ? 1 : 0, transform: isVisible ? 'translateX(0)' : 'translateX(12px)' }}>
-              {l.label}<ChevronRight className="w-4 h-4 text-muted-foreground" />
-            </Link>
-          ))}
+          {navLinks.map((l, i) => {
+            const Icon = (l as any).icon;
+            return (
+              <Link key={l.href} to={l.href} onClick={handleClose}
+                className={`flex items-center justify-between px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${location.pathname === l.href ? 'bg-primary/10 text-primary' : 'hover:bg-secondary'}`}
+                style={{ transitionDelay: isVisible ? `${60 + i * 40}ms` : '0ms', opacity: isVisible ? 1 : 0, transform: isVisible ? 'translateX(0)' : 'translateX(12px)' }}>
+                <span className="flex items-center gap-2">
+                  {Icon && <Icon className="w-4 h-4" />}
+                  {l.label}
+                </span>
+                <ChevronRight className="w-4 h-4 text-muted-foreground" />
+              </Link>
+            );
+          })}
           <div className="pt-3 mt-3 border-t">
             <button
               type="button"
