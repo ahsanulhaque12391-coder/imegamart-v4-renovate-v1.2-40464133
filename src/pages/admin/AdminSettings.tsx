@@ -44,20 +44,50 @@ export default function AdminSettings() {
     }
   }, [activeTab, isMainAdmin]);
 
-  const handleSaveTracking = () => {
-    saveTrackingConfig(tracking);
-    toast({ title: 'Tracking settings saved', description: 'Reload the site for changes to take effect.' });
+  const [saving, setSaving] = useState(false);
+
+  // Load from API on mount
+  useEffect(() => {
+    loadSiteSettingsFromApi().then(setBranding).catch(() => {});
+    loadTrackingConfigFromApi().then(setTracking).catch(() => {});
+  }, []);
+
+  const handleSaveTracking = async () => {
+    setSaving(true);
+    try {
+      await persistTrackingConfig(tracking);
+      toast({ title: 'Tracking settings saved', description: 'Reload the site for changes to take effect.' });
+    } catch (err: any) {
+      saveTrackingConfig(tracking); // fallback local
+      toast({ title: 'Saved locally', description: err.message, variant: 'destructive' });
+    }
+    setSaving(false);
   };
 
-  const handleSaveBranding = () => {
-    saveSiteSettings(branding);
-    applyFavicon(branding.faviconUrl);
-    toast({ title: 'Branding settings saved', description: 'Reload the site to see changes across all pages.' });
+  const handleSaveBranding = async () => {
+    setSaving(true);
+    try {
+      await persistSiteSettings(branding);
+      applyFavicon(branding.faviconUrl);
+      toast({ title: 'Branding settings saved', description: 'Changes saved to server.' });
+    } catch (err: any) {
+      saveSiteSettings(branding);
+      applyFavicon(branding.faviconUrl);
+      toast({ title: 'Saved locally only', description: err.message, variant: 'destructive' });
+    }
+    setSaving(false);
   };
 
-  const handleSavePayment = () => {
-    saveSiteSettings(branding);
-    toast({ title: 'Payment settings saved', description: 'Changes will apply to new orders immediately.' });
+  const handleSavePayment = async () => {
+    setSaving(true);
+    try {
+      await persistSiteSettings(branding);
+      toast({ title: 'Payment settings saved', description: 'Changes will apply to new orders immediately.' });
+    } catch (err: any) {
+      saveSiteSettings(branding);
+      toast({ title: 'Saved locally only', description: err.message, variant: 'destructive' });
+    }
+    setSaving(false);
   };
 
   const tabs = [

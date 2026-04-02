@@ -45,9 +45,9 @@ if ($forceReset && $providedKey === $requiredKey) {
     }
     $pdo->exec("SET FOREIGN_KEY_CHECKS = 1");
     $results[] = ['action' => 'reset', 'status' => 'All tables dropped'];
+} else {
+    $results = [];
 }
-
-$results = [];
 
 function columnExists(PDO $pdo, string $table, string $column): bool {
     try {

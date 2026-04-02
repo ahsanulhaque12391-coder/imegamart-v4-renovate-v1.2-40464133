@@ -29,12 +29,18 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
-// CORS Headers
-$allowedOrigin = defined('SITE_DOMAIN') && SITE_DOMAIN !== '*' ? SITE_DOMAIN : '*';
+// CORS Headers — dynamic origin detection
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$allowedOrigins = ['*'];
+if (defined('SITE_DOMAIN') && SITE_DOMAIN !== '*') {
+    $allowedOrigins = [rtrim(SITE_DOMAIN, '/'), 'http://localhost:5173', 'http://localhost:8080', 'http://localhost:3000'];
+}
+$allowedOrigin = in_array($origin, $allowedOrigins, true) ? $origin : ($allowedOrigins[0] ?? '*');
 header("Access-Control-Allow-Origin: $allowedOrigin");
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-CSRF-Token');
 header('Access-Control-Allow-Credentials: true');
+header('Vary: Origin');
 header('Content-Type: application/json; charset=utf-8');
 
 // Preflight — respond immediately
