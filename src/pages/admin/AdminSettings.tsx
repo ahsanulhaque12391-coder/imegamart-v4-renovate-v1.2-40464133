@@ -459,8 +459,8 @@ export default function AdminSettings() {
             </div>
           </div>
 
-          <Button onClick={handleSaveTracking} className="w-full sm:w-auto">
-            <Save className="w-4 h-4 mr-1" /> Save Tracking Settings
+          <Button onClick={handleSaveTracking} className="w-full sm:w-auto" disabled={saving}>
+            {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />} Save Tracking Settings
           </Button>
 
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
