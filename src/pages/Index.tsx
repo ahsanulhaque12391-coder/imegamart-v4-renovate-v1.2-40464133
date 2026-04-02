@@ -7,17 +7,32 @@ import ProductSection from '@/components/home/ProductSection';
 import CustomerReviews from '@/components/home/CustomerReviews';
 import Newsletter from '@/components/home/Newsletter';
 import PromoBanners from '@/components/home/PromoBanners';
-import { useFeaturedProducts, useTrendingProducts, useBestSellers, useNewArrivals } from '@/hooks/useProducts';
+import { useProducts } from '@/hooks/useProducts';
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
 import LazySection from '@/components/ui/lazy-section';
-import { useI18n } from '@/lib/i18n';
+import { useSectionManager, InlineSectionControls, AddSectionButton } from '@/components/home/SectionEditor';
+import type { Product } from '@/types';
+import type { SectionFilterType } from '@/lib/siteSettings';
+
+function filterProducts(products: Product[], filter: SectionFilterType): Product[] {
+  switch (filter) {
+    case 'featured': return products.filter(p => p.isFeatured);
+    case 'trending': return products.filter(p => p.isTrending);
+    case 'bestSeller': return products.filter(p => p.isBestSeller);
+    case 'newArrival': return products.filter(p => p.isNewArrival);
+    case 'flashSale': return products.filter(p => p.isFlashSale);
+    case 'all': return products;
+    default: return products;
+  }
+}
 
 export default function HomePage() {
-  const { data: featured = [] } = useFeaturedProducts();
-  const { data: trending = [] } = useTrendingProducts();
-  const { data: bestSellers = [] } = useBestSellers();
-  const { data: newArrivals = [] } = useNewArrivals();
-  const { t } = useI18n();
+  const { data: products = [] } = useProducts();
+  const { sections, isAdmin, updateSection, deleteSection, addSection } = useSectionManager();
+
+  const visibleSections = sections
+    .filter(s => s.visible || isAdmin)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
     <>
@@ -51,25 +66,50 @@ export default function HomePage() {
           <FlashSale />
         </LazySection>
 
-        <LazySection minHeight="400px">
-          <ProductSection title={t('home.featured')} products={featured} viewAllLink="/shop" scrollable />
-        </LazySection>
+        {visibleSections.map((section, idx) => {
+          const sectionProducts = filterProducts(products, section.filter);
 
-        <LazySection minHeight="200px">
-          <PromoBanners />
-        </LazySection>
+          // Insert promo banners after 1st section
+          const showPromoBanner = idx === 1;
 
-        <LazySection minHeight="300px">
-          <ProductSection title={t('home.trending')} products={trending} viewAllLink="/shop" scrollable />
-        </LazySection>
+          return (
+            <div key={section.id}>
+              {showPromoBanner && (
+                <LazySection minHeight="200px">
+                  <PromoBanners />
+                </LazySection>
+              )}
+              <LazySection minHeight="400px">
+                <div className={`group relative ${!section.visible ? 'opacity-50' : ''}`}>
+                  {isAdmin && (
+                    <div className="absolute top-2 right-4 z-10 flex items-center">
+                      <InlineSectionControls
+                        section={section}
+                        onUpdate={updateSection}
+                        onDelete={deleteSection}
+                      />
+                    </div>
+                  )}
+                  <ProductSection
+                    title={section.title}
+                    products={sectionProducts}
+                    viewAllLink="/shop"
+                    scrollable={section.scrollable}
+                  />
+                </div>
+              </LazySection>
+            </div>
+          );
+        })}
 
-        <LazySection minHeight="400px">
-          <ProductSection title={t('home.bestSellers')} products={bestSellers} viewAllLink="/shop" scrollable />
-        </LazySection>
+        {/* If no promo banner was inserted (less than 2 sections), show it here */}
+        {visibleSections.length < 2 && (
+          <LazySection minHeight="200px">
+            <PromoBanners />
+          </LazySection>
+        )}
 
-        <LazySection minHeight="400px">
-          <ProductSection title={t('home.newArrivals')} products={newArrivals} viewAllLink="/shop" scrollable />
-        </LazySection>
+        {isAdmin && <AddSectionButton onAdd={addSection} />}
 
         <LazySection minHeight="200px">
           <CustomerReviews />
