@@ -19,6 +19,7 @@ const navItems = [
   { label: 'Courier & Payment', icon: Truck, href: adminRoutes.courier },
   { label: 'Fraud Checker', icon: ShieldAlert, href: adminRoutes.fraud },
   { label: 'Content', icon: FileText, href: adminRoutes.content },
+  { label: 'Reviews', icon: MessageSquare, href: adminRoutes.reviews },
   { label: 'System Monitor', icon: Activity, href: adminRoutes.systemMonitor },
   { label: 'System Logs', icon: ScrollText, href: adminRoutes.systemLogs },
   { label: 'Backups', icon: HardDrive, href: adminRoutes.backups },

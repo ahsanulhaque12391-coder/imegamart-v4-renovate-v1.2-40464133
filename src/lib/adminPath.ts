@@ -19,4 +19,5 @@ export const adminRoutes = {
   backups: `${ADMIN_PATH}/backups`,
   systemLogs: `${ADMIN_PATH}/system-logs`,
   themes: `${ADMIN_PATH}/themes`,
+  reviews: `${ADMIN_PATH}/reviews`,
 };
