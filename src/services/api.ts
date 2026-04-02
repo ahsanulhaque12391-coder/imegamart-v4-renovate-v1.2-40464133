@@ -369,6 +369,10 @@ export async function getReviews(): Promise<Review[]> {
   }
 }
 
+export async function submitReview(data: { productId: string; customerName: string; email: string; rating: number; comment: string }): Promise<any> {
+  return apiCall('reviews.php', { method: 'POST', body: JSON.stringify(data) });
+}
+
 // ─── File Upload ───
 
 export async function uploadImage(file: File): Promise<{ url: string; filename: string }> {

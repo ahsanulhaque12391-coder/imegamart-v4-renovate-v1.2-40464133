@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+
 import { Helmet } from 'react-helmet-async';
 import { Star, ShoppingCart, Zap, Truck, ChevronRight, Minus, Plus, Share2, AlertTriangle, Shield, RotateCcw, ArrowLeft } from 'lucide-react';
 import { useProduct, useProducts } from '@/hooks/useProducts';
@@ -11,6 +12,7 @@ import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
 import { ProductJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import ProductMediaGallery from '@/components/product/ProductMediaGallery';
+import ReviewForm from '@/components/product/ReviewForm';
 import { useI18n } from '@/lib/i18n';
 import type { Review } from '@/types';
 
@@ -294,6 +296,8 @@ export default function ProductPage() {
                   <p className="text-sm text-muted-foreground">{r.comment}</p>
                 </div>
               )) : <p className="text-sm text-muted-foreground py-4">{t('product.noReviews')}</p>}
+              
+              <ReviewForm productId={product.id} />
             </div>
           )}
         </div>

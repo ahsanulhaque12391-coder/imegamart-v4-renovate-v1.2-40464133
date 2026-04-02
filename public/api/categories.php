@@ -23,7 +23,15 @@ if ($method === 'GET') {
     }
 
     header('X-Cache: MISS');
-    $stmt = $pdo->query("SELECT id, name, slug, icon, image_url, product_count, is_active, sort_order FROM categories ORDER BY sort_order ASC");
+    $stmt = $pdo->query("
+        SELECT c.id, c.name, c.slug, c.icon, c.image_url, 
+               COALESCE(pc.cnt, 0) AS product_count, 
+               c.is_active, c.sort_order 
+        FROM categories c 
+        LEFT JOIN (SELECT category_slug, COUNT(*) AS cnt FROM products GROUP BY category_slug) pc 
+          ON pc.category_slug = c.slug 
+        ORDER BY c.sort_order ASC
+    ");
     $categories = $stmt->fetchAll();
     
     // Cache for 5 minutes (categories rarely change)
