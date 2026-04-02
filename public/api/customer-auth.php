@@ -55,31 +55,36 @@ if ($action === 'signup') {
         logAndError('এই ইমেইল দিয়ে আগেই একাউন্ট আছে', 409);
     }
 
-    $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
-    $stmt = $pdo->prepare("INSERT INTO customers (name, email, phone, password_hash) VALUES (?, ?, ?, ?)");
-    $stmt->execute([$name, $email, $phone ?: null, $hash]);
-    $customerId = $pdo->lastInsertId();
+    try {
+        $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+        $stmt = $pdo->prepare("INSERT INTO customers (name, email, phone, password_hash) VALUES (?, ?, ?, ?)");
+        $stmt->execute([$name, $email, $phone ?: null, $hash]);
+        $customerId = $pdo->lastInsertId();
 
-    // Auto-login: generate token
-    $token = bin2hex(random_bytes(32));
-    $expiry = date('Y-m-d H:i:s', strtotime('+30 days'));
-    $tokenData = json_encode([
-        'token' => $token,
-        'customerId' => (int)$customerId,
-        'email' => $email,
-        'name' => $name,
-        'type' => 'customer',
-        'expiry' => $expiry,
-    ]);
-    $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
-    $stmt->execute(["customer_token_$token", $tokenData, $tokenData]);
+        // Auto-login: generate token
+        $token = bin2hex(random_bytes(32));
+        $expiry = date('Y-m-d H:i:s', strtotime('+30 days'));
+        $tokenData = json_encode([
+            'token' => $token,
+            'customerId' => (int)$customerId,
+            'email' => $email,
+            'name' => $name,
+            'type' => 'customer',
+            'expiry' => $expiry,
+        ]);
+        $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+        $stmt->execute(["customer_token_$token", $tokenData, $tokenData]);
 
-    serverLog("Customer signup: $email");
-    jsonResponse([
-        'success' => true,
-        'token' => $token,
-        'customer' => ['id' => (int)$customerId, 'name' => $name, 'email' => $email, 'phone' => $phone],
-    ], 201);
+        serverLog("Customer signup: $email");
+        jsonResponse([
+            'success' => true,
+            'token' => $token,
+            'customer' => ['id' => (int)$customerId, 'name' => $name, 'email' => $email, 'phone' => $phone],
+        ], 201);
+    } catch (PDOException $e) {
+        serverLog("Customer signup DB error: " . $e->getMessage(), 'ERROR');
+        logAndError('সাইন আপ করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।', 500);
+    }
 }
 
 // ─── Login ───
