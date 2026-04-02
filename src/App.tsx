@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, memo } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
@@ -14,6 +14,7 @@ import MobileMenuDrawer from '@/components/layout/MobileMenuDrawer';
 import TrackingScripts from '@/components/TrackingScripts';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { ADMIN_PATH } from '@/lib/adminPath';
+import { loadSiteSettingsFromApi, applyFavicon } from '@/lib/siteSettings';
 
 // Public pages
 const HomePage = lazy(() => import('./pages/Index'));
@@ -81,6 +82,15 @@ function ScrollToTop() {
   return null;
 }
 
+function AppInitializer() {
+  useEffect(() => {
+    loadSiteSettingsFromApi().then((s) => {
+      applyFavicon(s.faviconUrl);
+    });
+  }, []);
+  return null;
+}
+
 function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col min-h-screen">
@@ -106,6 +116,7 @@ const App = () => (
             <TooltipProvider>
               <Toaster />
               <BrowserRouter>
+                <AppInitializer />
                 <ScrollToTop />
                 <Suspense fallback={<PageLoader />}>
                   <Routes>

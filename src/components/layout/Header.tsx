@@ -4,7 +4,7 @@ import { Search, ShoppingCart, Menu, X, Globe } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { useCategories } from '@/hooks/useCategories';
-import { getSiteSettings } from '@/lib/siteSettings';
+import { useSiteSettings } from '@/lib/siteSettings';
 import { useI18n } from '@/lib/i18n';
 
 export default function Header() {
@@ -14,7 +14,7 @@ export default function Header() {
   const { itemCount } = useCart();
   const location = useLocation();
   const navigate = useNavigate();
-  const settings = getSiteSettings();
+  const settings = useSiteSettings();
   const { open: openMenu, close: closeMenu } = useMobileMenu();
   const { data: categories = [] } = useCategories();
   const { lang, setLang, t } = useI18n();

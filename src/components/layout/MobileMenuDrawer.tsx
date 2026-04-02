@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight, X } from 'lucide-react';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { useCategories } from '@/hooks/useCategories';
-import { getSiteSettings } from '@/lib/siteSettings';
+import { useSiteSettings } from '@/lib/siteSettings';
 
 const navLinks = [
   { label: 'হোম', href: '/' }, { label: 'শপ', href: '/shop' },
@@ -13,7 +13,7 @@ const navLinks = [
 export default function MobileMenuDrawer() {
   const { isOpen, close } = useMobileMenu();
   const location = useLocation();
-  const settings = getSiteSettings();
+  const settings = useSiteSettings();
   const { data: categories = [] } = useCategories();
   const [phase, setPhase] = useState<'closed' | 'entering' | 'open' | 'leaving'>('closed');
   const [catOpen, setCatOpen] = useState(false);

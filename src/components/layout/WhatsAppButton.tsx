@@ -1,7 +1,7 @@
-import { getSiteSettings } from '@/lib/siteSettings';
+import { useSiteSettings } from '@/lib/siteSettings';
 
 export default function WhatsAppButton() {
-  const settings = getSiteSettings();
+  const settings = useSiteSettings();
   const url = settings.whatsappUrl || 'https://wa.me/8801700000000';
 
   return (
