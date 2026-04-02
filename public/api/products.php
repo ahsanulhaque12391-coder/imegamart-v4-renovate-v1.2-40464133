@@ -79,6 +79,7 @@ if ($method === 'GET') {
         $p['images'] = json_decode($p['images'] ?? '[]', true) ?: [];
         $p['tags'] = json_decode($p['tags'] ?? '[]', true) ?: [];
         $p['variants'] = json_decode($p['variants'] ?? 'null', true);
+        $p['attributes'] = json_decode($p['attributes'] ?? '[]', true) ?: [];
         $p['specifications'] = json_decode($p['specifications'] ?? 'null', true);
         $p['media'] = json_decode($p['media'] ?? '[]', true) ?: [];
     }
