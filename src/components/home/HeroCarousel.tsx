@@ -92,6 +92,7 @@ export default function HeroCarousel() {
               src={slide.image}
               alt={slide.title || 'প্রমোশনাল ব্যানার'}
               widths={[640, 960, 1280, 1920]}
+              priority={current === 0}
               loading={current === 0 ? 'eager' : 'lazy'}
               placeholder={false}
               className="w-full h-full"
