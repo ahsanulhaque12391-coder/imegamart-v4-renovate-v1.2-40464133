@@ -117,16 +117,16 @@ export default function TrackOrderPage() {
         {/* Search Form */}
         <form onSubmit={handleTrack} className="border rounded-2xl p-5 mb-6 space-y-3">
           <div>
-            <label htmlFor="track-oid" className="text-sm font-medium mb-1 block">অর্ডার আইডি</label>
-            <input id="track-oid" value={orderId} onChange={e => { setOrderId(e.target.value); setError(''); }}
-              className="w-full px-4 py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 font-mono"
-              placeholder="যেমন: IM12345678" />
-          </div>
-          <div>
-            <label htmlFor="track-phone" className="text-sm font-medium mb-1 block">ফোন নম্বর</label>
+            <label htmlFor="track-phone" className="text-sm font-medium mb-1 block">ফোন নম্বর <span className="text-destructive">*</span></label>
             <input id="track-phone" type="tel" value={phone} onChange={e => { setPhone(e.target.value); setError(''); }}
               className="w-full px-4 py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30"
               placeholder="01XXXXXXXXX" />
+          </div>
+          <div>
+            <label htmlFor="track-oid" className="text-sm font-medium mb-1 block">অর্ডার আইডি <span className="text-muted-foreground text-xs">(ঐচ্ছিক)</span></label>
+            <input id="track-oid" value={orderId} onChange={e => { setOrderId(e.target.value); setError(''); }}
+              className="w-full px-4 py-3 text-sm border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 font-mono"
+              placeholder="যেমন: IM12345678" />
           </div>
           {error && (
             <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/5 border border-destructive/20 rounded-xl p-3">
