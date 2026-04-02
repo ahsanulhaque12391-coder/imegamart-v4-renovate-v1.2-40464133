@@ -198,7 +198,7 @@ function mapApiCategory(c: any): Category {
     id: String(c.id), name: c.name, slug: c.slug, icon: c.icon || 'ShoppingBasket',
     image: c.image_url || c.image || undefined,
     productCount: Number(c.product_count || c.productCount || 0),
-    isActive: c.is_active !== undefined ? !!c.is_active : (c.isActive !== undefined ? !!c.isActive : true),
+    isActive: Number(c.is_active ?? c.isActive ?? 1) === 1,
     sortOrder: Number(c.sort_order || c.sortOrder || 0),
   };
 }

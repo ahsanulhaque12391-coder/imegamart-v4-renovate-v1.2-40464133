@@ -26,25 +26,15 @@ export const defaultPromoBanners: PromoBanner[] = [
 ];
 
 export function mergePromoBanners(value: unknown): PromoBanner[] {
-  if (!Array.isArray(value)) {
-    return defaultPromoBanners.map((banner) => ({ ...banner }));
-  }
-
-  const bannerMap = new Map(
-    value
-      .filter(
-        (item): item is Partial<PromoBanner> & { id: string } =>
-          !!item && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string',
-      )
-      .map((item) => [item.id, item]),
-  );
-
-  return defaultPromoBanners.map((banner) => {
-    const override = bannerMap.get(banner.id);
-    return {
-      ...banner,
-      ...override,
-      isActive: typeof override?.isActive === 'boolean' ? override.isActive : banner.isActive,
-    };
-  });
+  if (!value) return defaultPromoBanners.map(b => ({ ...b }));
+  
+  // If it's a string, parse it
+  const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+  
+  if (!Array.isArray(parsed)) return defaultPromoBanners.map(b => ({ ...b }));
+  
+  // If array has items, use them directly (full CRUD — user controls the list)
+  if (parsed.length > 0) return parsed;
+  
+  return defaultPromoBanners.map(b => ({ ...b }));
 }
