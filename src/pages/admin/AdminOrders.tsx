@@ -303,6 +303,10 @@ export default function AdminOrders() {
                       <Button size="sm" variant={courierChoice === 'steadfast' ? 'default' : 'outline'}
                         onClick={() => setCourierChoice('steadfast')} disabled={sendingCourier} className="flex-1">📦 Steadfast</Button>
                     )}
+                    {hasRedx && (
+                      <Button size="sm" variant={courierChoice === 'redx' ? 'default' : 'outline'}
+                        onClick={() => setCourierChoice('redx')} disabled={sendingCourier} className="flex-1">🔴 RedX</Button>
+                    )}
                   </div>
                   {courierChoice && (
                     <Button size="sm" className="w-full" disabled={sendingCourier}
