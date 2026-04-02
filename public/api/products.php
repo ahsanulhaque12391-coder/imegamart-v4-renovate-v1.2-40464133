@@ -34,7 +34,7 @@ if ($method === 'GET') {
     // Cache MISS — query DB
     header('X-Cache: MISS');
 
-    $selectCols = "id, name, slug, short_description, price, original_price, images, media, category, category_slug, category_id, stock, sku, is_featured, is_trending, is_best_seller, is_new_arrival, is_flash_sale, flash_sale_end_date, rating, review_count, tags, variants, specifications, created_at";
+    $selectCols = "id, name, slug, short_description, price, original_price, images, media, category, category_slug, category_id, stock, sku, weight, brand, is_featured, is_trending, is_best_seller, is_new_arrival, is_flash_sale, flash_sale_end_date, rating, review_count, tags, variants, attributes, specifications, created_at";
 
     $sql = "SELECT $selectCols FROM products WHERE 1=1";
     $countSql = "SELECT COUNT(*) FROM products WHERE 1=1";
