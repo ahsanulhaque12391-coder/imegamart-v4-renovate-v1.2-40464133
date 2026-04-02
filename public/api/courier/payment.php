@@ -25,11 +25,20 @@ try {
         is_enabled TINYINT(1) DEFAULT 0,
         is_default TINYINT(1) DEFAULT 0,
         mode VARCHAR(20) DEFAULT 'live',
+        payment_type VARCHAR(20) DEFAULT 'number',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    
+    // Add payment_type column if missing (for existing installs)
+    try {
+        $pdo->query("SELECT payment_type FROM payment_settings LIMIT 0");
+    } catch (PDOException $e) {
+        $pdo->exec("ALTER TABLE payment_settings ADD COLUMN payment_type VARCHAR(20) DEFAULT 'number' AFTER mode");
+    }
 } catch (PDOException $e) {
     serverLog('payment_settings table creation failed: ' . $e->getMessage(), 'ERROR');
+    jsonResponse(['success' => false, 'error' => 'payment_settings টেবিল তৈরি ব্যর্থ: ' . $e->getMessage()], 500);
 }
 
 // Ensure payment_transactions table exists
@@ -76,10 +85,12 @@ if ($method === 'GET') {
                 'credentials' => $creds,
                 'is_default' => (bool)$row['is_default'],
                 'mode' => $row['mode'] ?? 'live',
+                'payment_type' => $row['payment_type'] ?? 'number',
             ];
         }
         jsonResponse(['success' => true, 'data' => $result]);
     } catch (PDOException $e) {
+        serverLog('Payment GET error: ' . $e->getMessage(), 'ERROR');
         jsonResponse(['success' => true, 'data' => []]);
     }
 }
@@ -97,8 +108,8 @@ if ($method === 'POST') {
             $enabled = (bool)($data['enabled'] ?? false);
             $isDefault = (bool)($data['is_default'] ?? false);
             $mode = sanitize($data['mode'] ?? 'live', 20);
-            
-            serverLog("Payment save_settings called: gateway={$gateway}, enabled=" . ($enabled ? 'true' : 'false') . ", mode={$mode}, creds_keys=" . implode(',', array_keys($credentials)), 'INFO');
+            $paymentType = sanitize($data['payment_type'] ?? 'number', 20);
+            serverLog("Payment save_settings called: gateway={$gateway}, enabled=" . ($enabled ? 'true' : 'false') . ", mode={$mode}, type={$paymentType}, creds_keys=" . implode(',', array_keys($credentials)), 'INFO');
 
             if (!$gateway || !in_array($gateway, ['bkash', 'cod', 'nagad'])) {
                 logAndError('Invalid gateway name: ' . $gateway, 400);
@@ -121,10 +132,10 @@ if ($method === 'POST') {
                     $pdo->exec("UPDATE payment_settings SET is_default = 0");
                 }
                 
-                $stmt = $pdo->prepare("INSERT INTO payment_settings (gateway_name, credentials, is_enabled, is_default, mode) 
-                    VALUES (?, ?, ?, ?, ?) 
-                    ON DUPLICATE KEY UPDATE credentials = VALUES(credentials), is_enabled = VALUES(is_enabled), is_default = VALUES(is_default), mode = VALUES(mode)");
-                $stmt->execute([$gateway, json_encode($credentials), $enabled ? 1 : 0, $isDefault ? 1 : 0, $mode]);
+                $stmt = $pdo->prepare("INSERT INTO payment_settings (gateway_name, credentials, is_enabled, is_default, mode, payment_type) 
+                    VALUES (?, ?, ?, ?, ?, ?) 
+                    ON DUPLICATE KEY UPDATE credentials = VALUES(credentials), is_enabled = VALUES(is_enabled), is_default = VALUES(is_default), mode = VALUES(mode), payment_type = VALUES(payment_type)");
+                $stmt->execute([$gateway, json_encode($credentials), $enabled ? 1 : 0, $isDefault ? 1 : 0, $mode, $paymentType]);
                 
                 serverLog("Payment settings saved: $gateway");
                 jsonResponse(['success' => true, 'message' => 'Settings saved']);
