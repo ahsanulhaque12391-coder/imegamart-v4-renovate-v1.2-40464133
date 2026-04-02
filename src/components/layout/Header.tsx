@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, ShoppingCart, Menu, X, Globe } from 'lucide-react';
+import { Search, ShoppingCart, Menu, X, Globe, User } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { useCategories } from '@/hooks/useCategories';
 import { useSiteSettings } from '@/lib/siteSettings';
 import { useI18n } from '@/lib/i18n';
+import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
