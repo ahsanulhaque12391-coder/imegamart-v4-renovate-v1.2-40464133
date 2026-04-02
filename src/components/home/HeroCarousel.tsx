@@ -9,9 +9,20 @@ import type { HeroSlide } from '@/types';
 
 export default function HeroCarousel() {
   const { data: slides = [] } = useHeroSlides();
+  const siteSettings = useSiteSettings();
+  const overlay = siteSettings.heroOverlay || { enabled: true, blurLevel: 'sm', bgOpacity: 20 };
   const activeSlides = slides.filter((s: HeroSlide) => s.isActive);
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
+
+  const overlayClasses = useMemo(() => {
+    if (!overlay.enabled) return '';
+    const blurMap: Record<string, string> = { none: '', sm: 'backdrop-blur-sm', md: 'backdrop-blur-md', lg: 'backdrop-blur-lg', xl: 'backdrop-blur-xl' };
+    const blur = blurMap[overlay.blurLevel] || 'backdrop-blur-sm';
+    const opacityMap: Record<number, string> = { 0: 'bg-foreground/0', 5: 'bg-foreground/5', 10: 'bg-foreground/10', 15: 'bg-foreground/[0.15]', 20: 'bg-foreground/20', 25: 'bg-foreground/[0.25]', 30: 'bg-foreground/30', 35: 'bg-foreground/[0.35]', 40: 'bg-foreground/40', 45: 'bg-foreground/[0.45]', 50: 'bg-foreground/50' };
+    const bg = opacityMap[overlay.bgOpacity] || 'bg-foreground/20';
+    return `${bg} ${blur} rounded-2xl p-5 md:p-8`;
+  }, [overlay.enabled, overlay.blurLevel, overlay.bgOpacity]);
 
   useEffect(() => {
     if (activeSlides.length > 0 && current >= activeSlides.length) setCurrent(0);
