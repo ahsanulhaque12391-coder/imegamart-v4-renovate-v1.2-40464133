@@ -24,6 +24,7 @@ export interface SiteSettings {
   payment: PaymentSettings;
   whatsappUrl: string;
   heroOverlay: HeroOverlaySettings;
+  googleSheetWebhookUrl: string;
 }
 
 const defaultHeroOverlay: HeroOverlaySettings = {
@@ -45,6 +46,7 @@ const defaults: SiteSettings = {
   },
   whatsappUrl: 'https://wa.me/8801700000000',
   heroOverlay: defaultHeroOverlay,
+  googleSheetWebhookUrl: '',
 };
 
 function readFromStorage(): SiteSettings {

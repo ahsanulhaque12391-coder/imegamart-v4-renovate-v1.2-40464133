@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw } from 'lucide-react';
+import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCourierConfig } from '@/lib/courierConfig';
 import { pathaoCreateOrder } from '@/lib/pathaoApi';
@@ -8,6 +8,7 @@ import { redxCreateOrder } from '@/lib/redxApi';
 import { hasAdminRole } from '@/lib/adminAuth';
 import { toast } from 'sonner';
 import { getOrders, updateOrder, type ApiOrder } from '@/services/api';
+import { getSiteSettings } from '@/lib/siteSettings';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800',
@@ -36,7 +37,7 @@ export default function AdminOrders() {
   const [loading, setLoading] = useState(true);
   const [sendingCourier, setSendingCourier] = useState(false);
   const [courierChoice, setCourierChoice] = useState<'pathao' | 'steadfast' | 'redx' | null>(null);
-
+  const [syncingSheets, setSyncingSheets] = useState(false);
   const loadOrders = useCallback(async () => {
     setLoading(true);
     try {
@@ -134,13 +135,42 @@ export default function AdminOrders() {
     }
   };
 
+  const sheetWebhook = getSiteSettings().googleSheetWebhookUrl?.trim();
+
+  const handleSyncToSheets = async () => {
+    if (!sheetWebhook) { toast.error('আগে Settings → Google Sheets এ Webhook URL সেট করুন।'); return; }
+    setSyncingSheets(true);
+    try {
+      const payload = orders.map(o => ({
+        order_id: o.order_id, customer_name: o.customer_name, customer_phone: o.customer_phone,
+        district: o.district, address: o.address,
+        products: o.items?.map(i => `${i.product_name} (x${i.quantity})`).join(', ') || '',
+        subtotal: o.subtotal, delivery: o.delivery, discount: (o as any).discount || 0, total: o.total,
+        payment: o.payment, payment_phone: o.payment_phone || '', payment_txn_id: o.payment_txn_id || '',
+        status: o.status, courier_name: o.courier_name || '', tracking_number: o.tracking_number || '',
+        date: o.created_at,
+      }));
+      await fetch(sheetWebhook, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orders: payload }) });
+      toast.success(`${orders.length}টি অর্ডার Google Sheets এ sync হয়েছে!`);
+    } catch (err: any) { toast.error('Sync ব্যর্থ: ' + err.message); }
+    setSyncingSheets(false);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-heading font-bold">Orders ({orders.length})</h2>
-        <Button size="sm" variant="outline" onClick={loadOrders} disabled={loading}>
-          <RefreshCw className={`w-4 h-4 mr-1 ${loading ? 'animate-spin' : ''}`} /> Refresh
-        </Button>
+        <div className="flex gap-2">
+          {sheetWebhook && (
+            <Button size="sm" variant="outline" onClick={handleSyncToSheets} disabled={syncingSheets || orders.length === 0}>
+              {syncingSheets ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Sheet className="w-4 h-4 mr-1" />}
+              {syncingSheets ? 'Syncing...' : 'Sheets Sync'}
+            </Button>
+          )}
+          <Button size="sm" variant="outline" onClick={loadOrders} disabled={loading}>
+            <RefreshCw className={`w-4 h-4 mr-1 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </Button>
+        </div>
       </div>
 
       {loading && orders.length === 0 ? (
