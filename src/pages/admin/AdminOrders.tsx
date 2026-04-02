@@ -291,6 +291,20 @@ export default function AdminOrders() {
                     <td className="px-4 py-2.5 font-medium">৳{Number(order.total).toLocaleString()}</td>
                     <td className="px-4 py-2.5"><span className="text-xs uppercase font-medium">{order.payment}</span></td>
                     <td className="px-4 py-2.5">
+                      {fraudCache[order.customer_phone] ? (
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                          fraudCache[order.customer_phone].riskLevel === 'high' ? 'bg-destructive/10 text-destructive' :
+                          fraudCache[order.customer_phone].riskLevel === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-emerald-100 text-emerald-800'
+                        }`}>
+                          {fraudCache[order.customer_phone].riskLevel === 'high' ? '🔴 High' :
+                           fraudCache[order.customer_phone].riskLevel === 'medium' ? '🟡 Medium' : '🟢 Safe'}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-muted-foreground">—</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-2.5">
                       <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${statusColors[order.status] || 'bg-gray-100 text-gray-800'}`}>
                         {statusLabels[order.status] || order.status}
                       </span>
