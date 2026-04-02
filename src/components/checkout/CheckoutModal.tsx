@@ -136,26 +136,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       createdAt: new Date().toISOString(),
     };
 
-    // bKash Pay — redirect to bKash
-    if (payment === 'bkash') {
-      setBkashLoading(true);
-      setApiError('');
-      try {
-        const result = await createBkashPayment(orderTotal, id);
-        if (result.data?.bkashURL) {
-          storePendingOrder(orderData);
-          window.location.href = result.data.bkashURL;
-          return;
-        }
-        throw new Error('bKash URL পাওয়া যায়নি');
-      } catch (err: any) {
-        setApiError(err.message || 'bKash পেমেন্ট শুরু করতে ব্যর্থ');
-        setBkashLoading(false);
-        return;
-      }
-    }
-
-    // COD or Nagad — direct order
+    // COD, bKash (number mode), or Nagad — direct order
     setLoading(true);
     setApiError('');
 
