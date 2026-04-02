@@ -259,7 +259,7 @@ export default function AdminProducts() {
   const [catFilter, setCatFilter] = useState('');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'price-asc' | 'price-desc'>('newest');
   const [productList, setProductList] = useState<Product[]>([]);
-  const [categoryList, setCategoryList] = useState<{ name: string; slug: string }[]>([]);
+  const [categoryList, setCategoryList] = useState<{ id?: string; name: string; slug: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editProduct, setEditProduct] = useState<Product | null>(null);
