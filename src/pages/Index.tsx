@@ -6,6 +6,7 @@ import FlashSale from '@/components/home/FlashSale';
 import ProductSection from '@/components/home/ProductSection';
 import CustomerReviews from '@/components/home/CustomerReviews';
 import Newsletter from '@/components/home/Newsletter';
+import PromoBanners from '@/components/home/PromoBanners';
 import { useFeaturedProducts, useTrendingProducts, useBestSellers, useNewArrivals } from '@/hooks/useProducts';
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
 import LazySection from '@/components/ui/lazy-section';
