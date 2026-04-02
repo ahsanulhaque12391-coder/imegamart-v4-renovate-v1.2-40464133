@@ -55,6 +55,10 @@ export default function HomePage() {
           <ProductSection title={t('home.featured')} products={featured} viewAllLink="/shop" scrollable />
         </LazySection>
 
+        <LazySection minHeight="200px">
+          <PromoBanners />
+        </LazySection>
+
         <LazySection minHeight="300px">
           <ProductSection title={t('home.trending')} products={trending} viewAllLink="/shop" scrollable />
         </LazySection>
