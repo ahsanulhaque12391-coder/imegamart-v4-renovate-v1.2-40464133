@@ -1,8 +1,24 @@
 export interface ProductMedia {
   type: 'image' | 'youtube' | 'vimeo' | 'mp4';
   url: string;
-  thumbnail?: string; // for videos — poster/preview image
+  thumbnail?: string;
   alt?: string;
+}
+
+export interface ProductAttribute {
+  name: string;    // e.g. "Brand", "Material", "Weight"
+  value: string;   // e.g. "Samsung", "Cotton", "250g"
+}
+
+export interface ProductVariant {
+  id: string;
+  size?: string;
+  color?: string;
+  colorHex?: string;
+  stock: number;
+  price?: number;
+  sku?: string;
+  image?: string;
 }
 
 export interface Product {
@@ -14,12 +30,15 @@ export interface Product {
   price: number;
   originalPrice?: number;
   images: string[];
-  media?: ProductMedia[]; // videos + images combined gallery
+  media?: ProductMedia[];
   category: string;
   categorySlug: string;
   variants?: ProductVariant[];
+  attributes?: ProductAttribute[];
   stock: number;
   sku?: string;
+  weight?: string;
+  brand?: string;
   isFeatured: boolean;
   isTrending: boolean;
   isBestSeller: boolean;
@@ -32,15 +51,6 @@ export interface Product {
   specifications?: { key: string; value: string }[];
   createdAt: string;
   updatedAt: string;
-}
-
-export interface ProductVariant {
-  id: string;
-  size?: string;
-  color?: string;
-  colorHex?: string;
-  stock: number;
-  price?: number;
 }
 
 export interface CartItem {
