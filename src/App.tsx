@@ -33,6 +33,7 @@ const BkashCallback = lazy(() => import('./pages/BkashCallback'));
 const CustomerLoginPage = lazy(() => import('./pages/CustomerLoginPage'));
 const CustomerProfilePage = lazy(() => import('./pages/CustomerProfilePage'));
 const OrderConfirmation = lazy(() => import('./pages/OrderConfirmation'));
+const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage'));
 
 // Admin pages
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
@@ -134,6 +135,7 @@ function AppRoutes() {
       <Route path="/refund-policy" element={<PublicLayout><RefundPolicy /></PublicLayout>} />
       <Route path="/bkash/callback" element={<PublicLayout><BkashCallback /></PublicLayout>} />
       <Route path="/order-confirmed" element={<PublicLayout><OrderConfirmation /></PublicLayout>} />
+      <Route path="/track-order" element={<PublicLayout><TrackOrderPage /></PublicLayout>} />
       <Route path="/login" element={<PublicLayout><CustomerLoginPage /></PublicLayout>} />
       <Route path="/profile" element={<PublicLayout><CustomerProfilePage /></PublicLayout>} />
 
