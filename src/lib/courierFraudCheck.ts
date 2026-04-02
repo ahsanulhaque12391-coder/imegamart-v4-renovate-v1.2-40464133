@@ -22,7 +22,7 @@ export async function checkAllCourierFraud(phone: string): Promise<CourierFraudR
 
   try {
     const token = localStorage.getItem('admin_token') || '';
-    const res = await fetch(getApiUrl('courier/courier.php'), {
+    const res = await fetch(`${API_BASE}/courier/courier.php`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
