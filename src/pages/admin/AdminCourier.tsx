@@ -127,6 +127,7 @@ export default function AdminCourier() {
     const res = await paymentApi({ action: 'save_settings', gateway_name: name, credentials, enabled, mode, payment_type: paymentType });
     setSaving(false);
     if (res.success) {
+      await loadSettings();
       toast({ title: '✅ সেভ হয়েছে', description: `${name} পেমেন্ট সেটিংস আপডেট হয়েছে।` });
     } else {
       toast({ title: '❌ ত্রুটি', description: res.error, variant: 'destructive' });

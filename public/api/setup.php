@@ -309,6 +309,7 @@ $queries = [
         is_enabled TINYINT(1) DEFAULT 0,
         is_default TINYINT(1) DEFAULT 0,
         mode VARCHAR(20) DEFAULT 'live',
+        payment_type VARCHAR(20) DEFAULT 'number',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
