@@ -139,14 +139,14 @@ export default function OrderConfirmation() {
 
         {/* Actions */}
         <div className="flex flex-col sm:flex-row gap-3">
-          <Link to="/shop" className="flex-1">
-            <Button variant="outline" className="w-full h-12">
-              শপিং চালিয়ে যান
+          <Link to={`/track-order?oid=${order.orderId}`} className="flex-1">
+            <Button variant="outline" className="w-full h-12 gap-2">
+              <Package className="w-4 h-4" /> অর্ডার ট্র্যাক করুন
             </Button>
           </Link>
-          <Link to="/" className="flex-1">
+          <Link to="/shop" className="flex-1">
             <Button className="w-full h-12 gap-2">
-              হোমপেজে যান <ArrowRight className="w-4 h-4" />
+              শপিং চালিয়ে যান <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>
         </div>
