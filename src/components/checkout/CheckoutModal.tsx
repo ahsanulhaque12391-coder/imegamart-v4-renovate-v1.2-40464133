@@ -42,6 +42,9 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const [codBlocked, setCodBlocked] = useState(false);
   const [bkashMerchantMode, setBkashMerchantMode] = useState(false);
   const [bkashLoading, setBkashLoading] = useState(false);
+  const [courierFraud, setCourierFraud] = useState<{ riskLevel: string; riskScore: number; codBlocked: boolean; courierData: CourierFraudResult[] } | null>(null);
+  const [courierChecking, setCourierChecking] = useState(false);
+  const courierCheckTimeout = useRef<ReturnType<typeof setTimeout>>();
   const trackedCheckout = useRef(false);
 
   useEffect(() => {
