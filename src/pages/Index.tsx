@@ -38,7 +38,7 @@ export default function HomePage() {
         <meta name="twitter:description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন।" />
         <meta name="twitter:image" content="https://imegamartbd.com/og-image.jpg" />
       </Helmet>
-      <WebsiteJsonLd name="I Mega Mart" url="https://immbd.com" description="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" />
+      <WebsiteJsonLd name="I Mega Mart" url="https://imegamartbd.com" description="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" />
       <OrganizationJsonLd />
 
       <main id="main-content">
