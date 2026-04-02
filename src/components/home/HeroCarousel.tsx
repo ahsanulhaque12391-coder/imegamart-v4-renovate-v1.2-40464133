@@ -103,7 +103,7 @@ export default function HeroCarousel() {
                   initial={{ y: 25, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: 0.15, duration: 0.45 }}
-                  className="max-w-lg bg-foreground/20 backdrop-blur-sm rounded-2xl p-5 md:p-8"
+                  className={`max-w-lg ${overlay.enabled ? overlayClasses : ''}`}
                 >
                   {slide.title && (
                     <h2 className="text-xl md:text-4xl font-heading font-extrabold text-background mb-2 md:mb-3 leading-tight drop-shadow-md [text-shadow:_0_2px_8px_rgb(0_0_0_/_40%)]">
