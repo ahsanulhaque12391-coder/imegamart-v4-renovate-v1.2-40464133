@@ -212,7 +212,7 @@ function mapApiProduct(p: any): Product {
 function mapApiCategory(c: any): Category {
   return {
     id: String(c.id), name: c.name, slug: c.slug, icon: c.icon || 'ShoppingBasket',
-    image: c.image_url || c.image || undefined,
+    image: (c.image_url || c.image) ? normalizeImageUrl(c.image_url || c.image) : undefined,
     productCount: Number(c.product_count || c.productCount || 0),
     isActive: Number(c.is_active ?? c.isActive ?? 1) === 1,
     sortOrder: Number(c.sort_order || c.sortOrder || 0),
