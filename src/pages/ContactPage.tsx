@@ -1,5 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { Phone, Mail, MapPin, MessageCircle, Send } from 'lucide-react';
+import BackButton from '@/components/ui/back-button';
 import { useContactInfo } from '@/hooks/useSettings';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
