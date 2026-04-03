@@ -132,6 +132,7 @@ export default function AdminCourier() {
     const res = await courierApi({ action: 'save_settings', courier_name: name, credentials, enabled, is_default: isDefault });
     setSaving(false);
     if (res.success) {
+      invalidateCourierCache();
       toast({ title: '✅ সেভ হয়েছে', description: `${name} সেটিংস আপডেট হয়েছে।` });
     } else {
       toast({ title: '❌ ত্রুটি', description: res.error, variant: 'destructive' });
