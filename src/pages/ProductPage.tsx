@@ -62,11 +62,7 @@ export default function ProductPage() {
   const outOfStock = availableStock <= 0;
   const variantLabel = [selectedSize, selectedColor].filter(Boolean).join('/') || undefined;
 
-  useEffect(() => {
-    if (availableStock > 0) {
-      setQuantity(q => Math.min(q, availableStock));
-    }
-  }, [availableStock]);
+  // No stock-based quantity cap — allow unlimited quantity
 
   if (isLoading) {
     return (
