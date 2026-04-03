@@ -51,13 +51,13 @@ try { setupChunkLoadRecovery(); } catch (e) { console.warn("Chunk recovery setup
 function lazyInit() {
   try {
     import("./lib/siteSettings").then(m => m.applyFavicon()).catch(() => {});
-  } catch {}
+  } catch (e) { console.error('[App] Error:', e); }
   try {
     import("./lib/themeEngine").then(m => m.initTheme()).catch(() => {});
-  } catch {}
+  } catch (e) { console.error('[App] Error:', e); }
   try {
     import("./lib/security").then(m => m.generateCSRFToken()).catch(() => {});
-  } catch {}
+  } catch (e) { console.error('[App] Error:', e); }
 }
 
 lazyInit();

@@ -42,7 +42,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch {}
+    try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) { console.error('[App] Error:', e); }
   }, [items]);
 
   const addToCart = useCallback((product: Product, quantity = 1, variant?: { size?: string; color?: string }) => {

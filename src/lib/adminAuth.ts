@@ -26,7 +26,7 @@ function getAttempts(): LoginAttempts {
   try {
     const data = localStorage.getItem(ATTEMPTS_KEY);
     return data ? JSON.parse(data) : { count: 0 };
-  } catch { return { count: 0 }; }
+  } catch (e) { console.error('[AdminAuth] Failed to parse attempts:', e); return { count: 0 }; }
 }
 
 function setAttempts(attempts: LoginAttempts) {
@@ -101,7 +101,7 @@ export function getAdminSession(): AdminSession | null {
       return null;
     }
     return { ...session, role: session.role || 'admin', id: Number(session.id || 0) };
-  } catch { return null; }
+  } catch (e) { console.error('[AdminAuth] Session parse error:', e); return null; }
 }
 
 export function isAdminLoggedIn(): boolean {
@@ -109,7 +109,7 @@ export function isAdminLoggedIn(): boolean {
 }
 
 export async function adminLogout() {
-  try { await apiLogout(); } catch {}
+  try { await apiLogout(); } catch (e) { console.error('[AdminAuth] Logout API error:', e); }
   localStorage.removeItem(ADMIN_SESSION_KEY);
   localStorage.removeItem('admin_token');
 }

@@ -210,7 +210,7 @@ export function getStoredThemeId(): string {
 export function storeThemeId(id: string): void {
   try {
     localStorage.setItem(THEME_STORAGE_KEY, id);
-  } catch {}
+  } catch (e) { console.error('[App] Error:', e); }
 }
 
 export function getActiveTheme(): ThemeConfig {

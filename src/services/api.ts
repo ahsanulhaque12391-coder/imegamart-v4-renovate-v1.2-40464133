@@ -582,7 +582,7 @@ export async function verifyToken(): Promise<boolean> {
 export async function adminLogout(): Promise<void> {
   const token = getStoredAdminToken();
   if (token) {
-    try { await apiCall('auth.php', { method: 'POST', body: JSON.stringify({ action: 'logout', token }) }); } catch {}
+    try { await apiCall('auth.php', { method: 'POST', body: JSON.stringify({ action: 'logout', token }) }); } catch (e) { console.error('[App] Error:', e); }
   }
   localStorage.removeItem('admin_token');
 }
