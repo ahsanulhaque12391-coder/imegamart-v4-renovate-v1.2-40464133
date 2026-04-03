@@ -49,11 +49,14 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('node_modules/embla-carousel')) {
             return 'carousel';
           }
+          if (id.includes('node_modules/framer-motion') || id.includes('node_modules/motion')) {
+            return 'motion';
+          }
           // Analytics/tracking in its own chunk
           if (id.includes('src/lib/pixelEvents') || id.includes('src/lib/dataLayer') || id.includes('src/lib/serverTracking') || id.includes('src/lib/trackingConfig') || id.includes('src/lib/eventId')) {
             return 'analytics';
           }
-          // NOTE: recharts/d3 and framer-motion are NOT manually chunked
+          // NOTE: recharts/d3 are NOT manually chunked
           // to avoid "Cannot access 'P' before initialization" circular dependency errors
         },
       },
