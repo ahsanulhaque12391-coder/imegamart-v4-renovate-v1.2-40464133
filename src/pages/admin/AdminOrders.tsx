@@ -62,6 +62,7 @@ export default function AdminOrders() {
   const [fraudCache, setFraudCache] = useState<Record<string, FraudData>>({});
   const [quickCourierOrder, setQuickCourierOrder] = useState<string | null>(null);
   const [sendingQuickCourier, setSendingQuickCourier] = useState<string | null>(null);
+  const [courierConfigState, setCourierConfigState] = useState(getCourierConfig());
   const quickCourierRef = useRef<HTMLDivElement>(null);
 
   const fetchFraudData = useCallback(async (phone: string) => {
