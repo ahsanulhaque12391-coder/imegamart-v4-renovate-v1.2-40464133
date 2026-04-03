@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useSearchParams } from 'react-router-dom';
+import BackButton from '@/components/ui/back-button';
 import { Search, Package, Truck, CheckCircle, Clock, XCircle, MapPin, CreditCard, ChevronRight, Loader2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n';
@@ -114,8 +115,9 @@ export default function TrackOrderPage() {
       </Helmet>
       <main className="container max-w-2xl py-6 md:py-10 px-4">
         <nav className="flex items-center gap-1 text-xs text-muted-foreground mb-6">
-          <Link to="/" className="hover:text-primary">{t('nav.home')}</Link>
-          <ChevronRight className="w-3 h-3" />
+          <BackButton className="md:hidden mr-1" fallback="/" />
+          <Link to="/" className="hover:text-primary hidden md:inline">{t('nav.home')}</Link>
+          <ChevronRight className="w-3 h-3 hidden md:inline" />
           <span className="text-foreground font-medium">{t('track.breadcrumb')}</span>
         </nav>
 
