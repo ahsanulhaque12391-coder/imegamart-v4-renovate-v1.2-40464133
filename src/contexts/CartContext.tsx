@@ -63,10 +63,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const existing = prev.find(i => matchItem(i, product.id, variant));
       if (existing) {
-        const newQty = Math.min(existing.quantity + quantity, availableStock);
-        return prev.map(i => i === existing ? { ...i, quantity: newQty } : i);
+        return prev.map(i => i === existing ? { ...i, quantity: existing.quantity + quantity } : i);
       }
-      return [...prev, { product, quantity: Math.min(quantity, availableStock), selectedVariant: variant }];
+      return [...prev, { product, quantity, selectedVariant: variant }];
     });
   }, []);
 
@@ -81,7 +80,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateQuantity = useCallback((productId: string, quantity: number, variant?: { size?: string; color?: string }) => {
     if (quantity <= 0) { removeFromCart(productId, variant); return; }
     setItems(prev => prev.map(i => matchItem(i, productId, variant)
-      ? { ...i, quantity: Math.min(quantity, getAvailableStock(i.product, i.selectedVariant)) }
+      ? { ...i, quantity }
       : i));
   }, [removeFromCart]);
 

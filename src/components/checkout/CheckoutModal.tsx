@@ -60,8 +60,20 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   // Lock body scroll when modal is open
   useEffect(() => {
     if (open) {
+      const scrollY = window.scrollY;
+      document.body.style.position = 'fixed';
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.left = '0';
+      document.body.style.right = '0';
       document.body.style.overflow = 'hidden';
-      return () => { document.body.style.overflow = ''; };
+      return () => {
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.left = '';
+        document.body.style.right = '';
+        document.body.style.overflow = '';
+        window.scrollTo(0, scrollY);
+      };
     }
   }, [open]);
 
@@ -232,10 +244,10 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   ];
 
   return (
-    <div className="fixed inset-0 z-[9999] isolate" style={{ contain: 'layout style' }}>
-      <div className="absolute inset-0 bg-foreground/60 backdrop-blur-sm" onClick={success ? () => { setSuccess(false); onClose(); } : onClose} />
-      <div className="absolute inset-0 md:static md:flex md:items-center md:justify-center md:h-full md:p-4">
-        <div className="relative z-[10000] bg-background w-full md:max-w-lg md:rounded-2xl h-full md:h-auto md:max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden md:border border-border/60 shadow-2xl">
+    <div className="fixed inset-0 z-[9999]" style={{ isolation: 'isolate' }}>
+      <div className="absolute inset-0 bg-black/50" onClick={success ? () => { setSuccess(false); onClose(); } : onClose} />
+      <div className="absolute inset-0 flex flex-col md:static md:flex md:items-center md:justify-center md:h-full md:p-4">
+        <div className="relative z-[10000] bg-background w-full md:max-w-lg md:rounded-2xl flex-1 md:flex-initial md:max-h-[calc(100dvh-2rem)] flex flex-col md:border border-border/60 shadow-2xl" style={{ minHeight: 0 }}>
         {/* Header */}
         <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
           <h2 className="font-heading font-bold">{success ? 'অর্ডার সফল!' : 'অর্ডার করুন'}</h2>
@@ -243,7 +255,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
         </div>
 
         {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="flex-1 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
         {success ? (
           <div className="p-6 text-center">
             <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4">
@@ -347,7 +359,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
         </div>
 
         {/* Sticky bottom button */}
-        <div className="sticky bottom-0 p-4 border-t bg-background safe-bottom">
+        <div className="shrink-0 p-4 border-t bg-background safe-bottom" style={{ boxShadow: '0 -2px 10px rgba(0,0,0,0.08)' }}>
           {success ? (
             <Button variant="outline" className="w-full h-11" onClick={() => { setSuccess(false); onClose(); }}>শপিং চালিয়ে যান</Button>
           ) : (
