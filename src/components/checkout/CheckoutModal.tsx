@@ -359,7 +359,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
         </div>
 
         {/* Sticky bottom button */}
-        <div className="sticky bottom-0 p-4 border-t bg-background safe-bottom">
+        <div className="shrink-0 p-4 border-t bg-background safe-bottom" style={{ boxShadow: '0 -2px 10px rgba(0,0,0,0.08)' }}>
           {success ? (
             <Button variant="outline" className="w-full h-11" onClick={() => { setSuccess(false); onClose(); }}>শপিং চালিয়ে যান</Button>
           ) : (
