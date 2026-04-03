@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Save, Truck, Package, CheckCircle2, AlertTriangle, Wifi, RefreshCw, CreditCard, Loader2, Plus, Zap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { invalidateCourierCache } from '@/lib/courierConfig';
 
 const API_BASE = '/api';
 function getAuthHeaders(): Record<string, string> {
@@ -131,6 +132,7 @@ export default function AdminCourier() {
     const res = await courierApi({ action: 'save_settings', courier_name: name, credentials, enabled, is_default: isDefault });
     setSaving(false);
     if (res.success) {
+      invalidateCourierCache();
       toast({ title: '✅ সেভ হয়েছে', description: `${name} সেটিংস আপডেট হয়েছে।` });
     } else {
       toast({ title: '❌ ত্রুটি', description: res.error, variant: 'destructive' });
