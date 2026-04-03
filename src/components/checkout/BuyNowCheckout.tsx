@@ -578,7 +578,7 @@ export default function BuyNowCheckout({
                     </div>
 
                     <div>
-                      <label htmlFor="quick-checkout-district" className="mb-1 block text-xs font-medium text-muted-foreground">জেলা</label>
+                      <label htmlFor="quick-checkout-district" className="mb-0.5 block text-[11px] font-medium text-muted-foreground">জেলা</label>
                       <select
                         id="quick-checkout-district"
                         value={form.district}
