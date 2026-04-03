@@ -414,12 +414,14 @@ function extractStoredCredentials(array $row): array {
     $credentials = [];
 
     if (!empty($row['credentials']) && is_string($row['credentials'])) {
-        $decoded = json_decode($row['credentials'], true);
-        if (is_array($decoded)) {
-            $credentials = $decoded;
+        // Try decryption first, falls back to plain JSON for legacy data
+        $decrypted = decryptCredentials($row['credentials']);
+        if (is_array($decrypted)) {
+            $credentials = $decrypted;
         }
     }
 
+    // Legacy column fallback
     foreach (['app_key', 'app_secret', 'username', 'password', 'base_url', 'callback_url'] as $field) {
         if (array_key_exists($field, $row) && $row[$field] !== null && $row[$field] !== '') {
             $credentials[$field] = $row[$field];
