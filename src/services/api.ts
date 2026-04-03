@@ -144,6 +144,22 @@ async function apiCall<T>(endpoint: string, options?: RequestInit): Promise<T> {
 
 const PRODUCT_PLACEHOLDER_IMAGE = '/placeholder.svg';
 
+/**
+ * Normalize image URL — ensure absolute path for cross-browser compatibility
+ * Relative paths like "uploads/img.jpg" become "/uploads/img.jpg"
+ * Already absolute URLs (http/https/data:) are left untouched
+ */
+function normalizeImageUrl(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed) return PRODUCT_PLACEHOLDER_IMAGE;
+  // Already absolute or data URI
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:') || trimmed.startsWith('/')) {
+    return trimmed;
+  }
+  // Relative path like "uploads/image.jpg" → "/uploads/image.jpg"
+  return '/' + trimmed;
+}
+
 function normalizeStringArray(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value
@@ -171,7 +187,7 @@ function normalizeStringArray(value: unknown): string[] {
 }
 
 function mapApiProduct(p: any): Product {
-  const images = normalizeStringArray(p.images);
+  const images = normalizeStringArray(p.images).map(normalizeImageUrl);
 
   return {
     id: String(p.id || ''), name: p.name || '', slug: p.slug || '', description: p.description || '',
@@ -196,7 +212,7 @@ function mapApiProduct(p: any): Product {
 function mapApiCategory(c: any): Category {
   return {
     id: String(c.id), name: c.name, slug: c.slug, icon: c.icon || 'ShoppingBasket',
-    image: c.image_url || c.image || undefined,
+    image: (c.image_url || c.image) ? normalizeImageUrl(c.image_url || c.image) : undefined,
     productCount: Number(c.product_count || c.productCount || 0),
     isActive: Number(c.is_active ?? c.isActive ?? 1) === 1,
     sortOrder: Number(c.sort_order || c.sortOrder || 0),
