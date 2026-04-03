@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { createOrder as createOrderApi, getDeliveryCharges } from '@/services/api';
 import { ALL_DISTRICTS, isDhakaDistrict } from '@/lib/districts';
@@ -380,19 +381,19 @@ export default function BuyNowCheckout({
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-[9999]" role="dialog" aria-modal="true" aria-label="Buy now checkout">
+  return createPortal(
+    <div className="fixed inset-0 isolate z-[9999]" role="dialog" aria-modal="true" aria-label="Buy now checkout">
       <div className="absolute inset-0 bg-foreground/45" onClick={handleClose} />
 
       <div
-        className={`absolute inset-0 flex justify-center ${
-          isQuickPopup ? 'items-end px-3 py-3 sm:items-center sm:p-6' : 'items-end md:items-center md:p-6'
+        className={`absolute inset-0 flex justify-center px-3 py-4 sm:p-6 ${
+          isQuickPopup ? 'items-center' : 'items-end md:items-center'
         }`}
       >
         <div
-          className={`relative z-[1] flex min-h-0 flex-col overflow-hidden border border-border/70 bg-background shadow-2xl ${
+          className={`pointer-events-auto relative z-[1] flex min-h-0 flex-col overflow-hidden border border-border/70 bg-background shadow-2xl ${
             isQuickPopup
-              ? 'w-full max-w-sm max-h-[76dvh] rounded-[28px]'
+              ? 'w-full max-w-[22rem] max-h-[70dvh] rounded-[26px]'
               : 'h-full w-full md:h-auto md:max-h-[calc(100dvh-2rem)] md:max-w-md md:rounded-2xl'
           }`}
         >
@@ -670,6 +671,7 @@ export default function BuyNowCheckout({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
