@@ -81,8 +81,8 @@ function grantBkashToken($credentials) {
     $headers = array(
         'Content-Type: application/json',
         'Accept: application/json',
-        'username: ' . $credentials['username'],
-        'password: ' . $credentials['password'],
+        'username: ' . $username,
+        'password: ' . $password,
     );
 
     $response = bkashCurlPost($url, $body, $headers);
