@@ -315,7 +315,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
       <div className="absolute inset-0 flex items-end md:items-center md:justify-center">
         <div className="relative z-[1] bg-background w-full h-full md:h-auto md:max-w-md md:max-h-[calc(100dvh-2rem)] md:rounded-2xl flex flex-col md:border border-border/60 shadow-2xl">
         {/* Header */}
-        <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
+        <div className="shrink-0 bg-background border-b px-4 py-3 flex items-center justify-between z-10">
           {step === 'payment' && (
             <button onClick={() => setStep('form')} className="mr-2"><ArrowLeft className="w-5 h-5" /></button>
           )}
