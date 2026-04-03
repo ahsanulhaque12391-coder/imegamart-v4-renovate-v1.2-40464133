@@ -473,8 +473,8 @@ export default function ProductPage() {
           </div>
         )}
 
-        {/* Sticky CTA Mobile */}
-        <div className="fixed left-0 right-0 bottom-[calc(60px+env(safe-area-inset-bottom))] bg-background/95 backdrop-blur-xl border-t p-3 flex gap-2 md:hidden z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        {/* Sticky CTA Mobile — NO backdrop-blur to avoid stacking context */}
+        <div className="fixed left-0 right-0 bottom-[calc(60px+env(safe-area-inset-bottom))] bg-background border-t p-3 flex gap-2 md:hidden z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
           <Button className="flex-1 h-11 rounded-xl gap-2 shadow-sm" onClick={handleAddToCart} disabled={outOfStock}>
             <ShoppingCart className="w-4 h-4" /> {t('product.addToCartShort')}
           </Button>

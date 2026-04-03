@@ -63,9 +63,9 @@ export default function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
+      className={`sticky top-0 z-50 transition-shadow duration-300 ${
         scrolled
-          ? 'bg-background/95 backdrop-blur-xl shadow-[var(--shadow-md)] border-b border-border/40'
+          ? 'bg-background shadow-[var(--shadow-md)] border-b border-border/40'
           : 'bg-background border-b border-border/60'
       }`}
       role="banner"
