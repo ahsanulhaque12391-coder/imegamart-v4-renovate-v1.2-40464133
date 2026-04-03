@@ -553,7 +553,7 @@ export default function BuyNowCheckout({
 
                   <div className="space-y-2.5">
                     <div>
-                      <label htmlFor="quick-checkout-name" className="mb-1 block text-xs font-medium text-muted-foreground">আপনার নাম</label>
+                      <label htmlFor="quick-checkout-name" className="mb-0.5 block text-[11px] font-medium text-muted-foreground">আপনার নাম</label>
                       <input
                         id="quick-checkout-name"
                         value={form.name}
