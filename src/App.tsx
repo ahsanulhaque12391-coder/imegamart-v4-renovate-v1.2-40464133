@@ -56,6 +56,7 @@ const AdminSystemLogs = lazy(() => import('./pages/admin/AdminSystemLogs'));
 const AdminThemes = lazy(() => import('./pages/admin/AdminThemes'));
 const AdminReviews = lazy(() => import('./pages/admin/AdminReviews'));
 const AdminSubscribers = lazy(() => import('./pages/admin/AdminSubscribers'));
+const AdminPayments = lazy(() => import('./pages/admin/AdminPayments'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -159,6 +160,7 @@ function AppRoutes() {
         <Route path="themes" element={<AdminThemes />} />
         <Route path="reviews" element={<AdminReviews />} />
         <Route path="subscribers" element={<AdminSubscribers />} />
+        <Route path="payments" element={<AdminPayments />} />
       </Route>
 
       {/* 404 */}
