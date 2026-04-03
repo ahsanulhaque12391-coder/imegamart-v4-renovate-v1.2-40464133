@@ -90,7 +90,7 @@ export default function AdminCoupons() {
     try {
       await updateCoupon(id, { isActive: coupon.isActive ? 0 : 1 });
       loadCoupons();
-    } catch {}
+    } catch (e) { console.error('[Coupons] Toggle failed:', e); toast.error('কুপন আপডেট ব্যর্থ'); }
   };
 
   const copyCode = (code: string, id: string) => {

@@ -99,7 +99,7 @@ function PromoBannerManager() {
     setSaving(true);
     try {
       await saveSetting('promo_banners', JSON.stringify(banners));
-    } catch {}
+    } catch (e) { console.error('[Content] Save promo_banners failed:', e); toast.error('ব্যানার সেভ ব্যর্থ হয়েছে'); }
     invalidateSettingsCache();
     queryClient.invalidateQueries({ queryKey: ['promoBanners'] });
     queryClient.invalidateQueries({ queryKey: ['settings'] });
