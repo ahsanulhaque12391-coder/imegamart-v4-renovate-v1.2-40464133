@@ -437,18 +437,18 @@ export default function BuyNowCheckout({
             <div className="space-y-3.5">
               <div className={panelClassName}>
                 <div className="flex items-start gap-3">
-                  <img
+                   <img
                     src={previewImage}
                     alt={product.name}
-                    className="h-16 w-16 shrink-0 rounded-2xl border border-border/60 object-cover"
+                    className="h-12 w-12 shrink-0 rounded-xl border border-border/60 object-cover"
                     loading="lazy"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">{product.name}</p>
-                    {variantLabel ? <p className="mt-1 text-xs text-muted-foreground">{variantLabel}</p> : null}
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground">পরিমাণ: {quantity}</span>
-                      <span className="font-heading text-base font-bold text-primary">৳{subtotal.toLocaleString()}</span>
+                    <p className="line-clamp-1 text-[13px] font-semibold leading-snug text-foreground">{product.name}</p>
+                    {variantLabel ? <p className="text-[11px] text-muted-foreground">{variantLabel}</p> : null}
+                    <div className="mt-1 flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-muted-foreground">পরিমাণ: {quantity}</span>
+                      <span className="font-heading text-sm font-bold text-primary">৳{subtotal.toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
