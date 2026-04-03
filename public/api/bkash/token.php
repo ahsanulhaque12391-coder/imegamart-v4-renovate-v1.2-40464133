@@ -57,16 +57,32 @@ function grantBkashToken($credentials) {
 
     // New token grant
     $url = $credentials['base_url'] . '/tokenized/checkout/token/grant';
+
+    // Debug: log credential info (masked)
+    $appKey = isset($credentials['app_key']) ? trim($credentials['app_key']) : '';
+    $appSecret = isset($credentials['app_secret']) ? trim($credentials['app_secret']) : '';
+    $username = isset($credentials['username']) ? trim($credentials['username']) : '';
+    $password = isset($credentials['password']) ? trim($credentials['password']) : '';
+
+    if (function_exists('serverLog')) {
+        serverLog('bKash token grant attempt: base_url=' . ($credentials['base_url'] ?? 'MISSING')
+            . ' | app_key_len=' . strlen($appKey)
+            . ' | app_key_first5=' . substr($appKey, 0, 5)
+            . ' | app_secret_len=' . strlen($appSecret)
+            . ' | username=' . $username
+            . ' | mode=' . ($credentials['mode'] ?? 'unknown'), 'INFO');
+    }
+
     $body = json_encode(array(
-        'app_key' => $credentials['app_key'],
-        'app_secret' => $credentials['app_secret'],
+        'app_key' => $appKey,
+        'app_secret' => $appSecret,
     ));
 
     $headers = array(
         'Content-Type: application/json',
         'Accept: application/json',
-        'username: ' . $credentials['username'],
-        'password: ' . $credentials['password'],
+        'username: ' . $username,
+        'password: ' . $password,
     );
 
     $response = bkashCurlPost($url, $body, $headers);
