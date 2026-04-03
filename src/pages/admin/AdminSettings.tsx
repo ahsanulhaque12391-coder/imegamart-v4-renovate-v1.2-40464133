@@ -495,11 +495,12 @@ export default function AdminSettings() {
 
       {activeTab === 'tracking' && (
         <>
+          {/* Facebook Pixel + CAPI */}
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-heading font-bold">Facebook Pixel</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">Track conversions, optimize ads, and build audiences</p>
+                <h3 className="text-sm font-heading font-bold">Facebook Pixel + CAPI</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">Client-side pixel + server-side Conversion API for maximum event match quality</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={tracking.fbPixelEnabled} onChange={e => setTracking({ ...tracking, fbPixelEnabled: e.target.checked })} className="sr-only peer" />
@@ -510,8 +511,35 @@ export default function AdminSettings() {
               <label htmlFor="fb-pixel" className="text-sm font-medium mb-1 block">Pixel ID</label>
               <input id="fb-pixel" value={tracking.fbPixelId} onChange={e => setTracking({ ...tracking, fbPixelId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. 123456789012345" />
             </div>
+            <div>
+              <label htmlFor="fb-access-token" className="text-sm font-medium mb-1 block">Conversion API Access Token <span className="text-xs text-muted-foreground">(for server-side events)</span></label>
+              <input id="fb-access-token" type="password" value={tracking.fbAccessToken} onChange={e => setTracking({ ...tracking, fbAccessToken: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="EAAxxxxxxxx..." />
+            </div>
           </div>
 
+          {/* TikTok Pixel + Events API */}
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-heading font-bold">TikTok Pixel + Events API</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">Track TikTok ad conversions with client + server events</p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" checked={tracking.tiktokPixelEnabled} onChange={e => setTracking({ ...tracking, tiktokPixelEnabled: e.target.checked })} className="sr-only peer" />
+                <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
+              </label>
+            </div>
+            <div>
+              <label htmlFor="tt-pixel" className="text-sm font-medium mb-1 block">Pixel ID</label>
+              <input id="tt-pixel" value={tracking.tiktokPixelId} onChange={e => setTracking({ ...tracking, tiktokPixelId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. CXXXXXXXXX" />
+            </div>
+            <div>
+              <label htmlFor="tt-access-token" className="text-sm font-medium mb-1 block">Events API Access Token <span className="text-xs text-muted-foreground">(for server-side events)</span></label>
+              <input id="tt-access-token" type="password" value={tracking.tiktokAccessToken} onChange={e => setTracking({ ...tracking, tiktokAccessToken: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="Server-side access token" />
+            </div>
+          </div>
+
+          {/* GTM */}
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
@@ -529,6 +557,7 @@ export default function AdminSettings() {
             </div>
           </div>
 
+          {/* GA4 */}
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
@@ -552,7 +581,7 @@ export default function AdminSettings() {
 
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <p className="text-xs text-blue-800">
-              <strong>Note:</strong> After saving, reload the storefront for tracking scripts to activate.
+              <strong>Note:</strong> After saving, reload the storefront for tracking scripts to activate. Server-side events (CAPI) require access tokens to be configured.
             </p>
           </div>
         </>
