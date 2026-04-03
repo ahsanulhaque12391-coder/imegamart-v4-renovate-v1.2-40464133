@@ -57,6 +57,14 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     if (!open) trackedCheckout.current = false;
   }, [open, items.length, subtotal, itemCount]);
 
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
+      return () => { document.body.style.overflow = ''; };
+    }
+  }, [open]);
+
   if (!open) return null;
 
   const delivery = form.district ? getDeliveryCharge(form.district) : 0;
