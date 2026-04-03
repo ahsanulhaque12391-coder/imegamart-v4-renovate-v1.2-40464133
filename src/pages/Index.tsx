@@ -20,15 +20,22 @@ const PromoBanners = lazy(() => import('@/components/home/PromoBanners'));
 const HeroFallback = () => <div className="w-full aspect-[21/9] bg-secondary animate-pulse rounded-xl" />;
 
 function filterProducts(products: Product[], filter: SectionFilterType): Product[] {
+  let filtered: Product[];
   switch (filter) {
-    case 'featured': return products.filter(p => p.isFeatured);
-    case 'trending': return products.filter(p => p.isTrending);
-    case 'bestSeller': return products.filter(p => p.isBestSeller);
-    case 'newArrival': return products.filter(p => p.isNewArrival);
-    case 'flashSale': return products.filter(p => p.isFlashSale);
-    case 'all': return products;
-    default: return products;
+    case 'featured': filtered = products.filter(p => p.isFeatured); break;
+    case 'trending': filtered = products.filter(p => p.isTrending); break;
+    case 'bestSeller': filtered = products.filter(p => p.isBestSeller); break;
+    case 'newArrival': filtered = products.filter(p => p.isNewArrival); break;
+    case 'flashSale': filtered = products.filter(p => p.isFlashSale); break;
+    case 'all': filtered = products; break;
+    default: filtered = products;
   }
+  // If very few products exist and none match the filter, show all products
+  // so the homepage isn't empty during initial setup
+  if (filtered.length === 0 && products.length > 0 && products.length <= 20 && filter !== 'flashSale') {
+    return products;
+  }
+  return filtered;
 }
 
 export default function HomePage() {
