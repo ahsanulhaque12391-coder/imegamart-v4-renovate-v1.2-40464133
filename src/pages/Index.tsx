@@ -1,18 +1,23 @@
+import { lazy, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
-import HeroCarousel from '@/components/home/HeroCarousel';
 import TrustBar from '@/components/home/TrustBar';
 import CategorySlider from '@/components/home/CategorySlider';
-import FlashSale from '@/components/home/FlashSale';
-import ProductSection from '@/components/home/ProductSection';
-import CustomerReviews from '@/components/home/CustomerReviews';
-import Newsletter from '@/components/home/Newsletter';
-import PromoBanners from '@/components/home/PromoBanners';
 import { useProducts } from '@/hooks/useProducts';
 import { WebsiteJsonLd, OrganizationJsonLd } from '@/components/seo/JsonLd';
 import LazySection from '@/components/ui/lazy-section';
 import { useSectionManager, InlineSectionControls, AddSectionButton } from '@/components/home/SectionEditor';
 import type { Product } from '@/types';
 import type { SectionFilterType } from '@/lib/siteSettings';
+
+// Lazy-load below-the-fold heavy components
+const HeroCarousel = lazy(() => import('@/components/home/HeroCarousel'));
+const FlashSale = lazy(() => import('@/components/home/FlashSale'));
+const ProductSection = lazy(() => import('@/components/home/ProductSection'));
+const CustomerReviews = lazy(() => import('@/components/home/CustomerReviews'));
+const Newsletter = lazy(() => import('@/components/home/Newsletter'));
+const PromoBanners = lazy(() => import('@/components/home/PromoBanners'));
+
+const HeroFallback = () => <div className="w-full aspect-[21/9] bg-secondary animate-pulse rounded-xl" />;
 
 function filterProducts(products: Product[], filter: SectionFilterType): Product[] {
   switch (filter) {
@@ -58,7 +63,9 @@ export default function HomePage() {
       <OrganizationJsonLd />
 
       <main id="main-content">
-        <HeroCarousel />
+        <Suspense fallback={<HeroFallback />}>
+          <HeroCarousel />
+        </Suspense>
         <TrustBar />
         <CategorySlider />
 
