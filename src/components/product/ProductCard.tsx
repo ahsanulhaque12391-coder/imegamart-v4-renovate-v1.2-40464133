@@ -1,4 +1,4 @@
-import { useState, memo, forwardRef, lazy, Suspense } from 'react';
+import { useState, useMemo, memo, forwardRef, lazy, Suspense, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product } from '@/types';
 import { Star, ShoppingCart, Zap } from 'lucide-react';
@@ -16,14 +16,33 @@ interface ProductCardProps {
   index?: number;
 }
 
+/** Collect all displayable images: main images + variant images (deduplicated) */
+function getAllImages(product: Product): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  const add = (url: string) => {
+    if (url && !seen.has(url)) { seen.add(url); result.push(url); }
+  };
+  product.images.forEach(add);
+  product.variants?.forEach(v => {
+    if (v.image) add(v.image);
+    v.images?.forEach(add);
+  });
+  return result;
+}
+
 const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function ProductCard({ product, compact, listId, listName, index }, ref) {
   const { addToCart } = useCart();
   const [buyNowOpen, setBuyNowOpen] = useState(false);
+  const [activeImg, setActiveImg] = useState(0);
   const { t } = useI18n();
   const discount = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
   const outOfStock = product.stock === 0;
+
+  const allImages = useMemo(() => getAllImages(product), [product]);
+  const hasMultiple = allImages.length > 1;
 
   const handleSelectItem = () => {
     if (listId && listName) {
@@ -31,6 +50,8 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
       dlSelectItem(listId, listName, item);
     }
   };
+
+  const handleMouseLeave = useCallback(() => setActiveImg(0), []);
 
   return (
     <>
@@ -45,20 +66,57 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
           className="block relative overflow-hidden bg-secondary/50 aspect-[4/5]"
           tabIndex={-1}
           aria-hidden="true"
+          onMouseLeave={hasMultiple ? handleMouseLeave : undefined}
         >
-          <OptimizedImage
-            src={product.images[0]}
-            alt={product.name}
-            widths={[300, 600]}
-            className="w-full h-full group-hover:scale-105 transition-transform duration-500 ease-out"
-          />
+          {/* All images stacked — active one visible */}
+          {allImages.map((src, i) => (
+            <div
+              key={src}
+              className={`absolute inset-0 transition-opacity duration-300 ${i === activeImg ? 'opacity-100 z-[1]' : 'opacity-0 z-0'}`}
+            >
+              {(i === 0 || i === activeImg) && (
+                <OptimizedImage
+                  src={src}
+                  alt={`${product.name}${i > 0 ? ` - ${i + 1}` : ''}`}
+                  widths={[300, 600]}
+                  className="w-full h-full group-hover:scale-105 transition-transform duration-500 ease-out"
+                />
+              )}
+            </div>
+          ))}
+
+          {/* Hover zones to switch images */}
+          {hasMultiple && (
+            <div className="absolute inset-0 z-[2] hidden group-hover:flex">
+              {allImages.slice(0, 5).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex-1 h-full"
+                  onMouseEnter={() => setActiveImg(i)}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Image indicator dots */}
+          {hasMultiple && (
+            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-[3] hidden group-hover:flex gap-1">
+              {allImages.slice(0, 5).map((_, i) => (
+                <span
+                  key={i}
+                  className={`w-1.5 h-1.5 rounded-full transition-all duration-200 ${i === activeImg ? 'bg-primary scale-125' : 'bg-foreground/30'}`}
+                />
+              ))}
+            </div>
+          )}
+
           {outOfStock && (
-            <div className="absolute inset-0 bg-foreground/60 backdrop-blur-[2px] flex items-center justify-center">
+            <div className="absolute inset-0 z-[4] bg-foreground/60 backdrop-blur-[2px] flex items-center justify-center">
               <span className="text-background font-heading font-bold text-xs md:text-sm px-3 py-1 rounded-lg bg-foreground/40">{t('card.outOfStock')}</span>
             </div>
           )}
           {discount > 0 && !outOfStock && (
-            <span className="absolute top-2.5 left-2.5 bg-primary text-primary-foreground text-[10px] md:text-[11px] font-bold px-2 py-0.5 rounded-lg shadow-sm" aria-label={`${discount}% ${t('product.discount')}`}>
+            <span className="absolute top-2.5 left-2.5 z-[4] bg-primary text-primary-foreground text-[10px] md:text-[11px] font-bold px-2 py-0.5 rounded-lg shadow-sm" aria-label={`${discount}% ${t('product.discount')}`}>
               -{discount}%
             </span>
           )}
@@ -125,5 +183,4 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
     </>
   );
 });
-
 export default memo(ProductCard);
