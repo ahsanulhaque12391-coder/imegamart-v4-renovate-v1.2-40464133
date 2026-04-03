@@ -241,6 +241,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
           <button onClick={() => { setSuccess(false); onClose(); }} aria-label="বন্ধ করুন"><X className="w-5 h-5" /></button>
         </div>
 
+        {/* Scrollable content */}
+        <div className="flex-1 overflow-y-auto overscroll-contain">
         {success ? (
           <div className="p-6 text-center">
             <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4">
@@ -249,7 +251,6 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
             <h3 className="text-lg font-heading font-bold mb-1">অর্ডার সফল হয়েছে!</h3>
             <p className="text-sm text-muted-foreground mb-2">অর্ডার আইডি: <span className="font-mono font-bold text-foreground">{orderId}</span></p>
             <p className="text-sm text-muted-foreground mb-6">আমরা শীঘ্রই আপনার সাথে যোগাযোগ করবো</p>
-            <Button variant="outline" className="w-full" onClick={() => { setSuccess(false); onClose(); }}>শপিং চালিয়ে যান</Button>
           </div>
         ) : (
           <div className="p-4 space-y-4">
