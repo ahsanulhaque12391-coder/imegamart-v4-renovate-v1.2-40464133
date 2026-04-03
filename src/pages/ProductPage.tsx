@@ -145,11 +145,11 @@ export default function ProductPage() {
         { name: product.name, url: productUrl },
       ]} />
 
-      <main className="pb-36 md:pb-6 animate-fade-in">
+      <main className="pb-36 md:pb-6">
         {/* ═══ Mobile Layout ═══ */}
         <div className="md:hidden">
           <div className="relative">
-            <button onClick={() => navigate(-1)} className="absolute top-3 left-3 z-20 w-9 h-9 rounded-xl bg-background/80 backdrop-blur-sm flex items-center justify-center shadow-md active:scale-95 transition-transform">
+            <button onClick={() => navigate(-1)} className="absolute top-3 left-3 z-20 w-9 h-9 rounded-xl bg-background/90 flex items-center justify-center shadow-md transition-opacity active:opacity-70">
               <ArrowLeft className="w-4 h-4" />
             </button>
             {discount > 0 && <span className="absolute top-3 right-3 z-20 bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-xl shadow">-{discount}%</span>}
@@ -473,8 +473,8 @@ export default function ProductPage() {
           </div>
         )}
 
-        {/* Sticky CTA Mobile */}
-        <div className="fixed left-0 right-0 bottom-[calc(60px+env(safe-area-inset-bottom))] bg-background/95 backdrop-blur-xl border-t p-3 flex gap-2 md:hidden z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        {/* Sticky CTA Mobile — NO backdrop-blur to avoid stacking context */}
+        <div className="fixed left-0 right-0 bottom-[calc(60px+env(safe-area-inset-bottom))] bg-background border-t p-3 flex gap-2 md:hidden z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
           <Button className="flex-1 h-11 rounded-xl gap-2 shadow-sm" onClick={handleAddToCart} disabled={outOfStock}>
             <ShoppingCart className="w-4 h-4" /> {t('product.addToCartShort')}
           </Button>

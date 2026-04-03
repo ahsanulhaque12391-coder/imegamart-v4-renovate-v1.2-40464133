@@ -50,7 +50,7 @@ export default function MobileMenuDrawer() {
   return (
     <div className="fixed inset-0 z-[60] md:hidden" aria-modal="true" role="dialog" aria-label="মোবাইল মেনু">
       <div
-        className={`absolute inset-0 bg-foreground/40 backdrop-blur-sm transition-opacity duration-300 ease-out ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 bg-foreground/40 transition-opacity duration-300 ease-out ${isVisible ? 'opacity-100' : 'opacity-0'}`}
         onClick={handleClose}
       />
       <div
