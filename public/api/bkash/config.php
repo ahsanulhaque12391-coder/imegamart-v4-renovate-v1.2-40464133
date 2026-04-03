@@ -88,14 +88,38 @@ function getBkashCredentials() {
 }
 
 /**
+ * Get allowed CORS origin for bKash endpoints
+ */
+function getBkashCorsOrigin() {
+    $allowed = array(
+        'https://imegamartbd.com',
+        'https://www.imegamartbd.com',
+        'http://localhost:5173',
+        'http://localhost:8080',
+        'http://localhost:3000',
+    );
+    $origin = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
+    if (in_array($origin, $allowed, true)) {
+        return $origin;
+    }
+    // In production, reject unknown origins
+    if (defined('SITE_DOMAIN') && SITE_DOMAIN !== '*') {
+        return rtrim(SITE_DOMAIN, '/');
+    }
+    return $allowed[0];
+}
+
+/**
  * Send JSON response with CORS headers
  */
 function bkashJsonResponse($data, $code = 200) {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
-    header('Access-Control-Allow-Origin: *');
-    header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
+    header('Access-Control-Allow-Origin: ' . getBkashCorsOrigin());
+    header('Access-Control-Allow-Methods: POST, OPTIONS');
     header('Access-Control-Allow-Headers: Content-Type, Authorization');
+    header('Access-Control-Allow-Credentials: true');
+    header('Vary: Origin');
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -104,10 +128,14 @@ function bkashJsonResponse($data, $code = 200) {
  * Handle CORS preflight
  */
 function handleCors() {
-    header('Access-Control-Allow-Origin: *');
-    header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
+    $origin = getBkashCorsOrigin();
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Access-Control-Allow-Methods: POST, OPTIONS');
     header('Access-Control-Allow-Headers: Content-Type, Authorization');
+    header('Access-Control-Allow-Credentials: true');
+    header('Vary: Origin');
     if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+        header('Access-Control-Max-Age: 86400');
         http_response_code(204);
         exit;
     }
