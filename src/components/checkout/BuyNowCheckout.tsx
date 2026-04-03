@@ -565,7 +565,7 @@ export default function BuyNowCheckout({
                     </div>
 
                     <div>
-                      <label htmlFor="quick-checkout-phone" className="mb-1 block text-xs font-medium text-muted-foreground">ফোন নম্বর</label>
+                      <label htmlFor="quick-checkout-phone" className="mb-0.5 block text-[11px] font-medium text-muted-foreground">ফোন নম্বর</label>
                       <input
                         id="quick-checkout-phone"
                         type="tel"
