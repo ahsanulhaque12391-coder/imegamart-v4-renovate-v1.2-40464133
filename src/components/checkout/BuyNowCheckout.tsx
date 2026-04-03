@@ -297,8 +297,8 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-end md:items-center justify-center md:p-4">
-      <div className="absolute inset-0 bg-foreground/90 backdrop-blur-sm" onClick={handleClose} />
-      <div className="relative z-[10000] bg-background w-full md:max-w-md md:rounded-2xl h-[100dvh] md:h-auto md:max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden md:border md:border-border/60 shadow-2xl">
+      <div className="absolute inset-0 bg-foreground/60 backdrop-blur-sm" onClick={handleClose} />
+      <div className="relative z-[10000] bg-background w-full md:max-w-md rounded-t-2xl md:rounded-2xl max-h-[92dvh] md:max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden border-t md:border border-border/60 shadow-2xl animate-in slide-in-from-bottom duration-300">
         {/* Header */}
         <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
           {step === 'payment' && (
