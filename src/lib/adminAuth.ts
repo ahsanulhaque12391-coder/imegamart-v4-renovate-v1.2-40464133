@@ -101,7 +101,7 @@ export function getAdminSession(): AdminSession | null {
       return null;
     }
     return { ...session, role: session.role || 'admin', id: Number(session.id || 0) };
-  } catch { return null; }
+  } catch (e) { console.error('[AdminAuth] Session parse error:', e); return null; }
 }
 
 export function isAdminLoggedIn(): boolean {
