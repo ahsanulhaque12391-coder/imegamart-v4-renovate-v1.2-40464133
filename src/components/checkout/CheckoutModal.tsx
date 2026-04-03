@@ -57,6 +57,14 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
     if (!open) trackedCheckout.current = false;
   }, [open, items.length, subtotal, itemCount]);
 
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
+      return () => { document.body.style.overflow = ''; };
+    }
+  }, [open]);
+
   if (!open) return null;
 
   const delivery = form.district ? getDeliveryCharge(form.district) : 0;
@@ -226,13 +234,15 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   return (
     <div className="fixed inset-0 z-[60] flex items-end md:items-center justify-center">
       <div className="absolute inset-0 bg-foreground/50" onClick={success ? () => { setSuccess(false); onClose(); } : onClose} />
-      <div className="relative z-[61] bg-background w-full md:max-w-lg md:rounded-xl rounded-t-2xl max-h-[90vh] overflow-y-auto">
+      <div className="relative z-[61] bg-background w-full md:max-w-lg md:rounded-xl rounded-t-2xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
           <h2 className="font-heading font-bold">{success ? 'অর্ডার সফল!' : 'অর্ডার করুন'}</h2>
           <button onClick={() => { setSuccess(false); onClose(); }} aria-label="বন্ধ করুন"><X className="w-5 h-5" /></button>
         </div>
 
+        {/* Scrollable content */}
+        <div className="flex-1 overflow-y-auto overscroll-contain">
         {success ? (
           <div className="p-6 text-center">
             <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4">
@@ -241,7 +251,6 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
             <h3 className="text-lg font-heading font-bold mb-1">অর্ডার সফল হয়েছে!</h3>
             <p className="text-sm text-muted-foreground mb-2">অর্ডার আইডি: <span className="font-mono font-bold text-foreground">{orderId}</span></p>
             <p className="text-sm text-muted-foreground mb-6">আমরা শীঘ্রই আপনার সাথে যোগাযোগ করবো</p>
-            <Button variant="outline" className="w-full" onClick={() => { setSuccess(false); onClose(); }}>শপিং চালিয়ে যান</Button>
           </div>
         ) : (
           <div className="p-4 space-y-4">
@@ -332,12 +341,20 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{!form.district ? '—' : delivery === 0 ? 'ফ্রি!' : `৳${delivery}`}</span></div>
               <div className="flex justify-between font-heading font-bold text-base border-t pt-2"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
+          </div>
+        )}
+        </div>
 
+        {/* Sticky bottom button */}
+        <div className="sticky bottom-0 p-4 border-t bg-background safe-bottom">
+          {success ? (
+            <Button variant="outline" className="w-full h-11" onClick={() => { setSuccess(false); onClose(); }}>শপিং চালিয়ে যান</Button>
+          ) : (
             <Button className="w-full h-12" onClick={handleSubmit} disabled={loading || bkashLoading}>
               {bkashLoading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> bKash লোড হচ্ছে...</> : loading ? 'অর্ডার হচ্ছে...' : '✅ অর্ডার কনফার্ম করুন'}
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
