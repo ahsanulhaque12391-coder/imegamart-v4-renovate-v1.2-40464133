@@ -473,8 +473,9 @@ function syncLegacyPaymentSettingsColumns(PDO $pdo, string $gateway, array $cred
 }
 
 function paymentSettingsColumnExists(PDO $pdo, string $column): bool {
-    $stmt = $pdo->prepare("SHOW COLUMNS FROM payment_settings LIKE ?");
-    $stmt->execute([$column]);
+    // Use quote() instead of prepare() — SHOW COLUMNS LIKE ? fails on some MySQL/MariaDB versions
+    $safe = preg_replace('/[^a-zA-Z0-9_]/', '', $column);
+    $stmt = $pdo->query("SHOW COLUMNS FROM payment_settings LIKE '" . $safe . "'");
     return (bool)$stmt->fetch();
 }
 
