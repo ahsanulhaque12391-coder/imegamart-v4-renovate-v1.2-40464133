@@ -145,11 +145,11 @@ export default function ProductPage() {
         { name: product.name, url: productUrl },
       ]} />
 
-      <main className="pb-36 md:pb-6 animate-fade-in">
+      <main className="pb-36 md:pb-6">
         {/* ═══ Mobile Layout ═══ */}
         <div className="md:hidden">
           <div className="relative">
-            <button onClick={() => navigate(-1)} className="absolute top-3 left-3 z-20 w-9 h-9 rounded-xl bg-background/80 backdrop-blur-sm flex items-center justify-center shadow-md active:scale-95 transition-transform">
+            <button onClick={() => navigate(-1)} className="absolute top-3 left-3 z-20 w-9 h-9 rounded-xl bg-background/90 flex items-center justify-center shadow-md transition-opacity active:opacity-70">
               <ArrowLeft className="w-4 h-4" />
             </button>
             {discount > 0 && <span className="absolute top-3 right-3 z-20 bg-primary text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-xl shadow">-{discount}%</span>}
