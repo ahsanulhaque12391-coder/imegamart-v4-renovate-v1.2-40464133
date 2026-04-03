@@ -117,8 +117,9 @@ const OptimizedImage = forwardRef<HTMLDivElement, OptimizedImageProps>(({
         className={cn(
           'w-full h-full object-cover',
           priority
-            ? '' // No fade for priority images — instant display
-            : `transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`,
+            ? '' // No fade for priority images
+            : loaded ? 'opacity-100' : 'opacity-0',
+          !priority && 'transition-opacity duration-200',
         )}
         {...rest}
       />
