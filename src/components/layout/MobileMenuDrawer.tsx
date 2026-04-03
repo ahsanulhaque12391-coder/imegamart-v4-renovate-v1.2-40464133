@@ -12,7 +12,7 @@ const NAV_KEYS = [
   { key: 'nav.contact', href: '/contact' }, { key: 'nav.faq', href: '/faq' },
 ];
 
-export default function MobileMenuDrawer() {
+const { t } = useI18n();
   const { isOpen, close } = useMobileMenu();
   const location = useLocation();
   const settings = useSiteSettings();
