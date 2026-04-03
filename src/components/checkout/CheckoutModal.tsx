@@ -301,19 +301,19 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <div>
                 <label htmlFor="checkout-name" className="sr-only">আপনার নাম</label>
                 <input id="checkout-name" value={form.name} onChange={e => handleChange('name', e.target.value)}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />
+                  className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200 placeholder:text-muted-foreground/60" placeholder="আপনার নাম *" />
                 {errors.name && <p className="text-xs text-destructive mt-0.5">{errors.name}</p>}
               </div>
               <div>
                 <label htmlFor="checkout-phone" className="sr-only">ফোন নম্বর</label>
                 <input id="checkout-phone" type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
+                  className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200 placeholder:text-muted-foreground/60" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
                 {errors.phone && <p className="text-xs text-destructive mt-0.5">{errors.phone}</p>}
               </div>
               <div>
                 <label htmlFor="checkout-district" className="sr-only">জেলা</label>
                 <select id="checkout-district" value={form.district} onChange={e => handleChange('district', e.target.value)}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-background">
+                  className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200">
                   <option value="">জেলা নির্বাচন করুন *</option>
                   {ALL_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
@@ -322,23 +322,23 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <div>
                 <label htmlFor="checkout-address" className="sr-only">ঠিকানা</label>
                 <textarea id="checkout-address" value={form.address} onChange={e => handleChange('address', e.target.value)} rows={2}
-                  className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" placeholder="সম্পূর্ণ ঠিকানা * (বাসা, রোড, এলাকা)" />
+                  className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200 resize-none placeholder:text-muted-foreground/60" placeholder="সম্পূর্ণ ঠিকানা * (বাসা, রোড, এলাকা)" />
                 {errors.address && <p className="text-xs text-destructive mt-0.5">{errors.address}</p>}
               </div>
             </div>
 
             {/* Payment */}
             <div className="space-y-2">
-              <p className="text-sm font-medium">পেমেন্ট পদ্ধতি</p>
+              <p className="text-xs font-medium text-muted-foreground">পেমেন্ট পদ্ধতি</p>
               <div className="grid grid-cols-3 gap-2">
                 {payments.map(p => (
                   <button key={p.id} disabled={p.disabled}
                     onClick={() => setPayment(p.id)}
-                    className={`flex flex-col items-center gap-1 p-3 rounded-lg border text-xs font-medium transition-all ${
-                      payment === p.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-border hover:border-primary/30'
+                    className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-xs font-medium transition-all duration-200 ${
+                      payment === p.id ? 'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-sm' : 'border-border/60 hover:border-primary/30 hover:bg-secondary/30'
                     } ${p.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}>
                     {p.icon ? <img src={p.icon} alt={p.label} className="w-7 h-7 object-contain" /> : <span className="text-lg">💵</span>}
-                    <span className="text-[11px]">{p.label}</span>
+                    <span className="text-[10px] leading-tight text-center">{p.label}</span>
                   </button>
                 ))}
               </div>
