@@ -470,6 +470,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
             </Button>
           )}
         </div>
+        </div>
       </div>
     </div>
   );
