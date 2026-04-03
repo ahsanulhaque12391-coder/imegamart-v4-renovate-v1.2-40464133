@@ -469,7 +469,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
         </div>
 
         {/* Sticky bottom button — always visible */}
-        <div className="sticky bottom-0 p-4 border-t bg-background safe-bottom">
+        <div className="shrink-0 p-4 border-t bg-background safe-bottom" style={{ boxShadow: '0 -2px 10px rgba(0,0,0,0.08)' }}>
           {step === 'success' ? (
             <Button variant="outline" className="w-full h-11" onClick={handleClose}>ঠিক আছে</Button>
           ) : step === 'payment' ? (
