@@ -59,8 +59,8 @@ export default function MobileBottomNav() {
                     <tab.icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.5 : 1.8} />
                   </div>
                   {tab.showBadge && itemCount > 0 && (
-                    <span className="absolute -top-1 -right-1.5 min-w-[17px] h-[17px] px-1 bg-primary text-primary-foreground text-[9px] font-bold rounded-full flex items-center justify-center shadow-sm">
-                      {itemCount}
+                    <span className="absolute -top-1.5 -right-2 min-w-[20px] h-5 px-1.5 bg-primary text-primary-foreground text-[9px] font-bold rounded-full flex items-center justify-center shadow-sm leading-none">
+                      {itemCount > 99 ? '99+' : itemCount}
                     </span>
                   )}
                   {tab.isAccount && customer && (
