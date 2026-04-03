@@ -217,7 +217,6 @@ export default function AdminOrders() {
       const trackingId = result?.consignment_id || result?.tracking_code || result?.tracking_id || `${courier.toUpperCase().slice(0,3)}${Date.now().toString().slice(-8)}`;
       await updateOrder(order.order_id, { status: 'shipped', trackingNumber: trackingId, courierName: courier.charAt(0).toUpperCase() + courier.slice(1) });
       toast.success(`✅ ${courier.charAt(0).toUpperCase() + courier.slice(1)} — ${order.order_id} — Tracking: ${trackingId}`);
-      }
       setQuickCourierOrder(null);
       loadOrders();
     } catch (err: any) {
