@@ -55,22 +55,39 @@ function grantBkashToken($credentials) {
         // Fall through
     }
 
-    // New token grant
-    $url = $credentials['base_url'] . '/tokenized/checkout/token/grant';
+    // Clear any stale cached token before new grant
+    try {
+        $pdo->prepare("DELETE FROM site_settings WHERE setting_key = 'bkash_token'")->execute();
+    } catch (PDOException $e) {
+        // Non-critical
+    }
 
-    // Debug: log credential info (masked)
-    $appKey = isset($credentials['app_key']) ? trim($credentials['app_key']) : '';
-    $appSecret = isset($credentials['app_secret']) ? trim($credentials['app_secret']) : '';
-    $username = isset($credentials['username']) ? trim($credentials['username']) : '';
-    $password = isset($credentials['password']) ? trim($credentials['password']) : '';
+    // Sanitize credentials — trim whitespace, BOM, invisible chars
+    $appKey = preg_replace('/[^\x20-\x7E]/', '', trim($credentials['app_key']));
+    $appSecret = preg_replace('/[^\x20-\x7E]/', '', trim($credentials['app_secret']));
+    $username = preg_replace('/[^\x20-\x7E]/', '', trim($credentials['username']));
+    $password = preg_replace('/[^\x20-\x7E]/', '', trim($credentials['password']));
+
+    $baseUrl = rtrim($credentials['base_url'], '/');
+
+    // Validate base URL matches mode
+    $mode = isset($credentials['mode']) ? $credentials['mode'] : 'live';
+    if ($mode === 'sandbox' && strpos($baseUrl, 'sandbox') === false) {
+        $baseUrl = 'https://tokenized.sandbox.bka.sh/v1.2.0-beta';
+    } elseif ($mode === 'live' && strpos($baseUrl, 'sandbox') !== false) {
+        $baseUrl = 'https://tokenized.pay.bka.sh/v1.2.0-beta';
+    }
+
+    $url = $baseUrl . '/tokenized/checkout/token/grant';
 
     if (function_exists('serverLog')) {
-        serverLog('bKash token grant attempt: base_url=' . ($credentials['base_url'] ?? 'MISSING')
+        serverLog('bKash token grant: mode=' . $mode
+            . ' | url=' . $url
             . ' | app_key_len=' . strlen($appKey)
-            . ' | app_key_first5=' . substr($appKey, 0, 5)
+            . ' | app_key_prefix=' . substr($appKey, 0, 6)
             . ' | app_secret_len=' . strlen($appSecret)
             . ' | username=' . $username
-            . ' | mode=' . ($credentials['mode'] ?? 'unknown'), 'INFO');
+            . ' | password_len=' . strlen($password), 'INFO');
     }
 
     $body = json_encode(array(
@@ -87,8 +104,17 @@ function grantBkashToken($credentials) {
 
     $response = bkashCurlPost($url, $body, $headers);
 
+    if (function_exists('serverLog')) {
+        serverLog('bKash token response: ' . json_encode($response), 'INFO');
+    }
+
+    if (!empty($response['statusCode']) && $response['statusCode'] !== '0000') {
+        $errMsg = isset($response['statusMessage']) ? $response['statusMessage'] : 'Unknown error';
+        throw new Exception('bKash Error (' . $response['statusCode'] . '): ' . $errMsg);
+    }
+
     if (empty($response['id_token'])) {
-        throw new Exception('bKash Token grant failed: ' . json_encode($response));
+        throw new Exception('bKash Token grant failed — no id_token in response: ' . json_encode($response));
     }
 
     storeBkashToken($pdo, $response);
@@ -96,10 +122,10 @@ function grantBkashToken($credentials) {
 }
 
 function refreshBkashToken($credentials, $refreshToken) {
-    $url = $credentials['base_url'] . '/tokenized/checkout/token/refresh';
+    $url = rtrim($credentials['base_url'], '/') . '/tokenized/checkout/token/refresh';
     $body = json_encode(array(
-        'app_key' => $credentials['app_key'],
-        'app_secret' => $credentials['app_secret'],
+        'app_key' => preg_replace('/[^\x20-\x7E]/', '', trim($credentials['app_key'])),
+        'app_secret' => preg_replace('/[^\x20-\x7E]/', '', trim($credentials['app_secret'])),
         'refresh_token' => $refreshToken,
     ));
 
@@ -161,7 +187,7 @@ function bkashCurlPost($url, $body, $headers) {
     curl_close($ch);
 
     if (function_exists('serverLog')) {
-        serverLog("bKash API: $url | HTTP $httpCode | errno: $errno", $error ? 'ERROR' : 'INFO');
+        serverLog("bKash API: $url | HTTP $httpCode | errno: $errno | response_len: " . strlen($response), $error ? 'ERROR' : 'INFO');
         if ($error) {
             serverLog("bKash cURL Error: $error", 'ERROR');
         }
@@ -175,9 +201,8 @@ function bkashCurlPost($url, $body, $headers) {
     }
 
     $data = json_decode($response, true);
-    if ($httpCode >= 400) {
-        $msg = isset($data['errorMessage']) ? $data['errorMessage'] : (isset($data['message']) ? $data['message'] : $response);
-        throw new Exception('bKash API Error (' . $httpCode . '): ' . $msg);
+    if ($data === null && $httpCode >= 400) {
+        throw new Exception('bKash API Error (' . $httpCode . '): ' . substr($response, 0, 500));
     }
 
     return is_array($data) ? $data : array();
