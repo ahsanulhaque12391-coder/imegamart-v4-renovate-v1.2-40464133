@@ -163,6 +163,7 @@
     background: linear-gradient(105deg, transparent 40%, hsl(0 0% 100% / 0.03) 45%, hsl(0 0% 100% / 0.06) 50%, hsl(0 0% 100% / 0.03) 55%, transparent 60%);
     opacity: 0;
     transition: opacity 0.4s ease;
+    pointer-events: none;
   }
   .card-shine:hover::after {
     opacity: 1;
