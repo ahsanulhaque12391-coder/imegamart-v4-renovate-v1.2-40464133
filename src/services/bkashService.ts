@@ -1,9 +1,10 @@
 /**
  * bKash Tokenized Checkout — Frontend Service
- * Handles create → redirect → callback → execute flow
+ * Uses new /api/bkash/ endpoint structure
+ * Flow: create → redirect to bkashURL → callback (server-side execute) → frontend result page
  */
 
-const API_BASE = '/api/courier';
+const API_BASE = '/api/bkash';
 
 interface BkashCreateResponse {
   success: boolean;
@@ -49,7 +50,6 @@ async function safeJsonParse(res: Response): Promise<any> {
     throw new Error('সার্ভার থেকে কোনো রেসপন্স আসেনি। bKash কনফিগারেশন চেক করুন।');
   }
 
-  // Check if response is PHP source code (server misconfiguration)
   if (rawText.trim().startsWith('<?php') || rawText.trim().startsWith('<?')) {
     throw new Error('সার্ভার PHP এক্সিকিউট করতে পারছে না। হোস্টিং কনফিগারেশন চেক করুন।');
   }
@@ -69,18 +69,20 @@ async function safeJsonParse(res: Response): Promise<any> {
 
 /**
  * Step 1: Create bKash payment and get redirect URL
+ * Callback URL points to the SERVER-SIDE callback.php which executes payment
+ * then redirects to frontend /bkash/callback with result params
  */
 export async function createBkashPayment(
   amount: number,
   orderId: string,
 ): Promise<BkashCreateResponse> {
-  const callbackURL = `${window.location.origin}/bkash/callback`;
+  // Callback goes to SERVER-SIDE handler, not frontend
+  const callbackURL = `${window.location.origin}/api/bkash/callback.php`;
 
-  const res = await fetch(`${API_BASE}/payment.php`, {
+  const res = await fetch(`${API_BASE}/create.php`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      action: 'create_payment',
       amount,
       order_id: orderId,
       callback_url: callbackURL,
@@ -95,16 +97,15 @@ export async function createBkashPayment(
 }
 
 /**
- * Step 2: Execute bKash payment after customer approval
+ * Step 2: Execute bKash payment (called from frontend if needed)
+ * Note: In the new flow, callback.php handles execution server-side
+ * This is kept as fallback for manual verification
  */
 export async function executeBkashPayment(paymentID: string): Promise<BkashExecuteResponse> {
-  const res = await fetch(`${API_BASE}/payment.php`, {
+  const res = await fetch(`${API_BASE}/execute.php`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      action: 'execute_payment',
-      paymentID,
-    }),
+    body: JSON.stringify({ paymentID }),
   });
 
   const data = await safeJsonParse(res);

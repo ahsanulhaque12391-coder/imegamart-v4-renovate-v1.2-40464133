@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { executeBkashPayment, getPendingOrder, clearPendingOrder } from '@/services/bkashService';
+import { getPendingOrder, clearPendingOrder } from '@/services/bkashService';
 import { createOrder as createOrderApi } from '@/services/api';
 import { CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,8 +18,10 @@ export default function BkashCallback() {
   const [trxId, setTrxId] = useState('');
 
   useEffect(() => {
-    const paymentID = searchParams.get('paymentID');
     const bkashStatus = searchParams.get('status');
+    const paymentID = searchParams.get('paymentID');
+    const trxIDParam = searchParams.get('trxID');
+    const errorParam = searchParams.get('error');
 
     if (bkashStatus === 'cancel') {
       setStatus('cancelled');
@@ -28,50 +30,67 @@ export default function BkashCallback() {
       return;
     }
 
-    if (bkashStatus === 'failure' || !paymentID) {
+    if (bkashStatus === 'failure' || (!bkashStatus && !paymentID)) {
       setStatus('failed');
-      setMessage('পেমেন্ট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
+      const errorMsg = errorParam
+        ? decodeURIComponent(errorParam)
+        : 'পেমেন্ট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।';
+      setMessage(errorMsg);
       clearPendingOrder();
       return;
     }
 
-    // Execute payment
-    (async () => {
-      try {
-        const result = await executeBkashPayment(paymentID);
-        const txn = result.data?.trxID || '';
-        setTrxId(txn);
+    // bKash payment was executed server-side via callback.php
+    // If status=success, payment is already verified and order updated in DB
+    if (bkashStatus === 'success') {
+      if (trxIDParam) setTrxId(trxIDParam);
 
-        // Now create the order
-        const pendingOrder = getPendingOrder();
-        if (pendingOrder) {
-          pendingOrder.paymentTxnId = txn;
-          pendingOrder.payment = 'bkash';
-          pendingOrder.status = 'confirmed';
-          await createOrderApi(pendingOrder as any);
-          setOrderId(pendingOrder.orderId);
-          recordOrder(pendingOrder.customerPhone, pendingOrder.total);
-          trackPurchase(
-            pendingOrder.orderId,
-            pendingOrder.total,
-            pendingOrder.items?.map((i: any) => ({
-              id: i.productId, quantity: i.quantity, name: i.productName,
-              price: i.price, category: '',
-            })) || [],
-            pendingOrder.delivery,
-            pendingOrder.couponCode,
-            { name: pendingOrder.customerName, phone: pendingOrder.customerPhone, district: pendingOrder.district },
-          );
+      // Create the order record from pending data if it exists
+      (async () => {
+        try {
+          const pendingOrder = getPendingOrder();
+          if (pendingOrder) {
+            pendingOrder.paymentTxnId = trxIDParam || '';
+            pendingOrder.payment = 'bkash';
+            pendingOrder.status = 'confirmed';
+            
+            try {
+              await createOrderApi(pendingOrder as any);
+            } catch {
+              // Order may already exist from server-side callback — ignore
+            }
+
+            setOrderId(pendingOrder.orderId);
+            recordOrder(pendingOrder.customerPhone, pendingOrder.total);
+            trackPurchase(
+              pendingOrder.orderId,
+              pendingOrder.total,
+              pendingOrder.items?.map((i: any) => ({
+                id: i.productId, quantity: i.quantity, name: i.productName,
+                price: i.price, category: '',
+              })) || [],
+              pendingOrder.delivery,
+              pendingOrder.couponCode,
+              { name: pendingOrder.customerName, phone: pendingOrder.customerPhone, district: pendingOrder.district },
+            );
+          }
+          clearPendingOrder();
+          setStatus('success');
+          setMessage('পেমেন্ট সফল হয়েছে!');
+        } catch (err: any) {
+          // Payment was successful even if order creation had issues
+          clearPendingOrder();
+          setStatus('success');
+          setMessage('পেমেন্ট সফল হয়েছে!');
         }
-        clearPendingOrder();
-        setStatus('success');
-        setMessage('পেমেন্ট সফল হয়েছে!');
-      } catch (err: any) {
-        setStatus('failed');
-        setMessage(err.message || 'পেমেন্ট যাচাই করতে সমস্যা হয়েছে।');
-        clearPendingOrder();
-      }
-    })();
+      })();
+      return;
+    }
+
+    // Fallback: unknown status
+    setStatus('failed');
+    setMessage('পেমেন্ট স্ট্যাটাস যাচাই করা যায়নি।');
+    clearPendingOrder();
   }, [searchParams]);
 
   return (
