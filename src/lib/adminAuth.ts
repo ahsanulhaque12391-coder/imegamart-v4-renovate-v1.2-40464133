@@ -109,7 +109,7 @@ export function isAdminLoggedIn(): boolean {
 }
 
 export async function adminLogout() {
-  try { await apiLogout(); } catch {}
+  try { await apiLogout(); } catch (e) { console.error('[AdminAuth] Logout API error:', e); }
   localStorage.removeItem(ADMIN_SESSION_KEY);
   localStorage.removeItem('admin_token');
 }
