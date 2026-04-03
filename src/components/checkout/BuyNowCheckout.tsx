@@ -623,7 +623,7 @@ export default function BuyNowCheckout({
                           type="button"
                           disabled={option.disabled}
                           onClick={() => setPayment(option.id)}
-                          className={`flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-center text-xs font-medium transition-colors ${
+                          className={`flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-center text-[11px] font-medium transition-colors ${
                             payment === option.id
                               ? 'border-primary/50 bg-primary/5 text-foreground ring-1 ring-primary/20'
                               : 'border-border/60 bg-background text-foreground hover:bg-secondary/40'
