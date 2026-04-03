@@ -54,6 +54,20 @@ export default function ProductPage() {
     }
   }, [product]);
 
+  const selectedVariantData = product?.variants?.find(v =>
+    (!selectedSize || v.size === selectedSize) && (!selectedColor || v.color === selectedColor)
+  );
+  const displayPrice = selectedVariantData?.price ?? product?.price ?? 0;
+  const availableStock = selectedVariantData?.stock ?? product?.stock ?? 0;
+  const outOfStock = availableStock <= 0;
+  const variantLabel = [selectedSize, selectedColor].filter(Boolean).join('/') || undefined;
+
+  useEffect(() => {
+    if (availableStock > 0) {
+      setQuantity(q => Math.min(q, availableStock));
+    }
+  }, [availableStock]);
+
   if (isLoading) {
     return (
       <div className="container py-16 text-center">
@@ -83,22 +97,6 @@ export default function ProductPage() {
   }, [] as { color: string; hex: string }[]) || [];
   const attributes = product.attributes ?? [];
   const hasAttributes = attributes.length > 0;
-
-  // Get variant-specific price
-  const selectedVariantData = product.variants?.find(v =>
-    (!selectedSize || v.size === selectedSize) && (!selectedColor || v.color === selectedColor)
-  );
-  const displayPrice = selectedVariantData?.price ?? product.price;
-  const availableStock = selectedVariantData?.stock ?? product.stock;
-  const outOfStock = availableStock <= 0;
-
-  useEffect(() => {
-    if (availableStock > 0) {
-      setQuantity(q => Math.min(q, availableStock));
-    }
-  }, [availableStock]);
-
-  const variantLabel = [selectedSize, selectedColor].filter(Boolean).join('/') || undefined;
 
   const handleAddToCart = () => {
     addToCart(product, quantity, { size: selectedSize, color: selectedColor });
