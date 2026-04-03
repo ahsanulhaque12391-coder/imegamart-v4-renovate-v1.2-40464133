@@ -144,6 +144,22 @@ async function apiCall<T>(endpoint: string, options?: RequestInit): Promise<T> {
 
 const PRODUCT_PLACEHOLDER_IMAGE = '/placeholder.svg';
 
+/**
+ * Normalize image URL — ensure absolute path for cross-browser compatibility
+ * Relative paths like "uploads/img.jpg" become "/uploads/img.jpg"
+ * Already absolute URLs (http/https/data:) are left untouched
+ */
+function normalizeImageUrl(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed) return PRODUCT_PLACEHOLDER_IMAGE;
+  // Already absolute or data URI
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:') || trimmed.startsWith('/')) {
+    return trimmed;
+  }
+  // Relative path like "uploads/image.jpg" → "/uploads/image.jpg"
+  return '/' + trimmed;
+}
+
 function normalizeStringArray(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value
