@@ -233,8 +233,8 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-end md:items-center justify-center md:p-4">
-      <div className="absolute inset-0 bg-foreground/80 backdrop-blur-sm" onClick={success ? () => { setSuccess(false); onClose(); } : onClose} />
-      <div className="relative z-[10000] bg-background w-full md:max-w-lg rounded-t-2xl md:rounded-2xl h-[calc(100dvh-2rem)] md:h-auto md:max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden border border-border/60 shadow-2xl">
+      <div className="absolute inset-0 bg-foreground/90 backdrop-blur-sm" onClick={success ? () => { setSuccess(false); onClose(); } : onClose} />
+      <div className="relative z-[10000] bg-background w-full md:max-w-lg md:rounded-2xl h-[100dvh] md:h-auto md:max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden md:border md:border-border/60 shadow-2xl">
         {/* Header */}
         <div className="sticky top-0 bg-background border-b p-4 flex items-center justify-between z-10">
           <h2 className="font-heading font-bold">{success ? 'অর্ডার সফল!' : 'অর্ডার করুন'}</h2>
