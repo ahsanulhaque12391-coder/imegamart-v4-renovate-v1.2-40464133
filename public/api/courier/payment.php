@@ -7,6 +7,7 @@
  */
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../middleware/auth.php';
+require_once __DIR__ . '/../utils/crypto.php';
 require_once __DIR__ . '/bKashCheckout.php';
 
 try {
@@ -150,9 +151,11 @@ if ($method === 'POST') {
                 }
             }
 
-            $encodedCredentials = json_encode($credentials, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            if ($encodedCredentials === false) {
-                logAndError('Credentials encode failed', 500);
+            try {
+                $encodedCredentials = encryptCredentials($credentials);
+            } catch (Exception $e) {
+                serverLog('Credentials encryption failed: ' . $e->getMessage(), 'ERROR');
+                logAndError('Credentials encryption failed', 500);
             }
 
             try {
@@ -411,12 +414,14 @@ function extractStoredCredentials(array $row): array {
     $credentials = [];
 
     if (!empty($row['credentials']) && is_string($row['credentials'])) {
-        $decoded = json_decode($row['credentials'], true);
-        if (is_array($decoded)) {
-            $credentials = $decoded;
+        // Try decryption first, falls back to plain JSON for legacy data
+        $decrypted = decryptCredentials($row['credentials']);
+        if (is_array($decrypted)) {
+            $credentials = $decrypted;
         }
     }
 
+    // Legacy column fallback
     foreach (['app_key', 'app_secret', 'username', 'password', 'base_url', 'callback_url'] as $field) {
         if (array_key_exists($field, $row) && $row[$field] !== null && $row[$field] !== '') {
             $credentials[$field] = $row[$field];
@@ -431,8 +436,14 @@ function backfillPaymentSettingCredentials(PDO $pdo): void {
     $update = $pdo->prepare("UPDATE payment_settings SET credentials = ? WHERE id = ?");
 
     foreach ($stmt->fetchAll() as $row) {
-        $encoded = json_encode(extractStoredCredentials($row), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $update->execute([$encoded === false ? '{}' : $encoded, $row['id']]);
+        $creds = extractStoredCredentials($row);
+        try {
+            $encrypted = encryptCredentials($creds);
+        } catch (Exception $e) {
+            $encrypted = json_encode($creds, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if ($encrypted === false) $encrypted = '{}';
+        }
+        $update->execute([$encrypted, $row['id']]);
     }
 }
 

@@ -5,6 +5,7 @@
  * PHP 7.4 compatible
  */
 require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../utils/crypto.php';
 
 function getBkashCredentials() {
     try {
@@ -48,12 +49,12 @@ function getBkashCredentials() {
             return null;
         }
 
-        // Extract credentials from JSON column or legacy columns
+        // Extract credentials — supports encrypted and legacy plain JSON
         $creds = array();
         if (!empty($row['credentials']) && is_string($row['credentials'])) {
-            $decoded = json_decode($row['credentials'], true);
-            if (is_array($decoded)) {
-                $creds = $decoded;
+            $decrypted = decryptCredentials($row['credentials']);
+            if (is_array($decrypted)) {
+                $creds = $decrypted;
             }
         }
 
