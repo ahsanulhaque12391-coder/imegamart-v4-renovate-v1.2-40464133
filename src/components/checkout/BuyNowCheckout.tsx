@@ -49,8 +49,8 @@ const emptyForm: CheckoutForm = {
   address: '',
 };
 
-const inputClassName = 'w-full rounded-2xl border border-border/60 bg-secondary/30 px-3.5 py-3 text-sm transition-colors placeholder:text-muted-foreground/70 focus:border-primary/40 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20';
-const panelClassName = 'rounded-3xl border border-border/60 bg-secondary/30 p-3.5';
+const inputClassName = 'w-full rounded-xl border border-border/60 bg-secondary/30 px-3 py-2 text-[13px] transition-colors placeholder:text-muted-foreground/70 focus:border-primary/40 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20';
+const panelClassName = 'rounded-2xl border border-border/60 bg-secondary/30 p-3';
 const getPaymentConfig = () => getSiteSettings().payment;
 
 export default function BuyNowCheckout({
