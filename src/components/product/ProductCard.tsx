@@ -117,7 +117,11 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
           </div>
         </div>
       </article>
-      <BuyNowCheckout open={buyNowOpen} onClose={() => setBuyNowOpen(false)} product={product} />
+      {buyNowOpen && (
+        <Suspense fallback={null}>
+          <BuyNowCheckout open={buyNowOpen} onClose={() => setBuyNowOpen(false)} product={product} />
+        </Suspense>
+      )}
     </>
   );
 });
