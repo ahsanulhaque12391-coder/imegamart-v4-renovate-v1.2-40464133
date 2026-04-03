@@ -151,9 +151,11 @@ if ($method === 'POST') {
                 }
             }
 
-            $encodedCredentials = json_encode($credentials, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            if ($encodedCredentials === false) {
-                logAndError('Credentials encode failed', 500);
+            try {
+                $encodedCredentials = encryptCredentials($credentials);
+            } catch (Exception $e) {
+                serverLog('Credentials encryption failed: ' . $e->getMessage(), 'ERROR');
+                logAndError('Credentials encryption failed', 500);
             }
 
             try {
