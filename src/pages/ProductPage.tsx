@@ -143,7 +143,7 @@ export default function ProductPage() {
         { name: product.name, url: productUrl },
       ]} />
 
-      <main className="pb-24 md:pb-6 animate-fade-in">
+      <main className="pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-6 animate-fade-in">
         {/* ═══ Mobile Layout ═══ */}
         <div className="md:hidden">
           <div className="relative">
@@ -472,7 +472,7 @@ export default function ProductPage() {
         )}
 
         {/* Sticky CTA Mobile */}
-        <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-xl border-t p-3 flex gap-2 md:hidden z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div className="fixed left-0 right-0 bottom-[calc(60px+env(safe-area-inset-bottom))] bg-background/95 backdrop-blur-xl border-t p-3 flex gap-2 md:hidden z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
           <Button className="flex-1 h-11 rounded-xl gap-2 shadow-sm" onClick={handleAddToCart} disabled={product.stock === 0}>
             <ShoppingCart className="w-4 h-4" /> {t('product.addToCartShort')}
           </Button>
