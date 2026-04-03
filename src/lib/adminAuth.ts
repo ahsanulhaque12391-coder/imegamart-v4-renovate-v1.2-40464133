@@ -26,7 +26,7 @@ function getAttempts(): LoginAttempts {
   try {
     const data = localStorage.getItem(ATTEMPTS_KEY);
     return data ? JSON.parse(data) : { count: 0 };
-  } catch { return { count: 0 }; }
+  } catch (e) { console.error('[AdminAuth] Failed to parse attempts:', e); return { count: 0 }; }
 }
 
 function setAttempts(attempts: LoginAttempts) {
