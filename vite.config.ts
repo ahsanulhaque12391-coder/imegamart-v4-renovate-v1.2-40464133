@@ -40,6 +40,12 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('node_modules/@radix-ui')) {
             return 'ui';
           }
+          if (id.includes('node_modules/zod') || id.includes('node_modules/@hookform')) {
+            return 'forms';
+          }
+          if (id.includes('node_modules/@tanstack')) {
+            return 'query';
+          }
           // NOTE: recharts/d3 and framer-motion are NOT manually chunked
           // to avoid "Cannot access 'P' before initialization" circular dependency errors
         },
