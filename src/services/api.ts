@@ -230,8 +230,8 @@ export async function getProducts(opts?: { category?: string; search?: string; s
     const res = await apiCall<any>(`products.php?${params}`);
     const data = Array.isArray(res) ? res : (res.data || []);
     return data.map(mapApiProduct);
-  } catch {
-    // Fallback to demo data when backend unavailable
+  } catch (error) {
+    console.warn('Products API unavailable, using demo data:', error instanceof Error ? error.message : error);
     let products = demoProducts;
     if (opts?.category) products = products.filter(p => p.categorySlug === opts.category);
     if (opts?.search) products = products.filter(p => p.name.toLowerCase().includes(opts.search!.toLowerCase()));
