@@ -50,7 +50,7 @@ export default function Header() {
       height="60"
       loading="eager"
       fetchPriority="high"
-      style={{ width: '180px', height: '40px', minHeight: '40px' }}
+      style={{ width: '220px', height: '50px', minHeight: '50px' }}
     />
   ) : (
     <>

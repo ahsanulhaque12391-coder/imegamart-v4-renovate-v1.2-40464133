@@ -69,9 +69,20 @@ const OptimizedImage = forwardRef<HTMLDivElement, OptimizedImageProps>(({
     setLoaded(false);
     setError(false);
 
-    if (imgRef.current?.complete && imgRef.current?.naturalWidth > 0) {
-      setLoaded(true);
-    }
+    // Check if already loaded (cached / complete)
+    const checkComplete = () => {
+      if (imgRef.current?.complete && imgRef.current?.naturalWidth > 0) {
+        setLoaded(true);
+      }
+    };
+    checkComplete();
+    // Fallback: some browsers (Brave, Firefox strict) may not fire onLoad reliably
+    const timer = setTimeout(() => {
+      checkComplete();
+      // If still not loaded after 3s, show image anyway to avoid blank
+      if (!imgRef.current?.complete) setLoaded(true);
+    }, 3000);
+    return () => clearTimeout(timer);
   }, [normalizedSrc]);
 
   const srcSet = buildSrcSet(normalizedSrc, widths);

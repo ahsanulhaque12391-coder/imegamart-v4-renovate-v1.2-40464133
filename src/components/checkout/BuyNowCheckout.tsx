@@ -67,6 +67,14 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
     if (!open) trackedCheckout.current = false;
   }, [open, product, quantity]);
 
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
+      return () => { document.body.style.overflow = ''; };
+    }
+  }, [open]);
+
   if (!open) return null;
 
   const subtotal = product.price * quantity;
