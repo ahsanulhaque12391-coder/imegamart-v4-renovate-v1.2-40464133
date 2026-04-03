@@ -644,19 +644,30 @@ export default function BuyNowCheckout({
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-border/60 bg-card px-4 py-3 safe-bottom">
-            <div className="mb-3 flex items-center justify-between rounded-2xl bg-secondary/40 px-3 py-2.5">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">মোট</p>
-                <p className="text-sm font-medium text-foreground">
-                  {step === 'payment' ? 'সেন্ড মানি সহ' : form.district ? 'ডেলিভারি সহ' : 'ডেলিভারি ছাড়া'}
-                </p>
+          <div className="shrink-0 border-t border-border/60 bg-card px-4 py-2.5 safe-bottom">
+            <div className="mb-2 rounded-xl bg-secondary/40 px-3 py-2">
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>মূল্য</span>
+                <span>৳{subtotal.toLocaleString()}</span>
               </div>
-              <span className="font-heading text-lg font-bold text-primary">৳{footerAmount.toLocaleString()}</span>
+              {step !== 'payment' && (
+                <div className="mt-0.5 flex items-center justify-between text-[11px] text-muted-foreground">
+                  <span>
+                    ডেলিভারি {form.district ? (isDhakaDistrict(form.district) ? '(ঢাকা)' : '(ঢাকার বাইরে)') : ''}
+                  </span>
+                  <span>{form.district ? (delivery === 0 ? 'ফ্রি' : `৳${delivery.toLocaleString()}`) : '—'}</span>
+                </div>
+              )}
+              <div className="mt-1 flex items-center justify-between border-t border-border/40 pt-1">
+                <span className="text-xs font-semibold text-foreground">
+                  {step === 'payment' ? 'সেন্ড মানি সহ' : 'সর্বমোট'}
+                </span>
+                <span className="font-heading text-base font-bold text-primary">৳{footerAmount.toLocaleString()}</span>
+              </div>
             </div>
 
             <Button
-              className="h-11 w-full rounded-2xl text-sm font-semibold shadow-sm"
+              className="h-10 w-full rounded-xl text-sm font-semibold shadow-sm"
               onClick={step === 'payment' ? handlePaymentSubmit : handleFormSubmit}
               disabled={primaryDisabled}
             >
