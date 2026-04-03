@@ -213,7 +213,7 @@ function HeroManager() {
           const parsed = typeof s.hero_slides === 'string' ? JSON.parse(s.hero_slides) : s.hero_slides;
           if (Array.isArray(parsed) && parsed.length) setSlides(parsed);
         }
-      } catch {}
+      } catch (e) { console.error('[Content] API save error:', e); }
     })();
   }, []);
 
@@ -229,7 +229,7 @@ function HeroManager() {
     setSaving(true);
     try { 
       await saveSetting('hero_slides', JSON.stringify(slides));
-    } catch {}
+    } catch (e) { console.error('[Content] API save error:', e); }
     localStorage.setItem('imegamart_hero_slides', JSON.stringify(slides));
     invalidateSettingsCache();
     queryClient.invalidateQueries({ queryKey: ['heroSlides'] });
@@ -300,7 +300,7 @@ function TrustBarManager() {
           const parsed = typeof s.trust_bar === 'string' ? JSON.parse(s.trust_bar) : s.trust_bar;
           if (Array.isArray(parsed) && parsed.length) setItems(parsed);
         }
-      } catch {}
+      } catch (e) { console.error('[Content] API save error:', e); }
     })();
   }, []);
 
@@ -314,7 +314,7 @@ function TrustBarManager() {
 
   const handleSave = async () => {
     setSaving(true);
-    try { await saveSetting('trust_bar', JSON.stringify(items)); } catch {}
+    try { await saveSetting('trust_bar', JSON.stringify(items)); } catch (e) { console.error('[Content] API save error:', e); }
     localStorage.setItem('imegamart_trust_bar', JSON.stringify(items));
     invalidateSettingsCache();
     queryClient.invalidateQueries({ queryKey: ['trustBar'] });
@@ -470,13 +470,13 @@ function ContactManager() {
           const parsed = typeof s.contact_info === 'string' ? JSON.parse(s.contact_info) : s.contact_info;
           if (parsed && parsed.phone) setInfo(parsed);
         }
-      } catch {}
+      } catch (e) { console.error('[Content] API save error:', e); }
     })();
   }, []);
 
   const handleSave = async () => {
     setSaving(true);
-    try { await saveSetting('contact_info', JSON.stringify(info)); } catch {}
+    try { await saveSetting('contact_info', JSON.stringify(info)); } catch (e) { console.error('[Content] API save error:', e); }
     localStorage.setItem('imegamart_contact_info', JSON.stringify(info));
     invalidateSettingsCache();
     setSaving(false);
@@ -513,13 +513,13 @@ function DeliveryManager() {
           const parsed = typeof s.delivery_charges === 'string' ? JSON.parse(s.delivery_charges) : s.delivery_charges;
           if (parsed && parsed.insideDhaka !== undefined) setCharges(parsed);
         }
-      } catch {}
+      } catch (e) { console.error('[Content] API save error:', e); }
     })();
   }, []);
 
   const handleSave = async () => {
     setSaving(true);
-    try { await saveSetting('delivery_charges', JSON.stringify(charges)); } catch {}
+    try { await saveSetting('delivery_charges', JSON.stringify(charges)); } catch (e) { console.error('[Content] API save error:', e); }
     localStorage.setItem('imegamart_delivery_charges', JSON.stringify(charges));
     invalidateSettingsCache();
     setSaving(false);
@@ -554,13 +554,13 @@ function FlashSaleManager() {
           const parsed = typeof s.flash_sale === 'string' ? JSON.parse(s.flash_sale) : s.flash_sale;
           if (parsed && parsed.title) setFlash(parsed);
         }
-      } catch {}
+      } catch (e) { console.error('[Content] API save error:', e); }
     })();
   }, []);
 
   const handleSave = async () => {
     setSaving(true);
-    try { await saveSetting('flash_sale', JSON.stringify(flash)); } catch {}
+    try { await saveSetting('flash_sale', JSON.stringify(flash)); } catch (e) { console.error('[Content] API save error:', e); }
     localStorage.setItem('imegamart_flash_sale', JSON.stringify(flash));
     invalidateSettingsCache();
     queryClient.invalidateQueries({ queryKey: ['flashSale'] });
@@ -605,18 +605,18 @@ function ReviewsManager() {
           ? JSON.parse(settings.customer_reviews) : settings.customer_reviews;
         if (Array.isArray(parsed) && parsed.length > 0) { setReviewsList(parsed); setLoading(false); return; }
       }
-    } catch {}
+    } catch (e) { console.error('[Content] API save error:', e); }
     try {
       const local = JSON.parse(localStorage.getItem('imegamart_reviews') || 'null');
       if (Array.isArray(local) && local.length > 0) { setReviewsList(local); setLoading(false); return; }
-    } catch {}
+    } catch (e) { console.error('[Content] API save error:', e); }
     setReviewsList([]);
     setLoading(false);
   };
 
   const saveReviews = async (updated: Review[]) => {
     setSaving(true);
-    try { await saveSetting('customer_reviews', JSON.stringify(updated)); } catch {}
+    try { await saveSetting('customer_reviews', JSON.stringify(updated)); } catch (e) { console.error('[Content] API save error:', e); }
     localStorage.setItem('imegamart_reviews', JSON.stringify(updated));
     invalidateSettingsCache();
     setReviewsList(updated);

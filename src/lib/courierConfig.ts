@@ -101,7 +101,7 @@ export function getCourierConfig(): CourierConfig {
   try {
     const data = localStorage.getItem(COURIER_CONFIG_KEY);
     if (data) return JSON.parse(data);
-  } catch {}
+  } catch (e) { console.error('[App] Error:', e); }
   return defaults;
 }
 
