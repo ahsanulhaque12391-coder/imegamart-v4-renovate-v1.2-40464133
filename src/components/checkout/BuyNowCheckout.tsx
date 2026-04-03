@@ -49,8 +49,8 @@ const emptyForm: CheckoutForm = {
   address: '',
 };
 
-const inputClassName = 'w-full rounded-2xl border border-border/60 bg-secondary/30 px-3.5 py-3 text-sm transition-colors placeholder:text-muted-foreground/70 focus:border-primary/40 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20';
-const panelClassName = 'rounded-3xl border border-border/60 bg-secondary/30 p-3.5';
+const inputClassName = 'w-full rounded-xl border border-border/60 bg-secondary/30 px-3 py-2 text-[13px] transition-colors placeholder:text-muted-foreground/70 focus:border-primary/40 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20';
+const panelClassName = 'rounded-2xl border border-border/60 bg-secondary/30 p-3';
 const getPaymentConfig = () => getSiteSettings().payment;
 
 export default function BuyNowCheckout({
@@ -437,18 +437,18 @@ export default function BuyNowCheckout({
             <div className="space-y-3.5">
               <div className={panelClassName}>
                 <div className="flex items-start gap-3">
-                  <img
+                   <img
                     src={previewImage}
                     alt={product.name}
-                    className="h-16 w-16 shrink-0 rounded-2xl border border-border/60 object-cover"
+                    className="h-12 w-12 shrink-0 rounded-xl border border-border/60 object-cover"
                     loading="lazy"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">{product.name}</p>
-                    {variantLabel ? <p className="mt-1 text-xs text-muted-foreground">{variantLabel}</p> : null}
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground">পরিমাণ: {quantity}</span>
-                      <span className="font-heading text-base font-bold text-primary">৳{subtotal.toLocaleString()}</span>
+                    <p className="line-clamp-1 text-[13px] font-semibold leading-snug text-foreground">{product.name}</p>
+                    {variantLabel ? <p className="text-[11px] text-muted-foreground">{variantLabel}</p> : null}
+                    <div className="mt-1 flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-muted-foreground">পরিমাণ: {quantity}</span>
+                      <span className="font-heading text-sm font-bold text-primary">৳{subtotal.toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
@@ -553,7 +553,7 @@ export default function BuyNowCheckout({
 
                   <div className="space-y-2.5">
                     <div>
-                      <label htmlFor="quick-checkout-name" className="mb-1 block text-xs font-medium text-muted-foreground">আপনার নাম</label>
+                      <label htmlFor="quick-checkout-name" className="mb-0.5 block text-[11px] font-medium text-muted-foreground">আপনার নাম</label>
                       <input
                         id="quick-checkout-name"
                         value={form.name}
@@ -565,7 +565,7 @@ export default function BuyNowCheckout({
                     </div>
 
                     <div>
-                      <label htmlFor="quick-checkout-phone" className="mb-1 block text-xs font-medium text-muted-foreground">ফোন নম্বর</label>
+                      <label htmlFor="quick-checkout-phone" className="mb-0.5 block text-[11px] font-medium text-muted-foreground">ফোন নম্বর</label>
                       <input
                         id="quick-checkout-phone"
                         type="tel"
@@ -578,7 +578,7 @@ export default function BuyNowCheckout({
                     </div>
 
                     <div>
-                      <label htmlFor="quick-checkout-district" className="mb-1 block text-xs font-medium text-muted-foreground">জেলা</label>
+                      <label htmlFor="quick-checkout-district" className="mb-0.5 block text-[11px] font-medium text-muted-foreground">জেলা</label>
                       <select
                         id="quick-checkout-district"
                         value={form.district}
@@ -623,7 +623,7 @@ export default function BuyNowCheckout({
                           type="button"
                           disabled={option.disabled}
                           onClick={() => setPayment(option.id)}
-                          className={`flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-center text-xs font-medium transition-colors ${
+                          className={`flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-center text-[11px] font-medium transition-colors ${
                             payment === option.id
                               ? 'border-primary/50 bg-primary/5 text-foreground ring-1 ring-primary/20'
                               : 'border-border/60 bg-background text-foreground hover:bg-secondary/40'
@@ -644,19 +644,30 @@ export default function BuyNowCheckout({
             </div>
           </div>
 
-          <div className="shrink-0 border-t border-border/60 bg-card px-4 py-3 safe-bottom">
-            <div className="mb-3 flex items-center justify-between rounded-2xl bg-secondary/40 px-3 py-2.5">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">মোট</p>
-                <p className="text-sm font-medium text-foreground">
-                  {step === 'payment' ? 'সেন্ড মানি সহ' : form.district ? 'ডেলিভারি সহ' : 'ডেলিভারি ছাড়া'}
-                </p>
+          <div className="shrink-0 border-t border-border/60 bg-card px-4 py-2.5 safe-bottom">
+            <div className="mb-2 rounded-xl bg-secondary/40 px-3 py-2">
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>মূল্য</span>
+                <span>৳{subtotal.toLocaleString()}</span>
               </div>
-              <span className="font-heading text-lg font-bold text-primary">৳{footerAmount.toLocaleString()}</span>
+              {step !== 'payment' && (
+                <div className="mt-0.5 flex items-center justify-between text-[11px] text-muted-foreground">
+                  <span>
+                    ডেলিভারি {form.district ? (isDhakaDistrict(form.district) ? '(ঢাকা)' : '(ঢাকার বাইরে)') : ''}
+                  </span>
+                  <span>{form.district ? (delivery === 0 ? 'ফ্রি' : `৳${delivery.toLocaleString()}`) : '—'}</span>
+                </div>
+              )}
+              <div className="mt-1 flex items-center justify-between border-t border-border/40 pt-1">
+                <span className="text-xs font-semibold text-foreground">
+                  {step === 'payment' ? 'সেন্ড মানি সহ' : 'সর্বমোট'}
+                </span>
+                <span className="font-heading text-base font-bold text-primary">৳{footerAmount.toLocaleString()}</span>
+              </div>
             </div>
 
             <Button
-              className="h-11 w-full rounded-2xl text-sm font-semibold shadow-sm"
+              className="h-10 w-full rounded-xl text-sm font-semibold shadow-sm"
               onClick={step === 'payment' ? handlePaymentSubmit : handleFormSubmit}
               disabled={primaryDisabled}
             >
