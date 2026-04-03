@@ -30,11 +30,6 @@ function filterProducts(products: Product[], filter: SectionFilterType): Product
     case 'all': filtered = products; break;
     default: filtered = products;
   }
-  // If very few products exist and none match the filter, show all products
-  // so the homepage isn't empty during initial setup
-  if (filtered.length === 0 && products.length > 0 && products.length <= 20 && filter !== 'flashSale') {
-    return products;
-  }
   return filtered;
 }
 
