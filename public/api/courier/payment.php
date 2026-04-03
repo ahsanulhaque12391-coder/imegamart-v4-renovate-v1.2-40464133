@@ -7,6 +7,7 @@
  */
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../middleware/auth.php';
+require_once __DIR__ . '/../utils/crypto.php';
 require_once __DIR__ . '/bKashCheckout.php';
 
 try {
