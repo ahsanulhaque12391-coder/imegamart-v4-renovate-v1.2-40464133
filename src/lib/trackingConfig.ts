@@ -5,19 +5,27 @@ const TRACKING_KEY = 'imegamart_tracking';
 export interface TrackingConfig {
   fbPixelId: string;
   fbPixelEnabled: boolean;
+  fbAccessToken: string;
   gtmId: string;
   gtmEnabled: boolean;
   ga4Id: string;
   ga4Enabled: boolean;
+  tiktokPixelId: string;
+  tiktokPixelEnabled: boolean;
+  tiktokAccessToken: string;
 }
 
 const defaults: TrackingConfig = {
   fbPixelId: '',
   fbPixelEnabled: false,
+  fbAccessToken: '',
   gtmId: '',
   gtmEnabled: false,
   ga4Id: '',
   ga4Enabled: false,
+  tiktokPixelId: '',
+  tiktokPixelEnabled: false,
+  tiktokAccessToken: '',
 };
 
 export function getTrackingConfig(): TrackingConfig {

@@ -1,0 +1,138 @@
+<?php
+/**
+ * TikTok Events API server-side event forwarder.
+ */
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Headers: Content-Type');
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    echo json_encode(['success' => false, 'error' => 'POST only']);
+    exit;
+}
+
+$input = json_decode(file_get_contents('php://input'), true);
+if (!$input) {
+    echo json_encode(['success' => false, 'error' => 'Invalid JSON']);
+    exit;
+}
+
+$pixelId = $input['pixel_id'] ?? '';
+$accessToken = $input['access_token'] ?? '';
+
+if (!$pixelId || !$accessToken) {
+    echo json_encode(['success' => false, 'error' => 'Missing pixel_id or access_token']);
+    exit;
+}
+
+// Map FB-style event names to TikTok
+$eventMap = [
+    'PageView' => 'Pageview',
+    'ViewContent' => 'ViewContent',
+    'AddToCart' => 'AddToCart',
+    'InitiateCheckout' => 'InitiateCheckout',
+    'AddPaymentInfo' => 'AddPaymentInfo',
+    'Purchase' => 'CompletePayment',
+    'CompletePayment' => 'CompletePayment',
+];
+
+$rawEventName = $input['event_name'] ?? 'Pageview';
+$eventName = $eventMap[$rawEventName] ?? $rawEventName;
+
+// Build user data with SHA256 hashing
+$userData = [];
+$rawUser = $input['user_data'] ?? [];
+
+if (!empty($rawUser['email'])) {
+    $userData['email'] = hash('sha256', strtolower(trim($rawUser['email'])));
+}
+if (!empty($rawUser['phone'])) {
+    $phone = preg_replace('/[^0-9]/', '', $rawUser['phone']);
+    $userData['phone'] = hash('sha256', $phone);
+}
+
+$userData['ip'] = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '';
+$userData['user_agent'] = $rawUser['client_user_agent'] ?? ($_SERVER['HTTP_USER_AGENT'] ?? '');
+
+if (!empty($rawUser['external_id'])) {
+    $userData['external_id'] = hash('sha256', $rawUser['external_id']);
+}
+
+// Build event properties
+$properties = [];
+if (!empty($input['custom_data'])) {
+    $cd = $input['custom_data'];
+    if (isset($cd['value'])) $properties['value'] = (float) $cd['value'];
+    if (isset($cd['currency'])) $properties['currency'] = $cd['currency'];
+    if (!empty($cd['content_ids'])) {
+        $properties['contents'] = array_map(function ($id) {
+            return ['content_id' => $id, 'content_type' => 'product'];
+        }, $cd['content_ids']);
+    } elseif (!empty($cd['contents'])) {
+        $properties['contents'] = array_map(function ($c) {
+            return [
+                'content_id' => $c['id'] ?? '',
+                'content_type' => 'product',
+                'quantity' => $c['quantity'] ?? 1,
+                'price' => $c['item_price'] ?? 0,
+            ];
+        }, $cd['contents']);
+    }
+    if (!empty($cd['order_id'])) $properties['order_id'] = $cd['order_id'];
+}
+
+$event = [
+    'event' => $eventName,
+    'event_id' => $input['event_id'] ?? uniqid('tt_'),
+    'timestamp' => date('c', $input['event_time'] ?? time()),
+    'context' => [
+        'user' => $userData,
+        'page' => [
+            'url' => $input['page_url'] ?? '',
+        ],
+        'ip' => $userData['ip'] ?? '',
+        'user_agent' => $userData['user_agent'] ?? '',
+    ],
+    'properties' => $properties,
+];
+
+// Send to TikTok Events API
+$url = "https://business-api.tiktok.com/open_api/v1.3/event/track/";
+$payload = json_encode([
+    'pixel_code' => $pixelId,
+    'event' => [$event],
+]);
+
+$ch = curl_init($url);
+curl_setopt_array($ch, [
+    CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => $payload,
+    CURLOPT_HTTPHEADER => [
+        'Content-Type: application/json',
+        'Access-Token: ' . $accessToken,
+    ],
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_TIMEOUT => 10,
+    CURLOPT_SSL_VERIFYPEER => true,
+]);
+
+$response = curl_exec($ch);
+$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+$curlError = curl_error($ch);
+curl_close($ch);
+
+if ($curlError) {
+    echo json_encode(['success' => false, 'error' => 'cURL error: ' . $curlError]);
+    exit;
+}
+
+echo json_encode([
+    'success' => $httpCode >= 200 && $httpCode < 300,
+    'http_code' => $httpCode,
+    'response' => json_decode($response, true),
+]);
