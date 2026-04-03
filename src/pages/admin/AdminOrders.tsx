@@ -3,10 +3,25 @@ import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet, ShieldCh
 import { Button } from '@/components/ui/button';
 import { getCourierConfig, fetchCourierConfig } from '@/lib/courierConfig';
 import { hasAdminRole } from '@/lib/adminAuth';
-import { hasAdminRole } from '@/lib/adminAuth';
 import { toast } from 'sonner';
 import { getOrders, updateOrder, type ApiOrder } from '@/services/api';
 import { getSiteSettings } from '@/lib/siteSettings';
+
+function getAuthHeaders(): Record<string, string> {
+  const token = localStorage.getItem('admin_token');
+  return token ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+}
+
+async function sendToCourierApi(courierName: string, orderId: string, orderData: any) {
+  const res = await fetch('/api/courier/courier.php', {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ action: 'create_order', courier_name: courierName, order_id: orderId, order_data: orderData }),
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error || 'Courier API error');
+  return json.data;
+}
 
 interface FraudData {
   riskLevel: 'safe' | 'medium' | 'high';
