@@ -356,6 +356,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
             </Button>
           )}
         </div>
+        </div>
       </div>
     </div>
   );
