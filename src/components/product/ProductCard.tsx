@@ -1,9 +1,9 @@
-import { useState, memo, forwardRef } from 'react';
+import { useState, memo, forwardRef, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product } from '@/types';
 import { Star, ShoppingCart, Zap } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
-import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
+const BuyNowCheckout = lazy(() => import('@/components/checkout/BuyNowCheckout'));
 import OptimizedImage from '@/components/ui/optimized-image';
 import { dlSelectItem, toGA4Item } from '@/lib/pixelEvents';
 import { useI18n } from '@/lib/i18n';
