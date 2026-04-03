@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Save, Truck, Package, CheckCircle2, AlertTriangle, Wifi, RefreshCw, CreditCard, Loader2, Plus, Zap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { invalidateCourierCache } from '@/lib/courierConfig';
 
 const API_BASE = '/api';
 function getAuthHeaders(): Record<string, string> {
