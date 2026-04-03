@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
-import HeroCarousel from '@/components/home/HeroCarousel';
 import TrustBar from '@/components/home/TrustBar';
 import CategorySlider from '@/components/home/CategorySlider';
 import { useProducts } from '@/hooks/useProducts';
