@@ -31,6 +31,7 @@ export default function AdminLayout() {
     { label: 'Categories', icon: FolderOpen, href: routes.categories },
     { label: 'Coupons', icon: Ticket, href: routes.coupons },
     { label: 'Courier & Payment', icon: Truck, href: routes.courier },
+    { label: 'Transactions', icon: CreditCard, href: routes.payments },
     { label: 'Fraud Checker', icon: ShieldAlert, href: routes.fraud },
     { label: 'Content', icon: FileText, href: routes.content },
     { label: 'Reviews', icon: MessageSquare, href: routes.reviews },

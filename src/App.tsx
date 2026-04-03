@@ -160,6 +160,7 @@ function AppRoutes() {
         <Route path="themes" element={<AdminThemes />} />
         <Route path="reviews" element={<AdminReviews />} />
         <Route path="subscribers" element={<AdminSubscribers />} />
+        <Route path="payments" element={<AdminPayments />} />
       </Route>
 
       {/* 404 */}
