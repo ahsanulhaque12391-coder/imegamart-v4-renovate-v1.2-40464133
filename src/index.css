@@ -123,6 +123,9 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 
   .section-padding {
     @apply py-6 md:py-10;
