@@ -310,6 +310,8 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
           <button onClick={handleClose} aria-label="বন্ধ করুন"><X className="w-5 h-5" /></button>
         </div>
 
+        {/* Scrollable content */}
+        <div className="flex-1 overflow-y-auto overscroll-contain">
         {step === 'success' ? (
           <div className="p-6 text-center">
             <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center mx-auto mb-4">
@@ -318,7 +320,6 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
             <h3 className="text-lg font-heading font-bold mb-1">অর্ডার সফল হয়েছে!</h3>
             <p className="text-sm text-muted-foreground mb-1">অর্ডার আইডি: <span className="font-mono font-bold text-foreground">{orderId}</span></p>
             <p className="text-sm text-muted-foreground mb-4">আমরা শীঘ্রই আপনার সাথে যোগাযোগ করবো</p>
-            <Button variant="outline" className="w-full" onClick={handleClose}>ঠিক আছে</Button>
           </div>
         ) : step === 'payment' ? (
           <div className="p-4 space-y-4">
@@ -362,10 +363,6 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{delivery === 0 ? 'ফ্রি!' : `৳${delivery}`}</span></div>
               <div className="flex justify-between font-heading font-bold text-base border-t pt-1.5"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
-
-            <Button className="w-full h-11" onClick={handlePaymentSubmit} disabled={loading}>
-              {loading ? 'যাচাই হচ্ছে...' : '✅ পেমেন্ট সাবমিট করুন'}
-            </Button>
           </div>
         ) : (
           <div className="p-4 space-y-3">
@@ -390,7 +387,7 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               <Alert variant="destructive"><AlertTriangle className="h-4 w-4" /><AlertDescription>{apiError}</AlertDescription></Alert>
             )}
 
-            {/* Fraud alerts — only show blocking messages */}
+            {/* Fraud alerts */}
             {fraudRecord?.isBlacklisted && (
               <Alert variant="destructive"><ShieldAlert className="h-4 w-4" /><AlertDescription>এই ফোন নম্বর ব্লকলিস্টে আছে।</AlertDescription></Alert>
             )}
@@ -452,12 +449,24 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
               <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{!form.district ? '—' : delivery === 0 ? 'ফ্রি!' : `৳${delivery}`}</span></div>
               <div className="flex justify-between font-heading font-bold text-base border-t pt-1.5"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
+          </div>
+        )}
+        </div>
 
+        {/* Sticky bottom button — always visible */}
+        <div className="sticky bottom-0 p-4 border-t bg-background safe-bottom">
+          {step === 'success' ? (
+            <Button variant="outline" className="w-full h-11" onClick={handleClose}>ঠিক আছে</Button>
+          ) : step === 'payment' ? (
+            <Button className="w-full h-11" onClick={handlePaymentSubmit} disabled={loading}>
+              {loading ? 'যাচাই হচ্ছে...' : '✅ পেমেন্ট সাবমিট করুন'}
+            </Button>
+          ) : (
             <Button className="w-full h-11 text-sm" onClick={handleFormSubmit} disabled={loading || bkashLoading}>
               {bkashLoading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> bKash লোড হচ্ছে...</> : loading ? 'অর্ডার হচ্ছে...' : '✅ অর্ডার কনফার্ম করুন'}
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
