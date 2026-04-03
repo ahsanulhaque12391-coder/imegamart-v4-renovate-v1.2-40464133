@@ -468,17 +468,17 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
         )}
         </div>
 
-        {/* Sticky bottom button — always visible */}
-        <div className="shrink-0 px-4 py-3 border-t bg-background safe-bottom" style={{ boxShadow: '0 -2px 10px rgba(0,0,0,0.08)' }}>
+        {/* Bottom CTA */}
+        <div className="shrink-0 px-4 py-3 border-t border-border/40 bg-background safe-bottom" style={{ boxShadow: '0 -4px 16px rgba(0,0,0,0.06)' }}>
           {step === 'success' ? (
-            <Button variant="outline" className="w-full h-11" onClick={handleClose}>ঠিক আছে</Button>
+            <Button variant="outline" className="w-full h-12 rounded-xl text-sm font-semibold transition-all duration-200" onClick={handleClose}>ঠিক আছে</Button>
           ) : step === 'payment' ? (
-            <Button className="w-full h-11" onClick={handlePaymentSubmit} disabled={loading}>
-              {loading ? 'যাচাই হচ্ছে...' : '✅ পেমেন্ট সাবমিট করুন'}
+            <Button className="w-full h-12 rounded-xl text-sm font-semibold shadow-lg shadow-primary/20 transition-all duration-200 active:scale-[0.98]" onClick={handlePaymentSubmit} disabled={loading}>
+              {loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> যাচাই হচ্ছে...</> : '✅ পেমেন্ট সাবমিট করুন'}
             </Button>
           ) : (
-            <Button className="w-full h-11 text-sm" onClick={handleFormSubmit} disabled={loading || bkashLoading}>
-              {bkashLoading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> bKash লোড হচ্ছে...</> : loading ? 'অর্ডার হচ্ছে...' : '✅ অর্ডার কনফার্ম করুন'}
+            <Button className="w-full h-12 rounded-xl text-sm font-semibold shadow-lg shadow-primary/20 transition-all duration-200 active:scale-[0.98]" onClick={handleFormSubmit} disabled={loading || bkashLoading}>
+              {bkashLoading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> bKash লোড হচ্ছে...</> : loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> অর্ডার হচ্ছে...</> : '✅ অর্ডার কনফার্ম করুন'}
             </Button>
           )}
         </div>
