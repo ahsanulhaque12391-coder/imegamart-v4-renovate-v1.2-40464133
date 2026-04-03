@@ -445,10 +445,10 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
                 {payments.map(p => (
                   <button key={p.id} disabled={p.disabled}
                     onClick={() => setPayment(p.id)}
-                    className={`flex flex-col items-center gap-1 p-2.5 rounded-lg border text-xs font-medium transition-all ${
-                      payment === p.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-border hover:border-primary/30'
+                    className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-xs font-medium transition-all duration-200 ${
+                      payment === p.id ? 'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-sm' : 'border-border/60 hover:border-primary/30 hover:bg-secondary/30'
                     } ${p.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}>
-                    {p.icon ? <img src={p.icon} alt={p.label} className="w-6 h-6 object-contain" /> : <span className="text-base">💵</span>}
+                    {p.icon ? <img src={p.icon} alt={p.label} className="w-7 h-7 object-contain" /> : <span className="text-lg">💵</span>}
                     <span className="text-[10px] leading-tight text-center">{p.label}</span>
                   </button>
                 ))}
