@@ -89,6 +89,14 @@ export default function ProductPage() {
     (!selectedSize || v.size === selectedSize) && (!selectedColor || v.color === selectedColor)
   );
   const displayPrice = selectedVariantData?.price ?? product.price;
+  const availableStock = selectedVariantData?.stock ?? product.stock;
+  const outOfStock = availableStock <= 0;
+
+  useEffect(() => {
+    if (availableStock > 0) {
+      setQuantity(q => Math.min(q, availableStock));
+    }
+  }, [availableStock]);
 
   const variantLabel = [selectedSize, selectedColor].filter(Boolean).join('/') || undefined;
 
@@ -102,11 +110,11 @@ export default function ProductPage() {
     setCheckoutOpen(true);
   };
 
-  const stockLabel = product.stock > 0
-    ? (product.stock < 5 ? `✅ ${t('product.onlyLeft', { count: product.stock })}` : `✅ ${t('product.inStock')}`)
+  const stockLabel = availableStock > 0
+    ? (availableStock < 5 ? `✅ ${t('product.onlyLeft', { count: availableStock })}` : `✅ ${t('product.inStock')}`)
     : `❌ ${t('product.outOfStock')}`;
-  const stockLabelDesktop = product.stock > 0
-    ? (product.stock < 5 ? `✅ ${t('product.onlyLeft', { count: product.stock })}` : `✅ ${t('product.inStockCount', { count: product.stock })}`)
+  const stockLabelDesktop = availableStock > 0
+    ? (availableStock < 5 ? `✅ ${t('product.onlyLeft', { count: availableStock })}` : `✅ ${t('product.inStockCount', { count: availableStock })}`)
     : `❌ ${t('product.outOfStock')}`;
 
   const tabItems = [
@@ -205,7 +213,7 @@ export default function ProductPage() {
                 <p className="text-xs font-semibold mb-2 text-muted-foreground uppercase tracking-wide">{t('product.size')}</p>
                 <div className="flex gap-2 flex-wrap">
                   {sizes.map(s => (
-                    <button key={s} onClick={() => setSelectedSize(selectedSize === s ? undefined : s)}
+                      <button key={s} onClick={() => setSelectedSize(selectedSize === s ? undefined : s)}
                       className={`px-4 py-2 border rounded-xl text-sm font-medium transition-all duration-200 ${selectedSize === s ? 'border-primary bg-primary/10 text-primary shadow-sm' : 'border-border hover:border-foreground/30'}`}>
                       {s}
                     </button>
@@ -222,7 +230,7 @@ export default function ProductPage() {
                 </p>
                 <div className="flex gap-2.5">
                   {colors.map(c => (
-                    <button key={c.color} onClick={() => setSelectedColor(selectedColor === c.color ? undefined : c.color)} title={c.color}
+                      <button key={c.color} onClick={() => setSelectedColor(selectedColor === c.color ? undefined : c.color)} title={c.color}
                       className={`w-9 h-9 rounded-xl border-2 transition-all duration-200 ${selectedColor === c.color ? 'border-primary ring-2 ring-primary/20 scale-110' : 'border-border'}`}
                       style={{ backgroundColor: c.hex }} />
                   ))}
@@ -236,7 +244,7 @@ export default function ProductPage() {
               <div className="flex items-center gap-0 border rounded-xl w-fit overflow-hidden">
                 <button onClick={() => setQuantity(q => Math.max(1, q - 1))} className="px-3.5 py-2.5 hover:bg-secondary transition-colors"><Minus className="w-4 h-4" /></button>
                 <span className="px-5 py-2.5 text-sm font-bold border-x min-w-[48px] text-center bg-secondary/30">{quantity}</span>
-                <button onClick={() => setQuantity(q => Math.min(product.stock, q + 1))} className="px-3.5 py-2.5 hover:bg-secondary transition-colors"><Plus className="w-4 h-4" /></button>
+                 <button onClick={() => setQuantity(q => Math.min(availableStock, q + 1))} className="px-3.5 py-2.5 hover:bg-secondary transition-colors" disabled={outOfStock}><Plus className="w-4 h-4" /></button>
               </div>
             </div>
 
@@ -373,10 +381,10 @@ export default function ProductPage() {
 
               {/* Action buttons */}
               <div className="flex gap-3 mb-5">
-                <Button className="flex-1 h-12 rounded-xl text-sm gap-2 shadow-sm" onClick={handleAddToCart} disabled={product.stock === 0}>
+                 <Button className="flex-1 h-12 rounded-xl text-sm gap-2 shadow-sm" onClick={handleAddToCart} disabled={outOfStock}>
                   <ShoppingCart className="w-4 h-4" /> {t('product.addToCart')}
                 </Button>
-                <Button variant="outline" className="flex-1 h-12 rounded-xl text-sm border-primary text-primary hover:bg-primary hover:text-primary-foreground gap-2" onClick={handleBuyNow} disabled={product.stock === 0}>
+                 <Button variant="outline" className="flex-1 h-12 rounded-xl text-sm border-primary text-primary hover:bg-primary hover:text-primary-foreground gap-2" onClick={handleBuyNow} disabled={outOfStock}>
                   <Zap className="w-4 h-4" /> {t('product.buyNow')}
                 </Button>
               </div>
@@ -473,10 +481,10 @@ export default function ProductPage() {
 
         {/* Sticky CTA Mobile */}
         <div className="fixed left-0 right-0 bottom-[calc(60px+env(safe-area-inset-bottom))] bg-background/95 backdrop-blur-xl border-t p-3 flex gap-2 md:hidden z-50 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
-          <Button className="flex-1 h-11 rounded-xl gap-2 shadow-sm" onClick={handleAddToCart} disabled={product.stock === 0}>
+          <Button className="flex-1 h-11 rounded-xl gap-2 shadow-sm" onClick={handleAddToCart} disabled={outOfStock}>
             <ShoppingCart className="w-4 h-4" /> {t('product.addToCartShort')}
           </Button>
-          <Button variant="outline" className="flex-1 h-11 rounded-xl border-primary text-primary gap-2" onClick={handleBuyNow} disabled={product.stock === 0}>
+          <Button variant="outline" className="flex-1 h-11 rounded-xl border-primary text-primary gap-2" onClick={handleBuyNow} disabled={outOfStock}>
             <Zap className="w-4 h-4" /> {t('product.buyNow')}
           </Button>
         </div>
