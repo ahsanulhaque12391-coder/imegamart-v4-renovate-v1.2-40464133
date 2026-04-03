@@ -29,6 +29,17 @@ function matchItem(item: CartItem, productId: string, variant?: { size?: string;
   return item.selectedVariant?.size === variant.size && item.selectedVariant?.color === variant.color;
 }
 
+function getAvailableStock(product: Product, variant?: { size?: string; color?: string }): number {
+  if (!variant || !product.variants?.length) return Math.max(0, Number(product.stock || 0));
+
+  const matchedVariant = product.variants.find(v =>
+    (variant.size ? v.size === variant.size : true) &&
+    (variant.color ? v.color === variant.color : true)
+  );
+
+  return Math.max(0, Number(matchedVariant?.stock ?? product.stock ?? 0));
+}
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
     try { const saved = localStorage.getItem(CART_KEY); return saved ? JSON.parse(saved) : []; } catch { return []; }
@@ -47,12 +58,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const addToCart = useCallback((product: Product, quantity = 1, variant?: { size?: string; color?: string }) => {
     setItems(prev => {
+      const availableStock = getAvailableStock(product, variant);
+      if (availableStock <= 0) return prev;
+
       const existing = prev.find(i => matchItem(i, product.id, variant));
       if (existing) {
-        const newQty = Math.min(existing.quantity + quantity, product.stock);
+        const newQty = Math.min(existing.quantity + quantity, availableStock);
         return prev.map(i => i === existing ? { ...i, quantity: newQty } : i);
       }
-      return [...prev, { product, quantity: Math.min(quantity, product.stock), selectedVariant: variant }];
+      return [...prev, { product, quantity: Math.min(quantity, availableStock), selectedVariant: variant }];
     });
   }, []);
 
@@ -66,7 +80,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateQuantity = useCallback((productId: string, quantity: number, variant?: { size?: string; color?: string }) => {
     if (quantity <= 0) { removeFromCart(productId, variant); return; }
-    setItems(prev => prev.map(i => matchItem(i, productId, variant) ? { ...i, quantity: Math.min(quantity, i.product.stock) } : i));
+    setItems(prev => prev.map(i => matchItem(i, productId, variant)
+      ? { ...i, quantity: Math.min(quantity, getAvailableStock(i.product, i.selectedVariant)) }
+      : i));
   }, [removeFromCart]);
 
   const clearCart = useCallback(() => { setItems([]); setAppliedCoupon(null); }, []);
