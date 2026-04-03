@@ -86,8 +86,9 @@ export default function ShopPage() {
       <main className="pb-20 md:pb-6">
         <div className="container py-3">
           <nav className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Link to="/" className="hover:text-primary">হোম</Link>
-            <ChevronRight className="w-3 h-3" />
+            <BackButton className="md:hidden mr-1" />
+            <Link to="/" className="hover:text-primary hidden md:inline">হোম</Link>
+            <ChevronRight className="w-3 h-3 hidden md:inline" />
             <span className="text-foreground font-medium">{catName || 'সব পণ্য'}</span>
           </nav>
         </div>

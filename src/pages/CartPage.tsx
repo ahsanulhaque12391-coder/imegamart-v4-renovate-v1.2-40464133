@@ -56,7 +56,8 @@ export default function CartPage() {
       </Helmet>
       <main className="container py-4 md:py-6">
         <nav className="flex items-center gap-1 text-xs text-muted-foreground mb-4">
-          <Link to="/" className="hover:text-primary">{t('nav.home')}</Link><ChevronRight className="w-3 h-3" />
+          <BackButton className="md:hidden mr-1" fallback="/" />
+          <Link to="/" className="hover:text-primary hidden md:inline">{t('nav.home')}</Link><ChevronRight className="w-3 h-3 hidden md:inline" />
           <span className="text-foreground font-medium">{t('nav.cart')}</span>
         </nav>
 
