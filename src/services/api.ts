@@ -186,8 +186,7 @@ function normalizeStringArray(value: unknown): string[] {
   return [];
 }
 
-function mapApiProduct(p: any): Product {
-  const images = normalizeStringArray(p.images);
+  const images = normalizeStringArray(p.images).map(normalizeImageUrl);
 
   return {
     id: String(p.id || ''), name: p.name || '', slug: p.slug || '', description: p.description || '',
