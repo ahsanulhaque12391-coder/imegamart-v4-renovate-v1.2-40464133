@@ -341,12 +341,20 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <div className="flex justify-between"><span className="text-muted-foreground">ডেলিভারি</span><span>{!form.district ? '—' : delivery === 0 ? 'ফ্রি!' : `৳${delivery}`}</span></div>
               <div className="flex justify-between font-heading font-bold text-base border-t pt-2"><span>মোট</span><span className="text-primary">৳{orderTotal.toLocaleString()}</span></div>
             </div>
+          </div>
+        )}
+        </div>
 
+        {/* Sticky bottom button */}
+        <div className="sticky bottom-0 p-4 border-t bg-background safe-bottom">
+          {success ? (
+            <Button variant="outline" className="w-full h-11" onClick={() => { setSuccess(false); onClose(); }}>শপিং চালিয়ে যান</Button>
+          ) : (
             <Button className="w-full h-12" onClick={handleSubmit} disabled={loading || bkashLoading}>
               {bkashLoading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> bKash লোড হচ্ছে...</> : loading ? 'অর্ডার হচ্ছে...' : '✅ অর্ডার কনফার্ম করুন'}
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
