@@ -120,7 +120,7 @@ export default function Header() {
             }`}
           >
             <Truck className="w-3.5 h-3.5" />
-            অর্ডার ট্র্যাক
+            {t('track.breadcrumb')}
           </Link>
           <div className="relative group">
             <button className="px-3 py-2 text-sm font-medium text-foreground/70 hover:text-foreground hover:bg-secondary/80 rounded-lg transition-all duration-200" aria-haspopup="true">

@@ -4,11 +4,12 @@ import { ChevronDown, ChevronRight, X, Truck } from 'lucide-react';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { useCategories } from '@/hooks/useCategories';
 import { useSiteSettings } from '@/lib/siteSettings';
+import { useI18n } from '@/lib/i18n';
 
-const navLinks = [
-  { label: 'হোম', href: '/' }, { label: 'শপ', href: '/shop' },
-  { label: 'অর্ডার ট্র্যাক', href: '/track-order', icon: Truck },
-  { label: 'যোগাযোগ', href: '/contact' }, { label: 'FAQ', href: '/faq' },
+const NAV_KEYS = [
+  { key: 'nav.home', href: '/' }, { key: 'nav.shop', href: '/shop' },
+  { key: 'track.breadcrumb', href: '/track-order', icon: Truck },
+  { key: 'nav.contact', href: '/contact' }, { key: 'nav.faq', href: '/faq' },
 ];
 
 export default function MobileMenuDrawer() {
