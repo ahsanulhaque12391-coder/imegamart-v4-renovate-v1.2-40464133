@@ -149,7 +149,7 @@ export default function ProductPage() {
         { name: product.name, url: productUrl },
       ]} />
 
-      <main className="pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-6 animate-fade-in">
+      <main className="pb-36 md:pb-6 animate-fade-in">
         {/* ═══ Mobile Layout ═══ */}
         <div className="md:hidden">
           <div className="relative">
