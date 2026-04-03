@@ -419,22 +419,22 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
             {/* Customer form */}
             <div className="space-y-2.5">
               <input value={form.name} onChange={e => handleChange('name', e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />
+                className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200 placeholder:text-muted-foreground/60" placeholder="আপনার নাম *" />
               {errors.name && <p className="text-xs text-destructive mt-0.5">{errors.name}</p>}
 
               <input type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
+                className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200 placeholder:text-muted-foreground/60" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
               {errors.phone && <p className="text-xs text-destructive mt-0.5">{errors.phone}</p>}
 
               <select value={form.district} onChange={e => handleChange('district', e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-background">
+                className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200">
                 <option value="">জেলা নির্বাচন করুন *</option>
                 {ALL_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
               </select>
               {errors.district && <p className="text-xs text-destructive mt-0.5">{errors.district}</p>}
 
               <textarea value={form.address} onChange={e => handleChange('address', e.target.value)} rows={2}
-                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" placeholder="সম্পূর্ণ ঠিকানা *" />
+                className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200 resize-none placeholder:text-muted-foreground/60" placeholder="সম্পূর্ণ ঠিকানা *" />
               {errors.address && <p className="text-xs text-destructive mt-0.5">{errors.address}</p>}
             </div>
 
@@ -445,10 +445,10 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
                 {payments.map(p => (
                   <button key={p.id} disabled={p.disabled}
                     onClick={() => setPayment(p.id)}
-                    className={`flex flex-col items-center gap-1 p-2.5 rounded-lg border text-xs font-medium transition-all ${
-                      payment === p.id ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-border hover:border-primary/30'
+                    className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border text-xs font-medium transition-all duration-200 ${
+                      payment === p.id ? 'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-sm' : 'border-border/60 hover:border-primary/30 hover:bg-secondary/30'
                     } ${p.disabled ? 'opacity-40 cursor-not-allowed' : ''}`}>
-                    {p.icon ? <img src={p.icon} alt={p.label} className="w-6 h-6 object-contain" /> : <span className="text-base">💵</span>}
+                    {p.icon ? <img src={p.icon} alt={p.label} className="w-7 h-7 object-contain" /> : <span className="text-lg">💵</span>}
                     <span className="text-[10px] leading-tight text-center">{p.label}</span>
                   </button>
                 ))}
@@ -468,17 +468,17 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
         )}
         </div>
 
-        {/* Sticky bottom button — always visible */}
-        <div className="shrink-0 px-4 py-3 border-t bg-background safe-bottom" style={{ boxShadow: '0 -2px 10px rgba(0,0,0,0.08)' }}>
+        {/* Bottom CTA */}
+        <div className="shrink-0 px-4 py-3 border-t border-border/40 bg-background safe-bottom" style={{ boxShadow: '0 -4px 16px rgba(0,0,0,0.06)' }}>
           {step === 'success' ? (
-            <Button variant="outline" className="w-full h-11" onClick={handleClose}>ঠিক আছে</Button>
+            <Button variant="outline" className="w-full h-12 rounded-xl text-sm font-semibold transition-all duration-200" onClick={handleClose}>ঠিক আছে</Button>
           ) : step === 'payment' ? (
-            <Button className="w-full h-11" onClick={handlePaymentSubmit} disabled={loading}>
-              {loading ? 'যাচাই হচ্ছে...' : '✅ পেমেন্ট সাবমিট করুন'}
+            <Button className="w-full h-12 rounded-xl text-sm font-semibold shadow-lg shadow-primary/20 transition-all duration-200 active:scale-[0.98]" onClick={handlePaymentSubmit} disabled={loading}>
+              {loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> যাচাই হচ্ছে...</> : '✅ পেমেন্ট সাবমিট করুন'}
             </Button>
           ) : (
-            <Button className="w-full h-11 text-sm" onClick={handleFormSubmit} disabled={loading || bkashLoading}>
-              {bkashLoading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> bKash লোড হচ্ছে...</> : loading ? 'অর্ডার হচ্ছে...' : '✅ অর্ডার কনফার্ম করুন'}
+            <Button className="w-full h-12 rounded-xl text-sm font-semibold shadow-lg shadow-primary/20 transition-all duration-200 active:scale-[0.98]" onClick={handleFormSubmit} disabled={loading || bkashLoading}>
+              {bkashLoading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> bKash লোড হচ্ছে...</> : loading ? <><Loader2 className="w-4 h-4 animate-spin mr-2" /> অর্ডার হচ্ছে...</> : '✅ অর্ডার কনফার্ম করুন'}
             </Button>
           )}
         </div>
