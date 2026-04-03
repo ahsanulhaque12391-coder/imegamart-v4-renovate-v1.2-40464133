@@ -118,6 +118,11 @@ export default function AdminOrders() {
 
   useEffect(() => { loadOrders(); }, [loadOrders]);
 
+  // Fetch courier config from backend API
+  useEffect(() => {
+    fetchCourierConfig().then(setCourierConfigState).catch(() => {});
+  }, []);
+
   const filtered = orders.filter(o => {
     const matchSearch = !search || 
       o.order_id.toLowerCase().includes(search.toLowerCase()) ||
@@ -132,10 +137,9 @@ export default function AdminOrders() {
     return sortOrder === 'newest' ? db - da : da - db;
   });
 
-  const courierConfig = getCourierConfig();
-  const hasPathao = courierConfig.pathao.enabled;
-  const hasSteadfast = courierConfig.steadfast.enabled;
-  const hasRedx = courierConfig.redx.enabled;
+  const hasPathao = courierConfigState.pathao.enabled;
+  const hasSteadfast = courierConfigState.steadfast.enabled;
+  const hasRedx = courierConfigState.redx.enabled;
   const hasCourier = hasPathao || hasSteadfast || hasRedx;
 
   const canSendToCourier = (order: ApiOrder) => {
