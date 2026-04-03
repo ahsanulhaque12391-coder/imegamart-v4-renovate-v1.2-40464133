@@ -63,7 +63,9 @@ export default function HomePage() {
       <OrganizationJsonLd />
 
       <main id="main-content">
-        <HeroCarousel />
+        <Suspense fallback={<HeroFallback />}>
+          <HeroCarousel />
+        </Suspense>
         <TrustBar />
         <CategorySlider />
 
