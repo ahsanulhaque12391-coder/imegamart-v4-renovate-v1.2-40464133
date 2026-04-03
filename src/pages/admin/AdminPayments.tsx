@@ -3,7 +3,12 @@ import { Helmet } from 'react-helmet-async';
 import { CreditCard, Search, RefreshCw, CheckCircle, XCircle, Clock, AlertTriangle, Loader2, Ban } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getAdminHeaders } from '@/lib/adminAuth';
+import { getAdminToken } from '@/lib/adminAuth';
+
+function getAdminHeaders(): Record<string, string> {
+  const token = getAdminToken();
+  return token ? { 'Authorization': `Bearer ${token}` } : {};
+}
 
 interface Transaction {
   id: number;
