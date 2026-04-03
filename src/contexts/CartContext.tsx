@@ -80,7 +80,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateQuantity = useCallback((productId: string, quantity: number, variant?: { size?: string; color?: string }) => {
     if (quantity <= 0) { removeFromCart(productId, variant); return; }
     setItems(prev => prev.map(i => matchItem(i, productId, variant)
-      ? { ...i, quantity: Math.min(quantity, getAvailableStock(i.product, i.selectedVariant)) }
+      ? { ...i, quantity }
       : i));
   }, [removeFromCart]);
 

@@ -369,7 +369,7 @@ export default function ProductPage() {
                 <div className="flex items-center gap-0 border rounded-xl w-fit overflow-hidden">
                   <button onClick={() => setQuantity(q => Math.max(1, q - 1))} className="px-3.5 py-2.5 hover:bg-secondary transition-colors"><Minus className="w-4 h-4" /></button>
                   <span className="px-5 py-2.5 text-sm font-bold border-x min-w-[48px] text-center bg-secondary/30">{quantity}</span>
-                  <button onClick={() => setQuantity(q => Math.min(product.stock, q + 1))} className="px-3.5 py-2.5 hover:bg-secondary transition-colors"><Plus className="w-4 h-4" /></button>
+                  <button onClick={() => setQuantity(q => q + 1)} className="px-3.5 py-2.5 hover:bg-secondary transition-colors"><Plus className="w-4 h-4" /></button>
                 </div>
               </div>
 
