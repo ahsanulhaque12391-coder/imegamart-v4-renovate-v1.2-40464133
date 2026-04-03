@@ -436,8 +436,14 @@ function backfillPaymentSettingCredentials(PDO $pdo): void {
     $update = $pdo->prepare("UPDATE payment_settings SET credentials = ? WHERE id = ?");
 
     foreach ($stmt->fetchAll() as $row) {
-        $encoded = json_encode(extractStoredCredentials($row), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $update->execute([$encoded === false ? '{}' : $encoded, $row['id']]);
+        $creds = extractStoredCredentials($row);
+        try {
+            $encrypted = encryptCredentials($creds);
+        } catch (Exception $e) {
+            $encrypted = json_encode($creds, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if ($encrypted === false) $encrypted = '{}';
+        }
+        $update->execute([$encrypted, $row['id']]);
     }
 }
 
