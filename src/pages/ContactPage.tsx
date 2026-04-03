@@ -52,6 +52,7 @@ export default function ContactPage() {
         <meta name="twitter:card" content="summary" />
       </Helmet>
       <main className="container section-padding">
+        <div className="md:hidden mb-4"><BackButton fallback="/" /></div>
         <h1 className="text-center mb-8">যোগাযোগ করুন</h1>
         <div className="grid md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
           <div className="space-y-3">
