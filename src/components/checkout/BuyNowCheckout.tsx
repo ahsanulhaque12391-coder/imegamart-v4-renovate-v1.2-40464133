@@ -419,22 +419,22 @@ export default function BuyNowCheckout({ open, onClose, product, quantity = 1, s
             {/* Customer form */}
             <div className="space-y-2.5">
               <input value={form.name} onChange={e => handleChange('name', e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="আপনার নাম *" />
+                className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200 placeholder:text-muted-foreground/60" placeholder="আপনার নাম *" />
               {errors.name && <p className="text-xs text-destructive mt-0.5">{errors.name}</p>}
 
               <input type="tel" value={form.phone} onChange={e => handlePhoneChange(e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
+                className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200 placeholder:text-muted-foreground/60" placeholder="ফোন নম্বর * (01XXXXXXXXX)" />
               {errors.phone && <p className="text-xs text-destructive mt-0.5">{errors.phone}</p>}
 
               <select value={form.district} onChange={e => handleChange('district', e.target.value)}
-                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-background">
+                className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200">
                 <option value="">জেলা নির্বাচন করুন *</option>
                 {ALL_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
               </select>
               {errors.district && <p className="text-xs text-destructive mt-0.5">{errors.district}</p>}
 
               <textarea value={form.address} onChange={e => handleChange('address', e.target.value)} rows={2}
-                className="w-full px-3 py-2.5 text-sm border rounded-lg focus:outline-none focus:ring-1 focus:ring-primary resize-none" placeholder="সম্পূর্ণ ঠিকানা *" />
+                className="w-full px-3.5 py-2.5 text-sm border border-border/60 rounded-xl bg-secondary/30 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all duration-200 resize-none placeholder:text-muted-foreground/60" placeholder="সম্পূর্ণ ঠিকানা *" />
               {errors.address && <p className="text-xs text-destructive mt-0.5">{errors.address}</p>}
             </div>
 
