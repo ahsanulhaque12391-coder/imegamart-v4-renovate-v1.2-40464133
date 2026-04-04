@@ -85,30 +85,34 @@ if ($file['error'] !== UPLOAD_ERR_OK) {
     logAndError($errors[$file['error']] ?? "Upload error code: {$file['error']}", 400);
 }
 
-// Max 5MB
-$maxSize = 5 * 1024 * 1024;
-if ($file['size'] > $maxSize) {
-    logAndError('File size exceeds 5MB limit', 400);
-}
+// Detect if video or image
+$allowedImageMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+$allowedVideoMimes = ['video/mp4', 'video/webm', 'video/quicktime'];
+$allAllowed = array_merge($allowedImageMimes, $allowedVideoMimes);
 
-// Validate MIME type via file content (not extension)
-$allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 $mime = '';
 if (function_exists('finfo_open')) {
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime = finfo_file($finfo, $file['tmp_name']);
     finfo_close($finfo);
 } else {
-    // Fallback: use $_FILES mime (less secure but works)
     $mime = $file['type'];
 }
 
-if (!in_array($mime, $allowedMimes)) {
-    logAndError("Invalid file type: $mime. Allowed: JPG, PNG, WEBP, GIF", 400);
+$isVideo = in_array($mime, $allowedVideoMimes);
+
+// Max 5MB for images, 50MB for videos
+$maxSize = $isVideo ? (50 * 1024 * 1024) : (5 * 1024 * 1024);
+if ($file['size'] > $maxSize) {
+    logAndError('File size exceeds ' . ($isVideo ? '50MB' : '5MB') . ' limit', 400);
 }
 
-// Double-check with getimagesize if available
-if (function_exists('getimagesize')) {
+if (!in_array($mime, $allAllowed)) {
+    logAndError("Invalid file type: $mime. Allowed: JPG, PNG, WEBP, GIF, MP4, WEBM", 400);
+}
+
+// Verify image content (skip for video)
+if (!$isVideo && function_exists('getimagesize')) {
     $imageInfo = @getimagesize($file['tmp_name']);
     if ($imageInfo === false) {
         logAndError('Invalid image file — content verification failed.', 400);
@@ -146,6 +150,22 @@ if (!is_writable($uploadDir)) {
 }
 
 // ─── Determine file extension and name ───
+if ($isVideo) {
+    // Video: keep original extension, no processing
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, ['mp4', 'webm', 'mov'])) $ext = 'mp4';
+    $filename = date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+    $destination = $uploadDir . $filename;
+    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+        logAndError('Failed to save video file', 500);
+    }
+    // Return video URL
+    $relativePath = '/uploads/products/' . $filename;
+    serverLog("Video uploaded: $filename (" . round($file['size']/1024/1024, 2) . "MB)");
+    jsonResponse(['success' => true, 'url' => $relativePath, 'filename' => $filename, 'type' => 'video']);
+}
+
+// Image processing below
 $hasGD = function_exists('imagecreatefromjpeg');
 $canWebP = function_exists('imagewebp');
 $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));

@@ -300,11 +300,11 @@ function mapApiProduct(p: any): Product {
     sku: p.sku || undefined,
     weight: p.weight || undefined,
     brand: p.brand || undefined,
-    isFeatured: !!p.is_featured,
-    isTrending: !!p.is_trending,
-    isBestSeller: !!p.is_best_seller,
-    isNewArrival: !!p.is_new_arrival,
-    isFlashSale: !!p.is_flash_sale,
+    isFeatured: Number(p.is_featured ?? 0) === 1,
+    isTrending: Number(p.is_trending ?? 0) === 1,
+    isBestSeller: Number(p.is_best_seller ?? 0) === 1,
+    isNewArrival: Number(p.is_new_arrival ?? 0) === 1,
+    isFlashSale: Number(p.is_flash_sale ?? 0) === 1,
     flashSaleEndDate: p.flash_sale_end_date || undefined,
     rating: Number(p.rating || 0),
     reviewCount: Number(p.review_count || 0),
@@ -426,6 +426,7 @@ export default function AdminProducts() {
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [csvUploading, setCsvUploading] = useState(false);
   const csvInputRef = useRef<HTMLInputElement>(null);
+  const mp4InputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState({
     name: '', slug: '', description: '', shortDescription: '',
@@ -668,13 +669,37 @@ export default function AdminProducts() {
     const url = newVideoUrl.trim();
     if (!url) return;
     const type = detectMediaType(url);
-    if (type === 'image') { setVideoError('Invalid video URL. Use YouTube, Vimeo, or .mp4 link.'); return; }
+    if (type === 'image') { setVideoError('ভ্যালিড ভিডিও URL দিন — YouTube, Vimeo, বা .mp4 লিংক'); return; }
     if (type === 'youtube' && !getYouTubeId(url)) { setVideoError('Invalid YouTube URL.'); return; }
     if (type === 'vimeo' && !getVimeoId(url)) { setVideoError('Invalid Vimeo URL.'); return; }
     const thumbnail = type === 'youtube' ? `https://img.youtube.com/vi/${getYouTubeId(url)}/mqdefault.jpg` : undefined;
     setMediaList(prev => [...prev, { type, url, thumbnail }]);
     setNewVideoUrl('');
     setVideoError('');
+  };
+
+  const handleMp4FileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('video/')) {
+      setVideoError('শুধুমাত্র ভিডিও ফাইল আপলোড করুন (.mp4, .webm)');
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      setVideoError('ভিডিও ফাইল ৫০MB এর বেশি হতে পারবে না');
+      return;
+    }
+    setVideoError('');
+    setImageUploading(true);
+    try {
+      const uploaded = await uploadImage(file);
+      setMediaList(prev => [...prev, { type: 'mp4', url: uploaded.url }]);
+      toast.success('ভিডিও আপলোড হয়েছে');
+    } catch (err: any) {
+      setVideoError('ভিডিও আপলোড ব্যর্থ: ' + (err.message || ''));
+    }
+    setImageUploading(false);
+    e.target.value = '';
   };
 
   const removeMedia = (index: number) => {
@@ -776,7 +801,8 @@ export default function AdminProducts() {
         </select>
       </div>
 
-      <div className="bg-card border rounded-xl overflow-x-auto">
+      {/* Desktop table */}
+      <div className="hidden md:block bg-card border rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-secondary/30">
@@ -865,10 +891,51 @@ export default function AdminProducts() {
         {filtered.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">No products found</p>}
       </div>
 
+      {/* Mobile card layout */}
+      <div className="md:hidden space-y-2.5">
+        {filtered.map(p => (
+          <div key={p.id} className={`bg-card border rounded-xl p-3 ${selectedIds.has(p.id) ? 'border-primary/40 bg-primary/5' : ''}`}>
+            <div className="flex gap-3">
+              <button onClick={() => toggleSelect(p.id)} className="self-start mt-1 shrink-0">
+                {selectedIds.has(p.id) ? <CheckSquare className="w-4 h-4 text-primary" /> : <Square className="w-4 h-4 text-muted-foreground" />}
+              </button>
+              <img src={p.images[0] || '/placeholder.svg'} alt={p.name} className="w-14 h-14 rounded-lg object-cover shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm truncate">{p.name}</p>
+                <p className="text-xs text-muted-foreground">{p.category} {p.sku ? `• ${p.sku}` : ''}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="font-semibold text-sm">৳{p.price.toLocaleString()}</span>
+                  {p.originalPrice && <span className="text-[11px] text-muted-foreground line-through">৳{p.originalPrice.toLocaleString()}</span>}
+                  <span className={`text-[11px] font-medium ml-auto ${p.stock === 0 ? 'text-destructive' : p.stock < 5 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                    Stock: {p.stock}
+                  </span>
+                </div>
+                <div className="flex gap-1 mt-1.5 flex-wrap">
+                  {p.isFeatured && <span className="px-1.5 py-0.5 bg-blue-50 text-blue-700 text-[9px] rounded">Featured</span>}
+                  {p.isTrending && <span className="px-1.5 py-0.5 bg-orange-50 text-orange-700 text-[9px] rounded">Trending</span>}
+                  {p.isBestSeller && <span className="px-1.5 py-0.5 bg-amber-50 text-amber-700 text-[9px] rounded">Best Seller</span>}
+                  {p.isNewArrival && <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 text-[9px] rounded">New</span>}
+                  {p.isFlashSale && <span className="px-1.5 py-0.5 bg-red-50 text-red-700 text-[9px] rounded">Flash</span>}
+                </div>
+              </div>
+            </div>
+            <div className="flex gap-2 mt-2.5 pt-2.5 border-t">
+              <Button size="sm" variant="outline" className="flex-1 h-9 text-xs gap-1.5" onClick={() => openForm(p)}>
+                <Edit2 className="w-3.5 h-3.5" /> Edit
+              </Button>
+              <Button size="sm" variant="destructive" className="flex-1 h-9 text-xs gap-1.5" onClick={() => handleDelete(p)}>
+                <Trash2 className="w-3.5 h-3.5" /> Delete
+              </Button>
+            </div>
+          </div>
+        ))}
+        {filtered.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">No products found</p>}
+      </div>
+
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
           <div className="absolute inset-0 bg-foreground/50 backdrop-blur-sm" onClick={() => setShowForm(false)} />
-          <div className="relative bg-card rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto m-4 shadow-xl">
+          <div className="relative bg-card rounded-t-2xl md:rounded-2xl w-full max-w-3xl max-h-[95dvh] md:max-h-[90vh] overflow-y-auto md:m-4 shadow-xl">
             <div className="sticky top-0 bg-card z-10 border-b px-6 pt-5 pb-0 rounded-t-2xl">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="!mb-0">{editProduct ? 'Edit Product' : 'Add Product'}</h3>
@@ -1043,8 +1110,8 @@ export default function AdminProducts() {
                       </div>
                     )}
 
-                    <div className="flex gap-2">
-                      <div className="relative flex-1">
+                    <div className="flex gap-2 flex-wrap">
+                      <div className="relative flex-1 min-w-[180px]">
                         <Link className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                         <input
                           value={newVideoUrl}
@@ -1056,15 +1123,25 @@ export default function AdminProducts() {
                         />
                       </div>
                       <Button type="button" size="sm" variant="outline" onClick={addVideo} className="shrink-0">
-                        <Plus className="w-3.5 h-3.5 mr-1" /> Add
+                        <Plus className="w-3.5 h-3.5 mr-1" /> Add URL
                       </Button>
                     </div>
+
+                    <div className="flex items-center gap-3">
+                      <input ref={mp4InputRef} type="file" accept="video/mp4,video/webm,video/*" onChange={handleMp4FileUpload} className="hidden" />
+                      <Button type="button" size="sm" variant="outline" onClick={() => mp4InputRef.current?.click()} disabled={imageUploading} className="gap-1.5">
+                        {imageUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        MP4 ফাইল আপলোড
+                      </Button>
+                      <span className="text-[10px] text-muted-foreground">সর্বোচ্চ ৫০MB</span>
+                    </div>
+
                     {videoError && <p className="text-xs text-destructive">{videoError}</p>}
 
                     <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
                       <span className="inline-flex items-center gap-1"><Youtube className="w-3 h-3 shrink-0" /> YouTube</span>
                       <span className="inline-flex items-center gap-1"><Film className="w-3 h-3 shrink-0" /> Vimeo</span>
-                      <span className="inline-flex items-center gap-1"><Video className="w-3 h-3 shrink-0" /> MP4 Direct</span>
+                      <span className="inline-flex items-center gap-1"><Video className="w-3 h-3 shrink-0" /> MP4 Direct / Upload</span>
                     </div>
                   </div>
                 </>
