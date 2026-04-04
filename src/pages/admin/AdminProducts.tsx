@@ -1110,8 +1110,8 @@ export default function AdminProducts() {
                       </div>
                     )}
 
-                    <div className="flex gap-2">
-                      <div className="relative flex-1">
+                    <div className="flex gap-2 flex-wrap">
+                      <div className="relative flex-1 min-w-[180px]">
                         <Link className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                         <input
                           value={newVideoUrl}
@@ -1123,15 +1123,25 @@ export default function AdminProducts() {
                         />
                       </div>
                       <Button type="button" size="sm" variant="outline" onClick={addVideo} className="shrink-0">
-                        <Plus className="w-3.5 h-3.5 mr-1" /> Add
+                        <Plus className="w-3.5 h-3.5 mr-1" /> Add URL
                       </Button>
                     </div>
+
+                    <div className="flex items-center gap-3">
+                      <input ref={mp4InputRef} type="file" accept="video/mp4,video/webm,video/*" onChange={handleMp4FileUpload} className="hidden" />
+                      <Button type="button" size="sm" variant="outline" onClick={() => mp4InputRef.current?.click()} disabled={imageUploading} className="gap-1.5">
+                        {imageUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                        MP4 ফাইল আপলোড
+                      </Button>
+                      <span className="text-[10px] text-muted-foreground">সর্বোচ্চ ৫০MB</span>
+                    </div>
+
                     {videoError && <p className="text-xs text-destructive">{videoError}</p>}
 
                     <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
                       <span className="inline-flex items-center gap-1"><Youtube className="w-3 h-3 shrink-0" /> YouTube</span>
                       <span className="inline-flex items-center gap-1"><Film className="w-3 h-3 shrink-0" /> Vimeo</span>
-                      <span className="inline-flex items-center gap-1"><Video className="w-3 h-3 shrink-0" /> MP4 Direct</span>
+                      <span className="inline-flex items-center gap-1"><Video className="w-3 h-3 shrink-0" /> MP4 Direct / Upload</span>
                     </div>
                   </div>
                 </>
