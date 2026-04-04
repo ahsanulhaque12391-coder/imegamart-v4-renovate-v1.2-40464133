@@ -776,7 +776,8 @@ export default function AdminProducts() {
         </select>
       </div>
 
-      <div className="bg-card border rounded-xl overflow-x-auto">
+      {/* Desktop table */}
+      <div className="hidden md:block bg-card border rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-secondary/30">
@@ -862,6 +863,47 @@ export default function AdminProducts() {
             })}
           </tbody>
         </table>
+        {filtered.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">No products found</p>}
+      </div>
+
+      {/* Mobile card layout */}
+      <div className="md:hidden space-y-2.5">
+        {filtered.map(p => (
+          <div key={p.id} className={`bg-card border rounded-xl p-3 ${selectedIds.has(p.id) ? 'border-primary/40 bg-primary/5' : ''}`}>
+            <div className="flex gap-3">
+              <button onClick={() => toggleSelect(p.id)} className="self-start mt-1 shrink-0">
+                {selectedIds.has(p.id) ? <CheckSquare className="w-4 h-4 text-primary" /> : <Square className="w-4 h-4 text-muted-foreground" />}
+              </button>
+              <img src={p.images[0] || '/placeholder.svg'} alt={p.name} className="w-14 h-14 rounded-lg object-cover shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm truncate">{p.name}</p>
+                <p className="text-xs text-muted-foreground">{p.category} {p.sku ? `• ${p.sku}` : ''}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="font-semibold text-sm">৳{p.price.toLocaleString()}</span>
+                  {p.originalPrice && <span className="text-[11px] text-muted-foreground line-through">৳{p.originalPrice.toLocaleString()}</span>}
+                  <span className={`text-[11px] font-medium ml-auto ${p.stock === 0 ? 'text-destructive' : p.stock < 5 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                    Stock: {p.stock}
+                  </span>
+                </div>
+                <div className="flex gap-1 mt-1.5 flex-wrap">
+                  {p.isFeatured && <span className="px-1.5 py-0.5 bg-blue-50 text-blue-700 text-[9px] rounded">Featured</span>}
+                  {p.isTrending && <span className="px-1.5 py-0.5 bg-orange-50 text-orange-700 text-[9px] rounded">Trending</span>}
+                  {p.isBestSeller && <span className="px-1.5 py-0.5 bg-amber-50 text-amber-700 text-[9px] rounded">Best Seller</span>}
+                  {p.isNewArrival && <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 text-[9px] rounded">New</span>}
+                  {p.isFlashSale && <span className="px-1.5 py-0.5 bg-red-50 text-red-700 text-[9px] rounded">Flash</span>}
+                </div>
+              </div>
+            </div>
+            <div className="flex gap-2 mt-2.5 pt-2.5 border-t">
+              <Button size="sm" variant="outline" className="flex-1 h-9 text-xs gap-1.5" onClick={() => openForm(p)}>
+                <Edit2 className="w-3.5 h-3.5" /> Edit
+              </Button>
+              <Button size="sm" variant="destructive" className="flex-1 h-9 text-xs gap-1.5" onClick={() => handleDelete(p)}>
+                <Trash2 className="w-3.5 h-3.5" /> Delete
+              </Button>
+            </div>
+          </div>
+        ))}
         {filtered.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">No products found</p>}
       </div>
 
