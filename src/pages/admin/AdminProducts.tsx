@@ -668,13 +668,37 @@ export default function AdminProducts() {
     const url = newVideoUrl.trim();
     if (!url) return;
     const type = detectMediaType(url);
-    if (type === 'image') { setVideoError('Invalid video URL. Use YouTube, Vimeo, or .mp4 link.'); return; }
+    if (type === 'image') { setVideoError('ভ্যালিড ভিডিও URL দিন — YouTube, Vimeo, বা .mp4 লিংক'); return; }
     if (type === 'youtube' && !getYouTubeId(url)) { setVideoError('Invalid YouTube URL.'); return; }
     if (type === 'vimeo' && !getVimeoId(url)) { setVideoError('Invalid Vimeo URL.'); return; }
     const thumbnail = type === 'youtube' ? `https://img.youtube.com/vi/${getYouTubeId(url)}/mqdefault.jpg` : undefined;
     setMediaList(prev => [...prev, { type, url, thumbnail }]);
     setNewVideoUrl('');
     setVideoError('');
+  };
+
+  const handleMp4FileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('video/')) {
+      setVideoError('শুধুমাত্র ভিডিও ফাইল আপলোড করুন (.mp4, .webm)');
+      return;
+    }
+    if (file.size > 50 * 1024 * 1024) {
+      setVideoError('ভিডিও ফাইল ৫০MB এর বেশি হতে পারবে না');
+      return;
+    }
+    setVideoError('');
+    setImageUploading(true);
+    try {
+      const uploaded = await uploadImage(file);
+      setMediaList(prev => [...prev, { type: 'mp4', url: uploaded.url }]);
+      toast.success('ভিডিও আপলোড হয়েছে');
+    } catch (err: any) {
+      setVideoError('ভিডিও আপলোড ব্যর্থ: ' + (err.message || ''));
+    }
+    setImageUploading(false);
+    e.target.value = '';
   };
 
   const removeMedia = (index: number) => {
