@@ -426,6 +426,7 @@ export default function AdminProducts() {
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [csvUploading, setCsvUploading] = useState(false);
   const csvInputRef = useRef<HTMLInputElement>(null);
+  const mp4InputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState({
     name: '', slug: '', description: '', shortDescription: '',
