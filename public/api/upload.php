@@ -150,6 +150,22 @@ if (!is_writable($uploadDir)) {
 }
 
 // ─── Determine file extension and name ───
+if ($isVideo) {
+    // Video: keep original extension, no processing
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, ['mp4', 'webm', 'mov'])) $ext = 'mp4';
+    $filename = date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+    $destination = $uploadDir . $filename;
+    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+        logAndError('Failed to save video file', 500);
+    }
+    // Return video URL
+    $relativePath = '/uploads/products/' . $filename;
+    serverLog("Video uploaded: $filename (" . round($file['size']/1024/1024, 2) . "MB)");
+    jsonResponse(['success' => true, 'url' => $relativePath, 'filename' => $filename, 'type' => 'video']);
+}
+
+// Image processing below
 $hasGD = function_exists('imagecreatefromjpeg');
 $canWebP = function_exists('imagewebp');
 $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
