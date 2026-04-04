@@ -933,9 +933,9 @@ export default function AdminProducts() {
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center">
           <div className="absolute inset-0 bg-foreground/50 backdrop-blur-sm" onClick={() => setShowForm(false)} />
-          <div className="relative bg-card rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto m-4 shadow-xl">
+          <div className="relative bg-card rounded-t-2xl md:rounded-2xl w-full max-w-3xl max-h-[95dvh] md:max-h-[90vh] overflow-y-auto md:m-4 shadow-xl">
             <div className="sticky top-0 bg-card z-10 border-b px-6 pt-5 pb-0 rounded-t-2xl">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="!mb-0">{editProduct ? 'Edit Product' : 'Add Product'}</h3>
