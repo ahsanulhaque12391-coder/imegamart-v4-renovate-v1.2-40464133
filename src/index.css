@@ -26,7 +26,7 @@
     --border: 220 13% 91%;
     --input: 220 13% 91%;
     --ring: 0 82% 48%;
-    --radius: 0.75rem;
+    --radius: 0.875rem;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -37,20 +37,24 @@
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 0 82% 48%;
 
-    --font-heading: 'Plus Jakarta Sans', sans-serif;
-    --font-body: 'Inter', sans-serif;
+    --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
 
-    --section-py: 1.5rem;
-    --section-py-md: 2.5rem;
-    --card-p: 1rem;
-    --card-p-md: 1.25rem;
+    --section-py: 2rem;
+    --section-py-md: 3.5rem;
+    --card-p: 1.25rem;
+    --card-p-md: 1.5rem;
 
-    /* Elevation tokens */
-    --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.04);
-    --shadow-sm: 0 1px 3px 0 hsl(0 0% 0% / 0.06), 0 1px 2px -1px hsl(0 0% 0% / 0.06);
-    --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.07), 0 2px 4px -2px hsl(0 0% 0% / 0.05);
-    --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.08), 0 4px 6px -4px hsl(0 0% 0% / 0.04);
-    --shadow-xl: 0 20px 25px -5px hsl(0 0% 0% / 0.08), 0 8px 10px -6px hsl(0 0% 0% / 0.04);
+    /* Elevation tokens — premium diffused shadows */
+    --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.03);
+    --shadow-sm: 0 2px 8px -2px hsl(0 0% 0% / 0.06);
+    --shadow-md: 0 4px 16px -4px hsl(0 0% 0% / 0.08), 0 2px 4px -2px hsl(0 0% 0% / 0.04);
+    --shadow-lg: 0 8px 30px -8px hsl(0 0% 0% / 0.1), 0 4px 8px -4px hsl(0 0% 0% / 0.04);
+    --shadow-xl: 0 20px 50px -12px hsl(0 0% 0% / 0.12), 0 8px 20px -8px hsl(0 0% 0% / 0.06);
+
+    /* Glass tokens */
+    --glass-bg: hsl(0 0% 100% / 0.8);
+    --glass-border: hsl(220 13% 91% / 0.6);
   }
 }
 
@@ -67,6 +71,7 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-body);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
@@ -75,6 +80,7 @@
     position: relative;
     overscroll-behavior-x: none;
     -webkit-overflow-scrolling: touch;
+    letter-spacing: -0.011em;
   }
   body.modal-open {
     position: fixed;
@@ -86,11 +92,12 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     @apply tracking-tight;
+    letter-spacing: -0.025em;
   }
-  h1 { @apply text-xl md:text-2xl font-bold; }
-  h2 { @apply text-lg md:text-xl font-bold; }
-  h3 { @apply text-base md:text-lg font-semibold; }
-  h4 { @apply text-sm md:text-base font-semibold; }
+  h1 { @apply text-2xl md:text-3xl font-extrabold; }
+  h2 { @apply text-xl md:text-2xl font-bold; }
+  h3 { @apply text-lg md:text-xl font-semibold; }
+  h4 { @apply text-base md:text-lg font-semibold; }
 
   input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
   textarea,
@@ -105,7 +112,7 @@
 
   /* Selection color */
   ::selection {
-    background: hsl(var(--primary) / 0.15);
+    background: hsl(var(--primary) / 0.12);
     color: hsl(var(--primary));
   }
 }
@@ -135,7 +142,7 @@
   }
 
   .section-padding {
-    @apply py-6 md:py-10;
+    @apply py-8 md:py-14;
   }
 
   .icon-inline {
@@ -145,20 +152,23 @@
     @apply shrink-0;
   }
 
-  /* Glass effect — NO backdrop-blur to avoid stacking context issues on mobile */
+  /* Frosted glass effect */
   .glass {
-    @apply bg-background/95;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
   }
 
-  /* Smooth hover lift — shadow only, NO transform to avoid breaking fixed children */
+  /* Premium hover lift with shadow bloom */
   .hover-lift {
-    @apply transition-shadow duration-300;
+    @apply transition-all duration-500 ease-out;
   }
   .hover-lift:hover {
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-xl);
+    transform: translateY(-2px);
   }
 
-  /* Card shine effect — opacity only, NO transform */
+  /* Card shine effect */
   .card-shine {
     position: relative;
     overflow: hidden;
@@ -167,12 +177,40 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(105deg, transparent 40%, hsl(0 0% 100% / 0.03) 45%, hsl(0 0% 100% / 0.06) 50%, hsl(0 0% 100% / 0.03) 55%, transparent 60%);
+    background: linear-gradient(105deg, transparent 40%, hsl(0 0% 100% / 0.04) 45%, hsl(0 0% 100% / 0.08) 50%, hsl(0 0% 100% / 0.04) 55%, transparent 60%);
     opacity: 0;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.5s ease;
     pointer-events: none;
   }
   .card-shine:hover::after {
+    opacity: 1;
+  }
+
+  /* Premium gradient mesh background */
+  .gradient-mesh {
+    background: 
+      radial-gradient(ellipse at 20% 50%, hsl(var(--primary) / 0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, hsl(var(--accent) / 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 40% 80%, hsl(var(--primary) / 0.04) 0%, transparent 50%);
+  }
+
+  /* Glow button */
+  .btn-glow {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-glow::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: hsl(var(--primary) / 0.4);
+    filter: blur(12px);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: -1;
+  }
+  .btn-glow:hover::before {
     opacity: 1;
   }
 }
