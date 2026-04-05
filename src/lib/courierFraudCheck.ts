@@ -1,7 +1,7 @@
 const API_BASE = '/api';
 
 export interface CourierFraudResult {
-  source: 'steadfast' | 'pathao';
+  source: 'steadfast' | 'pathao' | 'redx';
   available: boolean;
   error?: string;
   totalDelivered: number;

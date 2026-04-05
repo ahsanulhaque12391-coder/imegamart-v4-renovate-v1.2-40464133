@@ -272,8 +272,20 @@ if ($method === 'POST') {
                 }
             }
             
+            // RedX - no public fraud API
+            if (!empty($settings['redx']['enabled']) && !empty($settings['redx']['credentials']['api_token'])) {
+                $results[] = [
+                    'source' => 'redx',
+                    'available' => false,
+                    'error' => 'RedX তে Fraud Check API নেই',
+                    'totalDelivered' => 0, 'totalReturned' => 0, 'totalPartial' => 0,
+                    'totalCancelled' => 0, 'totalParcels' => 0,
+                    'deliveryRate' => 0, 'returnRate' => 0, 'flagged' => false,
+                ];
+            }
+
             // Pathao - no public fraud API
-            if (!empty($settings['pathao']['credentials']['client_id'])) {
+            if (!empty($settings['pathao']['enabled']) && !empty($settings['pathao']['credentials']['client_id'])) {
                 $results[] = [
                     'source' => 'pathao',
                     'available' => false,
