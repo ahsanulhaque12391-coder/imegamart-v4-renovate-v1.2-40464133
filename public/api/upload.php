@@ -86,7 +86,7 @@ if (empty($_FILES[$fileKey])) {
     logAndError('No file provided. Use field name "image", "file", or "video". FILES keys: ' . implode(',', array_keys($_FILES ?: [])), 400);
 }
 
-$file = $_FILES['image'];
+$file = $_FILES[$fileKey];
 
 if ($file['error'] !== UPLOAD_ERR_OK) {
     $errors = [
