@@ -578,6 +578,12 @@ export default function AdminOrders() {
                   )}
                 </div>
               )}
+
+              {canManageOrders && (
+                <Button variant="destructive" size="sm" className="w-full mt-2" onClick={() => handleDeleteOrder(selectedOrder.order_id)}>
+                  <Trash2 className="w-4 h-4 mr-1.5" /> অর্ডার মুছে ফেলুন
+                </Button>
+              )}
             </div>
           </div>
         </div>
