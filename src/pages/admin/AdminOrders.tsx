@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet, ShieldCheck, ShieldAlert, AlertTriangle, Send } from 'lucide-react';
+import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet, ShieldCheck, ShieldAlert, AlertTriangle, Send, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCourierConfig, fetchCourierConfig } from '@/lib/courierConfig';
 import { hasAdminRole } from '@/lib/adminAuth';
