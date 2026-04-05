@@ -27,35 +27,35 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
   if (products.length === 0) return null;
 
   return (
-    <section className="section-padding">
+    <section className="py-10 md:py-16">
       <div className="container">
-        {/* Section header — premium style */}
-        <div className="flex items-center justify-between mb-6 md:mb-8">
-          <div className="flex items-center gap-3">
-            <div className="w-1 h-7 md:h-8 rounded-full bg-gradient-to-b from-primary to-primary/50" />
-            <h2 className="!mb-0 text-lg md:text-2xl">{title}</h2>
+        {/* Section header */}
+        <div className="flex items-end justify-between mb-8 md:mb-12">
+          <div>
+            <h2 className="!mb-0 text-xl md:text-3xl tracking-tight">{title}</h2>
+            <div className="w-10 h-0.5 bg-primary/40 rounded-full mt-3" />
           </div>
           {viewAllLink && (
             <Link
               to={viewAllLink}
-              className="inline-flex items-center gap-1.5 text-xs md:text-sm font-medium text-primary hover:text-primary/80 transition-all duration-300 group px-3 py-1.5 rounded-2xl hover:bg-primary/5"
+              className="inline-flex items-center gap-1.5 text-xs md:text-sm font-medium text-muted-foreground hover:text-primary transition-all duration-500 group"
             >
               সব দেখুন
-              <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-300" />
+              <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-500" />
             </Link>
           )}
         </div>
 
         {scrollable ? (
-          <div className="flex gap-4 md:gap-5 overflow-x-auto overflow-y-visible scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
+          <div className="flex gap-4 md:gap-6 overflow-x-auto overflow-y-visible scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
             {products.map((p, idx) => (
-              <div key={p.id} className="shrink-0 w-[170px] md:w-[240px] snap-start overflow-visible">
+              <div key={p.id} className="shrink-0 w-[170px] md:w-[260px] snap-start overflow-visible">
                 <ProductCard product={p} compact listId={listId} listName={title} index={idx} />
               </div>
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-7">
             {products.map((p, idx) => (
               <ProductCard key={p.id} product={p} listId={listId} listName={title} index={idx} />
             ))}
