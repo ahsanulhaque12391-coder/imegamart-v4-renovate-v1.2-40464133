@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { getCourierConfig, fetchCourierConfig } from '@/lib/courierConfig';
 import { hasAdminRole } from '@/lib/adminAuth';
 import { toast } from 'sonner';
-import { getOrders, updateOrder, type ApiOrder } from '@/services/api';
+import { getOrders, updateOrder, deleteOrder, type ApiOrder } from '@/services/api';
 import { getSiteSettings } from '@/lib/siteSettings';
 
 function getAuthHeaders(): Record<string, string> {
