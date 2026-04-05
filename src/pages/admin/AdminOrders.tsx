@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet, ShieldCheck, ShieldAlert, AlertTriangle, Send } from 'lucide-react';
+import { Search, Eye, X, Truck, Loader2, CheckCircle, RefreshCw, Sheet, ShieldCheck, ShieldAlert, AlertTriangle, Send, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getCourierConfig, fetchCourierConfig } from '@/lib/courierConfig';
 import { hasAdminRole } from '@/lib/adminAuth';
 import { toast } from 'sonner';
-import { getOrders, updateOrder, type ApiOrder } from '@/services/api';
+import { getOrders, updateOrder, deleteOrder, type ApiOrder } from '@/services/api';
 import { getSiteSettings } from '@/lib/siteSettings';
 
 function getAuthHeaders(): Record<string, string> {
@@ -169,6 +169,18 @@ export default function AdminOrders() {
       toast.success(`Status updated to ${statusLabels[status]}`);
     } catch (err: any) {
       toast.error('Update failed: ' + err.message);
+    }
+  };
+
+  const handleDeleteOrder = async (orderId: string) => {
+    if (!confirm(`অর্ডার ${orderId} মুছে ফেলতে চান? স্টক ফেরত আসবে।`)) return;
+    try {
+      await deleteOrder(orderId);
+      setOrders(prev => prev.filter(o => o.order_id !== orderId));
+      if (selectedOrder?.order_id === orderId) setSelectedOrder(null);
+      toast.success(`অর্ডার ${orderId} মুছে ফেলা হয়েছে`);
+    } catch (err: any) {
+      toast.error('মুছতে সমস্যা: ' + err.message);
     }
   };
 
@@ -403,6 +415,11 @@ export default function AdminOrders() {
                             ✓ {order.courier_name}
                           </span>
                         )}
+                        {canManageOrders && (
+                          <button onClick={() => handleDeleteOrder(order.order_id)} className="p-1.5 rounded hover:bg-destructive/10 text-destructive" title="Delete">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -560,6 +577,12 @@ export default function AdminOrders() {
                     </Button>
                   )}
                 </div>
+              )}
+
+              {canManageOrders && (
+                <Button variant="destructive" size="sm" className="w-full mt-2" onClick={() => handleDeleteOrder(selectedOrder.order_id)}>
+                  <Trash2 className="w-4 h-4 mr-1.5" /> অর্ডার মুছে ফেলুন
+                </Button>
               )}
             </div>
           </div>

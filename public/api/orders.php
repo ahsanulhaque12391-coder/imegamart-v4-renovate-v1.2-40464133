@@ -22,7 +22,7 @@ if ($method === 'GET') {
     $limit = min(100, max(1, intval($_GET['limit'] ?? 50)));
     $offset = ($page - 1) * $limit;
 
-    $orderCols = "id, order_id, customer_name, customer_phone, district, address, subtotal, delivery, discount, total, payment, payment_phone, status, tracking_number, courier_name, notes, created_at";
+    $orderCols = "id, order_id, customer_name, customer_phone, district, address, subtotal, delivery, discount, total, payment, payment_phone, payment_txn_id, status, tracking_number, courier_name, notes, created_at";
 
     $sql = "SELECT $orderCols FROM orders WHERE 1=1";
     $countSql = "SELECT COUNT(*) FROM orders WHERE 1=1";
