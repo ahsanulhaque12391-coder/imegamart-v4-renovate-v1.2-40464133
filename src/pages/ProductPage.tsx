@@ -28,6 +28,7 @@ export default function ProductPage() {
   const [activeTab, setActiveTab] = useState<'desc' | 'spec' | 'reviews' | 'attributes'>('desc');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const { t } = useI18n();
+  const [viewingCount] = useState(() => Math.floor(Math.random() * 15) + 5);
 
   const productReviews = useMemo(() => product ? allReviews.filter((r: Review) => r.productId === product.id) : [], [product, allReviews]);
   const related = useMemo(() => product ? allProducts.filter(p => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4) : [], [product, allProducts]);
