@@ -34,27 +34,31 @@ export default function FlashSale() {
   return (
     <section className="section-padding">
       <div className="container">
-        {/* Flash sale header */}
-        <div className="bg-gradient-to-r from-primary to-primary/85 rounded-2xl p-4 md:p-5 mb-4 md:mb-5 shadow-[var(--shadow-md)]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-primary-foreground/15 flex items-center justify-center shrink-0 backdrop-blur-sm">
-                <Zap className="w-5 h-5 md:w-5.5 md:h-5.5 text-primary-foreground" />
+        {/* Flash sale header — premium gradient */}
+        <div className="bg-gradient-to-r from-primary via-primary/90 to-primary/80 rounded-3xl p-5 md:p-6 mb-5 md:mb-6 shadow-[var(--shadow-lg)] relative overflow-hidden">
+          {/* Decorative circles */}
+          <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-primary-foreground/5 blur-xl" />
+          <div className="absolute -bottom-6 -left-6 w-24 h-24 rounded-full bg-primary-foreground/5 blur-xl" />
+          
+          <div className="relative flex items-center justify-between">
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-primary-foreground/15 flex items-center justify-center shrink-0 backdrop-blur-sm">
+                <Zap className="w-5 h-5 md:w-6 md:h-6 text-primary-foreground" />
               </div>
               <div>
-                <h2 className="!text-sm md:!text-xl !text-primary-foreground !mb-0">{flash.title}</h2>
-                <p className="text-[10px] md:text-xs text-primary-foreground/65 mt-0.5 font-medium">সীমিত সময়ের অফার!</p>
+                <h2 className="!text-base md:!text-xl !text-primary-foreground !mb-0 font-extrabold">{flash.title}</h2>
+                <p className="text-[10px] md:text-xs text-primary-foreground/60 mt-0.5 font-medium">সীমিত সময়ের অফার!</p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 md:gap-2">
+            <div className="flex items-center gap-2 md:gap-2.5">
               {timeUnits.map((t, i) => (
-                <div key={i} className="flex items-center gap-1 md:gap-1.5">
-                  {i > 0 && <span className="text-primary-foreground/40 text-xs font-bold">:</span>}
+                <div key={i} className="flex items-center gap-1.5 md:gap-2">
+                  {i > 0 && <span className="text-primary-foreground/30 text-xs font-bold">:</span>}
                   <div className="flex flex-col items-center">
-                    <span className="bg-primary-foreground/15 backdrop-blur-sm text-primary-foreground px-2 md:px-3 py-1 md:py-1.5 rounded-lg text-xs md:text-sm font-mono font-bold min-w-[30px] md:min-w-[40px] text-center">
+                    <span className="bg-primary-foreground/15 backdrop-blur-sm text-primary-foreground px-2.5 md:px-3.5 py-1.5 md:py-2 rounded-xl text-xs md:text-sm font-mono font-bold min-w-[32px] md:min-w-[44px] text-center">
                       {pad(t.v)}
                     </span>
-                    <span className="text-[8px] md:text-[10px] text-primary-foreground/50 mt-1 font-medium">{t.l}</span>
+                    <span className="text-[8px] md:text-[10px] text-primary-foreground/45 mt-1.5 font-medium">{t.l}</span>
                   </div>
                 </div>
               ))}
@@ -63,9 +67,9 @@ export default function FlashSale() {
         </div>
 
         {/* Products */}
-        <div className="flex gap-3 md:gap-4 overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
+        <div className="flex gap-4 md:gap-5 overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
           {flashProducts.map(p => (
-            <div key={p.id} className="shrink-0 w-[165px] md:w-[230px] snap-start">
+            <div key={p.id} className="shrink-0 w-[170px] md:w-[240px] snap-start">
               <ProductCard product={p} compact />
             </div>
           ))}
