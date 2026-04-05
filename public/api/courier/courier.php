@@ -19,10 +19,14 @@ if ($method === 'GET') {
     $manager = new CourierManager($pdo);
     $settings = $manager->getSettings();
     
+    // Ensure all courier types are always returned (even if not in DB yet)
+    $allCouriers = ['pathao', 'steadfast', 'redx'];
+    
     // Mask sensitive credentials
     $masked = [];
-    foreach ($settings as $name => $config) {
-        $creds = $config['credentials'];
+    foreach ($allCouriers as $name) {
+        $config = $settings[$name] ?? ['enabled' => false, 'is_default' => false, 'credentials' => []];
+        $creds = $config['credentials'] ?? [];
         $maskedCreds = [];
         foreach ($creds as $key => $value) {
             if (in_array($key, ['client_secret', 'password', 'secret_key', 'app_secret'])) {
@@ -32,8 +36,8 @@ if ($method === 'GET') {
             }
         }
         $masked[$name] = [
-            'enabled' => $config['enabled'],
-            'is_default' => $config['is_default'],
+            'enabled' => $config['enabled'] ?? false,
+            'is_default' => $config['is_default'] ?? false,
             'credentials' => $maskedCreds,
         ];
     }
