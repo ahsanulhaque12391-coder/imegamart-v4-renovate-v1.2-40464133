@@ -7,6 +7,7 @@ import { useCategories } from '@/hooks/useCategories';
 import { useSiteSettings } from '@/lib/siteSettings';
 import { useI18n } from '@/lib/i18n';
 import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
+import InstantSearch from '@/components/search/InstantSearch';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -144,20 +145,15 @@ export default function Header() {
         </nav>
 
         {/* Desktop Search */}
-        <form onSubmit={handleSearch} className="flex-1 max-w-xs hidden md:block" role="search">
-          <div className="relative group">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60 group-focus-within:text-primary transition-colors duration-500" aria-hidden="true" />
-            <label htmlFor="desktop-search" className="sr-only">{t('search.placeholder')}</label>
-            <input
-              id="desktop-search"
-              type="search"
-              placeholder={t('search.placeholder')}
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-5 py-2.5 text-[13px] border border-border/30 rounded-full bg-secondary/20 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary/20 transition-all duration-500"
-            />
-          </div>
-        </form>
+        <InstantSearch
+          value={searchQuery}
+          onChange={setSearchQuery}
+          onSubmit={() => { const q = searchQuery.trim(); if (q) { navigate(`/shop?search=${encodeURIComponent(q)}`); setSearchQuery(''); } }}
+          onClose={() => {}}
+          inputId="desktop-search"
+          placeholder={t('search.placeholder')}
+          className="flex-1 max-w-xs hidden md:block"
+        />
 
         {/* Desktop lang */}
         <button
@@ -201,21 +197,17 @@ export default function Header() {
 
       {/* Mobile search */}
       <div className={`md:hidden overflow-hidden transition-all duration-500 ease-out ${searchOpen ? 'max-h-20 border-t border-border/15' : 'max-h-0'}`}>
-        <form onSubmit={handleSearch} className="p-3" role="search">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" aria-hidden="true" />
-            <label htmlFor="mobile-search" className="sr-only">{t('search.placeholder')}</label>
-            <input
-              id="mobile-search"
-              type="search"
-              placeholder={t('search.placeholder')}
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 text-[13px] border border-border/20 rounded-full bg-secondary/20 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/10"
-              autoFocus={searchOpen}
-            />
-          </div>
-        </form>
+        <div className="p-3">
+          <InstantSearch
+            value={searchQuery}
+            onChange={setSearchQuery}
+            onSubmit={() => { const q = searchQuery.trim(); if (q) { navigate(`/shop?search=${encodeURIComponent(q)}`); setSearchQuery(''); setSearchOpen(false); } }}
+            onClose={() => setSearchOpen(false)}
+            inputId="mobile-search"
+            placeholder={t('search.placeholder')}
+            autoFocus={searchOpen}
+          />
+        </div>
       </div>
     </header>
   );

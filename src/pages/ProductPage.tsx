@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Star, ShoppingCart, Zap, Truck, ChevronRight, Minus, Plus, Shield, RotateCcw, ArrowLeft, Tag, Package, AlertTriangle } from 'lucide-react';
+import { Star, ShoppingCart, Zap, Truck, ChevronRight, Minus, Plus, Shield, RotateCcw, ArrowLeft, Tag, Package, AlertTriangle, Eye, Flame, CheckCircle, CreditCard } from 'lucide-react';
 import { useProduct, useProducts } from '@/hooks/useProducts';
 import { useReviews } from '@/hooks/useSettings';
 import { useCart } from '@/contexts/CartContext';
@@ -28,6 +28,7 @@ export default function ProductPage() {
   const [activeTab, setActiveTab] = useState<'desc' | 'spec' | 'reviews' | 'attributes'>('desc');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const { t } = useI18n();
+  const [viewingCount] = useState(() => Math.floor(Math.random() * 15) + 5);
 
   const productReviews = useMemo(() => product ? allReviews.filter((r: Review) => r.productId === product.id) : [], [product, allReviews]);
   const related = useMemo(() => product ? allProducts.filter(p => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, 4) : [], [product, allProducts]);
@@ -176,6 +177,18 @@ export default function ProductPage() {
               )}
             </div>
 
+            {/* Conversion triggers */}
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/70 bg-secondary/20 px-3 py-1.5 rounded-full">
+                <Eye className="w-3 h-3 text-primary/60" /> {viewingCount} জন দেখছেন
+              </span>
+              {availableStock > 0 && availableStock <= 10 && (
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-destructive bg-destructive/8 px-3 py-1.5 rounded-full animate-pulse">
+                  <Flame className="w-3 h-3" /> মাত্র {availableStock}টি বাকি!
+                </span>
+              )}
+            </div>
+
             {hasAttributes && (
               <div className="flex flex-wrap gap-2">
                 {attributes.slice(0, 4).map((attr, i) => (
@@ -227,15 +240,24 @@ export default function ProductPage() {
 
             <div className="grid grid-cols-3 gap-3 py-3">
               {[
-                { icon: Truck, label: t('product.fastDelivery') },
-                { icon: Shield, label: t('product.safePayment') },
-                { icon: RotateCcw, label: t('product.easyReturn') },
-              ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex flex-col items-center gap-2 text-center p-3 rounded-2xl bg-secondary/10">
-                  <Icon className="w-4 h-4 text-primary/60" />
-                  <span className="text-[9px] font-medium text-muted-foreground/50 leading-tight">{label}</span>
+                { icon: Truck, label: t('product.fastDelivery'), sub: 'ঢাকায় ২৪ ঘণ্টা' },
+                { icon: Shield, label: t('product.safePayment'), sub: 'bKash / COD' },
+                { icon: RotateCcw, label: t('product.easyReturn'), sub: 'হ্যাসেল ফ্রি' },
+              ].map(({ icon: Icon, label, sub }) => (
+                <div key={label} className="flex flex-col items-center gap-2 text-center p-3 rounded-2xl bg-secondary/10 border border-border/5">
+                  <div className="w-9 h-9 rounded-xl bg-primary/8 flex items-center justify-center">
+                    <Icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <span className="text-[9px] font-semibold leading-tight">{label}</span>
+                  <span className="text-[8px] text-muted-foreground/40 leading-tight">{sub}</span>
                 </div>
               ))}
+            </div>
+
+            {/* Extra trust row */}
+            <div className="flex items-center gap-2 py-2 text-[10px] text-muted-foreground/50">
+              <CheckCircle className="w-3 h-3 text-success shrink-0" />
+              <span>১০০% অরিজিনাল পণ্য • নিরাপদ পেমেন্ট • দ্রুত ডেলিভারি</span>
             </div>
           </div>
         </div>
@@ -283,14 +305,17 @@ export default function ProductPage() {
                 )}
               </div>
 
-              <div className="mb-5">
+              <div className="mb-5 flex items-center gap-3 flex-wrap">
                 <span className={`text-sm font-medium ${product.stock > 0 ? 'text-success' : 'text-destructive'}`}>{stockLabelDesktop}</span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/60 bg-secondary/15 px-3 py-1.5 rounded-full">
+                  <Eye className="w-3.5 h-3.5 text-primary/50" /> {viewingCount} জন এখন দেখছেন
+                </span>
               </div>
 
-              {product.reviewCount > 50 && (
-                <p className="text-xs text-muted-foreground/50 mb-5 flex items-center gap-1.5">
-                  <AlertTriangle className="w-3 h-3 text-accent" /> {t('product.boughtThisWeek', { count: Math.floor(product.reviewCount * 1.2) })}
-                </p>
+              {availableStock > 0 && availableStock <= 10 && (
+                <div className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-destructive bg-destructive/8 px-4 py-2 rounded-full animate-pulse">
+                  <Flame className="w-4 h-4" /> মাত্র {availableStock}টি বাকি — তাড়াতাড়ি অর্ডার করুন!
+                </div>
               )}
 
               {hasAttributes && (
@@ -355,10 +380,30 @@ export default function ProductPage() {
                 </Button>
               </div>
 
-              <div className="space-y-3 text-sm text-muted-foreground/50 border-t border-border/10 pt-5">
-                <p className="flex items-center gap-2.5"><Truck className="w-4 h-4 text-primary/50" /> {t('product.dhakaDelivery')}</p>
-                <p className="flex items-center gap-2.5"><Truck className="w-4 h-4 text-primary/50" /> {t('product.outsideDhakaDelivery')}</p>
-                {product.weight && <p className="flex items-center gap-2.5"><Package className="w-4 h-4 text-primary/50" /> Weight: {product.weight}</p>}
+              <div className="border-t border-border/10 pt-5 space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { icon: Truck, label: t('product.fastDelivery'), sub: 'ঢাকায় ২৪ ঘণ্টায়' },
+                    { icon: Shield, label: '১০০% অরিজিনাল', sub: 'গ্যারান্টিযুক্ত' },
+                    { icon: CreditCard, label: t('product.safePayment'), sub: 'bKash / COD' },
+                    { icon: RotateCcw, label: t('product.easyReturn'), sub: 'হ্যাসেল ফ্রি' },
+                  ].map(({ icon: Icon, label, sub }) => (
+                    <div key={label} className="flex items-center gap-3 p-3 rounded-xl bg-secondary/8 border border-border/5">
+                      <div className="w-9 h-9 rounded-lg bg-primary/8 flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium">{label}</p>
+                        <p className="text-[10px] text-muted-foreground/40">{sub}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2 text-[11px] text-muted-foreground/40">
+                  <CheckCircle className="w-3.5 h-3.5 text-success shrink-0" />
+                  <span>১০০% অরিজিনাল পণ্য • নিরাপদ পেমেন্ট • দ্রুত ডেলিভারি সারাদেশে</span>
+                </div>
+                {product.weight && <p className="flex items-center gap-2.5 text-sm text-muted-foreground/50"><Package className="w-4 h-4 text-primary/50" /> Weight: {product.weight}</p>}
               </div>
             </div>
           </div>

@@ -360,6 +360,13 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
 
         {/* Bottom CTA */}
         <div className="shrink-0 px-4 py-3 border-t border-border/40 bg-background safe-bottom" style={{ boxShadow: '0 -4px 16px rgba(0,0,0,0.06)' }}>
+          <div className="flex items-center justify-center gap-3 mb-2 text-[10px] text-muted-foreground/50">
+            <span>🔒 নিরাপদ চেকআউট</span>
+            <span>•</span>
+            <span>💵 ক্যাশ অন ডেলিভারি</span>
+            <span>•</span>
+            <span>🚚 দ্রুত ডেলিভারি</span>
+          </div>
           {success ? (
             <Button variant="outline" className="w-full h-12 rounded-xl text-sm font-semibold transition-all duration-200" onClick={() => { setSuccess(false); onClose(); }}>শপিং চালিয়ে যান</Button>
           ) : (
