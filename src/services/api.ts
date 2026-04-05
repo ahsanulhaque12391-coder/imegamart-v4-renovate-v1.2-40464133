@@ -500,13 +500,6 @@ export async function submitReview(data: { productId: string; customerName: stri
   return apiCall('reviews.php', { method: 'POST', body: JSON.stringify(data) });
 }
 
-export async function deleteOrder(orderId: string): Promise<any> {
-  return apiCall(`orders.php?id=${orderId}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
-    body: JSON.stringify({ _method: 'DELETE' }),
-  });
-}
 
 // ─── File Upload ───
 
