@@ -121,6 +121,10 @@ export default function HomePage() {
 
         {isAdmin && <AddSectionButton onAdd={addSection} />}
 
+        <LazySection minHeight="300px">
+          <WhyChooseUs />
+        </LazySection>
+
         <LazySection minHeight="200px">
           <CustomerReviews />
         </LazySection>
