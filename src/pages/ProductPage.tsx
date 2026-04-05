@@ -177,6 +177,18 @@ export default function ProductPage() {
               )}
             </div>
 
+            {/* Conversion triggers */}
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/70 bg-secondary/20 px-3 py-1.5 rounded-full">
+                <Eye className="w-3 h-3 text-primary/60" /> {viewingCount} জন দেখছেন
+              </span>
+              {availableStock > 0 && availableStock <= 10 && (
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-destructive bg-destructive/8 px-3 py-1.5 rounded-full animate-pulse">
+                  <Flame className="w-3 h-3" /> মাত্র {availableStock}টি বাকি!
+                </span>
+              )}
+            </div>
+
             {hasAttributes && (
               <div className="flex flex-wrap gap-2">
                 {attributes.slice(0, 4).map((attr, i) => (
