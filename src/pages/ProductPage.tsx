@@ -380,10 +380,30 @@ export default function ProductPage() {
                 </Button>
               </div>
 
-              <div className="space-y-3 text-sm text-muted-foreground/50 border-t border-border/10 pt-5">
-                <p className="flex items-center gap-2.5"><Truck className="w-4 h-4 text-primary/50" /> {t('product.dhakaDelivery')}</p>
-                <p className="flex items-center gap-2.5"><Truck className="w-4 h-4 text-primary/50" /> {t('product.outsideDhakaDelivery')}</p>
-                {product.weight && <p className="flex items-center gap-2.5"><Package className="w-4 h-4 text-primary/50" /> Weight: {product.weight}</p>}
+              <div className="border-t border-border/10 pt-5 space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { icon: Truck, label: t('product.fastDelivery'), sub: 'ঢাকায় ২৪ ঘণ্টায়' },
+                    { icon: Shield, label: '১০০% অরিজিনাল', sub: 'গ্যারান্টিযুক্ত' },
+                    { icon: CreditCard, label: t('product.safePayment'), sub: 'bKash / COD' },
+                    { icon: RotateCcw, label: t('product.easyReturn'), sub: 'হ্যাসেল ফ্রি' },
+                  ].map(({ icon: Icon, label, sub }) => (
+                    <div key={label} className="flex items-center gap-3 p-3 rounded-xl bg-secondary/8 border border-border/5">
+                      <div className="w-9 h-9 rounded-lg bg-primary/8 flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium">{label}</p>
+                        <p className="text-[10px] text-muted-foreground/40">{sub}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2 text-[11px] text-muted-foreground/40">
+                  <CheckCircle className="w-3.5 h-3.5 text-success shrink-0" />
+                  <span>১০০% অরিজিনাল পণ্য • নিরাপদ পেমেন্ট • দ্রুত ডেলিভারি সারাদেশে</span>
+                </div>
+                {product.weight && <p className="flex items-center gap-2.5 text-sm text-muted-foreground/50"><Package className="w-4 h-4 text-primary/50" /> Weight: {product.weight}</p>}
               </div>
             </div>
           </div>

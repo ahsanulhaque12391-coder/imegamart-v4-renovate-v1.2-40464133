@@ -666,6 +666,14 @@ export default function BuyNowCheckout({
               </div>
             </div>
 
+            <div className="flex items-center justify-center gap-2 mb-2 text-[9px] text-muted-foreground/50">
+              <span>🔒 সেফ চেকআউট</span>
+              <span>•</span>
+              <span>✅ অরিজিনাল পণ্য</span>
+              <span>•</span>
+              <span>🚚 দ্রুত ডেলিভারি</span>
+            </div>
+
             <Button
               className="h-10 w-full rounded-xl text-sm font-semibold shadow-sm"
               onClick={step === 'payment' ? handlePaymentSubmit : handleFormSubmit}
