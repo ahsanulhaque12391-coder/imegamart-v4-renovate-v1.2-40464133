@@ -478,9 +478,19 @@ export async function deleteCoupon(id: number | string): Promise<any> {
 
 export async function getReviews(): Promise<Review[]> {
   try {
-    const settings = await getSettings();
-    const r = settings.customer_reviews;
-    return Array.isArray(r) ? r : demoReviews;
+    const raw = await apiCall<any[]>('reviews.php');
+    if (Array.isArray(raw) && raw.length > 0) {
+      return raw.map((r: any) => ({
+        id: String(r.id),
+        productId: r.product_id || '',
+        customerName: r.customer_name || '',
+        rating: Number(r.rating) || 5,
+        comment: r.comment || '',
+        isVerified: !!r.is_verified || Number(r.is_verified) === 1,
+        createdAt: r.created_at || new Date().toISOString(),
+      }));
+    }
+    return demoReviews;
   } catch {
     return demoReviews;
   }
@@ -488,6 +498,14 @@ export async function getReviews(): Promise<Review[]> {
 
 export async function submitReview(data: { productId: string; customerName: string; email: string; rating: number; comment: string }): Promise<any> {
   return apiCall('reviews.php', { method: 'POST', body: JSON.stringify(data) });
+}
+
+export async function deleteOrder(orderId: string): Promise<any> {
+  return apiCall(`orders.php?id=${orderId}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    body: JSON.stringify({ _method: 'DELETE' }),
+  });
 }
 
 // ─── File Upload ───
