@@ -145,20 +145,15 @@ export default function Header() {
         </nav>
 
         {/* Desktop Search */}
-        <form onSubmit={handleSearch} className="flex-1 max-w-xs hidden md:block" role="search">
-          <div className="relative group">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60 group-focus-within:text-primary transition-colors duration-500" aria-hidden="true" />
-            <label htmlFor="desktop-search" className="sr-only">{t('search.placeholder')}</label>
-            <input
-              id="desktop-search"
-              type="search"
-              placeholder={t('search.placeholder')}
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-5 py-2.5 text-[13px] border border-border/30 rounded-full bg-secondary/20 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary/20 transition-all duration-500"
-            />
-          </div>
-        </form>
+        <InstantSearch
+          value={searchQuery}
+          onChange={setSearchQuery}
+          onSubmit={() => { const q = searchQuery.trim(); if (q) { navigate(`/shop?search=${encodeURIComponent(q)}`); setSearchQuery(''); } }}
+          onClose={() => {}}
+          inputId="desktop-search"
+          placeholder={t('search.placeholder')}
+          className="flex-1 max-w-xs hidden md:block"
+        />
 
         {/* Desktop lang */}
         <button
