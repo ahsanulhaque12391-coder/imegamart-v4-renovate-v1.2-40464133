@@ -19,10 +19,14 @@ if ($method === 'GET') {
     $manager = new CourierManager($pdo);
     $settings = $manager->getSettings();
     
+    // Ensure all courier types are always returned (even if not in DB yet)
+    $allCouriers = ['pathao', 'steadfast', 'redx'];
+    
     // Mask sensitive credentials
     $masked = [];
-    foreach ($settings as $name => $config) {
-        $creds = $config['credentials'];
+    foreach ($allCouriers as $name) {
+        $config = $settings[$name] ?? ['enabled' => false, 'is_default' => false, 'credentials' => []];
+        $creds = $config['credentials'] ?? [];
         $maskedCreds = [];
         foreach ($creds as $key => $value) {
             if (in_array($key, ['client_secret', 'password', 'secret_key', 'app_secret'])) {
@@ -32,8 +36,8 @@ if ($method === 'GET') {
             }
         }
         $masked[$name] = [
-            'enabled' => $config['enabled'],
-            'is_default' => $config['is_default'],
+            'enabled' => $config['enabled'] ?? false,
+            'is_default' => $config['is_default'] ?? false,
             'credentials' => $maskedCreds,
         ];
     }
@@ -272,8 +276,20 @@ if ($method === 'POST') {
                 }
             }
             
+            // RedX - no public fraud API
+            if (!empty($settings['redx']['enabled']) && !empty($settings['redx']['credentials']['api_token'])) {
+                $results[] = [
+                    'source' => 'redx',
+                    'available' => false,
+                    'error' => 'RedX তে Fraud Check API নেই',
+                    'totalDelivered' => 0, 'totalReturned' => 0, 'totalPartial' => 0,
+                    'totalCancelled' => 0, 'totalParcels' => 0,
+                    'deliveryRate' => 0, 'returnRate' => 0, 'flagged' => false,
+                ];
+            }
+
             // Pathao - no public fraud API
-            if (!empty($settings['pathao']['credentials']['client_id'])) {
+            if (!empty($settings['pathao']['enabled']) && !empty($settings['pathao']['credentials']['client_id'])) {
                 $results[] = [
                     'source' => 'pathao',
                     'available' => false,
