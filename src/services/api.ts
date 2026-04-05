@@ -505,7 +505,8 @@ export async function submitReview(data: { productId: string; customerName: stri
 
 export async function uploadImage(file: File): Promise<{ url: string; filename: string }> {
   const formData = new FormData();
-  formData.append('image', file);
+  const fieldName = file.type.startsWith('video/') ? 'video' : 'image';
+  formData.append(fieldName, file);
 
   const token = getStoredAdminToken();
   const startTime = Date.now();
