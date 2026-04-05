@@ -415,6 +415,11 @@ export default function AdminOrders() {
                             ✓ {order.courier_name}
                           </span>
                         )}
+                        {canManageOrders && (
+                          <button onClick={() => handleDeleteOrder(order.order_id)} className="p-1.5 rounded hover:bg-destructive/10 text-destructive" title="Delete">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
