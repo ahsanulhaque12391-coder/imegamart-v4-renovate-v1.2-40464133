@@ -172,6 +172,18 @@ export default function AdminOrders() {
     }
   };
 
+  const handleDeleteOrder = async (orderId: string) => {
+    if (!confirm(`অর্ডার ${orderId} মুছে ফেলতে চান? স্টক ফেরত আসবে।`)) return;
+    try {
+      await deleteOrder(orderId);
+      setOrders(prev => prev.filter(o => o.order_id !== orderId));
+      if (selectedOrder?.order_id === orderId) setSelectedOrder(null);
+      toast.success(`অর্ডার ${orderId} মুছে ফেলা হয়েছে`);
+    } catch (err: any) {
+      toast.error('মুছতে সমস্যা: ' + err.message);
+    }
+  };
+
   const handleSendToCourier = async (order: ApiOrder, courier: 'pathao' | 'steadfast' | 'redx') => {
     setSendingCourier(true);
     try {
