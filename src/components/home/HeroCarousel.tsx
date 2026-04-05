@@ -36,7 +36,7 @@ export default function HeroCarousel() {
     const blur = blurMap[overlay.blurLevel] || 'backdrop-blur-sm';
     const opacityMap: Record<number, string> = { 0: 'bg-foreground/0', 5: 'bg-foreground/5', 10: 'bg-foreground/10', 15: 'bg-foreground/[0.15]', 20: 'bg-foreground/20', 25: 'bg-foreground/[0.25]', 30: 'bg-foreground/30', 35: 'bg-foreground/[0.35]', 40: 'bg-foreground/40', 45: 'bg-foreground/[0.45]', 50: 'bg-foreground/50' };
     const bg = opacityMap[overlay.bgOpacity] || 'bg-foreground/20';
-    return `${bg} ${blur} rounded-2xl p-5 md:p-8`;
+    return `${bg} ${blur} rounded-3xl p-6 md:p-10`;
   }, [overlay.enabled, overlay.blurLevel, overlay.bgOpacity]);
 
   useEffect(() => {
@@ -62,17 +62,22 @@ export default function HeroCarousel() {
   if (activeSlides.length === 0) {
     return (
       <section className="relative w-full overflow-hidden" aria-label="প্রমোশনাল ব্যানার">
-        <div className="relative aspect-[4/3] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[3/1] bg-secondary">
-          <div className="absolute inset-0 bg-gradient-to-r from-foreground/70 to-foreground/10" />
+        <div className="relative aspect-[4/3] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[2.8/1] bg-gradient-to-br from-secondary via-background to-secondary/50 gradient-mesh">
+          <div className="absolute inset-0 bg-gradient-to-r from-foreground/60 via-foreground/20 to-transparent" />
           <div className="absolute inset-0 flex items-center">
             <div className="container">
-              <div className="max-w-lg">
-                <h2 className="text-xl md:text-4xl font-heading font-extrabold text-background mb-3 leading-tight">নতুন অফার আসছে</h2>
-                <p className="text-xs md:text-lg text-background/75 mb-5">শপ থেকে সেরা পণ্য দেখে নিন।</p>
-                <Link to="/shop" className="inline-flex items-center px-6 py-2.5 md:px-7 md:py-3 bg-primary text-primary-foreground font-semibold text-xs md:text-sm rounded-xl hover:bg-primary/90 transition-all duration-200 shadow-lg hover:shadow-xl">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
+                className="max-w-lg"
+              >
+                <h2 className="text-2xl md:text-5xl font-heading font-extrabold text-background mb-4 leading-[1.1] drop-shadow-lg">নতুন অফার আসছে</h2>
+                <p className="text-sm md:text-lg text-background/80 mb-6 leading-relaxed">শপ থেকে সেরা পণ্য দেখে নিন।</p>
+                <Link to="/shop" className="inline-flex items-center px-8 py-3 md:px-10 md:py-4 bg-primary text-primary-foreground font-semibold text-sm md:text-base rounded-2xl hover:bg-primary/90 transition-all duration-300 shadow-lg hover:shadow-xl btn-glow">
                   শপে যান
                 </Link>
-              </div>
+              </motion.div>
             </div>
           </div>
         </div>
@@ -90,14 +95,14 @@ export default function HeroCarousel() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative aspect-[4/3] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[3/1]">
+      <div className="relative aspect-[4/3] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[2.8/1]">
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="absolute inset-0"
             role="group"
             aria-roledescription="slide"
@@ -112,29 +117,29 @@ export default function HeroCarousel() {
               placeholder={false}
               className="w-full h-full"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/30 to-foreground/10 md:bg-gradient-to-r md:from-foreground/75 md:via-foreground/40 md:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-foreground/75 via-foreground/25 to-foreground/5 md:bg-gradient-to-r md:from-foreground/70 md:via-foreground/30 md:to-transparent" />
             <div className="absolute inset-0 flex items-center pb-0">
               <div className="container">
                 <motion.div
-                  initial={{ y: 25, opacity: 0 }}
+                  initial={{ y: 30, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.15, duration: 0.45 }}
+                  transition={{ delay: 0.2, duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
                   className={`max-w-lg ${overlay.enabled ? overlayClasses : ''}`}
                 >
                   {slide.title && (
-                    <h2 className="text-xl md:text-4xl font-heading font-extrabold text-background mb-2 md:mb-3 leading-tight drop-shadow-md [text-shadow:_0_2px_8px_rgb(0_0_0_/_40%)]">
+                    <h2 className="text-2xl md:text-5xl font-heading font-extrabold text-background mb-3 md:mb-4 leading-[1.1] drop-shadow-lg [text-shadow:_0_2px_12px_rgb(0_0_0_/_35%)]">
                       {slide.title}
                     </h2>
                   )}
                   {slide.subtitle && (
-                    <p className="text-xs md:text-lg text-background/90 mb-4 md:mb-5 line-clamp-2 drop-shadow [text-shadow:_0_1px_4px_rgb(0_0_0_/_30%)]">
+                    <p className="text-sm md:text-lg text-background/90 mb-5 md:mb-7 line-clamp-2 drop-shadow leading-relaxed [text-shadow:_0_1px_6px_rgb(0_0_0_/_25%)]">
                       {slide.subtitle}
                     </p>
                   )}
                   {slide.ctaText && slide.ctaLink && (
                     <Link
                       to={slide.ctaLink}
-                      className="inline-flex items-center px-6 py-2.5 md:px-7 md:py-3 bg-primary text-primary-foreground font-semibold text-xs md:text-sm rounded-xl hover:bg-primary/90 transition-all duration-200 shadow-lg hover:shadow-xl"
+                      className="inline-flex items-center px-8 py-3 md:px-10 md:py-4 bg-primary text-primary-foreground font-semibold text-sm md:text-base rounded-2xl hover:bg-primary/90 transition-all duration-300 shadow-lg hover:shadow-xl btn-glow"
                     >
                       {slide.ctaText}
                     </Link>
@@ -145,34 +150,34 @@ export default function HeroCarousel() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Nav buttons */}
+        {/* Nav buttons — premium glass style */}
         <button
           onClick={prev}
-          className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl bg-background/15 backdrop-blur-md hover:bg-background/30 hidden md:flex items-center justify-center transition-all duration-200"
+          className="absolute left-5 top-1/2 -translate-y-1/2 w-12 h-12 rounded-2xl bg-background/10 backdrop-blur-xl hover:bg-background/25 hidden md:flex items-center justify-center transition-all duration-300 border border-background/10"
           aria-label="আগের স্লাইড"
         >
           <ChevronLeft className="w-5 h-5 text-background" />
         </button>
         <button
           onClick={next}
-          className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl bg-background/15 backdrop-blur-md hover:bg-background/30 hidden md:flex items-center justify-center transition-all duration-200"
+          className="absolute right-5 top-1/2 -translate-y-1/2 w-12 h-12 rounded-2xl bg-background/10 backdrop-blur-xl hover:bg-background/25 hidden md:flex items-center justify-center transition-all duration-300 border border-background/10"
           aria-label="পরের স্লাইড"
         >
           <ChevronRight className="w-5 h-5 text-background" />
         </button>
 
-        {/* Dots */}
-        <div className="absolute bottom-3 md:bottom-5 left-1/2 -translate-x-1/2 flex gap-2" role="tablist" aria-label="স্লাইড নেভিগেশন">
+        {/* Dots — pill style */}
+        <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 flex gap-2" role="tablist" aria-label="স্লাইড নেভিগেশন">
           {activeSlides.map((_: HeroSlide, i: number) => (
             <button
               key={i}
               onClick={() => setCurrent(i)}
               role="tab"
               aria-selected={i === current}
-              className={`rounded-full transition-all duration-300 ${
+              className={`rounded-full transition-all duration-500 ${
                 i === current
-                  ? 'bg-background w-7 h-2'
-                  : 'bg-background/40 w-2 h-2 hover:bg-background/60'
+                  ? 'bg-background w-8 h-2'
+                  : 'bg-background/30 w-2 h-2 hover:bg-background/60'
               }`}
               aria-label={`স্লাইড ${i + 1}`}
             />
