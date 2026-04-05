@@ -297,4 +297,171 @@ if ($action === 'logout') {
     jsonResponse(['success' => true]);
 }
 
+// ─── Forgot Password: Send Reset Code ───
+if ($action === 'send_reset_code') {
+    require_once __DIR__ . '/utils/mailer.php';
+
+    $email = strtolower(trim($data['email'] ?? ''));
+    if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) logAndError('সঠিক ইমেইল দিন', 400);
+
+    rateLimit('customer_reset', 3, 600, $email);
+
+    $stmt = $pdo->prepare("SELECT id, name FROM customers WHERE email = ? AND is_active = 1");
+    $stmt->execute([$email]);
+    $customer = $stmt->fetch();
+
+    if (!$customer) {
+        // Don't reveal whether email exists
+        jsonResponse(['success' => true, 'message' => 'যদি এই ইমেইল দিয়ে একাউন্ট থাকে, তাহলে রিসেট কোড পাঠানো হয়েছে।']);
+    }
+
+    $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $expiry = date('Y-m-d H:i:s', strtotime('+15 minutes'));
+
+    $resetData = json_encode([
+        'code' => $code,
+        'customerId' => (int)$customer['id'],
+        'email' => $email,
+        'expiry' => $expiry,
+        'attempts' => 0,
+    ]);
+
+    $key = "customer_reset_$email";
+    $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+    $stmt->execute([$key, $resetData, $resetData]);
+
+    $siteName = 'iMegaMart';
+    $htmlBody = <<<HTML
+<!DOCTYPE html>
+<html lang="bn">
+<head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#f4f4f7;font-family:Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f7;padding:40px 0;">
+<tr><td align="center">
+<table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+  <tr><td style="background:linear-gradient(135deg,#ff6b35,#f7c948);padding:24px 40px;text-align:center;">
+    <h1 style="margin:0;color:#fff;font-size:24px;">{$siteName}</h1>
+  </td></tr>
+  <tr><td style="padding:36px 40px;">
+    <h2 style="margin:0 0 16px;color:#333;font-size:20px;">পাসওয়ার্ড রিসেট কোড</h2>
+    <p style="color:#555;font-size:15px;line-height:1.6;margin:0 0 24px;">
+      আপনার পাসওয়ার্ড রিসেট করতে নিচের কোডটি ব্যবহার করুন। কোডটি ১৫ মিনিট পর মেয়াদ শেষ হবে।
+    </p>
+    <div style="text-align:center;margin:0 0 24px;">
+      <span style="display:inline-block;background:#f0f0f0;border:2px dashed #ff6b35;border-radius:12px;padding:16px 40px;font-size:32px;font-weight:700;letter-spacing:8px;color:#333;">{$code}</span>
+    </div>
+    <p style="color:#999;font-size:13px;line-height:1.5;margin:0;">
+      আপনি যদি এই অনুরোধ না করে থাকেন, তাহলে এই ইমেইলটি উপেক্ষা করুন।
+    </p>
+  </td></tr>
+  <tr><td style="background:#f8f9fa;padding:16px 40px;text-align:center;border-top:1px solid #eee;">
+    <p style="margin:0;color:#999;font-size:12px;">© 2024 {$siteName}</p>
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
+HTML;
+
+    $sent = sendEmailViaNoReply($email, "পাসওয়ার্ড রিসেট কোড — {$siteName}", $htmlBody);
+    if (!$sent) {
+        serverLog("Customer reset email failed for: $email", 'ERROR');
+    }
+
+    serverLog("Customer reset code sent to: $email", 'INFO');
+    jsonResponse(['success' => true, 'message' => 'যদি এই ইমেইল দিয়ে একাউন্ট থাকে, তাহলে রিসেট কোড পাঠানো হয়েছে।']);
+}
+
+// ─── Forgot Password: Verify Code ───
+if ($action === 'verify_reset_code') {
+    $email = strtolower(trim($data['email'] ?? ''));
+    $code = trim($data['code'] ?? '');
+
+    if (!$email || !$code) logAndError('ইমেইল ও কোড দিন', 400);
+
+    $key = "customer_reset_$email";
+    $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
+    $stmt->execute([$key]);
+    $row = $stmt->fetch();
+
+    if (!$row) logAndError('রিসেট কোড পাওয়া যায়নি। আবার চেষ্টা করুন।', 400);
+
+    $resetData = json_decode($row['setting_value'], true);
+    if (!$resetData) logAndError('Invalid reset data', 400);
+
+    if (strtotime($resetData['expiry']) < time()) {
+        $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute([$key]);
+        logAndError('কোডের মেয়াদ শেষ হয়ে গেছে। আবার কোড পাঠান।', 400);
+    }
+
+    $attempts = (int)($resetData['attempts'] ?? 0);
+    if ($attempts >= 5) {
+        $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute([$key]);
+        logAndError('অনেকবার ভুল কোড দিয়েছেন। আবার কোড পাঠান।', 400);
+    }
+
+    if ($resetData['code'] !== $code) {
+        $resetData['attempts'] = $attempts + 1;
+        $stmt = $pdo->prepare("UPDATE site_settings SET setting_value = ? WHERE setting_key = ?");
+        $stmt->execute([json_encode($resetData), $key]);
+        logAndError('কোডটি ভুল। আবার চেষ্টা করুন।', 400);
+    }
+
+    // Code verified — generate reset token
+    $resetToken = bin2hex(random_bytes(32));
+    $tokenExpiry = date('Y-m-d H:i:s', strtotime('+10 minutes'));
+    $tokenData = json_encode([
+        'customerId' => (int)$resetData['customerId'],
+        'email' => $email,
+        'expiry' => $tokenExpiry,
+        'type' => 'customer_password_reset',
+    ]);
+
+    $stmt = $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+    $stmt->execute(["customer_reset_token_$resetToken", $tokenData, $tokenData]);
+
+    // Clean up the code
+    $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute([$key]);
+
+    serverLog("Customer reset code verified for: $email", 'INFO');
+    jsonResponse(['success' => true, 'resetToken' => $resetToken]);
+}
+
+// ─── Forgot Password: Reset Password ───
+if ($action === 'reset_password') {
+    $resetToken = $data['resetToken'] ?? '';
+    $newPassword = $data['newPassword'] ?? '';
+
+    if (!$resetToken || strlen($resetToken) !== 64) logAndError('Invalid reset token', 400);
+    if (strlen($newPassword) < 6) logAndError('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে', 400);
+
+    $key = "customer_reset_token_$resetToken";
+    $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = ?");
+    $stmt->execute([$key]);
+    $row = $stmt->fetch();
+
+    if (!$row) logAndError('রিসেট লিংকের মেয়াদ শেষ। আবার চেষ্টা করুন।', 400);
+
+    $tokenData = json_decode($row['setting_value'], true);
+    if (!$tokenData || ($tokenData['type'] ?? '') !== 'customer_password_reset') {
+        logAndError('Invalid reset token', 400);
+    }
+
+    if (strtotime($tokenData['expiry']) < time()) {
+        $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute([$key]);
+        logAndError('রিসেট লিংকের মেয়াদ শেষ। আবার চেষ্টা করুন।', 400);
+    }
+
+    $hash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+    $stmt = $pdo->prepare("UPDATE customers SET password_hash = ? WHERE id = ?");
+    $stmt->execute([$hash, (int)$tokenData['customerId']]);
+
+    // Clean up token
+    $pdo->prepare("DELETE FROM site_settings WHERE setting_key = ?")->execute([$key]);
+
+    serverLog("Customer password reset for: " . $tokenData['email'], 'INFO');
+    jsonResponse(['success' => true, 'message' => 'পাসওয়ার্ড সফলভাবে রিসেট হয়েছে!']);
+}
+
 logAndError('Invalid action', 400);
