@@ -8,6 +8,7 @@ import {
   LayoutDashboard, Package, ShoppingCart, FolderOpen, Ticket,
   Truck, ShieldAlert, FileText, Settings, LogOut, Menu, X,
   Activity, HardDrive, CreditCard, ScrollText, Palette, MessageSquare, Mail,
+  ChevronLeft,
 } from 'lucide-react';
 
 function useAdminRoutes() {
@@ -21,6 +22,7 @@ export default function AdminLayout() {
   const session = getAdminSession();
   const settings = getSiteSettings();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const role = session?.role || 'admin';
   const routes = useAdminRoutes();
 
@@ -71,58 +73,89 @@ export default function AdminLayout() {
       <Helmet>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <div className="flex h-screen bg-secondary/30">
+      <div className="flex h-screen bg-secondary/15">
         {/* Sidebar */}
-        <aside className={`fixed inset-y-0 left-0 z-50 w-60 bg-card border-r flex flex-col transition-transform md:relative md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-          <div className="flex items-center justify-between px-4 py-3.5 border-b">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0">
-                <span className="text-primary-foreground font-heading font-extrabold text-xs">iM</span>
+        <aside className={`fixed inset-y-0 left-0 z-50 bg-background/95 backdrop-blur-2xl border-r border-border/10 flex flex-col transition-all duration-500 ease-out md:relative ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        } md:translate-x-0 ${collapsed ? 'w-[68px]' : 'w-64'}`}>
+          {/* Logo */}
+          <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} px-4 py-4 border-b border-border/10`}>
+            {!collapsed && (
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shrink-0">
+                  <span className="text-primary-foreground font-heading font-extrabold text-[10px]">iM</span>
+                </div>
+                <span className="font-heading font-bold text-sm tracking-tight">Admin</span>
               </div>
-              <span className="font-heading font-bold text-sm">Admin Panel</span>
-            </div>
-            <button onClick={() => setSidebarOpen(false)} className="md:hidden p-1.5 rounded-lg hover:bg-secondary transition-colors">
+            )}
+            {collapsed && (
+              <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center">
+                <span className="text-primary-foreground font-heading font-extrabold text-[10px]">iM</span>
+              </div>
+            )}
+            <button onClick={() => setSidebarOpen(false)} className="md:hidden p-1.5 rounded-xl hover:bg-secondary/50 transition-all duration-500">
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <nav className="flex-1 p-2.5 space-y-0.5 overflow-y-auto">
+          {/* Nav */}
+          <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto">
             {visibleNavItems.map(item => (
               <Link
                 key={item.href}
                 to={item.href}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive(item.href) ? 'bg-primary text-primary-foreground' : 'text-foreground/70 hover:bg-secondary hover:text-foreground'
+                title={collapsed ? item.label : undefined}
+                className={`flex items-center gap-2.5 ${collapsed ? 'justify-center px-2' : 'px-3'} py-2.5 rounded-xl text-[13px] font-medium transition-all duration-500 ${
+                  isActive(item.href)
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
                 }`}
               >
                 <item.icon className="w-4 h-4 shrink-0" />
-                {item.label}
+                {!collapsed && item.label}
               </Link>
             ))}
           </nav>
 
-          <div className="p-3 border-t">
-            <div className="text-xs text-muted-foreground mb-1 px-3 truncate">{session?.email}</div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-primary px-3 mb-2.5">{role}</div>
-            <button onClick={handleLogout} className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors w-full">
-              <LogOut className="w-4 h-4 shrink-0" /> Logout
+          {/* Collapse toggle (desktop) */}
+          <div className="hidden md:block px-2 py-2 border-t border-border/10">
+            <button onClick={() => setCollapsed(!collapsed)}
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs text-muted-foreground/50 hover:bg-secondary/50 transition-all duration-500">
+              <ChevronLeft className={`w-3.5 h-3.5 transition-transform duration-500 ${collapsed ? 'rotate-180' : ''}`} />
+              {!collapsed && <span>Collapse</span>}
+            </button>
+          </div>
+
+          {/* User */}
+          <div className={`p-3 border-t border-border/10 ${collapsed ? 'px-2' : ''}`}>
+            {!collapsed && (
+              <>
+                <div className="text-[11px] text-muted-foreground/40 mb-0.5 px-3 truncate">{session?.email}</div>
+                <div className="text-[9px] uppercase tracking-[0.25em] text-primary/60 px-3 mb-2">{role}</div>
+              </>
+            )}
+            <button onClick={handleLogout}
+              title={collapsed ? 'Logout' : undefined}
+              className={`flex items-center gap-2.5 ${collapsed ? 'justify-center px-2' : 'px-3'} py-2.5 rounded-xl text-[13px] font-medium text-destructive/60 hover:bg-destructive/5 hover:text-destructive transition-all duration-500 w-full`}>
+              <LogOut className="w-4 h-4 shrink-0" />
+              {!collapsed && 'Logout'}
             </button>
           </div>
         </aside>
 
-        {/* Overlay */}
-        {sidebarOpen && <div className="fixed inset-0 z-40 bg-foreground/30 md:hidden" onClick={() => setSidebarOpen(false)} />}
+        {/* Mobile overlay */}
+        {sidebarOpen && <div className="fixed inset-0 z-40 bg-foreground/20 backdrop-blur-sm md:hidden" onClick={() => setSidebarOpen(false)} />}
 
-        {/* Main content */}
+        {/* Main */}
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 border-b bg-card flex items-center px-4 gap-3 shrink-0">
-            <button onClick={() => setSidebarOpen(true)} className="md:hidden p-1.5 rounded-lg hover:bg-secondary transition-colors">
+          <header className="h-14 md:h-16 border-b border-border/10 bg-background/80 backdrop-blur-2xl flex items-center px-4 md:px-6 gap-3 shrink-0">
+            <button onClick={() => setSidebarOpen(true)} className="md:hidden p-2 rounded-xl hover:bg-secondary/50 transition-all duration-500">
               <Menu className="w-5 h-5" />
             </button>
-            <h1 className="!text-sm !mb-0 font-heading font-bold truncate">{settings.siteName} Admin</h1>
+            <h1 className="!text-sm !mb-0 font-heading font-bold truncate tracking-tight">{settings.siteName} Admin</h1>
           </header>
-          <main className="flex-1 overflow-y-auto p-4 md:p-6">
+          <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
             <Outlet />
           </main>
         </div>

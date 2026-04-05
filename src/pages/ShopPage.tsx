@@ -83,28 +83,30 @@ export default function ShopPage() {
         <meta name="twitter:card" content="summary_large_image" />
       </Helmet>
 
-      <main className="pb-20 md:pb-6">
-        <div className="container py-3">
-          <nav className="flex items-center gap-1 text-xs text-muted-foreground">
+      <main className="pb-20 md:pb-8">
+        {/* Breadcrumb */}
+        <div className="container py-4 md:py-5">
+          <nav className="flex items-center gap-1.5 text-xs text-muted-foreground/60">
             <BackButton className="md:hidden mr-1" />
-            <Link to="/" className="hover:text-primary hidden md:inline">হোম</Link>
+            <Link to="/" className="hover:text-primary transition-colors duration-500 hidden md:inline">হোম</Link>
             <ChevronRight className="w-3 h-3 hidden md:inline" />
             <span className="text-foreground font-medium">{catName || 'সব পণ্য'}</span>
           </nav>
         </div>
 
-        <div className="border-b bg-background sticky top-14 z-20">
+        {/* Category pills — sticky */}
+        <div className="bg-background/80 backdrop-blur-2xl backdrop-saturate-[1.8] sticky top-[64px] md:top-[76px] z-20 border-b border-border/10">
           <div className="container">
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide py-2.5 -mx-1 px-1">
+            <div className="flex gap-2.5 overflow-x-auto scrollbar-hide py-3 -mx-1 px-1">
               <button onClick={() => setCat('')}
-                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all ${!selectedCat ? 'bg-primary text-primary-foreground border-primary shadow-sm' : 'bg-background hover:bg-secondary border-border'}`}>
+                className={`shrink-0 px-4 py-2 rounded-full text-xs font-medium transition-all duration-500 ${!selectedCat ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-secondary/40 hover:bg-secondary/70 text-muted-foreground'}`}>
                 সব ({products.length})
               </button>
               {categories.map(c => {
                 const count = products.filter(p => p.categorySlug === c.slug).length;
                 return (
                   <button key={c.slug} onClick={() => setCat(c.slug)}
-                    className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all ${selectedCat === c.slug ? 'bg-primary text-primary-foreground border-primary shadow-sm' : 'bg-background hover:bg-secondary border-border'}`}>
+                    className={`shrink-0 px-4 py-2 rounded-full text-xs font-medium transition-all duration-500 ${selectedCat === c.slug ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-secondary/40 hover:bg-secondary/70 text-muted-foreground'}`}>
                     {c.name} ({count})
                   </button>
                 );
@@ -113,64 +115,67 @@ export default function ShopPage() {
           </div>
         </div>
 
+        {/* Toolbar */}
         <div className="container">
-          <div className="flex items-center justify-between py-3">
-            <p className="text-xs text-muted-foreground">
+          <div className="flex items-center justify-between py-4 md:py-5">
+            <p className="text-xs text-muted-foreground/60">
               <span className="font-semibold text-foreground">{filtered.length}</span> টি পণ্য
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <div className="hidden md:block">
                 <select value={sortBy} onChange={e => setSortBy(e.target.value as SortOption)}
                   aria-label="পণ্য সাজান"
-                  className="text-xs border rounded-lg px-3 py-2 bg-background focus:outline-none focus:ring-2 focus:ring-primary/20">
+                  className="text-xs border border-border/20 rounded-full px-4 py-2.5 bg-secondary/20 focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all duration-500">
                   {Object.entries(sortLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </select>
               </div>
-              <button onClick={() => setSortOpen(true)} className="md:hidden flex items-center gap-1.5 text-xs border rounded-lg px-3 py-2 hover:bg-secondary transition-colors">
+              <button onClick={() => setSortOpen(true)} className="md:hidden flex items-center gap-1.5 text-xs rounded-full px-4 py-2.5 bg-secondary/30 hover:bg-secondary/50 transition-all duration-500">
                 <ChevronDown className="w-3.5 h-3.5" /> {sortLabels[sortBy]}
               </button>
               <button onClick={() => setFilterOpen(true)}
-                className="flex items-center gap-1.5 text-xs border rounded-lg px-3 py-2 hover:bg-secondary transition-colors relative md:hidden">
+                className="flex items-center gap-1.5 text-xs rounded-full px-4 py-2.5 bg-secondary/30 hover:bg-secondary/50 transition-all duration-500 relative md:hidden">
                 <SlidersHorizontal className="w-3.5 h-3.5" /> ফিল্টার
                 {activeFilterCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary text-primary-foreground text-[9px] font-bold rounded-full flex items-center justify-center">{activeFilterCount}</span>
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary text-primary-foreground text-[8px] font-bold rounded-full flex items-center justify-center ring-2 ring-background">{activeFilterCount}</span>
                 )}
               </button>
             </div>
           </div>
         </div>
 
+        {/* Product grid */}
         <div className="container">
           {filtered.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-7">
               {filtered.map((p, idx) => <ProductCard key={p.id} product={p} listId={listId} listName={listName} index={idx} />)}
             </div>
           ) : (
-            <div className="text-center py-20">
-              <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
-                <Package className="w-7 h-7 text-muted-foreground" />
+            <div className="text-center py-24">
+              <div className="w-20 h-20 rounded-full bg-secondary/30 flex items-center justify-center mx-auto mb-5">
+                <Package className="w-8 h-8 text-muted-foreground/30" />
               </div>
-              <p className="text-base font-heading font-bold mb-1">কোনো পণ্য পাওয়া যায়নি</p>
-              <p className="text-sm text-muted-foreground mb-4">ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন</p>
-              <Button variant="outline" size="sm" onClick={() => { setCat(''); setInStockOnly(false); setPriceRange([0, 10000]); }}>সব ফিল্টার মুছুন</Button>
+              <p className="text-lg font-heading font-bold mb-2">কোনো পণ্য পাওয়া যায়নি</p>
+              <p className="text-sm text-muted-foreground/60 mb-6">ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন</p>
+              <Button variant="outline" onClick={() => { setCat(''); setInStockOnly(false); setPriceRange([0, 10000]); }}>সব ফিল্টার মুছুন</Button>
             </div>
           )}
         </div>
 
+        {/* Sort sheet */}
         {sortOpen && (
           <div className="fixed inset-0 z-50 md:hidden">
-            <div className="absolute inset-0 bg-foreground/40 backdrop-blur-sm" onClick={() => setSortOpen(false)} />
-            <div className="absolute bottom-0 left-0 right-0 bg-background rounded-t-2xl animate-in slide-in-from-bottom duration-300">
-              <div className="flex justify-center pt-3 pb-1"><div className="w-10 h-1 rounded-full bg-border" /></div>
-              <div className="px-5 pb-2 pt-1">
-                <div className="flex items-center justify-between mb-3">
+            <div className="absolute inset-0 bg-foreground/30 backdrop-blur-sm" onClick={() => setSortOpen(false)} />
+            <div className="absolute bottom-0 left-0 right-0 bg-background rounded-t-3xl animate-in slide-in-from-bottom duration-300">
+              <div className="flex justify-center pt-3 pb-1"><div className="w-10 h-1 rounded-full bg-border/40" /></div>
+              <div className="px-6 pb-3 pt-2">
+                <div className="flex items-center justify-between mb-4">
                   <h3 className="font-heading font-bold text-base">সর্ট করুন</h3>
-                  <button onClick={() => setSortOpen(false)} className="p-1.5 rounded-full hover:bg-secondary"><X className="w-4 h-4" /></button>
+                  <button onClick={() => setSortOpen(false)} className="p-2 rounded-full hover:bg-secondary/50 transition-all duration-500"><X className="w-4 h-4" /></button>
                 </div>
-                <div className="space-y-0.5 pb-4">
+                <div className="space-y-1 pb-4">
                   {Object.entries(sortLabels).map(([key, label]) => (
                     <button key={key} onClick={() => { setSortBy(key as SortOption); setSortOpen(false); }}
-                      className={`w-full text-left px-3.5 py-3 rounded-xl text-sm font-medium transition-colors ${sortBy === key ? 'bg-primary/10 text-primary' : 'hover:bg-secondary'}`}>
+                      className={`w-full text-left px-4 py-3.5 rounded-2xl text-sm font-medium transition-all duration-500 ${sortBy === key ? 'bg-primary/8 text-primary' : 'hover:bg-secondary/50'}`}>
                       {label}
                     </button>
                   ))}
@@ -180,42 +185,43 @@ export default function ShopPage() {
           </div>
         )}
 
+        {/* Filter sheet */}
         {filterOpen && (
           <div className="fixed inset-0 z-50 md:hidden">
-            <div className="absolute inset-0 bg-foreground/40 backdrop-blur-sm" onClick={() => setFilterOpen(false)} />
-            <div className="absolute bottom-0 left-0 right-0 bg-background rounded-t-2xl max-h-[80vh] overflow-y-auto animate-in slide-in-from-bottom duration-300">
-              <div className="flex justify-center pt-3 pb-1"><div className="w-10 h-1 rounded-full bg-border" /></div>
-              <div className="px-5 pb-5 pt-1">
-                <div className="flex items-center justify-between mb-4">
+            <div className="absolute inset-0 bg-foreground/30 backdrop-blur-sm" onClick={() => setFilterOpen(false)} />
+            <div className="absolute bottom-0 left-0 right-0 bg-background rounded-t-3xl max-h-[80vh] overflow-y-auto animate-in slide-in-from-bottom duration-300">
+              <div className="flex justify-center pt-3 pb-1"><div className="w-10 h-1 rounded-full bg-border/40" /></div>
+              <div className="px-6 pb-6 pt-2">
+                <div className="flex items-center justify-between mb-5">
                   <h3 className="font-heading font-bold text-base">ফিল্টার</h3>
-                  <button onClick={() => setFilterOpen(false)} className="p-1.5 rounded-full hover:bg-secondary"><X className="w-4 h-4" /></button>
+                  <button onClick={() => setFilterOpen(false)} className="p-2 rounded-full hover:bg-secondary/50 transition-all duration-500"><X className="w-4 h-4" /></button>
                 </div>
-                <div className="mb-5">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2.5">স্টক</p>
-                  <label className="flex items-center gap-3 px-3 py-3 rounded-xl border cursor-pointer hover:bg-secondary/50 transition-colors">
+                <div className="mb-6">
+                  <p className="text-[10px] font-semibold text-muted-foreground/50 uppercase tracking-[0.2em] mb-3">স্টক</p>
+                  <label className="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-secondary/20 cursor-pointer hover:bg-secondary/40 transition-all duration-500">
                     <input type="checkbox" checked={inStockOnly} onChange={e => setInStockOnly(e.target.checked)} className="w-4 h-4 rounded accent-primary" />
                     <span className="text-sm font-medium">শুধু স্টকে আছে এমন পণ্য</span>
                   </label>
                 </div>
-                <div className="mb-6">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2.5">মূল্য সীমা</p>
+                <div className="mb-8">
+                  <p className="text-[10px] font-semibold text-muted-foreground/50 uppercase tracking-[0.2em] mb-3">মূল্য সীমা</p>
                   <div className="flex items-center gap-3">
                     <div className="flex-1">
-                      <label htmlFor="price-min" className="text-[10px] text-muted-foreground mb-1 block">সর্বনিম্ন</label>
+                      <label htmlFor="price-min" className="text-[10px] text-muted-foreground/50 mb-1.5 block">সর্বনিম্ন</label>
                       <input id="price-min" type="number" value={priceRange[0]} onChange={e => setPriceRange([Number(e.target.value), priceRange[1]])}
-                        className="w-full border rounded-lg px-3 py-2 text-sm bg-secondary/30 focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="৳০" />
+                        className="w-full border border-border/20 rounded-xl px-4 py-3 text-sm bg-secondary/20 focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all duration-500" placeholder="৳০" />
                     </div>
-                    <span className="text-muted-foreground mt-4">—</span>
+                    <span className="text-muted-foreground/30 mt-5">—</span>
                     <div className="flex-1">
-                      <label htmlFor="price-max" className="text-[10px] text-muted-foreground mb-1 block">সর্বোচ্চ</label>
+                      <label htmlFor="price-max" className="text-[10px] text-muted-foreground/50 mb-1.5 block">সর্বোচ্চ</label>
                       <input id="price-max" type="number" value={priceRange[1]} onChange={e => setPriceRange([priceRange[0], Number(e.target.value)])}
-                        className="w-full border rounded-lg px-3 py-2 text-sm bg-secondary/30 focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="৳১০,০০০" />
+                        className="w-full border border-border/20 rounded-xl px-4 py-3 text-sm bg-secondary/20 focus:outline-none focus:ring-2 focus:ring-primary/10 transition-all duration-500" placeholder="৳১০,০০০" />
                     </div>
                   </div>
                 </div>
-                <div className="flex gap-2.5">
-                  <Button variant="outline" className="flex-1 h-11 rounded-xl" onClick={() => { setInStockOnly(false); setPriceRange([0, 10000]); }}>রিসেট</Button>
-                  <Button className="flex-1 h-11 rounded-xl" onClick={() => setFilterOpen(false)}>{filtered.length} টি পণ্য দেখুন</Button>
+                <div className="flex gap-3">
+                  <Button variant="outline" className="flex-1 h-12" onClick={() => { setInStockOnly(false); setPriceRange([0, 10000]); }}>রিসেট</Button>
+                  <Button className="flex-1 h-12" onClick={() => setFilterOpen(false)}>{filtered.length} টি পণ্য দেখুন</Button>
                 </div>
               </div>
             </div>
