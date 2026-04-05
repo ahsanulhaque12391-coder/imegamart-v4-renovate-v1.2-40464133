@@ -7,6 +7,7 @@ import { useCategories } from '@/hooks/useCategories';
 import { useSiteSettings } from '@/lib/siteSettings';
 import { useI18n } from '@/lib/i18n';
 import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
+import InstantSearch from '@/components/search/InstantSearch';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
