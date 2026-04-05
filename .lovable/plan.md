@@ -1,37 +1,35 @@
 
+## Premium Frontend Redesign Plan
 
-## Problem Analysis
+### Phase 1: Foundation & Global Systems
+- Update `index.css` with enhanced design tokens (glass, shadows, animations)
+- Add page transition animations wrapper
+- Add skeleton loading components
+- Upgrade Button component with micro-interactions
 
-The user reports that only Steadfast shows in the courier system. After examining the code, I found **two root causes**:
+### Phase 2: Shop & Product Pages
+- Redesign `ShopPage.tsx` — premium filters, clean grid, instant search
+- Redesign `ProductPage.tsx` — editorial gallery, sticky mobile CTA, variant UX
+- Add Quick View modal for product cards
 
-### Root Cause 1: Fraud Check API only checks Steadfast
-`public/api/fraud-check.php` (public endpoint) reads from `site_settings` table with key `courier_steadfast` — it never reads from the actual `courier_settings` table used by the rest of the system. It completely ignores Pathao and RedX.
+### Phase 3: Cart & Checkout
+- Redesign `CartPage.tsx` — minimal, card-based items
+- Upgrade `CheckoutModal.tsx` / `BuyNowCheckout.tsx` — iPhone sheet-style modal
+- Better loading states & error UI
 
-The admin `courier.php` fraud_check action (line 228-288) also only checks Steadfast and shows Pathao as "no fraud API available". RedX is completely missing.
+### Phase 4: Customer Pages
+- Redesign `CustomerLoginPage.tsx` — premium auth UI
+- Redesign `CustomerProfilePage.tsx` — card-based dashboard with smooth tabs
+- Upgrade `OrderConfirmation.tsx`
 
-### Root Cause 2: Courier Config not loading all couriers in Orders page
-`fetchCourierConfig()` in `courierConfig.ts` calls the courier API and maps the response. The `mapApiToConfig` function expects keys `pathao`, `steadfast`, `redx` — this works IF the `courier_settings` DB table has rows for all three. But if only Steadfast was ever saved, the API only returns Steadfast data, so `hasPathao` and `hasRedx` remain `false` in the Orders page, hiding those courier buttons.
+### Phase 5: Admin Panel (UI only)
+- Upgrade `AdminLayout.tsx` — modern collapsible sidebar with glassmorphism
+- Clean up admin tables and forms styling
 
----
+### Phase 6: Mobile & Polish
+- Ensure all pages are mobile-first optimized
+- Add recently viewed products component
+- Sticky mobile add-to-cart bar
+- Final spacing/alignment audit
 
-## Plan
-
-### Step 1: Fix `fraud-check.php` to use `CourierManager`
-- Replace the manual `site_settings` query with `CourierManager` which reads from the correct `courier_settings` table
-- Add RedX fraud check support alongside Steadfast
-- Keep Pathao as "unavailable" (Pathao has no public fraud check API)
-
-### Step 2: Fix `courier.php` fraud_check action to include RedX
-- Add RedX fraud check block similar to the Steadfast one (if RedX has a fraud API endpoint)
-- If not, show RedX as "unavailable" like Pathao
-
-### Step 3: Fix `courierFraudCheck.ts` type to include `redx`
-- Update `CourierFraudResult.source` type to include `'redx'`
-
-### Step 4: Ensure Orders page shows all configured couriers
-- In `AdminOrders.tsx`, after `fetchCourierConfig()`, also directly fetch enabled couriers from the API as a fallback
-- This ensures even if `mapApiToConfig` has mapping issues, all enabled couriers appear in the dropdown
-
-### Step 5: Add RedX to `RedXCourier.php` fraud check method
-- Add a `fraudCheck()` method to `RedXCourier.php` (similar to SteadfastCourier) if RedX supports it
-
+**Strict preservation**: All hooks, API calls, state, routing, and backend logic remain untouched. Only JSX/CSS changes.
