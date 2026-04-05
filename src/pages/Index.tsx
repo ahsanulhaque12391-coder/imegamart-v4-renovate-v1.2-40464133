@@ -16,6 +16,7 @@ const ProductSection = lazy(() => import('@/components/home/ProductSection'));
 const CustomerReviews = lazy(() => import('@/components/home/CustomerReviews'));
 const Newsletter = lazy(() => import('@/components/home/Newsletter'));
 const PromoBanners = lazy(() => import('@/components/home/PromoBanners'));
+const WhyChooseUs = lazy(() => import('@/components/home/WhyChooseUs'));
 
 const HeroFallback = () => <div className="w-full aspect-[21/9] bg-secondary/30 animate-pulse" />;
 
