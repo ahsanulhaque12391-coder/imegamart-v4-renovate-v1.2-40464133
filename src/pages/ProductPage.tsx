@@ -305,14 +305,17 @@ export default function ProductPage() {
                 )}
               </div>
 
-              <div className="mb-5">
+              <div className="mb-5 flex items-center gap-3 flex-wrap">
                 <span className={`text-sm font-medium ${product.stock > 0 ? 'text-success' : 'text-destructive'}`}>{stockLabelDesktop}</span>
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/60 bg-secondary/15 px-3 py-1.5 rounded-full">
+                  <Eye className="w-3.5 h-3.5 text-primary/50" /> {viewingCount} জন এখন দেখছেন
+                </span>
               </div>
 
-              {product.reviewCount > 50 && (
-                <p className="text-xs text-muted-foreground/50 mb-5 flex items-center gap-1.5">
-                  <AlertTriangle className="w-3 h-3 text-accent" /> {t('product.boughtThisWeek', { count: Math.floor(product.reviewCount * 1.2) })}
-                </p>
+              {availableStock > 0 && availableStock <= 10 && (
+                <div className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-destructive bg-destructive/8 px-4 py-2 rounded-full animate-pulse">
+                  <Flame className="w-4 h-4" /> মাত্র {availableStock}টি বাকি — তাড়াতাড়ি অর্ডার করুন!
+                </div>
               )}
 
               {hasAttributes && (
