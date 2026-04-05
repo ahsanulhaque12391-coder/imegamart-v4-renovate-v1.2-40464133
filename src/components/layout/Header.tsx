@@ -197,21 +197,17 @@ export default function Header() {
 
       {/* Mobile search */}
       <div className={`md:hidden overflow-hidden transition-all duration-500 ease-out ${searchOpen ? 'max-h-20 border-t border-border/15' : 'max-h-0'}`}>
-        <form onSubmit={handleSearch} className="p-3" role="search">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" aria-hidden="true" />
-            <label htmlFor="mobile-search" className="sr-only">{t('search.placeholder')}</label>
-            <input
-              id="mobile-search"
-              type="search"
-              placeholder={t('search.placeholder')}
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 text-[13px] border border-border/20 rounded-full bg-secondary/20 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/10"
-              autoFocus={searchOpen}
-            />
-          </div>
-        </form>
+        <div className="p-3">
+          <InstantSearch
+            value={searchQuery}
+            onChange={setSearchQuery}
+            onSubmit={() => { const q = searchQuery.trim(); if (q) { navigate(`/shop?search=${encodeURIComponent(q)}`); setSearchQuery(''); setSearchOpen(false); } }}
+            onClose={() => setSearchOpen(false)}
+            inputId="mobile-search"
+            placeholder={t('search.placeholder')}
+            autoFocus={searchOpen}
+          />
+        </div>
       </div>
     </header>
   );
