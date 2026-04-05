@@ -240,15 +240,24 @@ export default function ProductPage() {
 
             <div className="grid grid-cols-3 gap-3 py-3">
               {[
-                { icon: Truck, label: t('product.fastDelivery') },
-                { icon: Shield, label: t('product.safePayment') },
-                { icon: RotateCcw, label: t('product.easyReturn') },
-              ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex flex-col items-center gap-2 text-center p-3 rounded-2xl bg-secondary/10">
-                  <Icon className="w-4 h-4 text-primary/60" />
-                  <span className="text-[9px] font-medium text-muted-foreground/50 leading-tight">{label}</span>
+                { icon: Truck, label: t('product.fastDelivery'), sub: 'ঢাকায় ২৪ ঘণ্টা' },
+                { icon: Shield, label: t('product.safePayment'), sub: 'bKash / COD' },
+                { icon: RotateCcw, label: t('product.easyReturn'), sub: 'হ্যাসেল ফ্রি' },
+              ].map(({ icon: Icon, label, sub }) => (
+                <div key={label} className="flex flex-col items-center gap-2 text-center p-3 rounded-2xl bg-secondary/10 border border-border/5">
+                  <div className="w-9 h-9 rounded-xl bg-primary/8 flex items-center justify-center">
+                    <Icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <span className="text-[9px] font-semibold leading-tight">{label}</span>
+                  <span className="text-[8px] text-muted-foreground/40 leading-tight">{sub}</span>
                 </div>
               ))}
+            </div>
+
+            {/* Extra trust row */}
+            <div className="flex items-center gap-2 py-2 text-[10px] text-muted-foreground/50">
+              <CheckCircle className="w-3 h-3 text-success shrink-0" />
+              <span>১০০% অরিজিনাল পণ্য • নিরাপদ পেমেন্ট • দ্রুত ডেলিভারি</span>
             </div>
           </div>
         </div>
