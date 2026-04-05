@@ -66,11 +66,27 @@ if ($method !== 'POST') {
 
 requireAdmin(['admin', 'moderator']);
 
-if (empty($_FILES['image'])) {
-    logAndError('No image file provided. Use field name "image".', 400);
+// Check if POST exceeded server limits (files array will be empty)
+if (empty($_FILES) && empty($_POST) && isset($_SERVER['CONTENT_LENGTH']) && $_SERVER['CONTENT_LENGTH'] > 0) {
+    $maxPost = ini_get('post_max_size');
+    $maxUpload = ini_get('upload_max_filesize');
+    logAndError("File too large for server. Server limits: post_max_size=$maxPost, upload_max_filesize=$maxUpload. Try a smaller file.", 413);
 }
 
-$file = $_FILES['image'];
+// Support both 'image' and 'file' field names
+$fileKey = 'image';
+if (empty($_FILES['image']) && !empty($_FILES['file'])) {
+    $fileKey = 'file';
+}
+if (empty($_FILES['image']) && !empty($_FILES['video'])) {
+    $fileKey = 'video';
+}
+
+if (empty($_FILES[$fileKey])) {
+    logAndError('No file provided. Use field name "image", "file", or "video". FILES keys: ' . implode(',', array_keys($_FILES ?: [])), 400);
+}
+
+$file = $_FILES[$fileKey];
 
 if ($file['error'] !== UPLOAD_ERR_OK) {
     $errors = [
