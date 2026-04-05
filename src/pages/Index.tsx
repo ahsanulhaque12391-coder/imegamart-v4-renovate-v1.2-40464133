@@ -17,7 +17,7 @@ const CustomerReviews = lazy(() => import('@/components/home/CustomerReviews'));
 const Newsletter = lazy(() => import('@/components/home/Newsletter'));
 const PromoBanners = lazy(() => import('@/components/home/PromoBanners'));
 
-const HeroFallback = () => <div className="w-full aspect-[21/9] bg-secondary animate-pulse rounded-xl" />;
+const HeroFallback = () => <div className="w-full aspect-[21/9] bg-secondary/30 animate-pulse" />;
 
 function filterProducts(products: Product[], filter: SectionFilterType): Product[] {
   let filtered: Product[];
