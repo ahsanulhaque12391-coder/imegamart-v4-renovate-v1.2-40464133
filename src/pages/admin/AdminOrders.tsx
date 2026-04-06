@@ -225,14 +225,22 @@ export default function AdminOrders() {
     try {
       const codAmount = order.payment === 'cod' ? order.total : 0;
       const fullAddress = `${order.address}, ${order.district}`;
-      const orderData = {
+      const orderData: Record<string, any> = {
         recipient_name: order.customer_name,
         recipient_phone: order.customer_phone,
         recipient_address: fullAddress,
         cod_amount: codAmount,
+        amount_to_collect: codAmount,
         invoice: order.order_id,
+        merchant_order_id: order.order_id,
         note: `Order ${order.order_id}`,
+        special_instruction: `Order ${order.order_id}`,
         district: order.district,
+        delivery_type: 48,
+        item_type: 2,
+        item_quantity: 1,
+        item_weight: 0.5,
+        item_description: `Order ${order.order_id}`,
       };
       const result = await sendToCourierApi(courier, order.order_id, orderData);
       const trackingId = result?.consignment_id || result?.tracking_code || result?.tracking_id || `${courier.toUpperCase().slice(0,3)}${Date.now().toString().slice(-8)}`;

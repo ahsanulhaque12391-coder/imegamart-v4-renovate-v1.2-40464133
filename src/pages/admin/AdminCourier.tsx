@@ -229,6 +229,8 @@ export default function AdminCourier() {
               <InputField label="Client Secret" value={pathaoCreds.client_secret} onChange={(v: string) => setPathaoCreds(p => ({ ...p, client_secret: v }))} type="password" placeholder="••••••••" mono />
               <InputField label="Username (Email)" value={pathaoCreds.username} onChange={(v: string) => setPathaoCreds(p => ({ ...p, username: v }))} placeholder="merchant@example.com" />
               <InputField label="Password" value={pathaoCreds.password} onChange={(v: string) => setPathaoCreds(p => ({ ...p, password: v }))} type="password" />
+              <InputField label="Store ID" value={pathaoCreds.store_id} onChange={(v: string) => setPathaoCreds(p => ({ ...p, store_id: v }))} placeholder="Pathao Store ID (Test Connection করলে পাবেন)" mono
+                hint="Pathao Merchant Panel → Stores থেকে Store ID কপি করুন। Test Connection করলেও Store ID দেখাবে।" />
               <InputField label="API Base URL" value={pathaoCreds.base_url} onChange={(v: string) => setPathaoCreds(p => ({ ...p, base_url: v }))} mono
                 hint="Production: https://api-hermes.pathao.com/aladdin/api/v1" />
               <Toggle checked={pathaoDefault} onChange={v => { setPathaoDefault(v); if (v) { setSteadfastDefault(false); setRedxDefault(false); } }} label="ডিফল্ট কুরিয়ার" />
