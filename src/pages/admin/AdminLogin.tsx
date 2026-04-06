@@ -4,8 +4,9 @@ import { Helmet } from 'react-helmet-async';
 import { adminLogin, isLockedOut, getRemainingLockout } from '@/lib/adminAuth';
 import { adminRoutes } from '@/lib/adminPath';
 import { Button } from '@/components/ui/button';
-import { Lock, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { getSiteSettings } from '@/lib/siteSettings';
+import adminLogo from '@/assets/admin-logo.png';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -40,8 +41,8 @@ export default function AdminLogin() {
       <div className="min-h-screen flex items-center justify-center bg-secondary/30 p-4">
         <div className="w-full max-w-sm bg-background border rounded-xl p-6">
           <div className="text-center mb-6">
-            <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center mx-auto mb-3">
-              <Lock className="w-6 h-6 text-primary-foreground" />
+            <div className="w-12 h-12 rounded-xl overflow-hidden mx-auto mb-3">
+              <img src={adminLogo} alt="Admin" className="w-full h-full object-contain" />
             </div>
             <h1 className="font-heading font-bold text-lg">Admin Login</h1>
             <p className="text-xs text-muted-foreground mt-1">{settings.siteTagline}</p>

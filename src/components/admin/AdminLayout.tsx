@@ -10,6 +10,7 @@ import {
   Activity, HardDrive, CreditCard, ScrollText, Palette, MessageSquare, Mail,
   ChevronLeft,
 } from 'lucide-react';
+import adminLogo from '@/assets/admin-logo.png';
 
 function useAdminRoutes() {
   const adminPath = useSiteSettingsStore((s) => (s.settings as any).adminPath);
@@ -82,16 +83,12 @@ export default function AdminLayout() {
           <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} px-4 py-4 border-b border-border/10`}>
             {!collapsed && (
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shrink-0">
-                  <span className="text-primary-foreground font-heading font-extrabold text-[10px]">iM</span>
-                </div>
+                <img src={adminLogo} alt="Admin" className="w-8 h-8 rounded-xl object-contain shrink-0" />
                 <span className="font-heading font-bold text-sm tracking-tight">Admin</span>
               </div>
             )}
             {collapsed && (
-              <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-heading font-extrabold text-[10px]">iM</span>
-              </div>
+              <img src={adminLogo} alt="Admin" className="w-8 h-8 rounded-xl object-contain" />
             )}
             <button onClick={() => setSidebarOpen(false)} className="md:hidden p-1.5 rounded-xl hover:bg-secondary/50 transition-all duration-500">
               <X className="w-4 h-4" />
