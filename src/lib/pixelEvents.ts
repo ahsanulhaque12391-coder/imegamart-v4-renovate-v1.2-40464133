@@ -254,7 +254,7 @@ export function trackAddPaymentInfo(totalValue: number, paymentType: string, ite
       value: totalValue,
       currency: 'BDT',
       content_category: paymentType,
-    }, { eventID: eventId });
+    }, getFbTrackOpts(eventId));
   }
 
   // GA4
