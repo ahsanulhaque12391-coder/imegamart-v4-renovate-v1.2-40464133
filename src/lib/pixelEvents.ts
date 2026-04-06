@@ -315,7 +315,7 @@ export function trackPurchase(
       contents: items,
       order_id: orderId,
       num_items: items.reduce((s, i) => s + i.quantity, 0),
-    }, { eventID: eventId });
+    }, getFbTrackOpts(eventId));
   }
 
   // GA4
