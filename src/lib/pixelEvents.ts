@@ -189,10 +189,13 @@ export function trackInitiateCheckout(
   // FB Pixel
   if (config.fbPixelEnabled && config.fbPixelId) {
     fbq('track', 'InitiateCheckout', {
+      content_ids: items.map(i => i.item_id),
+      content_type: 'product',
       value: totalValue,
       currency: 'BDT',
       num_items: numItems,
-    }, { eventID: eventId });
+      contents: items.map(i => ({ id: i.item_id, quantity: i.quantity })),
+    }, getFbTrackOpts(eventId));
   }
 
   // GA4
