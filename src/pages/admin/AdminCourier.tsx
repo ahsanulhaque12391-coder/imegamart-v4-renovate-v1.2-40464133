@@ -40,7 +40,7 @@ interface RedXCreds {
 }
 
 interface CourierCreds {
-  client_id: string; client_secret: string; username: string; password: string; base_url: string;
+  client_id: string; client_secret: string; username: string; password: string; base_url: string; store_id: string;
 }
 interface SteadfastCreds {
   api_key: string; secret_key: string; base_url: string;
