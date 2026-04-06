@@ -59,7 +59,7 @@ export default function AdminCourier() {
   // Pathao
   const [pathaoEnabled, setPathaoEnabled] = useState(false);
   const [pathaoDefault, setPathaoDefault] = useState(false);
-  const [pathaoCreds, setPathaoCreds] = useState<CourierCreds>({ client_id: '', client_secret: '', username: '', password: '', base_url: 'https://api-hermes.pathao.com/aladdin/api/v1' });
+  const [pathaoCreds, setPathaoCreds] = useState<CourierCreds>({ client_id: '', client_secret: '', username: '', password: '', base_url: 'https://api-hermes.pathao.com/aladdin/api/v1', store_id: '' });
 
   // Steadfast
   const [steadfastEnabled, setSteadfastEnabled] = useState(false);
