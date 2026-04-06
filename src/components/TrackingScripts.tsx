@@ -1,15 +1,18 @@
-import { useEffect } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
-import { getTrackingConfig } from '@/lib/trackingConfig';
+import { getTrackingConfig, loadTrackingConfigFromApi } from '@/lib/trackingConfig';
 import { pushDataLayerEvent } from '@/lib/dataLayer';
 import { generateEventId } from '@/lib/eventId';
 import { sendServerSideEvent } from '@/lib/serverTracking';
+import { hasTrackingConsent, getConsentStatus } from '@/lib/cookieConsent';
+import CookieConsent from '@/components/CookieConsent';
 
 export default function TrackingScripts() {
   const location = useLocation();
+  const [initialized, setInitialized] = useState(false);
+  const [showConsent, setShowConsent] = useState(true);
 
-  // Initialize scripts once
-  useEffect(() => {
+  const initializeTracking = useCallback(() => {
     const config = getTrackingConfig();
 
     // ── 1. Ensure dataLayer exists early ──
@@ -26,7 +29,18 @@ export default function TrackingScripts() {
       },
     });
 
-    // ── 3. Google Tag Manager ──
+    // ── 3. Facebook Domain Verification ──
+    if (config.fbDomainVerification) {
+      let metaTag = document.querySelector('meta[name="facebook-domain-verification"]');
+      if (!metaTag) {
+        metaTag = document.createElement('meta');
+        metaTag.setAttribute('name', 'facebook-domain-verification');
+        document.head.appendChild(metaTag);
+      }
+      metaTag.setAttribute('content', config.fbDomainVerification);
+    }
+
+    // ── 4. Google Tag Manager ──
     if (config.gtmEnabled && config.gtmId) {
       if (!document.getElementById('gtm-script')) {
         const script = document.createElement('script');
@@ -53,7 +67,7 @@ export default function TrackingScripts() {
       }
     }
 
-    // ── 4. Google Analytics 4 (gtag.js) ──
+    // ── 5. Google Analytics 4 (gtag.js) ──
     if (config.ga4Enabled && config.ga4Id) {
       if (!document.getElementById('ga4-script')) {
         const gtagScript = document.createElement('script');
@@ -78,7 +92,7 @@ export default function TrackingScripts() {
       }
     }
 
-    // ── 5. Facebook Pixel ──
+    // ── 6. Facebook Pixel ──
     if (config.fbPixelEnabled && config.fbPixelId) {
       if (!document.getElementById('fb-pixel-script')) {
         const script = document.createElement('script');
@@ -103,7 +117,7 @@ export default function TrackingScripts() {
       }
     }
 
-    // ── 6. TikTok Pixel ──
+    // ── 7. TikTok Pixel ──
     if (config.tiktokPixelEnabled && config.tiktokPixelId) {
       if (!document.getElementById('tt-pixel-script')) {
         const script = document.createElement('script');
@@ -118,12 +132,42 @@ export default function TrackingScripts() {
         document.head.appendChild(script);
       }
     }
+
+    setInitialized(true);
   }, []);
+
+  // ── Load config from API on mount, then initialize if consent given ──
+  useEffect(() => {
+    loadTrackingConfigFromApi().then(() => {
+      const consent = getConsentStatus();
+      if (consent === 'accepted') {
+        initializeTracking();
+        setShowConsent(false);
+      } else if (consent === 'declined') {
+        setShowConsent(false);
+      }
+      // If null, cookie consent banner will show
+    }).catch(() => {
+      // Fallback: use localStorage config
+      if (hasTrackingConsent()) {
+        initializeTracking();
+        setShowConsent(false);
+      }
+    });
+  }, [initializeTracking]);
+
+  const handleConsentAccept = useCallback(() => {
+    initializeTracking();
+    setShowConsent(false);
+  }, [initializeTracking]);
 
   // ── Track page views on route change ──
   useEffect(() => {
+    if (!initialized) return;
+
     const config = getTrackingConfig();
     const eventId = generateEventId();
+    const testOpts = config.fbTestEventCode ? { eventID: eventId, test_event_code: config.fbTestEventCode } : { eventID: eventId };
 
     // GTM dataLayer page_view
     pushDataLayerEvent('page_view', {
@@ -143,7 +187,7 @@ export default function TrackingScripts() {
 
     // FB Pixel PageView
     if (config.fbPixelEnabled && config.fbPixelId && typeof (window as any).fbq === 'function') {
-      (window as any).fbq('track', 'PageView', {}, { eventID: eventId });
+      (window as any).fbq('track', 'PageView', {}, testOpts);
     }
 
     // TikTok PageView
@@ -153,7 +197,7 @@ export default function TrackingScripts() {
 
     // Server-side PageView
     sendServerSideEvent('PageView', eventId);
-  }, [location.pathname, location.search]);
+  }, [location.pathname, location.search, initialized]);
 
-  return null;
+  return showConsent ? <CookieConsent onAccept={handleConsentAccept} /> : null;
 }
