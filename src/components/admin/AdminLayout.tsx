@@ -88,9 +88,7 @@ export default function AdminLayout() {
               </div>
             )}
             {collapsed && (
-              <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-heading font-extrabold text-[10px]">iM</span>
-              </div>
+              <img src={adminLogo} alt="Admin" className="w-8 h-8 rounded-xl object-contain" />
             )}
             <button onClick={() => setSidebarOpen(false)} className="md:hidden p-1.5 rounded-xl hover:bg-secondary/50 transition-all duration-500">
               <X className="w-4 h-4" />
