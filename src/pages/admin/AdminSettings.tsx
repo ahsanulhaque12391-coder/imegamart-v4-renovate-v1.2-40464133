@@ -515,6 +515,15 @@ export default function AdminSettings() {
               <label htmlFor="fb-access-token" className="text-sm font-medium mb-1 block">Conversion API Access Token <span className="text-xs text-muted-foreground">(for server-side events)</span></label>
               <input id="fb-access-token" type="password" value={tracking.fbAccessToken} onChange={e => setTracking({ ...tracking, fbAccessToken: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="EAAxxxxxxxx..." />
             </div>
+            <div>
+              <label htmlFor="fb-domain-verify" className="text-sm font-medium mb-1 block">Domain Verification Code <span className="text-xs text-muted-foreground">(Facebook Business Manager থেকে)</span></label>
+              <input id="fb-domain-verify" value={tracking.fbDomainVerification || ''} onChange={e => setTracking({ ...tracking, fbDomainVerification: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. abcdef123456..." />
+            </div>
+            <div>
+              <label htmlFor="fb-test-event" className="text-sm font-medium mb-1 block">Test Event Code <span className="text-xs text-muted-foreground">(Events Manager → Test Events থেকে কোড)</span></label>
+              <input id="fb-test-event" value={tracking.fbTestEventCode || ''} onChange={e => setTracking({ ...tracking, fbTestEventCode: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. TEST12345" />
+              <p className="text-[10px] text-muted-foreground mt-1">⚠️ শুধুমাত্র টেস্টিং এর জন্য। লাইভে যাওয়ার আগে এটি মুছে ফেলুন।</p>
+            </div>
           </div>
 
           {/* TikTok Pixel + Events API */}
