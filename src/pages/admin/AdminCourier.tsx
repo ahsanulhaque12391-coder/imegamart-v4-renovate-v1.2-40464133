@@ -40,7 +40,7 @@ interface RedXCreds {
 }
 
 interface CourierCreds {
-  client_id: string; client_secret: string; username: string; password: string; base_url: string;
+  client_id: string; client_secret: string; username: string; password: string; base_url: string; store_id: string;
 }
 interface SteadfastCreds {
   api_key: string; secret_key: string; base_url: string;
@@ -59,7 +59,7 @@ export default function AdminCourier() {
   // Pathao
   const [pathaoEnabled, setPathaoEnabled] = useState(false);
   const [pathaoDefault, setPathaoDefault] = useState(false);
-  const [pathaoCreds, setPathaoCreds] = useState<CourierCreds>({ client_id: '', client_secret: '', username: '', password: '', base_url: 'https://api-hermes.pathao.com/aladdin/api/v1' });
+  const [pathaoCreds, setPathaoCreds] = useState<CourierCreds>({ client_id: '', client_secret: '', username: '', password: '', base_url: 'https://api-hermes.pathao.com/aladdin/api/v1', store_id: '' });
 
   // Steadfast
   const [steadfastEnabled, setSteadfastEnabled] = useState(false);
@@ -229,6 +229,8 @@ export default function AdminCourier() {
               <InputField label="Client Secret" value={pathaoCreds.client_secret} onChange={(v: string) => setPathaoCreds(p => ({ ...p, client_secret: v }))} type="password" placeholder="••••••••" mono />
               <InputField label="Username (Email)" value={pathaoCreds.username} onChange={(v: string) => setPathaoCreds(p => ({ ...p, username: v }))} placeholder="merchant@example.com" />
               <InputField label="Password" value={pathaoCreds.password} onChange={(v: string) => setPathaoCreds(p => ({ ...p, password: v }))} type="password" />
+              <InputField label="Store ID" value={pathaoCreds.store_id} onChange={(v: string) => setPathaoCreds(p => ({ ...p, store_id: v }))} placeholder="Pathao Store ID (Test Connection করলে পাবেন)" mono
+                hint="Pathao Merchant Panel → Stores থেকে Store ID কপি করুন। Test Connection করলেও Store ID দেখাবে।" />
               <InputField label="API Base URL" value={pathaoCreds.base_url} onChange={(v: string) => setPathaoCreds(p => ({ ...p, base_url: v }))} mono
                 hint="Production: https://api-hermes.pathao.com/aladdin/api/v1" />
               <Toggle checked={pathaoDefault} onChange={v => { setPathaoDefault(v); if (v) { setSteadfastDefault(false); setRedxDefault(false); } }} label="ডিফল্ট কুরিয়ার" />
