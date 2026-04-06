@@ -119,7 +119,7 @@ export function trackAddToCart(
       value,
       currency: 'BDT',
       contents: [{ id: product.id, quantity }],
-    }, { eventID: eventId });
+    }, getFbTrackOpts(eventId));
   }
 
   // GA4
