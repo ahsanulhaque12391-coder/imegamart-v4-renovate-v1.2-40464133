@@ -43,23 +43,22 @@ export default function CookieConsent({ onAccept }: Props) {
           <div className="max-w-2xl mx-auto bg-card border border-border rounded-2xl shadow-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
             <div className="flex items-start gap-3 flex-1 min-w-0">
               <Cookie className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-              <div className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                আমরা আপনার অভিজ্ঞতা উন্নত করতে এবং বিজ্ঞাপন কার্যকারিতা পরিমাপ করতে কুকি ব্যবহার করি।{' '}
-                <span className="hidden sm:inline">এতে Facebook Pixel, Google Analytics এবং TikTok Pixel অন্তর্ভুক্ত।</span>
-              </div>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                We use cookies to improve your experience and measure site performance.
+              </p>
             </div>
             <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
               <button
                 onClick={handleDecline}
                 className="flex-1 sm:flex-none px-4 py-2 text-xs font-medium rounded-lg border border-border hover:bg-secondary/50 transition-colors"
               >
-                প্রত্যাখ্যান
+                Decline
               </button>
               <button
                 onClick={handleAccept}
                 className="flex-1 sm:flex-none px-4 py-2 text-xs font-medium rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
               >
-                সম্মতি দিন
+                Accept
               </button>
               <button
                 onClick={handleDecline}
