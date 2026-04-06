@@ -17,6 +17,13 @@ function fbq(...args: any[]) {
   }
 }
 
+function getFbTrackOpts(eventId: string) {
+  const config = getTrackingConfig();
+  const opts: Record<string, string> = { eventID: eventId };
+  if (config.fbTestEventCode) opts.test_event_code = config.fbTestEventCode;
+  return opts;
+}
+
 // --- GA4 helpers ---
 
 function gtag(...args: any[]) {
