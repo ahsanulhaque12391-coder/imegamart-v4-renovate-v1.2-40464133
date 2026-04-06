@@ -4,8 +4,9 @@ import { Helmet } from 'react-helmet-async';
 import { adminLogin, isLockedOut, getRemainingLockout } from '@/lib/adminAuth';
 import { adminRoutes } from '@/lib/adminPath';
 import { Button } from '@/components/ui/button';
-import { Lock, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { getSiteSettings } from '@/lib/siteSettings';
+import adminLogo from '@/assets/admin-logo.png';
 
 export default function AdminLogin() {
   const navigate = useNavigate();

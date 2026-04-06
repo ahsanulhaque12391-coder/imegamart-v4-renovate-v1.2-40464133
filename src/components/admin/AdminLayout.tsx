@@ -10,6 +10,7 @@ import {
   Activity, HardDrive, CreditCard, ScrollText, Palette, MessageSquare, Mail,
   ChevronLeft,
 } from 'lucide-react';
+import adminLogo from '@/assets/admin-logo.png';
 
 function useAdminRoutes() {
   const adminPath = useSiteSettingsStore((s) => (s.settings as any).adminPath);
