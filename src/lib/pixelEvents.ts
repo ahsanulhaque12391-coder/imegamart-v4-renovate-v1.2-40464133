@@ -65,7 +65,7 @@ export function trackViewContent(product: { id: string; name: string; price: num
       content_category: product.category || '',
       value: product.price,
       currency: 'BDT',
-    }, { eventID: eventId });
+    }, getFbTrackOpts(eventId));
   }
 
   // GA4
