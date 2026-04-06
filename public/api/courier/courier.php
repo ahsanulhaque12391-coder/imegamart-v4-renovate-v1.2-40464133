@@ -150,6 +150,30 @@ if ($method === 'POST') {
             if (!$courier) {
                 logAndError('No courier configured', 400);
             }
+
+            // Auto-inject store_id and defaults for Pathao from saved credentials
+            if ($actualName === 'pathao') {
+                $settings = $manager->getSettings();
+                $pathaoCreds = $settings['pathao']['credentials'] ?? [];
+                if (empty($orderData['store_id']) && !empty($pathaoCreds['store_id'])) {
+                    $orderData['store_id'] = intval($pathaoCreds['store_id']);
+                }
+                // Set Pathao defaults if not provided
+                if (empty($orderData['delivery_type'])) $orderData['delivery_type'] = 48; // Normal delivery
+                if (empty($orderData['item_type'])) $orderData['item_type'] = 2; // Parcel
+                if (empty($orderData['item_quantity'])) $orderData['item_quantity'] = 1;
+                if (empty($orderData['item_weight'])) $orderData['item_weight'] = 0.5;
+                if (empty($orderData['recipient_city'])) $orderData['recipient_city'] = 1; // Dhaka default
+                if (empty($orderData['recipient_zone'])) $orderData['recipient_zone'] = 1; // Default zone
+                // Map amount_to_collect from cod_amount if not set
+                if (empty($orderData['amount_to_collect']) && isset($orderData['cod_amount'])) {
+                    $orderData['amount_to_collect'] = floatval($orderData['cod_amount']);
+                }
+                // Ensure merchant_order_id
+                if (empty($orderData['merchant_order_id']) && !empty($data['order_id'])) {
+                    $orderData['merchant_order_id'] = $data['order_id'];
+                }
+            }
             
             try {
                 $result = $courier->createDeliveryOrder($orderData);
