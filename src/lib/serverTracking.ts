@@ -1,10 +1,12 @@
 /**
- * Server-side tracking bridge.
+ * Server-side tracking bridge with retry queue.
  * Sends events to backend PHP endpoints which forward to Facebook CAPI & TikTok Events API.
  */
 import { getTrackingConfig } from '@/lib/trackingConfig';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
+const MAX_RETRIES = 2;
+const RETRY_DELAY = 3000;
 
 interface ServerEventPayload {
   event_name: string;
@@ -46,6 +48,35 @@ function buildUserData(userData?: { name?: string; phone?: string; email?: strin
   };
 }
 
+// ── Retry queue ──
+const retryQueue: { platform: 'facebook' | 'tiktok'; body: Record<string, any>; retries: number }[] = [];
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+function processRetryQueue() {
+  retryTimer = null;
+  const batch = retryQueue.splice(0, 5);
+  batch.forEach(async (item) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/track/${item.platform}.php`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(item.body),
+        keepalive: true,
+      });
+      if (!res.ok && item.retries < MAX_RETRIES) {
+        retryQueue.push({ ...item, retries: item.retries + 1 });
+      }
+    } catch {
+      if (item.retries < MAX_RETRIES) {
+        retryQueue.push({ ...item, retries: item.retries + 1 });
+      }
+    }
+  });
+  if (retryQueue.length > 0 && !retryTimer) {
+    retryTimer = setTimeout(processRetryQueue, RETRY_DELAY);
+  }
+}
+
 async function sendServerEvent(platform: 'facebook' | 'tiktok', payload: ServerEventPayload) {
   try {
     const config = getTrackingConfig();
@@ -54,19 +85,39 @@ async function sendServerEvent(platform: 'facebook' | 'tiktok', payload: ServerE
     if (platform === 'facebook') {
       body.pixel_id = config.fbPixelId;
       body.access_token = config.fbAccessToken;
+      if (config.fbTestEventCode) {
+        body.test_event_code = config.fbTestEventCode;
+      }
     } else {
       body.pixel_id = config.tiktokPixelId;
       body.access_token = config.tiktokAccessToken;
     }
 
-    await fetch(`${API_BASE}/api/track/${platform}.php`, {
+    const res = await fetch(`${API_BASE}/api/track/${platform}.php`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
       keepalive: true,
     });
+
+    if (!res.ok) {
+      // Queue for retry
+      retryQueue.push({ platform, body, retries: 0 });
+      if (!retryTimer) retryTimer = setTimeout(processRetryQueue, RETRY_DELAY);
+    }
   } catch {
-    // Silently fail — tracking should never block UX
+    // Queue for retry on network failure
+    const config = getTrackingConfig();
+    const body: Record<string, any> = { ...payload };
+    if (platform === 'facebook') {
+      body.pixel_id = config.fbPixelId;
+      body.access_token = config.fbAccessToken;
+    } else {
+      body.pixel_id = config.tiktokPixelId;
+      body.access_token = config.tiktokAccessToken;
+    }
+    retryQueue.push({ platform, body, retries: 0 });
+    if (!retryTimer) retryTimer = setTimeout(processRetryQueue, RETRY_DELAY);
   }
 }
 

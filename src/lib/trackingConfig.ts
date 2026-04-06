@@ -6,6 +6,8 @@ export interface TrackingConfig {
   fbPixelId: string;
   fbPixelEnabled: boolean;
   fbAccessToken: string;
+  fbDomainVerification: string;
+  fbTestEventCode: string;
   gtmId: string;
   gtmEnabled: boolean;
   ga4Id: string;
@@ -19,6 +21,8 @@ const defaults: TrackingConfig = {
   fbPixelId: '',
   fbPixelEnabled: false,
   fbAccessToken: '',
+  fbDomainVerification: '',
+  fbTestEventCode: '',
   gtmId: '',
   gtmEnabled: false,
   ga4Id: '',

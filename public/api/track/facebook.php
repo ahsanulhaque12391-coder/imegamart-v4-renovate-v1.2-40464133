@@ -67,12 +67,20 @@ if (!empty($input['custom_data'])) {
     $event['custom_data'] = $input['custom_data'];
 }
 
-// Send to Facebook Graph API
-$url = "https://graph.facebook.com/v19.0/{$pixelId}/events";
-$payload = json_encode([
+// Build Graph API payload
+$graphPayload = [
     'data' => [$event],
     'access_token' => $accessToken,
-]);
+];
+
+// Include test_event_code if provided (for Meta Events Manager debugging)
+if (!empty($input['test_event_code'])) {
+    $graphPayload['test_event_code'] = $input['test_event_code'];
+}
+
+// Send to Facebook Graph API
+$url = "https://graph.facebook.com/v19.0/{$pixelId}/events";
+$payload = json_encode($graphPayload);
 
 $ch = curl_init($url);
 curl_setopt_array($ch, [

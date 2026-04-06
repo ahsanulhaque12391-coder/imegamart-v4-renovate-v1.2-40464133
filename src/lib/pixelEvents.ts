@@ -17,6 +17,13 @@ function fbq(...args: any[]) {
   }
 }
 
+function getFbTrackOpts(eventId: string) {
+  const config = getTrackingConfig();
+  const opts: Record<string, string> = { eventID: eventId };
+  if (config.fbTestEventCode) opts.test_event_code = config.fbTestEventCode;
+  return opts;
+}
+
 // --- GA4 helpers ---
 
 function gtag(...args: any[]) {
@@ -58,7 +65,7 @@ export function trackViewContent(product: { id: string; name: string; price: num
       content_category: product.category || '',
       value: product.price,
       currency: 'BDT',
-    }, { eventID: eventId });
+    }, getFbTrackOpts(eventId));
   }
 
   // GA4
@@ -112,7 +119,7 @@ export function trackAddToCart(
       value,
       currency: 'BDT',
       contents: [{ id: product.id, quantity }],
-    }, { eventID: eventId });
+    }, getFbTrackOpts(eventId));
   }
 
   // GA4
@@ -182,10 +189,13 @@ export function trackInitiateCheckout(
   // FB Pixel
   if (config.fbPixelEnabled && config.fbPixelId) {
     fbq('track', 'InitiateCheckout', {
+      content_ids: items.map(i => i.item_id),
+      content_type: 'product',
       value: totalValue,
       currency: 'BDT',
       num_items: numItems,
-    }, { eventID: eventId });
+      contents: items.map(i => ({ id: i.item_id, quantity: i.quantity })),
+    }, getFbTrackOpts(eventId));
   }
 
   // GA4
@@ -244,7 +254,7 @@ export function trackAddPaymentInfo(totalValue: number, paymentType: string, ite
       value: totalValue,
       currency: 'BDT',
       content_category: paymentType,
-    }, { eventID: eventId });
+    }, getFbTrackOpts(eventId));
   }
 
   // GA4
@@ -305,7 +315,7 @@ export function trackPurchase(
       contents: items,
       order_id: orderId,
       num_items: items.reduce((s, i) => s + i.quantity, 0),
-    }, { eventID: eventId });
+    }, getFbTrackOpts(eventId));
   }
 
   // GA4
