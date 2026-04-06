@@ -52,13 +52,13 @@ export default function CookieConsent({ onAccept }: Props) {
                 onClick={handleDecline}
                 className="flex-1 sm:flex-none px-4 py-2 text-xs font-medium rounded-lg border border-border hover:bg-secondary/50 transition-colors"
               >
-                প্রত্যাখ্যান
+                Decline
               </button>
               <button
                 onClick={handleAccept}
                 className="flex-1 sm:flex-none px-4 py-2 text-xs font-medium rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
               >
-                সম্মতি দিন
+                Accept
               </button>
               <button
                 onClick={handleDecline}
