@@ -116,7 +116,15 @@ if ($method === 'POST') {
             try {
                 if ($courierName === 'pathao') {
                     $stores = $courier->getStores();
-                    jsonResponse(['success' => true, 'message' => 'Pathao সংযুক্ত হয়েছে!', 'data' => ['stores' => $stores]]);
+                    $storeList = isset($stores['data']) ? $stores['data'] : (is_array($stores) ? $stores : []);
+                    $storeInfo = '';
+                    if (!empty($storeList)) {
+                        $firstStore = is_array($storeList[0] ?? null) ? $storeList[0] : $storeList;
+                        $storeId = $firstStore['store_id'] ?? $firstStore['id'] ?? '';
+                        $storeName = $firstStore['store_name'] ?? $firstStore['name'] ?? '';
+                        $storeInfo = $storeId ? " — Store ID: $storeId ($storeName)" : '';
+                    }
+                    jsonResponse(['success' => true, 'message' => 'Pathao সংযুক্ত হয়েছে!' . $storeInfo, 'data' => ['stores' => $stores]]);
                 } elseif ($courierName === 'steadfast') {
                     $balance = $courier->getBalance();
                     jsonResponse(['success' => true, 'message' => 'Steadfast সংযুক্ত হয়েছে!', 'data' => $balance]);
