@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Search, X, TrendingUp } from 'lucide-react';
 import { useProducts } from '@/hooks/useProducts';
 import OptimizedImage from '@/components/ui/optimized-image';
+import { trackSearch } from '@/lib/pixelEvents';
 import type { Product } from '@/types';
 
 interface InstantSearchProps {
@@ -53,9 +54,23 @@ export default function InstantSearch({ value, onChange, onSubmit, onClose, inpu
     onClose();
   }, [onChange, onClose]);
 
+  const searchDebounce = useRef<ReturnType<typeof setTimeout>>();
+
+  // Fire Search tracking event (debounced)
+  useEffect(() => {
+    if (query.length >= 2) {
+      clearTimeout(searchDebounce.current);
+      searchDebounce.current = setTimeout(() => {
+        trackSearch(query);
+      }, 800);
+    }
+    return () => clearTimeout(searchDebounce.current);
+  }, [query]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (value.trim()) {
+      trackSearch(value.trim());
       setShowDropdown(false);
       onSubmit();
     }

@@ -6,7 +6,7 @@ import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef } from 'react';
 import CheckoutModal from '@/components/checkout/CheckoutModal';
-import { trackViewCart, toGA4Item } from '@/lib/pixelEvents';
+import { trackViewCart, trackRemoveFromCart, toGA4Item } from '@/lib/pixelEvents';
 import { useI18n } from '@/lib/i18n';
 
 export default function CartPage() {
@@ -85,7 +85,7 @@ export default function CartPage() {
                       <span className="px-4 py-2 text-xs font-bold min-w-[40px] text-center">{item.quantity}</span>
                       <button onClick={() => updateQuantity(item.product.id, item.quantity + 1, item.selectedVariant)} className="px-3 py-2 hover:bg-secondary/50 transition-all duration-500"><Plus className="w-3 h-3" /></button>
                     </div>
-                    <button onClick={() => removeFromCart(item.product.id, item.selectedVariant)} className="p-2.5 rounded-full text-muted-foreground/40 hover:text-destructive hover:bg-destructive/5 transition-all duration-500"><Trash2 className="w-4 h-4" /></button>
+                    <button onClick={() => { trackRemoveFromCart({ id: item.product.id, name: item.product.name, price: item.product.price, category: item.product.category }, item.quantity); removeFromCart(item.product.id, item.selectedVariant); }} className="p-2.5 rounded-full text-muted-foreground/40 hover:text-destructive hover:bg-destructive/5 transition-all duration-500"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </div>
                 <div className="text-right shrink-0 hidden md:block">
