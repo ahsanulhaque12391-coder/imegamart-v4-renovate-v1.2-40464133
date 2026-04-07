@@ -61,14 +61,21 @@ $eventMap = [
 $rawEventName = $input['event_name'] ?? 'Pageview';
 $eventName = $eventMap[$rawEventName] ?? $rawEventName;
 
-// Build user data with SHA256 hashing
+// Build user data — accept pre-hashed or raw fields
 $userData = [];
 $rawUser = $input['user_data'] ?? [];
 
-if (!empty($rawUser['email'])) {
+// Email: pre-hashed (em) or raw
+if (!empty($rawUser['em']) && strlen($rawUser['em']) === 64) {
+    $userData['email'] = $rawUser['em'];
+} elseif (!empty($rawUser['email'])) {
     $userData['email'] = hash('sha256', strtolower(trim($rawUser['email'])));
 }
-if (!empty($rawUser['phone'])) {
+
+// Phone: pre-hashed (ph) or raw
+if (!empty($rawUser['ph']) && strlen($rawUser['ph']) === 64) {
+    $userData['phone'] = $rawUser['ph'];
+} elseif (!empty($rawUser['phone'])) {
     $phone = preg_replace('/[^0-9]/', '', $rawUser['phone']);
     $phone = preg_replace('/^(88)/', '', $phone);
     $phone = '88' . $phone;
@@ -80,6 +87,13 @@ $userData['user_agent'] = $rawUser['client_user_agent'] ?? ($_SERVER['HTTP_USER_
 
 if (!empty($rawUser['external_id'])) {
     $userData['external_id'] = hash('sha256', $rawUser['external_id']);
+} elseif (!empty($rawUser['fpc_id'])) {
+    $userData['external_id'] = hash('sha256', $rawUser['fpc_id']);
+}
+
+// TikTok click ID
+if (!empty($rawUser['ttclid'])) {
+    $userData['ttclid'] = $rawUser['ttclid'];
 }
 
 // Build event properties
