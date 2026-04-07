@@ -48,19 +48,41 @@ if (!$pixelId || !$accessToken) {
     exit;
 }
 
-// Build user_data with SHA256 hashing
+// Build user_data — accept pre-hashed (em/ph/fn/ln/ct) or raw fields
 $userData = [];
 $rawUser = $input['user_data'] ?? [];
 
-if (!empty($rawUser['email'])) {
+// Email: accept pre-hashed 'em' or raw 'email'
+if (!empty($rawUser['em']) && strlen($rawUser['em']) === 64) {
+    $userData['em'] = [$rawUser['em']];
+} elseif (!empty($rawUser['email'])) {
     $userData['em'] = [hash('sha256', strtolower(trim($rawUser['email'])))];
 }
-if (!empty($rawUser['phone'])) {
-    // Normalize: strip leading +88 or 88, then hash
+
+// Phone: accept pre-hashed 'ph' or raw 'phone'
+if (!empty($rawUser['ph']) && strlen($rawUser['ph']) === 64) {
+    $userData['ph'] = [$rawUser['ph']];
+} elseif (!empty($rawUser['phone'])) {
     $phone = preg_replace('/[^0-9]/', '', $rawUser['phone']);
     $phone = preg_replace('/^(88)/', '', $phone);
     $phone = '88' . $phone;
     $userData['ph'] = [hash('sha256', $phone)];
+}
+
+// Name: accept pre-hashed fn/ln
+if (!empty($rawUser['fn']) && strlen($rawUser['fn']) === 64) {
+    $userData['fn'] = [$rawUser['fn']];
+}
+if (!empty($rawUser['ln']) && strlen($rawUser['ln']) === 64) {
+    $userData['ln'] = [$rawUser['ln']];
+}
+
+// City/Country
+if (!empty($rawUser['ct']) && strlen($rawUser['ct']) === 64) {
+    $userData['ct'] = [$rawUser['ct']];
+}
+if (!empty($rawUser['country'])) {
+    $userData['country'] = hash('sha256', strtolower($rawUser['country']));
 }
 
 // IP from server (most reliable)
@@ -71,6 +93,10 @@ if (!empty($rawUser['fbc'])) $userData['fbc'] = $rawUser['fbc'];
 if (!empty($rawUser['fbp'])) $userData['fbp'] = $rawUser['fbp'];
 if (!empty($rawUser['external_id'])) {
     $userData['external_id'] = hash('sha256', $rawUser['external_id']);
+}
+// First-party cookie as fallback external_id
+if (empty($userData['external_id']) && !empty($rawUser['fpc_id'])) {
+    $userData['external_id'] = hash('sha256', $rawUser['fpc_id']);
 }
 
 // Build event

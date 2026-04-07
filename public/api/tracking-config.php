@@ -24,6 +24,7 @@ if ($row) {
             'fbTestEventCode'     => $parsed['fbTestEventCode'] ?? '',
             'gtmId'               => $parsed['gtmId'] ?? '',
             'gtmEnabled'          => !empty($parsed['gtmEnabled']),
+            'gtmServerUrl'        => $parsed['gtmServerUrl'] ?? '',
             'ga4Id'               => $parsed['ga4Id'] ?? '',
             'ga4Enabled'          => !empty($parsed['ga4Enabled']),
             'tiktokPixelId'       => $parsed['tiktokPixelId'] ?? '',

@@ -564,6 +564,11 @@ export default function AdminSettings() {
               <label htmlFor="gtm-id" className="text-sm font-medium mb-1 block">Container ID</label>
               <input id="gtm-id" value={tracking.gtmId} onChange={e => setTracking({ ...tracking, gtmId: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. GTM-XXXXXXX" />
             </div>
+            <div>
+              <label htmlFor="gtm-server" className="text-sm font-medium mb-1 block">Server-Side GTM URL <span className="text-xs text-muted-foreground">(optional — for sGTM container)</span></label>
+              <input id="gtm-server" value={tracking.gtmServerUrl || ''} onChange={e => setTracking({ ...tracking, gtmServerUrl: e.target.value })} className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background" placeholder="e.g. https://gtm.yourdomain.com" />
+              <p className="text-[10px] text-muted-foreground mt-1">Leave empty to use default Google servers. Set this if you have a server-side GTM container.</p>
+            </div>
           </div>
 
           {/* GA4 */}
