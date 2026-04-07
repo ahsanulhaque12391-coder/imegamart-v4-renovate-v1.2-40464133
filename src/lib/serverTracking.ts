@@ -2,8 +2,18 @@
  * Server-side tracking bridge with retry queue.
  * Sends event data ONLY to backend PHP endpoints.
  * Tokens are read server-side — NEVER sent from browser.
+ * Includes SHA256 hashing, first-party cookies, deduplication, and advanced matching.
  */
 import { getTrackingConfig } from '@/lib/trackingConfig';
+import {
+  isDuplicateEvent,
+  isValidEventId,
+  getFirstPartyCookie,
+  getFbc,
+  getFbp,
+  getTtclid,
+  sha256,
+} from '@/lib/trackingUtils';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 const MAX_RETRIES = 2;
@@ -14,12 +24,18 @@ interface ServerEventPayload {
   event_id: string;
   event_time: number;
   user_data: {
-    email?: string;
-    phone?: string;
+    em?: string; // SHA256 hashed email
+    ph?: string; // SHA256 hashed phone
+    fn?: string; // SHA256 hashed first name
+    ln?: string; // SHA256 hashed last name
+    ct?: string; // SHA256 hashed city
+    country?: string;
     client_user_agent?: string;
     fbc?: string;
     fbp?: string;
     external_id?: string;
+    fpc_id?: string; // first-party cookie
+    ttclid?: string;
   };
   custom_data?: {
     value?: number;
@@ -33,18 +49,12 @@ interface ServerEventPayload {
   page_url?: string;
 }
 
-function getCookie(name: string): string | undefined {
-  if (typeof document === 'undefined') return undefined;
-  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
-  return match ? decodeURIComponent(match[1]) : undefined;
-}
-
-/** Normalize phone: strip leading +88 or 88, then prepend +88 */
+/** Normalize phone: strip leading +88 or 88, then prepend 88 (no plus for hashing) */
 function normalizePhone(raw?: string): string | undefined {
   if (!raw) return undefined;
   let digits = raw.replace(/[^0-9]/g, '');
   digits = digits.replace(/^88/, '');
-  return '+88' + digits;
+  return '88' + digits;
 }
 
 /** Get logged-in customer ID for cross-device matching */
@@ -52,7 +62,6 @@ function getExternalId(): string | undefined {
   try {
     const token = localStorage.getItem('customer_token');
     if (!token) return undefined;
-    // Decode JWT payload to get customer ID
     const payload = JSON.parse(atob(token.split('.')[1]));
     return payload.id ? String(payload.id) : undefined;
   } catch {
@@ -60,15 +69,35 @@ function getExternalId(): string | undefined {
   }
 }
 
-function buildUserData(userData?: { name?: string; phone?: string; email?: string }): ServerEventPayload['user_data'] {
-  return {
-    email: userData?.email?.trim().toLowerCase() || undefined,
-    phone: normalizePhone(userData?.phone),
+async function buildUserData(userData?: { name?: string; phone?: string; email?: string; district?: string }): Promise<ServerEventPayload['user_data']> {
+  const result: ServerEventPayload['user_data'] = {
     client_user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : undefined,
-    fbc: getCookie('_fbc'),
-    fbp: getCookie('_fbp'),
+    fbc: getFbc(),
+    fbp: getFbp(),
     external_id: getExternalId(),
+    fpc_id: getFirstPartyCookie(),
+    ttclid: getTtclid(),
   };
+
+  // SHA256 hash PII client-side (PHP will also hash, but pre-hashing improves match quality)
+  if (userData?.email) {
+    result.em = await sha256(userData.email.trim().toLowerCase());
+  }
+  if (userData?.phone) {
+    const normalized = normalizePhone(userData.phone);
+    if (normalized) result.ph = await sha256(normalized);
+  }
+  if (userData?.name) {
+    const parts = userData.name.trim().split(/\s+/);
+    if (parts[0]) result.fn = await sha256(parts[0].toLowerCase());
+    if (parts.length > 1) result.ln = await sha256(parts.slice(1).join(' ').toLowerCase());
+  }
+  if (userData?.district) {
+    result.ct = await sha256(userData.district.trim().toLowerCase());
+  }
+  result.country = 'BD';
+
+  return result;
 }
 
 // ── Retry queue ──
@@ -103,9 +132,12 @@ function processRetryQueue() {
 async function sendServerEvent(platform: 'facebook' | 'tiktok', payload: ServerEventPayload) {
   const body: Record<string, any> = { ...payload };
 
-  // NO tokens sent — PHP reads them from DB
   if (import.meta.env.DEV) {
-    console.log(`%c[CAPI → ${platform}] ${payload.event_name}`, 'color:#ec4899;font-weight:bold', payload);
+    console.log(`%c[CAPI → ${platform}] ${payload.event_name}`, 'color:#ec4899;font-weight:bold', {
+      event_id: payload.event_id,
+      user_data: '(hashed)',
+      custom_data: payload.custom_data,
+    });
   }
 
   try {
@@ -126,15 +158,19 @@ async function sendServerEvent(platform: 'facebook' | 'tiktok', payload: ServerE
   }
 }
 
-export function sendFacebookCAPI(eventName: string, eventId: string, userData?: { name?: string; phone?: string; email?: string }, customData?: ServerEventPayload['custom_data']) {
+export async function sendFacebookCAPI(eventName: string, eventId: string, userData?: { name?: string; phone?: string; email?: string; district?: string }, customData?: ServerEventPayload['custom_data']) {
   const config = getTrackingConfig();
   if (!config.fbPixelEnabled || !config.fbPixelId) return;
+
+  // Deduplication: skip if same event+id already sent
+  if (isDuplicateEvent(`fb:${eventName}`, eventId)) return;
+  if (!isValidEventId(eventId)) return;
 
   const payload: ServerEventPayload = {
     event_name: eventName,
     event_id: eventId,
     event_time: Math.floor(Date.now() / 1000),
-    user_data: buildUserData(userData),
+    user_data: await buildUserData(userData),
     custom_data: customData ? { ...customData, currency: customData.currency || 'BDT' } : undefined,
     page_url: typeof window !== 'undefined' ? window.location.href : undefined,
   };
@@ -142,15 +178,18 @@ export function sendFacebookCAPI(eventName: string, eventId: string, userData?: 
   sendServerEvent('facebook', payload);
 }
 
-export function sendTikTokCAPI(eventName: string, eventId: string, userData?: { name?: string; phone?: string; email?: string }, customData?: ServerEventPayload['custom_data']) {
+export async function sendTikTokCAPI(eventName: string, eventId: string, userData?: { name?: string; phone?: string; email?: string; district?: string }, customData?: ServerEventPayload['custom_data']) {
   const config = getTrackingConfig();
   if (!config.tiktokPixelEnabled || !config.tiktokPixelId) return;
+
+  if (isDuplicateEvent(`tt:${eventName}`, eventId)) return;
+  if (!isValidEventId(eventId)) return;
 
   const payload: ServerEventPayload = {
     event_name: eventName,
     event_id: eventId,
     event_time: Math.floor(Date.now() / 1000),
-    user_data: buildUserData(userData),
+    user_data: await buildUserData(userData),
     custom_data: customData ? { ...customData, currency: customData.currency || 'BDT' } : undefined,
     page_url: typeof window !== 'undefined' ? window.location.href : undefined,
   };
@@ -159,7 +198,7 @@ export function sendTikTokCAPI(eventName: string, eventId: string, userData?: { 
 }
 
 /** Fire both CAPI endpoints for a given event */
-export function sendServerSideEvent(eventName: string, eventId: string, userData?: { name?: string; phone?: string; email?: string }, customData?: ServerEventPayload['custom_data']) {
+export function sendServerSideEvent(eventName: string, eventId: string, userData?: { name?: string; phone?: string; email?: string; district?: string }, customData?: ServerEventPayload['custom_data']) {
   sendFacebookCAPI(eventName, eventId, userData, customData);
   sendTikTokCAPI(eventName, eventId, userData, customData);
 }
