@@ -1,6 +1,7 @@
 <?php
 /**
  * TikTok Events API server-side event forwarder.
+ * Reads access token from DB (tracking_config) — never from frontend.
  */
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -22,11 +23,26 @@ if (!$input) {
     exit;
 }
 
-$pixelId = $input['pixel_id'] ?? '';
-$accessToken = $input['access_token'] ?? '';
+// ── Load credentials from DB (secure — never from frontend) ──
+require_once __DIR__ . '/../config.php';
+$pdo = getDB();
+$stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = 'tracking_config'");
+$stmt->execute();
+$row = $stmt->fetch();
+
+$pixelId = '';
+$accessToken = '';
+
+if ($row) {
+    $cfg = json_decode($row['setting_value'], true);
+    if (is_array($cfg)) {
+        $pixelId = $cfg['tiktokPixelId'] ?? '';
+        $accessToken = $cfg['tiktokAccessToken'] ?? '';
+    }
+}
 
 if (!$pixelId || !$accessToken) {
-    echo json_encode(['success' => false, 'error' => 'Missing pixel_id or access_token']);
+    echo json_encode(['success' => false, 'error' => 'TikTok Events API not configured on server']);
     exit;
 }
 
@@ -39,6 +55,7 @@ $eventMap = [
     'AddPaymentInfo' => 'AddPaymentInfo',
     'Purchase' => 'CompletePayment',
     'CompletePayment' => 'CompletePayment',
+    'Search' => 'Search',
 ];
 
 $rawEventName = $input['event_name'] ?? 'Pageview';
@@ -53,6 +70,8 @@ if (!empty($rawUser['email'])) {
 }
 if (!empty($rawUser['phone'])) {
     $phone = preg_replace('/[^0-9]/', '', $rawUser['phone']);
+    $phone = preg_replace('/^(88)/', '', $phone);
+    $phone = '88' . $phone;
     $userData['phone'] = hash('sha256', $phone);
 }
 
@@ -84,6 +103,7 @@ if (!empty($input['custom_data'])) {
         }, $cd['contents']);
     }
     if (!empty($cd['order_id'])) $properties['order_id'] = $cd['order_id'];
+    if (!empty($cd['search_string'])) $properties['query'] = $cd['search_string'];
 }
 
 $event = [

@@ -1,7 +1,7 @@
 <?php
 /**
  * Facebook Conversions API (CAPI) server-side event forwarder.
- * Receives events from frontend and sends to Graph API.
+ * Reads access token from DB (tracking_config) — never from frontend.
  */
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -23,11 +23,28 @@ if (!$input) {
     exit;
 }
 
-$pixelId = $input['pixel_id'] ?? '';
-$accessToken = $input['access_token'] ?? '';
+// ── Load credentials from DB (secure — never from frontend) ──
+require_once __DIR__ . '/../config.php';
+$pdo = getDB();
+$stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = 'tracking_config'");
+$stmt->execute();
+$row = $stmt->fetch();
+
+$pixelId = '';
+$accessToken = '';
+$testEventCode = '';
+
+if ($row) {
+    $cfg = json_decode($row['setting_value'], true);
+    if (is_array($cfg)) {
+        $pixelId = $cfg['fbPixelId'] ?? '';
+        $accessToken = $cfg['fbAccessToken'] ?? '';
+        $testEventCode = $cfg['fbTestEventCode'] ?? '';
+    }
+}
 
 if (!$pixelId || !$accessToken) {
-    echo json_encode(['success' => false, 'error' => 'Missing pixel_id or access_token']);
+    echo json_encode(['success' => false, 'error' => 'FB CAPI not configured on server']);
     exit;
 }
 
@@ -39,7 +56,10 @@ if (!empty($rawUser['email'])) {
     $userData['em'] = [hash('sha256', strtolower(trim($rawUser['email'])))];
 }
 if (!empty($rawUser['phone'])) {
+    // Normalize: strip leading +88 or 88, then hash
     $phone = preg_replace('/[^0-9]/', '', $rawUser['phone']);
+    $phone = preg_replace('/^(88)/', '', $phone);
+    $phone = '88' . $phone;
     $userData['ph'] = [hash('sha256', $phone)];
 }
 
@@ -73,9 +93,10 @@ $graphPayload = [
     'access_token' => $accessToken,
 ];
 
-// Include test_event_code if provided (for Meta Events Manager debugging)
-if (!empty($input['test_event_code'])) {
-    $graphPayload['test_event_code'] = $input['test_event_code'];
+// Use test_event_code from DB config (or override from input for admin testing)
+$tec = !empty($input['test_event_code']) ? $input['test_event_code'] : $testEventCode;
+if (!empty($tec)) {
+    $graphPayload['test_event_code'] = $tec;
 }
 
 // Send to Facebook Graph API

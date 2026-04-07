@@ -1,6 +1,7 @@
 /**
  * Server-side tracking bridge with retry queue.
- * Sends events to backend PHP endpoints which forward to Facebook CAPI & TikTok Events API.
+ * Sends event data ONLY to backend PHP endpoints.
+ * Tokens are read server-side — NEVER sent from browser.
  */
 import { getTrackingConfig } from '@/lib/trackingConfig';
 
@@ -15,7 +16,6 @@ interface ServerEventPayload {
   user_data: {
     email?: string;
     phone?: string;
-    client_ip_address?: string;
     client_user_agent?: string;
     fbc?: string;
     fbp?: string;
@@ -28,6 +28,7 @@ interface ServerEventPayload {
     contents?: { id: string; quantity: number; item_price?: number }[];
     order_id?: string;
     num_items?: number;
+    search_string?: string;
   };
   page_url?: string;
 }
@@ -38,13 +39,35 @@ function getCookie(name: string): string | undefined {
   return match ? decodeURIComponent(match[1]) : undefined;
 }
 
+/** Normalize phone: strip leading +88 or 88, then prepend +88 */
+function normalizePhone(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  let digits = raw.replace(/[^0-9]/g, '');
+  digits = digits.replace(/^88/, '');
+  return '+88' + digits;
+}
+
+/** Get logged-in customer ID for cross-device matching */
+function getExternalId(): string | undefined {
+  try {
+    const token = localStorage.getItem('customer_token');
+    if (!token) return undefined;
+    // Decode JWT payload to get customer ID
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return payload.id ? String(payload.id) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function buildUserData(userData?: { name?: string; phone?: string; email?: string }): ServerEventPayload['user_data'] {
   return {
-    email: userData?.email?.trim().toLowerCase(),
-    phone: userData?.phone ? '+88' + userData.phone.replace(/[^0-9]/g, '') : undefined,
+    email: userData?.email?.trim().toLowerCase() || undefined,
+    phone: normalizePhone(userData?.phone),
     client_user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : undefined,
     fbc: getCookie('_fbc'),
     fbp: getCookie('_fbp'),
+    external_id: getExternalId(),
   };
 }
 
@@ -78,21 +101,14 @@ function processRetryQueue() {
 }
 
 async function sendServerEvent(platform: 'facebook' | 'tiktok', payload: ServerEventPayload) {
+  const body: Record<string, any> = { ...payload };
+
+  // NO tokens sent — PHP reads them from DB
+  if (import.meta.env.DEV) {
+    console.log(`%c[CAPI → ${platform}] ${payload.event_name}`, 'color:#ec4899;font-weight:bold', payload);
+  }
+
   try {
-    const config = getTrackingConfig();
-    const body: Record<string, any> = { ...payload };
-
-    if (platform === 'facebook') {
-      body.pixel_id = config.fbPixelId;
-      body.access_token = config.fbAccessToken;
-      if (config.fbTestEventCode) {
-        body.test_event_code = config.fbTestEventCode;
-      }
-    } else {
-      body.pixel_id = config.tiktokPixelId;
-      body.access_token = config.tiktokAccessToken;
-    }
-
     const res = await fetch(`${API_BASE}/api/track/${platform}.php`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -101,21 +117,10 @@ async function sendServerEvent(platform: 'facebook' | 'tiktok', payload: ServerE
     });
 
     if (!res.ok) {
-      // Queue for retry
       retryQueue.push({ platform, body, retries: 0 });
       if (!retryTimer) retryTimer = setTimeout(processRetryQueue, RETRY_DELAY);
     }
   } catch {
-    // Queue for retry on network failure
-    const config = getTrackingConfig();
-    const body: Record<string, any> = { ...payload };
-    if (platform === 'facebook') {
-      body.pixel_id = config.fbPixelId;
-      body.access_token = config.fbAccessToken;
-    } else {
-      body.pixel_id = config.tiktokPixelId;
-      body.access_token = config.tiktokAccessToken;
-    }
     retryQueue.push({ platform, body, retries: 0 });
     if (!retryTimer) retryTimer = setTimeout(processRetryQueue, RETRY_DELAY);
   }
@@ -123,7 +128,7 @@ async function sendServerEvent(platform: 'facebook' | 'tiktok', payload: ServerE
 
 export function sendFacebookCAPI(eventName: string, eventId: string, userData?: { name?: string; phone?: string; email?: string }, customData?: ServerEventPayload['custom_data']) {
   const config = getTrackingConfig();
-  if (!config.fbPixelEnabled || !config.fbPixelId || !config.fbAccessToken) return;
+  if (!config.fbPixelEnabled || !config.fbPixelId) return;
 
   const payload: ServerEventPayload = {
     event_name: eventName,
@@ -139,7 +144,7 @@ export function sendFacebookCAPI(eventName: string, eventId: string, userData?: 
 
 export function sendTikTokCAPI(eventName: string, eventId: string, userData?: { name?: string; phone?: string; email?: string }, customData?: ServerEventPayload['custom_data']) {
   const config = getTrackingConfig();
-  if (!config.tiktokPixelEnabled || !config.tiktokPixelId || !config.tiktokAccessToken) return;
+  if (!config.tiktokPixelEnabled || !config.tiktokPixelId) return;
 
   const payload: ServerEventPayload = {
     event_name: eventName,
