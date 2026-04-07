@@ -94,6 +94,10 @@ if (!empty($rawUser['fbp'])) $userData['fbp'] = $rawUser['fbp'];
 if (!empty($rawUser['external_id'])) {
     $userData['external_id'] = hash('sha256', $rawUser['external_id']);
 }
+// First-party cookie as fallback external_id
+if (empty($userData['external_id']) && !empty($rawUser['fpc_id'])) {
+    $userData['external_id'] = hash('sha256', $rawUser['fpc_id']);
+}
 
 // Build event
 $event = [
