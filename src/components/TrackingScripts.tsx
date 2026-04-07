@@ -5,6 +5,7 @@ import { pushDataLayerEvent } from '@/lib/dataLayer';
 import { generateEventId } from '@/lib/eventId';
 import { sendServerSideEvent } from '@/lib/serverTracking';
 import { hasTrackingConsent, getConsentStatus } from '@/lib/cookieConsent';
+import { getFirstPartyCookie, getFbc, getTtclid } from '@/lib/trackingUtils';
 import CookieConsent from '@/components/CookieConsent';
 
 export default function TrackingScripts() {
@@ -40,16 +41,26 @@ export default function TrackingScripts() {
       metaTag.setAttribute('content', config.fbDomainVerification);
     }
 
-    // ── 4. Google Tag Manager ──
+    // ── 4. Initialize first-party cookies ──
+    getFirstPartyCookie();
+    getFbc();
+    getTtclid();
+
+    // ── 5. Google Tag Manager (supports server-side container) ──
     if (config.gtmEnabled && config.gtmId) {
       if (!document.getElementById('gtm-script')) {
+        // Use server-side GTM URL if configured, otherwise default Google
+        const gtmHost = config.gtmServerUrl
+          ? config.gtmServerUrl.replace(/\/$/, '')
+          : 'https://www.googletagmanager.com';
+
         const script = document.createElement('script');
         script.id = 'gtm-script';
         script.innerHTML = `
           (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
           new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
           j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-          'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+          '${gtmHost}/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
           })(window,document,'script','dataLayer','${config.gtmId}');
         `;
         document.head.appendChild(script);
@@ -57,7 +68,7 @@ export default function TrackingScripts() {
         const noscript = document.createElement('noscript');
         noscript.id = 'gtm-noscript';
         const iframe = document.createElement('iframe');
-        iframe.src = `https://www.googletagmanager.com/ns.html?id=${config.gtmId}`;
+        iframe.src = `${gtmHost}/ns.html?id=${config.gtmId}`;
         iframe.height = '0';
         iframe.width = '0';
         iframe.style.display = 'none';
