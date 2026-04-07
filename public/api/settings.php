@@ -49,7 +49,14 @@ if ($method === 'GET') {
     $settings = [];
     foreach ($stmt->fetchAll() as $row) {
         $decoded = json_decode($row['setting_value'], true);
-        $settings[$row['setting_key']] = $decoded !== null ? $decoded : $row['setting_value'];
+        $val = $decoded !== null ? $decoded : $row['setting_value'];
+        
+        // Strip sensitive tokens from tracking_config in public response
+        if ($row['setting_key'] === 'tracking_config' && is_array($val)) {
+            unset($val['fbAccessToken'], $val['tiktokAccessToken']);
+        }
+        
+        $settings[$row['setting_key']] = $val;
     }
     
     cacheSet($cacheKey, $settings, 300);
