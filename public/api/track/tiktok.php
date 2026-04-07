@@ -77,7 +77,9 @@ if (!empty($rawUser['ph']) && strlen($rawUser['ph']) === 64) {
     $userData['phone'] = $rawUser['ph'];
 } elseif (!empty($rawUser['phone'])) {
     $phone = preg_replace('/[^0-9]/', '', $rawUser['phone']);
-    $phone = preg_replace('/^(88)/', '', $phone);
+    while (strlen($phone) > 11 && substr($phone, 0, 2) === '88') {
+        $phone = substr($phone, 2);
+    }
     $phone = '88' . $phone;
     $userData['phone'] = hash('sha256', $phone);
 }
