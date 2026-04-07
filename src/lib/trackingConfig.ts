@@ -13,6 +13,7 @@ export interface TrackingConfig {
   fbTestEventCode: string;
   gtmId: string;
   gtmEnabled: boolean;
+  gtmServerUrl: string; // Server-side GTM container URL
   ga4Id: string;
   ga4Enabled: boolean;
   tiktokPixelId: string;
@@ -32,6 +33,7 @@ const defaults: TrackingConfig = {
   fbTestEventCode: '',
   gtmId: '',
   gtmEnabled: false,
+  gtmServerUrl: '',
   ga4Id: '',
   ga4Enabled: false,
   tiktokPixelId: '',
@@ -56,7 +58,6 @@ export function getTrackingConfig(): TrackingConfig {
 
 /** Save public config to localStorage (cache only) */
 export function saveTrackingConfig(config: TrackingConfig): void {
-  // Strip any tokens that might accidentally be present
   const safe: TrackingConfig = {
     fbPixelId: config.fbPixelId,
     fbPixelEnabled: config.fbPixelEnabled,
@@ -64,6 +65,7 @@ export function saveTrackingConfig(config: TrackingConfig): void {
     fbTestEventCode: config.fbTestEventCode,
     gtmId: config.gtmId,
     gtmEnabled: config.gtmEnabled,
+    gtmServerUrl: config.gtmServerUrl || '',
     ga4Id: config.ga4Id,
     ga4Enabled: config.ga4Enabled,
     tiktokPixelId: config.tiktokPixelId,
