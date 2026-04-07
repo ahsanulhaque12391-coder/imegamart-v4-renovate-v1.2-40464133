@@ -8,24 +8,24 @@ const hashCache = new Map<string, string>();
 
 export async function sha256(input: string): Promise<string> {
   if (!input) return '';
-  const cached = hashCache.get(input);
+  const key = input.trim().toLowerCase();
+  const cached = hashCache.get(key);
   if (cached) return cached;
 
   try {
     const encoder = new TextEncoder();
-    const data = encoder.encode(input.trim().toLowerCase());
+    const data = encoder.encode(key);
     const hashBuffer = await crypto.subtle.digest('SHA-256', data);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-    hashCache.set(input, hashHex);
+    hashCache.set(key, hashHex);
     return hashHex;
   } catch {
-    // Fallback: send raw (PHP will hash server-side)
     return '';
   }
 }
 
-/** Synchronous SHA256 hash using pre-computed cache — returns empty if not cached yet */
+/** Synchronous SHA256 hash using pre-computed cache */
 export function sha256Sync(input: string): string {
   return hashCache.get(input?.trim().toLowerCase()) || '';
 }
@@ -50,7 +50,10 @@ export async function prehashUserData(data: { email?: string; phone?: string; na
 
 function normalizePhoneForHash(raw: string): string {
   let digits = raw.replace(/[^0-9]/g, '');
-  digits = digits.replace(/^88/, '');
+  // Strip ALL leading 88 prefixes to prevent double-prefix
+  while (digits.startsWith('88') && digits.length > 11) {
+    digits = digits.substring(2);
+  }
   return '88' + digits;
 }
 
@@ -77,9 +80,12 @@ export function isDuplicateEvent(eventName: string, eventId: string): boolean {
   return false;
 }
 
-/** Validate event_id format */
+/** Validate event_id format — must be UUID or 8-64 char alphanumeric */
 export function isValidEventId(eventId: string): boolean {
-  return typeof eventId === 'string' && eventId.length >= 8 && eventId.length <= 64;
+  if (typeof eventId !== 'string') return false;
+  if (eventId.length < 8 || eventId.length > 64) return false;
+  // Allow UUIDs, alphanumeric with dashes/underscores/dots
+  return /^[a-zA-Z0-9._-]{8,64}$/.test(eventId);
 }
 
 // ── First-Party Cookie Tracking ──
@@ -91,11 +97,9 @@ const FPC_EXPIRY_DAYS = 365;
 export function getFirstPartyCookie(): string {
   if (typeof document === 'undefined') return '';
 
-  // Try to read existing
   const match = document.cookie.match(new RegExp('(?:^|; )' + FPC_NAME + '=([^;]*)'));
   if (match) return decodeURIComponent(match[1]);
 
-  // Generate new ID
   const uid = generateFpcId();
   setFirstPartyCookie(uid);
   return uid;
@@ -103,7 +107,6 @@ export function getFirstPartyCookie(): string {
 
 function setFirstPartyCookie(value: string): void {
   const expires = new Date(Date.now() + FPC_EXPIRY_DAYS * 86400000).toUTCString();
-  // Set with SameSite=Lax for cross-page persistence, Secure if HTTPS
   const secure = location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = `${FPC_NAME}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax${secure}`;
 }
@@ -119,13 +122,11 @@ function generateFpcId(): string {
 export function getFbc(): string | undefined {
   if (typeof document === 'undefined') return undefined;
 
-  // Check URL for fbclid
   try {
     const url = new URL(window.location.href);
     const fbclid = url.searchParams.get('fbclid');
     if (fbclid) {
       const fbc = `fb.1.${Date.now()}.${fbclid}`;
-      // Store as cookie for future visits
       const expires = new Date(Date.now() + 90 * 86400000).toUTCString();
       const secure = location.protocol === 'https:' ? '; Secure' : '';
       document.cookie = `_fbc=${encodeURIComponent(fbc)}; expires=${expires}; path=/; SameSite=Lax${secure}`;
@@ -133,7 +134,6 @@ export function getFbc(): string | undefined {
     }
   } catch { /* ignore */ }
 
-  // Fall back to existing cookie
   const match = document.cookie.match(/(?:^|; )_fbc=([^;]*)/);
   return match ? decodeURIComponent(match[1]) : undefined;
 }
@@ -151,7 +151,6 @@ export function getTtclid(): string | undefined {
     const url = new URL(window.location.href);
     const ttclid = url.searchParams.get('ttclid');
     if (ttclid) {
-      // Persist as cookie
       const expires = new Date(Date.now() + 90 * 86400000).toUTCString();
       const secure = location.protocol === 'https:' ? '; Secure' : '';
       document.cookie = `_ttclid=${encodeURIComponent(ttclid)}; expires=${expires}; path=/; SameSite=Lax${secure}`;

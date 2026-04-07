@@ -30,6 +30,11 @@ if ($method === 'GET') {
         $value = $row ? json_decode($row['setting_value'], true) : null;
         if ($value === null && $row) $value = $row['setting_value'];
         
+        // Strip sensitive tokens from tracking_config in public response
+        if ($key === 'tracking_config' && is_array($value)) {
+            unset($value['fbAccessToken'], $value['tiktokAccessToken']);
+        }
+        
         cacheSet($cacheKey, $value, 300);
         header('X-Cache: MISS');
         header('Cache-Control: public, max-age=300');

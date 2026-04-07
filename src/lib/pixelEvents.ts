@@ -56,16 +56,14 @@ export type { GA4Item };
 
 // --- Tracking functions ---
 
-/** 1. Search — when user searches for products */
+/** 1. Search */
 export function trackSearch(query: string) {
   const config = getTrackingConfig();
   const eventId = generateEventId();
   logEvent('Search', { query });
 
-  // GTM dataLayer
   dlSearch(query);
 
-  // FB Pixel
   if (config.fbPixelEnabled && config.fbPixelId) {
     fbq('track', 'Search', {
       search_string: query,
@@ -73,33 +71,26 @@ export function trackSearch(query: string) {
     }, getFbTrackOpts(eventId));
   }
 
-  // GA4
   if (config.ga4Enabled && config.ga4Id) {
     gtag('event', 'search', { search_term: query });
   }
 
-  // TikTok
   if (config.tiktokPixelEnabled && config.tiktokPixelId) {
     ttq('Search', { query }, { event_id: eventId });
   }
 
-  // Server-side
-  sendServerSideEvent('Search', eventId, undefined, {
-    search_string: query,
-  } as any);
+  sendServerSideEvent('Search', eventId, undefined, { search_string: query } as any);
 }
 
-/** 2. view_item_list — product listing pages */
+/** 2. view_item_list */
 export function trackViewItemList(listId: string, listName: string, products: { id: string; name: string; price: number; category?: string }[]) {
   const config = getTrackingConfig();
   const eventId = generateEventId();
   const ga4Items = products.slice(0, 20).map((p, idx) => toGA4Item(p, 1, { index: idx }));
   logEvent('ViewItemList', { listId, listName, count: products.length });
 
-  // GTM dataLayer
   dlViewItemList(listId, listName, ga4Items);
 
-  // FB Pixel — ViewContent for category
   if (config.fbPixelEnabled && config.fbPixelId) {
     fbq('track', 'ViewContent', {
       content_type: 'product_group',
@@ -108,7 +99,6 @@ export function trackViewItemList(listId: string, listName: string, products: { 
     }, getFbTrackOpts(eventId));
   }
 
-  // GA4
   if (config.ga4Enabled && config.ga4Id) {
     gtag('event', 'view_item_list', {
       item_list_id: listId,
@@ -117,7 +107,6 @@ export function trackViewItemList(listId: string, listName: string, products: { 
     });
   }
 
-  // TikTok — browse
   if (config.tiktokPixelEnabled && config.tiktokPixelId) {
     ttq('ViewContent', {
       content_type: 'product_group',
@@ -133,10 +122,8 @@ export function trackViewContent(product: { id: string; name: string; price: num
   const eventId = generateEventId();
   logEvent('ViewContent', product);
 
-  // GTM dataLayer
   dlViewItem(item);
 
-  // FB Pixel
   if (config.fbPixelEnabled && config.fbPixelId) {
     fbq('track', 'ViewContent', {
       content_ids: [product.id],
@@ -148,7 +135,6 @@ export function trackViewContent(product: { id: string; name: string; price: num
     }, getFbTrackOpts(eventId));
   }
 
-  // GA4
   if (config.ga4Enabled && config.ga4Id) {
     gtag('event', 'view_item', {
       currency: 'BDT',
@@ -157,7 +143,6 @@ export function trackViewContent(product: { id: string; name: string; price: num
     });
   }
 
-  // TikTok
   if (config.tiktokPixelEnabled && config.tiktokPixelId) {
     ttq('ViewContent', {
       content_id: product.id,
@@ -168,7 +153,6 @@ export function trackViewContent(product: { id: string; name: string; price: num
     }, { event_id: eventId });
   }
 
-  // Server-side
   sendServerSideEvent('ViewContent', eventId, undefined, {
     value: product.price,
     currency: 'BDT',
@@ -188,10 +172,8 @@ export function trackAddToCart(
   const eventId = generateEventId();
   logEvent('AddToCart', { product: product.name, quantity, value });
 
-  // GTM dataLayer
   dlAddToCart([item], value);
 
-  // FB Pixel
   if (config.fbPixelEnabled && config.fbPixelId) {
     fbq('track', 'AddToCart', {
       content_ids: [product.id],
@@ -203,7 +185,6 @@ export function trackAddToCart(
     }, getFbTrackOpts(eventId));
   }
 
-  // GA4
   if (config.ga4Enabled && config.ga4Id) {
     gtag('event', 'add_to_cart', {
       currency: 'BDT',
@@ -212,7 +193,6 @@ export function trackAddToCart(
     });
   }
 
-  // TikTok
   if (config.tiktokPixelEnabled && config.tiktokPixelId) {
     ttq('AddToCart', {
       content_id: product.id,
@@ -224,7 +204,6 @@ export function trackAddToCart(
     }, { event_id: eventId });
   }
 
-  // Server-side
   sendServerSideEvent('AddToCart', eventId, undefined, {
     value,
     currency: 'BDT',
@@ -233,7 +212,7 @@ export function trackAddToCart(
   });
 }
 
-/** 5. remove_from_cart — now fires on all platforms */
+/** 5. remove_from_cart — fires on all platforms + CAPI */
 export function trackRemoveFromCart(
   product: { id: string; name: string; price: number; category?: string },
   quantity: number,
@@ -244,10 +223,8 @@ export function trackRemoveFromCart(
   const eventId = generateEventId();
   logEvent('RemoveFromCart', { product: product.name, quantity });
 
-  // GTM dataLayer
   dlRemoveFromCart([item], value);
 
-  // FB Pixel — custom event
   if (config.fbPixelEnabled && config.fbPixelId) {
     fbq('trackCustom', 'RemoveFromCart', {
       content_ids: [product.id],
@@ -257,7 +234,6 @@ export function trackRemoveFromCart(
     }, getFbTrackOpts(eventId));
   }
 
-  // GA4
   if (config.ga4Enabled && config.ga4Id) {
     gtag('event', 'remove_from_cart', {
       currency: 'BDT',
@@ -266,7 +242,6 @@ export function trackRemoveFromCart(
     });
   }
 
-  // TikTok — custom event
   if (config.tiktokPixelEnabled && config.tiktokPixelId) {
     ttq('RemoveFromCart', {
       content_id: product.id,
@@ -274,9 +249,16 @@ export function trackRemoveFromCart(
       currency: 'BDT',
     }, { event_id: eventId });
   }
+
+  // Server-side for RemoveFromCart
+  sendServerSideEvent('RemoveFromCart', eventId, undefined, {
+    value,
+    currency: 'BDT',
+    content_ids: [product.id],
+  });
 }
 
-/** 6. view_cart — now fires FB + TikTok too */
+/** 6. view_cart */
 export function trackViewCart(items: GA4Item[], value: number) {
   const config = getTrackingConfig();
   const eventId = generateEventId();
@@ -284,7 +266,6 @@ export function trackViewCart(items: GA4Item[], value: number) {
 
   dlViewCart(items, value);
 
-  // FB Pixel — custom event
   if (config.fbPixelEnabled && config.fbPixelId) {
     fbq('trackCustom', 'ViewCart', {
       content_ids: items.map(i => i.item_id),
@@ -294,12 +275,10 @@ export function trackViewCart(items: GA4Item[], value: number) {
     }, getFbTrackOpts(eventId));
   }
 
-  // GA4
   if (config.ga4Enabled && config.ga4Id) {
     gtag('event', 'view_cart', { currency: 'BDT', value, items });
   }
 
-  // TikTok
   if (config.tiktokPixelEnabled && config.tiktokPixelId) {
     ttq('ViewContent', {
       content_type: 'product',
@@ -321,10 +300,8 @@ export function trackInitiateCheckout(
   const eventId = generateEventId();
   logEvent('InitiateCheckout', { totalValue, numItems });
 
-  // GTM dataLayer with user_data
   dlBeginCheckout(items, totalValue, coupon, userData);
 
-  // FB Pixel
   if (config.fbPixelEnabled && config.fbPixelId) {
     fbq('track', 'InitiateCheckout', {
       content_ids: items.map(i => i.item_id),
@@ -336,7 +313,6 @@ export function trackInitiateCheckout(
     }, getFbTrackOpts(eventId));
   }
 
-  // GA4
   if (config.ga4Enabled && config.ga4Id) {
     gtag('event', 'begin_checkout', {
       currency: 'BDT',
@@ -345,7 +321,6 @@ export function trackInitiateCheckout(
     });
   }
 
-  // TikTok
   if (config.tiktokPixelEnabled && config.tiktokPixelId) {
     ttq('InitiateCheckout', {
       value: totalValue,
@@ -354,7 +329,6 @@ export function trackInitiateCheckout(
     }, { event_id: eventId });
   }
 
-  // Server-side
   sendServerSideEvent('InitiateCheckout', eventId, userData, {
     value: totalValue,
     currency: 'BDT',
@@ -362,12 +336,21 @@ export function trackInitiateCheckout(
   });
 }
 
-/** 8. add_shipping_info */
-export function trackAddShippingInfo(items: GA4Item[], value: number, shippingTier: string) {
+/** 8. add_shipping_info — now fires CAPI too */
+export function trackAddShippingInfo(items: GA4Item[], value: number, shippingTier: string, userData?: { name?: string; phone?: string; email?: string; district?: string }) {
   const config = getTrackingConfig();
+  const eventId = generateEventId();
   logEvent('AddShippingInfo', { shippingTier, value });
 
   dlAddShippingInfo(items, value, shippingTier);
+
+  if (config.fbPixelEnabled && config.fbPixelId) {
+    fbq('trackCustom', 'AddShippingInfo', {
+      value,
+      currency: 'BDT',
+      content_category: shippingTier,
+    }, getFbTrackOpts(eventId));
+  }
 
   if (config.ga4Enabled && config.ga4Id) {
     gtag('event', 'add_shipping_info', {
@@ -377,6 +360,18 @@ export function trackAddShippingInfo(items: GA4Item[], value: number, shippingTi
       items,
     });
   }
+
+  if (config.tiktokPixelEnabled && config.tiktokPixelId) {
+    ttq('AddShippingInfo', {
+      value,
+      currency: 'BDT',
+    }, { event_id: eventId });
+  }
+
+  sendServerSideEvent('AddShippingInfo', eventId, userData, {
+    value,
+    currency: 'BDT',
+  });
 }
 
 /** 9. add_payment_info */
@@ -385,10 +380,8 @@ export function trackAddPaymentInfo(totalValue: number, paymentType: string, ite
   const eventId = generateEventId();
   logEvent('AddPaymentInfo', { paymentType, totalValue });
 
-  // GTM dataLayer
   dlAddPaymentInfo(items, totalValue, paymentType);
 
-  // FB Pixel — AddPaymentInfo
   if (config.fbPixelEnabled && config.fbPixelId) {
     fbq('track', 'AddPaymentInfo', {
       value: totalValue,
@@ -397,7 +390,6 @@ export function trackAddPaymentInfo(totalValue: number, paymentType: string, ite
     }, getFbTrackOpts(eventId));
   }
 
-  // GA4
   if (config.ga4Enabled && config.ga4Id) {
     gtag('event', 'add_payment_info', {
       currency: 'BDT',
@@ -407,7 +399,6 @@ export function trackAddPaymentInfo(totalValue: number, paymentType: string, ite
     });
   }
 
-  // TikTok
   if (config.tiktokPixelEnabled && config.tiktokPixelId) {
     ttq('AddPaymentInfo', {
       value: totalValue,
@@ -415,7 +406,6 @@ export function trackAddPaymentInfo(totalValue: number, paymentType: string, ite
     }, { event_id: eventId });
   }
 
-  // Server-side
   sendServerSideEvent('AddPaymentInfo', eventId, userData, {
     value: totalValue,
     currency: 'BDT',
@@ -443,23 +433,20 @@ export function trackPurchase(
     quantity: i.quantity,
   }));
 
-  // GTM dataLayer with user_data
   dlPurchase(orderId, ga4Items, totalValue, shipping, 0, coupon, userData);
 
-  // FB Pixel
   if (config.fbPixelEnabled && config.fbPixelId) {
     fbq('track', 'Purchase', {
       content_ids: items.map(i => i.id),
       content_type: 'product',
       value: totalValue,
       currency: 'BDT',
-      contents: items,
+      contents: items.map(i => ({ id: i.id, quantity: i.quantity })),
       order_id: orderId,
       num_items: items.reduce((s, i) => s + i.quantity, 0),
     }, getFbTrackOpts(eventId));
   }
 
-  // GA4
   if (config.ga4Enabled && config.ga4Id) {
     gtag('event', 'purchase', {
       transaction_id: orderId,
@@ -471,7 +458,6 @@ export function trackPurchase(
     });
   }
 
-  // TikTok — CompletePayment
   if (config.tiktokPixelEnabled && config.tiktokPixelId) {
     ttq('CompletePayment', {
       value: totalValue,
@@ -482,7 +468,6 @@ export function trackPurchase(
     }, { event_id: eventId });
   }
 
-  // Server-side (both FB CAPI + TikTok Events API)
   sendServerSideEvent('Purchase', eventId, userData, {
     value: totalValue,
     currency: 'BDT',

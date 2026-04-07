@@ -1,8 +1,7 @@
 /**
- * Server-side tracking bridge with retry queue.
+ * Server-side tracking bridge with retry queue & event quality logging.
  * Sends event data ONLY to backend PHP endpoints.
  * Tokens are read server-side — NEVER sent from browser.
- * Includes SHA256 hashing, first-party cookies, deduplication, and advanced matching.
  */
 import { getTrackingConfig } from '@/lib/trackingConfig';
 import {
@@ -17,24 +16,24 @@ import {
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 const MAX_RETRIES = 2;
-const RETRY_DELAY = 3000;
+const RETRY_DELAY = 2000; // 2 seconds
 
 interface ServerEventPayload {
   event_name: string;
   event_id: string;
   event_time: number;
   user_data: {
-    em?: string; // SHA256 hashed email
-    ph?: string; // SHA256 hashed phone
-    fn?: string; // SHA256 hashed first name
-    ln?: string; // SHA256 hashed last name
-    ct?: string; // SHA256 hashed city
+    em?: string;
+    ph?: string;
+    fn?: string;
+    ln?: string;
+    ct?: string;
     country?: string;
     client_user_agent?: string;
     fbc?: string;
     fbp?: string;
     external_id?: string;
-    fpc_id?: string; // first-party cookie
+    fpc_id?: string;
     ttclid?: string;
   };
   custom_data?: {
@@ -49,11 +48,14 @@ interface ServerEventPayload {
   page_url?: string;
 }
 
-/** Normalize phone: strip leading +88 or 88, then prepend 88 (no plus for hashing) */
+/** Normalize phone: strip ALL leading +88/88 variants, then prepend 88 */
 function normalizePhone(raw?: string): string | undefined {
   if (!raw) return undefined;
   let digits = raw.replace(/[^0-9]/g, '');
-  digits = digits.replace(/^88/, '');
+  // Strip leading 88 (could be double 8888 from bad input)
+  while (digits.startsWith('88') && digits.length > 11) {
+    digits = digits.substring(2);
+  }
   return '88' + digits;
 }
 
@@ -69,17 +71,25 @@ function getExternalId(): string | undefined {
   }
 }
 
+/** Get consistent external_id: logged-in user ID or first-party cookie */
+function getConsistentExternalId(): string {
+  const userId = getExternalId();
+  if (userId) return userId;
+  return getFirstPartyCookie();
+}
+
 async function buildUserData(userData?: { name?: string; phone?: string; email?: string; district?: string }): Promise<ServerEventPayload['user_data']> {
+  const externalId = getConsistentExternalId();
+
   const result: ServerEventPayload['user_data'] = {
     client_user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : undefined,
     fbc: getFbc(),
     fbp: getFbp(),
-    external_id: getExternalId(),
+    external_id: externalId || undefined,
     fpc_id: getFirstPartyCookie(),
     ttclid: getTtclid(),
   };
 
-  // SHA256 hash PII client-side (PHP will also hash, but pre-hashing improves match quality)
   if (userData?.email) {
     result.em = await sha256(userData.email.trim().toLowerCase());
   }
@@ -98,6 +108,27 @@ async function buildUserData(userData?: { name?: string; phone?: string; email?:
   result.country = 'BD';
 
   return result;
+}
+
+// ── Event Quality Logging ──
+
+function logEventQuality(eventName: string, userData: ServerEventPayload['user_data']) {
+  if (import.meta.env.DEV) {
+    console.log(
+      `%c[Event Quality] ${eventName}`,
+      'color:#f59e0b;font-weight:bold',
+      {
+        event_name: eventName,
+        external_id: userData.external_id ? '✅' : '❌',
+        hashed_email: !!userData.em,
+        hashed_phone: !!userData.ph,
+        fbc: !!userData.fbc,
+        fbp: !!userData.fbp,
+        ttclid: !!userData.ttclid,
+        fpc_id: !!userData.fpc_id,
+      }
+    );
+  }
 }
 
 // ── Retry queue ──
@@ -135,7 +166,6 @@ async function sendServerEvent(platform: 'facebook' | 'tiktok', payload: ServerE
   if (import.meta.env.DEV) {
     console.log(`%c[CAPI → ${platform}] ${payload.event_name}`, 'color:#ec4899;font-weight:bold', {
       event_id: payload.event_id,
-      user_data: '(hashed)',
       custom_data: payload.custom_data,
     });
   }
@@ -162,15 +192,17 @@ export async function sendFacebookCAPI(eventName: string, eventId: string, userD
   const config = getTrackingConfig();
   if (!config.fbPixelEnabled || !config.fbPixelId) return;
 
-  // Deduplication: skip if same event+id already sent
   if (isDuplicateEvent(`fb:${eventName}`, eventId)) return;
   if (!isValidEventId(eventId)) return;
+
+  const builtUserData = await buildUserData(userData);
+  logEventQuality(eventName, builtUserData);
 
   const payload: ServerEventPayload = {
     event_name: eventName,
     event_id: eventId,
     event_time: Math.floor(Date.now() / 1000),
-    user_data: await buildUserData(userData),
+    user_data: builtUserData,
     custom_data: customData ? { ...customData, currency: customData.currency || 'BDT' } : undefined,
     page_url: typeof window !== 'undefined' ? window.location.href : undefined,
   };
@@ -185,11 +217,13 @@ export async function sendTikTokCAPI(eventName: string, eventId: string, userDat
   if (isDuplicateEvent(`tt:${eventName}`, eventId)) return;
   if (!isValidEventId(eventId)) return;
 
+  const builtUserData = await buildUserData(userData);
+
   const payload: ServerEventPayload = {
     event_name: eventName,
     event_id: eventId,
     event_time: Math.floor(Date.now() / 1000),
-    user_data: await buildUserData(userData),
+    user_data: builtUserData,
     custom_data: customData ? { ...customData, currency: customData.currency || 'BDT' } : undefined,
     page_url: typeof window !== 'undefined' ? window.location.href : undefined,
   };
