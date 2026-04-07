@@ -133,6 +133,15 @@ export default function TrackingScripts() {
       }
     }
 
+    if (import.meta.env.DEV) {
+      console.log('%c[Tracking] Initialized', 'color:#10b981;font-weight:bold', {
+        fb: config.fbPixelEnabled ? config.fbPixelId : 'off',
+        gtm: config.gtmEnabled ? config.gtmId : 'off',
+        ga4: config.ga4Enabled ? config.ga4Id : 'off',
+        tiktok: config.tiktokPixelEnabled ? config.tiktokPixelId : 'off',
+      });
+    }
+
     setInitialized(true);
   }, []);
 
@@ -146,9 +155,7 @@ export default function TrackingScripts() {
       } else if (consent === 'declined') {
         setShowConsent(false);
       }
-      // If null, cookie consent banner will show
     }).catch(() => {
-      // Fallback: use localStorage config
       if (hasTrackingConsent()) {
         initializeTracking();
         setShowConsent(false);
@@ -197,6 +204,10 @@ export default function TrackingScripts() {
 
     // Server-side PageView
     sendServerSideEvent('PageView', eventId);
+
+    if (import.meta.env.DEV) {
+      console.log(`%c[Tracking] PageView → ${location.pathname}`, 'color:#6366f1;font-weight:bold');
+    }
   }, [location.pathname, location.search, initialized]);
 
   return showConsent ? <CookieConsent onAccept={handleConsentAccept} /> : null;
