@@ -7,6 +7,7 @@
  */
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/token.php';
+require_once __DIR__ . '/../utils/server_tracking.php';
 
 $paymentID = isset($_GET['paymentID']) ? $_GET['paymentID'] : (isset($_POST['paymentID']) ? $_POST['paymentID'] : '');
 $status = isset($_GET['status']) ? $_GET['status'] : (isset($_POST['status']) ? $_POST['status'] : '');
@@ -103,6 +104,32 @@ try {
 
             if (function_exists('serverLog')) {
                 serverLog("bKash callback success: paymentID=$paymentID, trxID=$trxID, amount=$paidAmount");
+            }
+
+            // ── Server-side Purchase tracking for bKash ──
+            if ($orderId) {
+                try {
+                    $orderStmt = $pdo->prepare("SELECT customer_name, customer_phone, district FROM orders WHERE order_id = ?");
+                    $orderStmt->execute([$orderId]);
+                    $orderInfo = $orderStmt->fetch(PDO::FETCH_ASSOC);
+
+                    $itemsStmt = $pdo->prepare("SELECT oi.product_id, oi.product_name, oi.quantity, oi.price FROM order_items oi JOIN orders o ON oi.order_id = o.id WHERE o.order_id = ?");
+                    $itemsStmt->execute([$orderId]);
+                    $orderItems = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+                    fireServerPurchaseEvent([
+                        'order_id' => $orderId,
+                        'total' => $paidAmount,
+                        'items' => $orderItems,
+                        'customer_name' => $orderInfo['customer_name'] ?? '',
+                        'customer_phone' => $orderInfo['customer_phone'] ?? '',
+                        'district' => $orderInfo['district'] ?? '',
+                    ]);
+                } catch (Exception $trackErr) {
+                    if (function_exists('serverLog')) {
+                        serverLog("bKash tracking failed (non-critical): " . $trackErr->getMessage(), 'WARN');
+                    }
+                }
             }
 
             header('Location: ' . $frontendBase . '/bkash/callback?status=success&paymentID=' . urlencode($paymentID) . '&trxID=' . urlencode($trxID));

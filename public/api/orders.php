@@ -8,6 +8,7 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware/auth.php';
 require_once __DIR__ . '/middleware/rate_limit.php';
 require_once __DIR__ . '/middleware/cache.php';
+require_once __DIR__ . '/utils/server_tracking.php';
 
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -238,7 +239,24 @@ if ($method === 'POST') {
         cacheInvalidate('products:');
         
         serverLog("Order created: $orderId, items: " . count($items));
-        jsonResponse(['success' => true, 'orderId' => $orderId, 'id' => $dbOrderId], 201);
+
+        // ── Server-side Purchase tracking (fires even if browser closes) ──
+        $eventId = $data['eventId'] ?? generateServerEventId();
+        try {
+            fireServerPurchaseEvent([
+                'order_id' => $orderId,
+                'total' => $serverTotal,
+                'items' => $items,
+                'customer_name' => $data['customerName'] ?? '',
+                'customer_phone' => $phone,
+                'customer_email' => $data['customerEmail'] ?? '',
+                'district' => $data['district'] ?? '',
+            ], $eventId);
+        } catch (Exception $trackErr) {
+            serverLog("Server tracking failed (non-critical): " . $trackErr->getMessage(), 'WARN');
+        }
+
+        jsonResponse(['success' => true, 'orderId' => $orderId, 'id' => $dbOrderId, 'eventId' => $eventId], 201);
 
     } catch (Exception $e) {
         $pdo->rollBack();

@@ -16,6 +16,12 @@ export function setConsentStatus(status: 'accepted' | 'declined'): void {
   localStorage.setItem(CONSENT_KEY, status);
 }
 
+/** Essential tracking (PageView, Purchase) always allowed. Returns true unless explicitly declined for personalization. */
 export function hasTrackingConsent(): boolean {
+  return getConsentStatus() !== 'declined';
+}
+
+/** Check if full personalization/ads tracking is consented */
+export function hasFullTrackingConsent(): boolean {
   return getConsentStatus() === 'accepted';
 }

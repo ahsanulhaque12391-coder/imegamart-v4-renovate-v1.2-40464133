@@ -156,22 +156,30 @@ export default function TrackingScripts() {
     setInitialized(true);
   }, []);
 
-  // ── Load config from API on mount, then initialize if consent given ──
+  // ── Load config: initialize essential tracking immediately from cache, then update from API ──
   useEffect(() => {
-    loadTrackingConfigFromApi().then(() => {
-      const consent = getConsentStatus();
-      if (consent === 'accepted') {
+    // ALWAYS initialize essential tracking (PageView, Purchase) from cached config
+    // This ensures first-visit tracking works even if API is slow/down
+    const cachedConfig = getTrackingConfig();
+    const consent = getConsentStatus();
+
+    // Essential tracking fires immediately — no consent gate
+    if (cachedConfig.fbPixelId || cachedConfig.gtmId || cachedConfig.ga4Id || cachedConfig.tiktokPixelId) {
+      initializeTracking();
+    }
+
+    if (consent === 'accepted') {
+      setShowConsent(false);
+    } else if (consent === 'declined') {
+      setShowConsent(false);
+    }
+
+    // Then refresh from API in background (updates cache for next page)
+    loadTrackingConfigFromApi().then((freshConfig) => {
+      if (!initialized && (freshConfig.fbPixelId || freshConfig.gtmId || freshConfig.ga4Id || freshConfig.tiktokPixelId)) {
         initializeTracking();
-        setShowConsent(false);
-      } else if (consent === 'declined') {
-        setShowConsent(false);
       }
-    }).catch(() => {
-      if (hasTrackingConsent()) {
-        initializeTracking();
-        setShowConsent(false);
-      }
-    });
+    }).catch(() => {});
   }, [initializeTracking]);
 
   const handleConsentAccept = useCallback(() => {
