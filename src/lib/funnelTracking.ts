@@ -47,7 +47,7 @@ export function trackBeginCheckoutClick(source: 'cart_page' | 'buy_now' | 'stick
     gtag('event', 'begin_checkout_click', { source, value, currency: 'BDT', items_count: itemCount });
   }
 
-  sendServerSideEvent('BeginCheckoutClick', eventId, undefined, { value, currency: 'BDT', source });
+  sendServerSideEvent('BeginCheckoutClick', eventId, undefined, { value, currency: 'BDT', num_items: itemCount });
 }
 
 /** Fired when user focuses the first form field */
