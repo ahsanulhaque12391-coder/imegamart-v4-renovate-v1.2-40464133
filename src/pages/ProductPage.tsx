@@ -11,6 +11,8 @@ import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
 import { ProductJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import ProductMediaGallery from '@/components/product/ProductMediaGallery';
+import ScarcityTimer from '@/components/conversion/ScarcityTimer';
+import StockCounter from '@/components/conversion/StockCounter';
 import ReviewForm from '@/components/product/ReviewForm';
 import { useI18n } from '@/lib/i18n';
 import type { Review } from '@/types';
