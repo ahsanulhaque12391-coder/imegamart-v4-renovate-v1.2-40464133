@@ -112,6 +112,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
       <MobileBottomNav />
       <MobileMenuDrawer />
       <WhatsAppButton />
+      <LivePurchaseNotification />
     </div>
   );
 }
