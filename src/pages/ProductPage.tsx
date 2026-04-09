@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Star, ShoppingCart, Zap, Truck, ChevronRight, Minus, Plus, Shield, RotateCcw, ArrowLeft, Tag, Package, AlertTriangle, Eye, Flame, CheckCircle, CreditCard } from 'lucide-react';
+import { Star, ShoppingCart, Zap, Truck, ChevronRight, Minus, Plus, Shield, RotateCcw, ArrowLeft, Tag, Package, AlertTriangle, Eye, Flame, CheckCircle, CreditCard, Clock } from 'lucide-react';
 import { useProduct, useProducts } from '@/hooks/useProducts';
 import { useReviews } from '@/hooks/useSettings';
 import { useCart } from '@/contexts/CartContext';
@@ -11,6 +11,8 @@ import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
 import { ProductJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import ProductMediaGallery from '@/components/product/ProductMediaGallery';
+import ScarcityTimer from '@/components/conversion/ScarcityTimer';
+import StockCounter from '@/components/conversion/StockCounter';
 import ReviewForm from '@/components/product/ReviewForm';
 import { useI18n } from '@/lib/i18n';
 import type { Review } from '@/types';
@@ -183,9 +185,10 @@ export default function ProductPage() {
                 <Eye className="w-3 h-3 text-primary/60" /> {viewingCount} জন দেখছেন
               </span>
               {availableStock > 0 && availableStock <= 10 && (
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-destructive bg-destructive/8 px-3 py-1.5 rounded-full animate-pulse">
-                  <Flame className="w-3 h-3" /> মাত্র {availableStock}টি বাকি!
-                </span>
+                <StockCounter stock={availableStock} />
+              )}
+              {product.isFlashSale && product.flashSaleEndDate && (
+                <ScarcityTimer endDate={product.flashSaleEndDate} className="mt-1" />
               )}
             </div>
 
@@ -313,9 +316,12 @@ export default function ProductPage() {
               </div>
 
               {availableStock > 0 && availableStock <= 10 && (
-                <div className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-destructive bg-destructive/8 px-4 py-2 rounded-full animate-pulse">
-                  <Flame className="w-4 h-4" /> মাত্র {availableStock}টি বাকি — তাড়াতাড়ি অর্ডার করুন!
+                <div className="mb-5">
+                  <StockCounter stock={availableStock} />
                 </div>
+              )}
+              {product.isFlashSale && product.flashSaleEndDate && (
+                <ScarcityTimer endDate={product.flashSaleEndDate} className="mb-5" />
               )}
 
               {hasAttributes && (

@@ -15,6 +15,7 @@ import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import MobileMenuDrawer from '@/components/layout/MobileMenuDrawer';
 import TrackingScripts from '@/components/TrackingScripts';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import LivePurchaseNotification from '@/components/conversion/LivePurchaseNotification';
 import { ADMIN_PATH } from '@/lib/adminPath';
 import { loadSiteSettingsFromApi, applyFavicon, useSiteSettingsStore } from '@/lib/siteSettings';
 
@@ -23,6 +24,7 @@ const HomePage = lazy(() => import('./pages/Index'));
 const ShopPage = lazy(() => import('./pages/ShopPage'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
 const CartPage = lazy(() => import('./pages/CartPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const FAQPage = lazy(() => import('./pages/FAQPage'));
 const ShippingPolicy = lazy(() => import('./pages/ShippingPolicy'));
@@ -111,6 +113,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
       <MobileBottomNav />
       <MobileMenuDrawer />
       <WhatsAppButton />
+      <LivePurchaseNotification />
     </div>
   );
 }
@@ -129,6 +132,7 @@ function AppRoutes() {
       <Route path="/shop" element={<PublicLayout><ShopPage /></PublicLayout>} />
       <Route path="/product/:slug" element={<PublicLayout><ProductPage /></PublicLayout>} />
       <Route path="/cart" element={<PublicLayout><CartPage /></PublicLayout>} />
+      <Route path="/checkout" element={<PublicLayout><CheckoutPage /></PublicLayout>} />
       <Route path="/contact" element={<PublicLayout><ContactPage /></PublicLayout>} />
       <Route path="/faq" element={<PublicLayout><FAQPage /></PublicLayout>} />
       <Route path="/shipping-policy" element={<PublicLayout><ShippingPolicy /></PublicLayout>} />

@@ -5,17 +5,23 @@ import { Trash2, Minus, Plus, ShoppingBag, ChevronRight, ArrowRight } from 'luci
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef } from 'react';
-import CheckoutModal from '@/components/checkout/CheckoutModal';
 import { trackViewCart, trackRemoveFromCart, toGA4Item } from '@/lib/pixelEvents';
+import { trackBeginCheckoutClick } from '@/lib/funnelTracking';
 import { useI18n } from '@/lib/i18n';
+import StockCounter from '@/components/conversion/StockCounter';
 
 export default function CartPage() {
+  const navigate = useNavigate();
   const { items, removeFromCart, updateQuantity, subtotal, couponDiscount, appliedCoupon, applyCoupon, removeCoupon, itemCount } = useCart();
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const trackedView = useRef(false);
   const { t } = useI18n();
+
+  const goToCheckout = () => {
+    trackBeginCheckoutClick('cart_page', subtotal, itemCount);
+    navigate('/checkout');
+  };
 
   useEffect(() => {
     if (items.length > 0 && !trackedView.current) {
@@ -79,6 +85,7 @@ export default function CartPage() {
                   {item.selectedVariant?.size && <p className="text-[11px] text-muted-foreground/50 mt-0.5">{t('cart.size')}: {item.selectedVariant.size}</p>}
                   {item.selectedVariant?.color && <p className="text-[11px] text-muted-foreground/50">{item.selectedVariant.color}</p>}
                   <p className="text-base font-bold mt-2">৳{item.product.price.toLocaleString()}</p>
+                  <StockCounter stock={item.product.stock} compact className="mt-1" />
                   <div className="flex items-center justify-between mt-3">
                     <div className="flex items-center gap-0 border border-border/20 rounded-full overflow-hidden">
                       <button onClick={() => updateQuantity(item.product.id, item.quantity - 1, item.selectedVariant)} className="px-3 py-2 hover:bg-secondary/50 transition-all duration-500"><Minus className="w-3 h-3" /></button>
@@ -129,7 +136,7 @@ export default function CartPage() {
                   <span>{t('cart.total')}</span><span className="text-primary">৳{(subtotal - couponDiscount).toLocaleString()}</span>
                 </div>
               </div>
-              <Button className="w-full mt-6 h-13 text-base gap-2" size="lg" onClick={() => setCheckoutOpen(true)}>
+              <Button className="w-full mt-6 h-13 text-base gap-2" size="lg" onClick={goToCheckout}>
                 {t('cart.placeOrder')} <ArrowRight className="w-4 h-4" />
               </Button>
             </div>
@@ -143,12 +150,10 @@ export default function CartPage() {
           <span className="text-sm font-medium">{t('cart.total')}: <span className="text-primary font-bold text-base">৳{(subtotal - couponDiscount).toLocaleString()}</span></span>
           <span className="text-[11px] text-muted-foreground/50">{t('cart.items', { count: itemCount })}</span>
         </div>
-        <Button className="w-full h-12 text-base gap-2" onClick={() => setCheckoutOpen(true)}>
+        <Button className="w-full h-12 text-base gap-2" onClick={goToCheckout}>
           {t('cart.placeOrder')} <ArrowRight className="w-4 h-4" />
         </Button>
       </div>
-
-      <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
     </>
   );
 }
