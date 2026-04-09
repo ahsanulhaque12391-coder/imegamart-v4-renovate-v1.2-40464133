@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { X, ShieldAlert, AlertTriangle, ArrowLeft, Copy, Loader2 } from 'lucide-react';
 import { z } from 'zod';
 import { trackPurchase, trackAddPaymentInfo, trackInitiateCheckout, trackAddShippingInfo, toGA4Item } from '@/lib/pixelEvents';
+import { trackBeginCheckoutClick, trackFormStarted, trackFormCompleted, trackCheckoutError } from '@/lib/funnelTracking';
 import { sanitizeHTML, sanitizePhone, isHoneypotFilled } from '@/lib/security';
 import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord } from '@/lib/fraudChecker';
 import { toast } from 'sonner';
