@@ -190,8 +190,6 @@ export default function ProductPage() {
               {product.isFlashSale && product.flashSaleEndDate && (
                 <ScarcityTimer endDate={product.flashSaleEndDate} className="mt-1" />
               )}
-                </span>
-              )}
             </div>
 
             {hasAttributes && (
