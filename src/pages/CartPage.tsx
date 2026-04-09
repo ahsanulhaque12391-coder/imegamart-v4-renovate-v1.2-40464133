@@ -11,12 +11,17 @@ import { useI18n } from '@/lib/i18n';
 import StockCounter from '@/components/conversion/StockCounter';
 
 export default function CartPage() {
+  const navigate = useNavigate();
   const { items, removeFromCart, updateQuantity, subtotal, couponDiscount, appliedCoupon, applyCoupon, removeCoupon, itemCount } = useCart();
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState('');
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const trackedView = useRef(false);
   const { t } = useI18n();
+
+  const goToCheckout = () => {
+    trackBeginCheckoutClick('cart_page', subtotal, itemCount);
+    navigate('/checkout');
+  };
 
   useEffect(() => {
     if (items.length > 0 && !trackedView.current) {
