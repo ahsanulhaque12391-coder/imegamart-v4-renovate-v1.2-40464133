@@ -113,6 +113,12 @@ export function trackViewItemList(listId: string, listName: string, products: { 
       content_id: listId,
     }, { event_id: eventId });
   }
+
+  sendServerSideEvent('ViewContent', eventId, undefined, {
+    content_ids: products.slice(0, 10).map(p => p.id),
+    value: products.reduce((s, p) => s + p.price, 0),
+    currency: 'BDT',
+  });
 }
 
 /** 3. view_item — Product detail page */
@@ -258,7 +264,7 @@ export function trackRemoveFromCart(
   });
 }
 
-/** 6. view_cart */
+/** 6. view_cart — now with CAPI */
 export function trackViewCart(items: GA4Item[], value: number) {
   const config = getTrackingConfig();
   const eventId = generateEventId();
@@ -286,6 +292,13 @@ export function trackViewCart(items: GA4Item[], value: number) {
       currency: 'BDT',
     }, { event_id: eventId });
   }
+
+  sendServerSideEvent('ViewCart', eventId, undefined, {
+    value,
+    currency: 'BDT',
+    content_ids: items.map(i => i.item_id),
+    num_items: items.reduce((s, i) => s + i.quantity, 0),
+  });
 }
 
 /** 7. begin_checkout — Enhanced Conversions */
