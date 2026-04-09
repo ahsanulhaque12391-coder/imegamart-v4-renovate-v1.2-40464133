@@ -135,7 +135,7 @@ export default function CartPage() {
                   <span>{t('cart.total')}</span><span className="text-primary">৳{(subtotal - couponDiscount).toLocaleString()}</span>
                 </div>
               </div>
-              <Button className="w-full mt-6 h-13 text-base gap-2" size="lg" onClick={() => setCheckoutOpen(true)}>
+              <Button className="w-full mt-6 h-13 text-base gap-2" size="lg" onClick={goToCheckout}>
                 {t('cart.placeOrder')} <ArrowRight className="w-4 h-4" />
               </Button>
             </div>
@@ -149,12 +149,10 @@ export default function CartPage() {
           <span className="text-sm font-medium">{t('cart.total')}: <span className="text-primary font-bold text-base">৳{(subtotal - couponDiscount).toLocaleString()}</span></span>
           <span className="text-[11px] text-muted-foreground/50">{t('cart.items', { count: itemCount })}</span>
         </div>
-        <Button className="w-full h-12 text-base gap-2" onClick={() => setCheckoutOpen(true)}>
+        <Button className="w-full h-12 text-base gap-2" onClick={goToCheckout}>
           {t('cart.placeOrder')} <ArrowRight className="w-4 h-4" />
         </Button>
       </div>
-
-      <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
     </>
   );
 }
