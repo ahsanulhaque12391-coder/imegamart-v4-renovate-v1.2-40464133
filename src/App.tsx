@@ -23,6 +23,7 @@ const HomePage = lazy(() => import('./pages/Index'));
 const ShopPage = lazy(() => import('./pages/ShopPage'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
 const CartPage = lazy(() => import('./pages/CartPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const FAQPage = lazy(() => import('./pages/FAQPage'));
 const ShippingPolicy = lazy(() => import('./pages/ShippingPolicy'));
@@ -129,6 +130,7 @@ function AppRoutes() {
       <Route path="/shop" element={<PublicLayout><ShopPage /></PublicLayout>} />
       <Route path="/product/:slug" element={<PublicLayout><ProductPage /></PublicLayout>} />
       <Route path="/cart" element={<PublicLayout><CartPage /></PublicLayout>} />
+      <Route path="/checkout" element={<PublicLayout><CheckoutPage /></PublicLayout>} />
       <Route path="/contact" element={<PublicLayout><ContactPage /></PublicLayout>} />
       <Route path="/faq" element={<PublicLayout><FAQPage /></PublicLayout>} />
       <Route path="/shipping-policy" element={<PublicLayout><ShippingPolicy /></PublicLayout>} />

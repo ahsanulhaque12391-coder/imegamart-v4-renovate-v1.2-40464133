@@ -5,9 +5,10 @@ import { Trash2, Minus, Plus, ShoppingBag, ChevronRight, ArrowRight } from 'luci
 import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef } from 'react';
-import CheckoutModal from '@/components/checkout/CheckoutModal';
 import { trackViewCart, trackRemoveFromCart, toGA4Item } from '@/lib/pixelEvents';
+import { trackBeginCheckoutClick } from '@/lib/funnelTracking';
 import { useI18n } from '@/lib/i18n';
+import StockCounter from '@/components/conversion/StockCounter';
 
 export default function CartPage() {
   const { items, removeFromCart, updateQuantity, subtotal, couponDiscount, appliedCoupon, applyCoupon, removeCoupon, itemCount } = useCart();
