@@ -15,6 +15,7 @@ import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import MobileMenuDrawer from '@/components/layout/MobileMenuDrawer';
 import TrackingScripts from '@/components/TrackingScripts';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import LivePurchaseNotification from '@/components/conversion/LivePurchaseNotification';
 import { ADMIN_PATH } from '@/lib/adminPath';
 import { loadSiteSettingsFromApi, applyFavicon, useSiteSettingsStore } from '@/lib/siteSettings';
 
