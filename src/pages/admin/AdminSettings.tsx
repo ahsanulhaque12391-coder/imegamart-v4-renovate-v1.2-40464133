@@ -431,6 +431,24 @@ export default function AdminSettings() {
             )}
           </div>
 
+          {/* Live Purchase Notification Toggle */}
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <ShoppingBag className="w-4 h-4 text-primary" />
+              <h3 className="text-sm font-heading font-bold">Live Purchase Notification</h3>
+            </div>
+            <p className="text-xs text-muted-foreground">সাইটে "কেউ একটি পণ্য কিনেছেন" নোটিফিকেশন দেখাবে। বন্ধ করলে নোটিফিকেশন আর আসবে না।</p>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <div className="relative inline-flex items-center">
+                <input type="checkbox" checked={branding.livePurchaseNotification !== false}
+                  onChange={e => setBranding({ ...branding, livePurchaseNotification: e.target.checked })}
+                  className="sr-only peer" />
+                <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
+              </div>
+              <span className="text-sm font-medium">{branding.livePurchaseNotification !== false ? 'চালু আছে' : 'বন্ধ আছে'}</span>
+            </label>
+          </div>
+
           <Button onClick={handleSaveBranding} className="w-full sm:w-auto" disabled={saving}>
             {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />} Save Branding Settings
           </Button>
