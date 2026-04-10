@@ -92,9 +92,11 @@ export function trackViewItemList(listId: string, listName: string, products: { 
   dlViewItemList(listId, listName, ga4Items);
 
   if (config.fbPixelEnabled && config.fbPixelId) {
-    fbq('track', 'ViewContent', {
+    // Use trackCustom to avoid clashing with product-level ViewContent
+    fbq('trackCustom', 'ViewItemList', {
       content_type: 'product_group',
       content_category: listName,
+      content_ids: ga4Items.slice(0, 10).map(i => i.item_id),
       contents: ga4Items.slice(0, 10).map(i => ({ id: i.item_id, quantity: 1 })),
     }, getFbTrackOpts(eventId));
   }
@@ -346,6 +348,8 @@ export function trackInitiateCheckout(
     value: totalValue,
     currency: 'BDT',
     num_items: numItems,
+    content_ids: items.map(i => i.item_id),
+    contents: items.map(i => ({ id: i.item_id, quantity: i.quantity })),
   });
 }
 
@@ -384,6 +388,7 @@ export function trackAddShippingInfo(items: GA4Item[], value: number, shippingTi
   sendServerSideEvent('AddShippingInfo', eventId, userData, {
     value,
     currency: 'BDT',
+    content_ids: items.map(i => i.item_id),
   });
 }
 
@@ -422,6 +427,7 @@ export function trackAddPaymentInfo(totalValue: number, paymentType: string, ite
   sendServerSideEvent('AddPaymentInfo', eventId, userData, {
     value: totalValue,
     currency: 'BDT',
+    content_ids: items.map(i => i.item_id),
   });
 }
 

@@ -104,6 +104,7 @@ export default function BuyNowCheckout({
       if (!trackedCheckout.current) {
         const ecomItems = [toGA4Item({ id: product.id, name: product.name, price: product.price, category: product.category }, quantity)];
         trackInitiateCheckout(product.price * quantity, quantity, ecomItems);
+        trackBeginCheckoutClick('buy_now', product.price * quantity, quantity);
         trackedCheckout.current = true;
       }
     }
