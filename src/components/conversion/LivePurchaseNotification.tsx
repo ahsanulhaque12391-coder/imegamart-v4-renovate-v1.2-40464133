@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ShoppingBag, X } from 'lucide-react';
+import { useSiteSettings } from '@/lib/siteSettings';
 
 const DISTRICTS = ['ঢাকা', 'চট্টগ্রাম', 'রাজশাহী', 'সিলেট', 'খুলনা', 'বরিশাল', 'রংপুর', 'ময়মনসিংহ', 'কুমিল্লা', 'গাজীপুর', 'নারায়ণগঞ্জ'];
 const NAMES = ['রহিম', 'করিম', 'আয়েশা', 'ফাতিমা', 'সাকিব', 'তানিয়া', 'মিতু', 'রাফি', 'নিশাত', 'আরিফ', 'সুমাইয়া', 'জাহিদ'];
@@ -29,6 +30,8 @@ interface LivePurchaseNotificationProps {
 }
 
 export default function LivePurchaseNotification({ productNames = [], interval = 30000 }: LivePurchaseNotificationProps) {
+  const settings = useSiteSettings();
+  const enabled = settings.livePurchaseNotification !== false;
   const [notification, setNotification] = useState<NotificationData | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -54,7 +57,7 @@ export default function LivePurchaseNotification({ productNames = [], interval =
     };
   }, [showNotification, interval]);
 
-  if (!notification || !visible) return null;
+  if (!enabled || !notification || !visible) return null;
 
   return (
     <div className="fixed bottom-24 md:bottom-6 left-4 z-[45] animate-in slide-in-from-left-full duration-500 max-w-[320px]">
