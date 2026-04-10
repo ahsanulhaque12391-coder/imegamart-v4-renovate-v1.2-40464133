@@ -58,7 +58,7 @@ export default function CheckoutPage() {
     if (items.length > 0 && !trackedCheckout.current) {
       const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
       trackInitiateCheckout(subtotal, itemCount, ecomItems);
-      trackBeginCheckoutClick('cart_page', subtotal, itemCount);
+      // NOTE: trackBeginCheckoutClick fires from CartPage button click — NOT here to avoid duplicate
       trackedCheckout.current = true;
     }
   }, [items.length, subtotal, itemCount]);

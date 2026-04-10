@@ -156,27 +156,33 @@ export default function TrackingScripts() {
     setInitialized(true);
   }, []);
 
-  // ── Load config: initialize essential tracking immediately from cache, then update from API ──
+  // ── Load config: initialize tracking based on consent status ──
   useEffect(() => {
-    // ALWAYS initialize essential tracking (PageView, Purchase) from cached config
-    // This ensures first-visit tracking works even if API is slow/down
     const cachedConfig = getTrackingConfig();
     const consent = getConsentStatus();
 
-    // Essential tracking fires immediately — no consent gate
-    if (cachedConfig.fbPixelId || cachedConfig.gtmId || cachedConfig.ga4Id || cachedConfig.tiktokPixelId) {
-      initializeTracking();
-    }
-
     if (consent === 'accepted') {
       setShowConsent(false);
+      // Full tracking — user already consented
+      if (cachedConfig.fbPixelId || cachedConfig.gtmId || cachedConfig.ga4Id || cachedConfig.tiktokPixelId) {
+        initializeTracking();
+      }
     } else if (consent === 'declined') {
       setShowConsent(false);
+      // Only essential (first-party cookies for session) — NO third-party scripts
+      getFirstPartyCookie();
+    } else {
+      // No decision yet — initialize first-party cookies only, show consent banner
+      // Scripts will load after user accepts
+      getFirstPartyCookie();
+      getFbc();
+      getTtclid();
     }
 
-    // Then refresh from API in background (updates cache for next page)
+    // Refresh config from API in background (updates cache for next page)
     loadTrackingConfigFromApi().then((freshConfig) => {
-      if (!initialized && (freshConfig.fbPixelId || freshConfig.gtmId || freshConfig.ga4Id || freshConfig.tiktokPixelId)) {
+      const currentConsent = getConsentStatus();
+      if (currentConsent === 'accepted' && !initialized && (freshConfig.fbPixelId || freshConfig.gtmId || freshConfig.ga4Id || freshConfig.tiktokPixelId)) {
         initializeTracking();
       }
     }).catch(() => {});

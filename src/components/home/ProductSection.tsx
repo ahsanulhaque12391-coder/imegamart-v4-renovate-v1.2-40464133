@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ProductCard from '@/components/product/ProductCard';
 import { ChevronRight } from 'lucide-react';
 import type { Product } from '@/types';
-import { dlViewItemList, toGA4Item } from '@/lib/pixelEvents';
+import { trackViewItemList, toGA4Item } from '@/lib/pixelEvents';
 
 interface ProductSectionProps {
   title: string;
@@ -18,8 +18,7 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
 
   useEffect(() => {
     if (products.length > 0 && !tracked.current) {
-      const ga4Items = products.slice(0, 12).map((p, idx) => toGA4Item(p, 1, { index: idx }));
-      dlViewItemList(listId, title, ga4Items);
+      trackViewItemList(listId, title, products.slice(0, 12));
       tracked.current = true;
     }
   }, [products.length, listId, title]);
