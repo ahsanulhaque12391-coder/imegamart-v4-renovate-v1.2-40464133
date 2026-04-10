@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import ProductCard from '@/components/product/ProductCard';
 import { ChevronRight } from 'lucide-react';
 import type { Product } from '@/types';
-import { trackViewItemList, toGA4Item } from '@/lib/pixelEvents';
+import { trackViewItemList } from '@/lib/pixelEvents';
 
 interface ProductSectionProps {
   title: string;
