@@ -38,6 +38,7 @@ export interface SiteSettings {
   heroOverlay: HeroOverlaySettings;
   googleSheetWebhookUrl: string;
   homeSections: HomeSectionConfig[];
+  livePurchaseNotification: boolean;
 }
 
 const defaultHeroOverlay: HeroOverlaySettings = {
@@ -68,6 +69,7 @@ const defaults: SiteSettings = {
   heroOverlay: defaultHeroOverlay,
   googleSheetWebhookUrl: '',
   homeSections: defaultHomeSections,
+  livePurchaseNotification: true,
 };
 
 function readFromStorage(): SiteSettings {
