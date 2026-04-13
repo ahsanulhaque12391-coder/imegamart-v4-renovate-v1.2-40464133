@@ -25,7 +25,7 @@ export default function Footer() {
   const ci = contactInfo || { phone: '', email: '', address: '', whatsapp: '' };
 
   return (
-    <footer className="bg-foreground text-background/90 pb-20 md:pb-0 min-h-[320px] md:min-h-[400px]">
+    <footer className="bg-foreground text-background/90 pb-20 md:pb-0 min-h-[320px] md:min-h-[400px]" style={{ contentVisibility: 'auto', containIntrinsicSize: '0 400px' }}>
       <div className="container py-16 md:py-24">
         {/* Mobile logo */}
         <div className="mb-12 md:hidden">
