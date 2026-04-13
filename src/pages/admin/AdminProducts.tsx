@@ -425,7 +425,9 @@ export default function AdminProducts() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [csvUploading, setCsvUploading] = useState(false);
+  const [jsonImporting, setJsonImporting] = useState(false);
   const csvInputRef = useRef<HTMLInputElement>(null);
+  const jsonInputRef = useRef<HTMLInputElement>(null);
   const mp4InputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState({
