@@ -14,9 +14,11 @@ interface ProductSectionProps {
   scrollable?: boolean;
   /** Max products to show in grid mode before "Load More" (default 12) */
   pageSize?: number;
+  /** Total max products to display (admin controlled) */
+  maxProducts?: number;
 }
 
-export default function ProductSection({ title, products, viewAllLink, scrollable, pageSize = 12 }: ProductSectionProps) {
+export default function ProductSection({ title, products, viewAllLink, scrollable, pageSize = 12, maxProducts }: ProductSectionProps) {
   const { paginationStyle } = useSiteSettings();
   const tracked = useRef(false);
   const listId = title.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
