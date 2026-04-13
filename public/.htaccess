@@ -23,7 +23,14 @@ RewriteRule ^product-feed\.xml$ /api/product-feed.php [L]
 # Google Merchant Center Feed
 RewriteRule ^google-feed\.xml$ /api/google-feed.php [L]
 
-# SPA fallback
+# ── Bot Prerender — serve OG meta tags to crawlers ──
+RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|TelegramBot|Slackbot|Discordbot|Pinterest|Googlebot|bingbot|Baiduspider|Applebot|TikTok|Bytespider|Sogou|YandexBot|DuckDuckBot|Seznambot) [NC]
+RewriteCond %{REQUEST_URI} !^/api/ [NC]
+RewriteCond %{REQUEST_URI} !^/uploads/ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ /prerender.php [L,QSA]
+
+# SPA fallback (humans only — bots handled above)
 RewriteRule ^index\.html$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
