@@ -92,7 +92,19 @@ function ScrollToTop() {
   return null;
 }
 
-// Favicon is applied once in main.tsx — no duplicate call needed here
+// Load settings from API on app mount (applies favicon, logo, pagination style etc.)
+function useLoadSettings() {
+  const loaded = useSiteSettingsStore((s) => s.loaded);
+  useEffect(() => {
+    if (!loaded) {
+      import('./lib/siteSettings').then(m => {
+        m.loadSiteSettingsFromApi().then(settings => {
+          m.applyFavicon(settings.faviconUrl);
+        }).catch(() => {});
+      });
+    }
+  }, [loaded]);
+}
 
 function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
