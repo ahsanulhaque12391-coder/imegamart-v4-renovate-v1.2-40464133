@@ -225,7 +225,7 @@ async function createSquareFavicon(url: string): Promise<{ href: string; type: s
         }
 
         const size = 192;
-        const padding = sourceWidth === sourceHeight ? 20 : 16;
+        const padding = Math.round(size * 0.1);
         const available = size - padding * 2;
         const scale = Math.min(available / sourceWidth, available / sourceHeight);
         const drawWidth = Math.max(1, Math.round(sourceWidth * scale));
