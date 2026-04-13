@@ -875,10 +875,17 @@ export default function AdminProducts() {
       <ApiDebugPanel />
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h2 className="!mb-0">Products ({productList.length})</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <input ref={csvInputRef} type="file" accept=".csv" onChange={handleCsvUpload} className="hidden" />
+          <input ref={jsonInputRef} type="file" accept=".json" onChange={handleJsonImport} className="hidden" />
+          <Button size="sm" variant="outline" onClick={() => jsonInputRef.current?.click()} disabled={jsonImporting} className="inline-flex items-center gap-1.5">
+            {jsonImporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} Import
+          </Button>
+          <Button size="sm" variant="outline" onClick={handleExportProducts} className="inline-flex items-center gap-1.5">
+            <Download className="w-3.5 h-3.5" /> Export{selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}
+          </Button>
           <Button size="sm" variant="outline" onClick={() => csvInputRef.current?.click()} disabled={csvUploading} className="inline-flex items-center gap-1.5">
-            {csvUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} CSV Import
+            {csvUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} CSV
           </Button>
           <Button size="sm" onClick={() => openForm(null)} className="inline-flex items-center gap-1.5">
             <Plus className="w-3.5 h-3.5 shrink-0" /> Add Product
@@ -887,8 +894,11 @@ export default function AdminProducts() {
       </div>
 
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 bg-primary/5 border border-primary/20 rounded-xl px-4 py-2.5">
+        <div className="flex items-center gap-3 bg-primary/5 border border-primary/20 rounded-xl px-4 py-2.5 flex-wrap">
           <span className="text-sm font-medium">{selectedIds.size} টি সিলেক্টেড</span>
+          <Button size="sm" variant="outline" onClick={handleExportProducts} className="h-8 gap-1.5">
+            <Download className="w-3.5 h-3.5" /> এক্সপোর্ট
+          </Button>
           <Button size="sm" variant="destructive" onClick={handleBulkDelete} disabled={bulkDeleting} className="h-8 gap-1.5">
             {bulkDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />} সব মুছুন
           </Button>
