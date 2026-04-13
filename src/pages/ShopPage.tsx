@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useSiteSettings } from '@/lib/siteSettings';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Filter, X, ChevronRight, SlidersHorizontal, ChevronDown } from 'lucide-react';
