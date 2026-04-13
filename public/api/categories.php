@@ -9,6 +9,24 @@ require_once __DIR__ . '/middleware/auth.php';
 require_once __DIR__ . '/middleware/cache.php';
 
 $pdo = getDB();
+
+
+// Auto-add google_category column if missing
+function ensureCategoryColumns(PDO $pdo): void {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+    try {
+        $result = $pdo->query("SHOW COLUMNS FROM categories LIKE 'google_category'");
+        if (!$result->fetch()) {
+            $pdo->exec("ALTER TABLE categories ADD COLUMN google_category VARCHAR(500) DEFAULT NULL");
+            serverLog("Auto-added column: categories.google_category", 'INFO');
+        }
+    } catch (Exception $e) {
+        serverLog("ensureCategoryColumns: " . $e->getMessage(), 'WARNING');
+    }
+}
+
 $method = $_SERVER['REQUEST_METHOD'];
 
 // Read raw input once and cache it
@@ -35,8 +53,9 @@ if ($method === 'GET') {
     }
 
     header('X-Cache: MISS');
+    ensureCategoryColumns($pdo);
     $stmt = $pdo->query("
-        SELECT c.id, c.name, c.slug, c.icon, c.image_url, 
+        SELECT c.id, c.name, c.slug, c.icon, c.image_url, c.google_category,
                COALESCE(pc.cnt, 0) AS product_count, 
                c.is_active, c.sort_order 
         FROM categories c 
@@ -61,7 +80,8 @@ if ($method === 'POST') {
         logAndError('Category name and slug are required', 400);
     }
     
-    $stmt = $pdo->prepare("INSERT INTO categories (name, slug, icon, image_url, is_active, sort_order) VALUES (?, ?, ?, ?, ?, ?)");
+    ensureCategoryColumns($pdo);
+    $stmt = $pdo->prepare("INSERT INTO categories (name, slug, icon, image_url, is_active, sort_order, google_category) VALUES (?, ?, ?, ?, ?, ?, ?)");
     $stmt->execute([
         sanitize($data['name'] ?? '', 200),
         sanitize($data['slug'] ?? '', 200),
@@ -69,6 +89,7 @@ if ($method === 'POST') {
         $data['imageUrl'] ?? $data['image_url'] ?? null,
         intval($data['isActive'] ?? $data['is_active'] ?? 1),
         intval($data['sortOrder'] ?? $data['sort_order'] ?? 0),
+        $data['googleCategory'] ?? $data['google_category'] ?? null,
     ]);
     
     cacheInvalidate('categories:');
@@ -85,8 +106,9 @@ if ($method === 'PUT') {
 
     $fields = [];
     $params = [];
-    $map = ['name', 'slug', 'icon', 'sort_order', 'is_active'];
-    $camelMap = ['sortOrder' => 'sort_order', 'isActive' => 'is_active'];
+    ensureCategoryColumns($pdo);
+    $map = ['name', 'slug', 'icon', 'sort_order', 'is_active', 'google_category'];
+    $camelMap = ['sortOrder' => 'sort_order', 'isActive' => 'is_active', 'googleCategory' => 'google_category'];
 
     foreach ($data as $k => $v) {
         $col = $camelMap[$k] ?? $k;
