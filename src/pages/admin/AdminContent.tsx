@@ -408,7 +408,31 @@ function SectionsManager() {
 
   const handleDragEnd = () => { setDragId(null); setDragOverId(null); };
 
-  const handleSave = async () => {
+  const addSection = () => {
+    const newSection: HomeSectionConfig = {
+      id: `section_${Date.now()}`,
+      title: '🆕 নতুন সেকশন',
+      icon: 'Package',
+      filter: 'all' as SectionFilterType,
+      visible: true,
+      scrollable: true,
+      sortOrder: items.length + 1,
+      productCount: 12,
+    };
+    setItems(prev => [...prev, newSection]);
+    setExpandedId(newSection.id);
+  };
+
+  const removeSection = (id: string) => {
+    if (!confirm('এই সেকশন ডিলিট করতে চান?')) return;
+    setItems(prev => prev.filter(s => s.id !== id));
+    if (expandedId === id) setExpandedId(null);
+  };
+
+  const updateSection = (id: string, field: string, value: any) => {
+    setItems(prev => prev.map(s => s.id === id ? { ...s, [field]: value } : s));
+  };
+
     setSaving(true);
     const sorted = items.map((s, i) => ({ ...s, sortOrder: i + 1 }));
     await persistSiteSettings({ ...settings, homeSections: sorted });
