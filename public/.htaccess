@@ -93,13 +93,39 @@ AddType font/woff2 .woff2
 
 # ── Security Headers (HTTP-level, not meta) ──
 <IfModule mod_headers.c>
+  # Basic protection
   Header always set X-Content-Type-Options "nosniff"
-  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-Frame-Options "DENY"
   Header always set X-XSS-Protection "0"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  # HSTS — force HTTPS with preload
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://static.cloudflareinsights.com https://cdn.jsdelivr.net; script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://static.cloudflareinsights.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: blob:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https: wss:; Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://static.cloudflareinsights.com https://cdn.jsdelivr.net; script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://static.cloudflareinsights.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: blob:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https: wss:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://tokenized-sandbox.bka.sh https://tokenized.pay.bka.sh https://checkout.pay.bka.sh; media-src 'self' https: blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://tokenized.pay.bka.sh https://checkout.pay.bka.sh"
+
+  # Cross-Origin Isolation
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set Cross-Origin-Embedder-Policy "unsafe-none"
+
+  # Permissions-Policy — disable all unnecessary browser APIs
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), accelerometer=(), gyroscope=(), magnetometer=(), payment=(), usb=(), midi=(), bluetooth=(), serial=(), hid=(), ambient-light-sensor=(), autoplay=(), display-capture=(), document-domain=(), encrypted-media=(), fullscreen=(self), picture-in-picture=(self), screen-wake-lock=(), xr-spatial-tracking=()"
+
+  # Content-Security-Policy — strict XSS protection
+  Header always set Content-Security-Policy "\
+    default-src 'self'; \
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://static.cloudflareinsights.com https://cdn.jsdelivr.net https://analytics.tiktok.com; \
+    script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://static.cloudflareinsights.com https://cdn.jsdelivr.net https://analytics.tiktok.com; \
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; \
+    img-src 'self' data: https: blob:; \
+    font-src 'self' https://fonts.gstatic.com data:; \
+    connect-src 'self' https: wss:; \
+    frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://tokenized-sandbox.bka.sh https://tokenized.pay.bka.sh https://checkout.pay.bka.sh; \
+    media-src 'self' https: blob:; \
+    object-src 'none'; \
+    base-uri 'self'; \
+    form-action 'self' https://tokenized.pay.bka.sh https://checkout.pay.bka.sh; \
+    frame-ancestors 'none'; \
+    upgrade-insecure-requests"
 </IfModule>
 
 # ── Prevent directory listing ──
