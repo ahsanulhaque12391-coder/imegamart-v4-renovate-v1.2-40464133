@@ -12,7 +12,7 @@ export default function AdminCategories() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editCat, setEditCat] = useState<Category | null>(null);
-  const [formData, setFormData] = useState({ name: '', slug: '', sortOrder: 1, image: '' });
+  const [formData, setFormData] = useState({ name: '', slug: '', sortOrder: 1, image: '', googleCategory: '' });
   const { toast } = useToast();
 
   const loadCategories = async () => {
@@ -31,13 +31,13 @@ export default function AdminCategories() {
 
   const openAddForm = () => {
     setEditCat(null);
-    setFormData({ name: '', slug: '', sortOrder: cats.length + 1, image: '' });
+    setFormData({ name: '', slug: '', sortOrder: cats.length + 1, image: '', googleCategory: '' });
     setShowForm(true);
   };
 
   const openEditForm = (c: Category) => {
     setEditCat(c);
-    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sortOrder, image: c.image || '' });
+    setFormData({ name: c.name, slug: c.slug, sortOrder: c.sortOrder, image: c.image || '', googleCategory: (c as any).googleCategory || (c as any).google_category || '' });
     setShowForm(true);
   };
 
@@ -49,10 +49,10 @@ export default function AdminCategories() {
 
     try {
       if (editCat) {
-        await updateCategoryApi(editCat.id, { name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder, imageUrl: formData.image || null });
+        await updateCategoryApi(editCat.id, { name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder, imageUrl: formData.image || null, googleCategory: formData.googleCategory || null });
         toast({ title: 'ক্যাটাগরি আপডেট হয়েছে' });
       } else {
-        await createCategory({ name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder, imageUrl: formData.image || null });
+        await createCategory({ name: formData.name, slug: formData.slug, sortOrder: formData.sortOrder, imageUrl: formData.image || null, googleCategory: formData.googleCategory || null });
         toast({ title: 'নতুন ক্যাটাগরি যোগ হয়েছে' });
       }
       loadCategories();
@@ -99,6 +99,9 @@ export default function AdminCategories() {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{c.name}</p>
                 <p className="text-xs text-muted-foreground">{c.slug}</p>
+                {(c as any).google_category && (
+                  <p className="text-[10px] text-primary/60 truncate mt-0.5">🏷️ {(c as any).google_category}</p>
+                )}
               </div>
               <div className="flex gap-1 shrink-0">
                 <button onClick={() => openEditForm(c)} className="p-1.5 rounded hover:bg-secondary"><Edit2 className="w-3.5 h-3.5" /></button>
@@ -153,6 +156,14 @@ export default function AdminCategories() {
                   }}
                   onClear={() => setFormData(f => ({ ...f, image: '' }))}
                 />
+              </div>
+              <div>
+                <label htmlFor="cat-google" className="text-sm font-medium mb-1 block">Google Product Category</label>
+                <input id="cat-google" value={formData.googleCategory} onChange={e => setFormData(f => ({ ...f, googleCategory: e.target.value }))}
+                  className="w-full px-3 py-2 text-sm border rounded-lg" placeholder="e.g. Apparel & Accessories > Clothing" />
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  <a href="https://support.google.com/merchants/answer/6324436" target="_blank" rel="noopener" className="text-primary hover:underline">Google Taxonomy তালিকা দেখুন ↗</a>
+                </p>
               </div>
               <div className="flex gap-2 pt-2">
                 <Button className="flex-1" onClick={handleSave}><Save className="w-4 h-4 mr-1" /> {editCat ? 'Update' : 'Add'}</Button>
