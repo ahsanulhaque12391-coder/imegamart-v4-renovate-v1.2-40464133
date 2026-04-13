@@ -115,9 +115,9 @@ AddType font/woff2 .woff2
   # HSTS — force HTTPS with preload
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
 
-  # Cross-Origin Isolation
-  Header always set Cross-Origin-Opener-Policy "same-origin"
-  Header always set Cross-Origin-Resource-Policy "same-origin"
+  # Cross-Origin policies — relaxed for fonts/CDN compatibility
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  Header always set Cross-Origin-Resource-Policy "cross-origin"
   Header always set Cross-Origin-Embedder-Policy "unsafe-none"
 
   # Permissions-Policy — disable all unnecessary browser APIs
