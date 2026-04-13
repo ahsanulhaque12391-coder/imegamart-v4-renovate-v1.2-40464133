@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Save, Plus, Trash2, Star, X, Loader2, GripVertical } from 'lucide-react';
+import { Save, Plus, Trash2, Star, X, Loader2, GripVertical, Eye, EyeOff, ArrowUp, ArrowDown, LayoutGrid, ScrollText, Hash } from 'lucide-react';
 import ImageUpload from '@/components/ui/image-upload';
 import { getSettings, saveSetting, invalidateSettingsCache } from '@/services/api';
 import { toast } from 'sonner';
