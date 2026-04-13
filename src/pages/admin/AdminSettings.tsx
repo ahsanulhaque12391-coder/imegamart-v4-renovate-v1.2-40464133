@@ -431,6 +431,39 @@ export default function AdminSettings() {
             )}
           </div>
 
+          {/* Pagination Style Selector */}
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Sheet className="w-4 h-4 text-primary" />
+              <h3 className="text-sm font-heading font-bold">Pagination Style</h3>
+            </div>
+            <p className="text-xs text-muted-foreground">প্রোডাক্ট গ্রিডের নিচে কোন ধরনের pagination দেখাবে সেটি বেছে নিন।</p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {([
+                { value: 'numbered', label: 'Numbered', desc: '< 1 [2] 3 4 >' },
+                { value: 'rounded', label: 'Rounded', desc: 'Prev ① ② Next' },
+                { value: 'minimal', label: 'Minimal', desc: '← 2/5 →' },
+                { value: 'dots', label: 'Dots', desc: '← ● ● ● →' },
+                { value: 'arrow', label: 'Arrow', desc: '▶ Floating' },
+                { value: 'loadmore', label: 'Load More', desc: 'আরো দেখুন' },
+              ] as const).map(opt => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setBranding({ ...branding, paginationStyle: opt.value })}
+                  className={`p-3 rounded-lg border text-left transition-all ${
+                    (branding.paginationStyle || 'numbered') === opt.value
+                      ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                      : 'border-border/40 hover:border-border'
+                  }`}
+                >
+                  <span className="text-sm font-medium block">{opt.label}</span>
+                  <span className="text-[11px] text-muted-foreground">{opt.desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Live Purchase Notification Toggle */}
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <div className="flex items-center gap-2">

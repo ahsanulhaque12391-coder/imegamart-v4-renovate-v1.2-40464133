@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useSiteSettings } from '@/lib/siteSettings';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Filter, X, ChevronRight, SlidersHorizontal, ChevronDown } from 'lucide-react';
@@ -20,6 +21,7 @@ const sortLabels: Record<SortOption, string> = {
 };
 
 export default function ShopPage() {
+  const { paginationStyle } = useSiteSettings();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCat = searchParams.get('cat') || '';
   const searchQuery = searchParams.get('search') || '';
@@ -149,6 +151,7 @@ export default function ShopPage() {
             pageSize={12}
             listId={listId}
             listName={listName}
+            paginationStyle={paginationStyle}
             emptyTitle="কোনো পণ্য পাওয়া যায়নি"
             emptyDescription="ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন"
             emptyAction={

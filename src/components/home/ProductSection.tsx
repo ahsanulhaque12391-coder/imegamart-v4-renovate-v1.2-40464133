@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { useSiteSettings } from '@/lib/siteSettings';
 import { Link } from 'react-router-dom';
 import ProductCard from '@/components/product/ProductCard';
 import ProductGrid from '@/components/product/ProductGrid';
@@ -16,6 +17,7 @@ interface ProductSectionProps {
 }
 
 export default function ProductSection({ title, products, viewAllLink, scrollable, pageSize = 12 }: ProductSectionProps) {
+  const { paginationStyle } = useSiteSettings();
   const tracked = useRef(false);
   const listId = title.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
 
@@ -62,6 +64,7 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
             pageSize={pageSize}
             listId={listId}
             listName={title}
+            paginationStyle={paginationStyle}
           />
         )}
       </div>
