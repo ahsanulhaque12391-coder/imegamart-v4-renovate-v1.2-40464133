@@ -26,6 +26,8 @@ export interface HomeSectionConfig {
   visible: boolean;
   scrollable: boolean;
   sortOrder: number;
+  /** How many products to show (default 12 for grid, 20 for scrollable) */
+  productCount?: number;
 }
 
 export interface SiteSettings {
