@@ -118,18 +118,46 @@ export default function ProductPage() {
         <title>{`${product.name} | I Mega Mart`}</title>
         <meta name="description" content={product.shortDescription || product.description.slice(0, 155)} />
         <link rel="canonical" href={productUrl} />
+        {/* Open Graph — Core */}
         <meta property="og:title" content={product.name} />
         <meta property="og:description" content={product.shortDescription || product.description.slice(0, 155)} />
         <meta property="og:image" content={product.images[0]} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <meta property="og:url" content={productUrl} />
-        <meta property="og:type" content="product" />
+        <meta property="og:type" content="og:product" />
         <meta property="og:site_name" content="I Mega Mart" />
+        <meta property="og:locale" content="bn_BD" />
+        {/* Open Graph — Product (Facebook Dynamic Ads matching) */}
         <meta property="product:price:amount" content={String(displayPrice)} />
         <meta property="product:price:currency" content="BDT" />
+        <meta property="product:availability" content={availableStock > 0 ? 'in stock' : 'out of stock'} />
+        <meta property="product:condition" content="new" />
+        <meta property="product:retailer_item_id" content={String(product.id)} />
+        {product.brand && <meta property="product:brand" content={product.brand} />}
+        {product.category && <meta property="product:category" content={product.category} />}
+        {product.sku && <meta property="product:retailer_part_no" content={product.sku} />}
+        {product.originalPrice && product.originalPrice > product.price && (
+          <meta property="product:original_price:amount" content={String(product.originalPrice)} />
+        )}
+        {product.originalPrice && product.originalPrice > product.price && (
+          <meta property="product:original_price:currency" content="BDT" />
+        )}
+        {product.originalPrice && product.originalPrice > product.price && (
+          <meta property="product:sale_price:amount" content={String(displayPrice)} />
+        )}
+        {product.originalPrice && product.originalPrice > product.price && (
+          <meta property="product:sale_price:currency" content="BDT" />
+        )}
+        {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={product.name} />
         <meta name="twitter:description" content={product.shortDescription || product.description.slice(0, 155)} />
         <meta name="twitter:image" content={product.images[0]} />
+        <meta name="twitter:label1" content="Price" />
+        <meta name="twitter:data1" content={`৳${displayPrice.toLocaleString()}`} />
+        <meta name="twitter:label2" content="Availability" />
+        <meta name="twitter:data2" content={availableStock > 0 ? 'In Stock' : 'Out of Stock'} />
       </Helmet>
       <ProductJsonLd name={product.name} description={product.description} image={product.images[0]} price={displayPrice} sku={product.sku} rating={product.rating} reviewCount={product.reviewCount} inStock={product.stock > 0} url={productUrl} />
       <BreadcrumbJsonLd items={[
