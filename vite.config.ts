@@ -56,6 +56,14 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('src/lib/pixelEvents') || id.includes('src/lib/dataLayer') || id.includes('src/lib/serverTracking') || id.includes('src/lib/trackingConfig') || id.includes('src/lib/eventId')) {
             return 'analytics';
           }
+          // Recharts + D3 in its own chunk
+          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-')) {
+            return 'charts';
+          }
+          // Image upload/compression in its own chunk
+          if (id.includes('node_modules/browser-image-compression')) {
+            return 'image-upload';
+          }
           // NOTE: recharts/d3 are NOT manually chunked
           // to avoid "Cannot access 'P' before initialization" circular dependency errors
         },

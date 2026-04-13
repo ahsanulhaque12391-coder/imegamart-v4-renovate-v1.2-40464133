@@ -370,16 +370,29 @@ export async function deleteOrder(orderId: string): Promise<any> {
 // ─── Settings ───
 
 let _settingsCache: { data: Record<string, any>; ts: number } | null = null;
+let _settingsInFlight: Promise<Record<string, any>> | null = null;
 const SETTINGS_CACHE_TTL = 30_000; // 30 seconds client-side cache
 
 export async function getSettings(forceRefresh = false): Promise<Record<string, any>> {
-  // Client-side dedup: avoid N+1 calls when multiple hooks call getSettings simultaneously
+  // Client-side dedup: return cached data if fresh
   if (!forceRefresh && _settingsCache && Date.now() - _settingsCache.ts < SETTINGS_CACHE_TTL) {
     return _settingsCache.data;
   }
-  const data = await apiCall<Record<string, any>>(`settings.php?_t=${Date.now()}`);
-  _settingsCache = { data, ts: Date.now() };
-  return data;
+  // Dedup in-flight requests: if a fetch is already in progress, reuse it
+  if (!forceRefresh && _settingsInFlight) {
+    return _settingsInFlight;
+  }
+  _settingsInFlight = apiCall<Record<string, any>>(`settings.php?_t=${Date.now()}`)
+    .then(data => {
+      _settingsCache = { data, ts: Date.now() };
+      _settingsInFlight = null;
+      return data;
+    })
+    .catch(err => {
+      _settingsInFlight = null;
+      throw err;
+    });
+  return _settingsInFlight;
 }
 
 export function invalidateSettingsCache() {

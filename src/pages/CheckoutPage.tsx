@@ -16,8 +16,8 @@ import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord
 import { toast } from 'sonner';
 import { createBkashPayment, storePendingOrder } from '@/services/bkashService';
 import { getBkashPaymentType } from '@/services/paymentConfig';
-import bkashIcon from '@/assets/bkash.png';
-import nagadIcon from '@/assets/nagad.png';
+import bkashIcon from '@/assets/bkash.webp';
+import nagadIcon from '@/assets/nagad.webp';
 import StockCounter from '@/components/conversion/StockCounter';
 import CheckoutUpsell from '@/components/conversion/CheckoutUpsell';
 import type { Product } from '@/types';

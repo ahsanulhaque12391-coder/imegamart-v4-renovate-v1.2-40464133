@@ -13,8 +13,8 @@ import { checkPhone, shouldBlockCOD, getRiskLevel, recordOrder, type FraudRecord
 import { toast } from 'sonner';
 import { createBkashPayment, storePendingOrder } from '@/services/bkashService';
 import { getBkashPaymentType } from '@/services/paymentConfig';
-import bkashIcon from '@/assets/bkash.png';
-import nagadIcon from '@/assets/nagad.png';
+import bkashIcon from '@/assets/bkash.webp';
+import nagadIcon from '@/assets/nagad.webp';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'নাম দিন').max(100),

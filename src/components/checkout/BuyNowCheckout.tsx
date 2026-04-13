@@ -15,8 +15,8 @@ import { toast } from 'sonner';
 import { getSiteSettings } from '@/lib/siteSettings';
 import { createBkashPayment, storePendingOrder } from '@/services/bkashService';
 import { getBkashPaymentType } from '@/services/paymentConfig';
-import bkashIcon from '@/assets/bkash.png';
-import nagadIcon from '@/assets/nagad.png';
+import bkashIcon from '@/assets/bkash.webp';
+import nagadIcon from '@/assets/nagad.webp';
 import type { Product, DeliveryCharges } from '@/types';
 
 const schema = z.object({
