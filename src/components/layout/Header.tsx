@@ -8,6 +8,7 @@ import { useSiteSettings } from '@/lib/siteSettings';
 import { useI18n } from '@/lib/i18n';
 import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
 import InstantSearch from '@/components/search/InstantSearch';
+import SiteLogo from '@/components/layout/SiteLogo';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -42,26 +43,6 @@ export default function Header() {
     if (q) { navigate(`/shop?search=${encodeURIComponent(q)}`); setSearchQuery(''); setSearchOpen(false); }
   };
 
-  const LogoContent = () => settings.logoUrl ? (
-    <img 
-      src={settings.logoUrl} 
-      alt={settings.siteName} 
-      className="object-contain" 
-      width="300" 
-      height="60"
-      loading="eager"
-      fetchPriority="high"
-      style={{ width: '220px', height: '50px', minHeight: '50px' }}
-    />
-  ) : (
-    <>
-      <div className="w-10 h-10 md:w-11 md:h-11 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-sm" aria-hidden="true">
-        <span className="text-primary-foreground font-heading font-extrabold text-base tracking-tight">{settings.siteName.substring(0, 2)}</span>
-      </div>
-      <span className="font-heading font-extrabold text-lg sm:text-xl md:text-2xl bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">{settings.siteName}</span>
-    </>
-  );
-
   return (
     <header
       className={`sticky top-0 z-50 transition-all duration-700 ease-out ${
@@ -92,8 +73,21 @@ export default function Header() {
         </div>
 
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5 shrink-0 absolute left-1/2 -translate-x-1/2 md:relative md:left-auto md:translate-x-0 order-2" aria-label={`${settings.siteName} ${t('nav.home')}`}>
-          <LogoContent />
+        <Link
+          to="/"
+          className="absolute left-1/2 order-2 flex min-w-0 max-w-[calc(100vw-9.5rem)] -translate-x-1/2 items-center gap-2.5 shrink-0 md:relative md:left-auto md:max-w-[240px] md:translate-x-0"
+          aria-label={`${settings.siteName} ${t('nav.home')}`}
+        >
+          <SiteLogo
+            alt={settings.siteName}
+            wrapperClassName="h-[50px] w-[min(220px,calc(100vw-9.5rem))] justify-center md:w-[220px] md:justify-start"
+            imageClassName="max-h-[50px] object-center md:object-left"
+            loading="eager"
+            fetchPriority="high"
+            fallbackIconClassName="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 shadow-sm md:h-11 md:w-11"
+            fallbackInitialsClassName="text-base text-primary-foreground"
+            fallbackTextClassName="font-heading bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-lg font-extrabold text-transparent sm:text-xl md:text-2xl"
+          />
         </Link>
 
         {/* Desktop Nav */}

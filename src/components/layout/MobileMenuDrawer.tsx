@@ -3,8 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight, X, Truck } from 'lucide-react';
 import { useMobileMenu } from '@/contexts/MobileMenuContext';
 import { useCategories } from '@/hooks/useCategories';
-import { useSiteSettings } from '@/lib/siteSettings';
 import { useI18n } from '@/lib/i18n';
+import SiteLogo from '@/components/layout/SiteLogo';
 
 const NAV_KEYS = [
   { key: 'nav.home', href: '/' }, { key: 'nav.shop', href: '/shop' },
@@ -16,7 +16,6 @@ export default function MobileMenuDrawer() {
   const { t } = useI18n();
   const { isOpen, close } = useMobileMenu();
   const location = useLocation();
-  const settings = useSiteSettings();
   const { data: categories = [] } = useCategories();
   const [phase, setPhase] = useState<'closed' | 'entering' | 'open' | 'leaving'>('closed');
   const [catOpen, setCatOpen] = useState(false);
@@ -59,14 +58,15 @@ export default function MobileMenuDrawer() {
       >
         <div className="flex items-center justify-between p-4 border-b bg-secondary/30">
           <div className="flex items-center gap-2">
-            {settings.logoUrl ? (
-              <img src={settings.logoUrl} alt="Menu" className="h-10 max-w-[140px] object-contain" />
-            ) : (
-              <>
-                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center"><span className="text-primary-foreground font-heading font-bold text-xs">iM</span></div>
-                <span className="font-heading font-bold text-base">মেনু</span>
-              </>
-            )}
+              <SiteLogo
+                alt="Menu"
+                wrapperClassName="h-10 max-w-[150px] justify-start"
+                imageClassName="max-h-10 object-left"
+                fallbackIconClassName="h-8 w-8 rounded-lg bg-primary"
+                fallbackInitialsClassName="text-xs text-primary-foreground"
+                fallbackTextClassName="font-heading text-base font-bold"
+                textLabel="মেনু"
+              />
           </div>
           <button type="button" onClick={handleClose} className="p-2 rounded-full hover:bg-secondary transition-colors" aria-label="মেনু বন্ধ করুন"><X className="w-5 h-5" /></button>
         </div>
