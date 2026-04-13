@@ -2,10 +2,11 @@ import { lazy, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useProducts } from '@/hooks/useProducts';
 import LazySection from '@/components/ui/lazy-section';
+import { useSectionManager, InlineSectionControls, AddSectionButton } from '@/components/home/SectionEditor';
 import type { Product } from '@/types';
 import type { SectionFilterType } from '@/lib/siteSettings';
 
-// Lazy-load ALL home components for maximum code splitting
+// Lazy-load ALL visual home components
 const HeroCarousel = lazy(() => import('@/components/home/HeroCarousel'));
 const TrustBar = lazy(() => import('@/components/home/TrustBar'));
 const CategorySlider = lazy(() => import('@/components/home/CategorySlider'));
@@ -24,11 +25,7 @@ const JsonLdSection = lazy(() => import('@/components/seo/JsonLd').then(m => ({
   )
 })));
 
-// Lazy-load SectionEditor (admin-only, heavy)
-const SectionEditorModule = lazy(() => import('@/components/home/SectionEditor'));
-
 const HeroFallback = () => <div className="w-full aspect-[21/9] bg-secondary/30 animate-pulse" />;
-const InlineFallback = () => null;
 
 function filterProducts(products: Product[], filter: SectionFilterType): Product[] {
   switch (filter) {
@@ -42,65 +39,13 @@ function filterProducts(products: Product[], filter: SectionFilterType): Product
   }
 }
 
-// Wrapper to use SectionEditor hooks lazily
-function SectionManagerWrapper({ products }: { products: Product[] }) {
-  const { useSectionManager, InlineSectionControls, AddSectionButton } = require('@/components/home/SectionEditor');
+export default function HomePage() {
+  const { data: products = [] } = useProducts();
   const { sections, isAdmin, updateSection, deleteSection, addSection } = useSectionManager();
 
   const visibleSections = sections
-    .filter((s: any) => s.visible || isAdmin)
-    .sort((a: any, b: any) => a.sortOrder - b.sortOrder);
-
-  return (
-    <>
-      {visibleSections.map((section: any, idx: number) => {
-        const sectionProducts = filterProducts(products, section.filter);
-        const showPromoBanner = idx === 1;
-
-        return (
-          <div key={section.id}>
-            {showPromoBanner && (
-              <LazySection minHeight="200px">
-                <PromoBanners />
-              </LazySection>
-            )}
-            <LazySection minHeight="400px">
-              <div className={`group relative ${!section.visible ? 'opacity-50' : ''}`}>
-                {isAdmin && (
-                  <div className="absolute top-2 right-4 z-10 flex items-center">
-                    <InlineSectionControls
-                      section={section}
-                      onUpdate={updateSection}
-                      onDelete={deleteSection}
-                    />
-                  </div>
-                )}
-                <ProductSection
-                  title={section.title}
-                  products={sectionProducts}
-                  viewAllLink="/shop"
-                  scrollable={section.scrollable}
-                  maxProducts={section.productCount}
-                />
-              </div>
-            </LazySection>
-          </div>
-        );
-      })}
-
-      {visibleSections.length < 2 && (
-        <LazySection minHeight="200px">
-          <PromoBanners />
-        </LazySection>
-      )}
-
-      {isAdmin && <AddSectionButton onAdd={addSection} />}
-    </>
-  );
-}
-
-export default function HomePage() {
-  const { data: products = [] } = useProducts();
+    .filter(s => s.visible || isAdmin)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
     <>
@@ -122,7 +67,7 @@ export default function HomePage() {
         <meta name="twitter:description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন।" />
         <meta name="twitter:image" content="https://imegamartbd.com/og-image.jpg" />
       </Helmet>
-      <Suspense fallback={<InlineFallback />}>
+      <Suspense fallback={null}>
         <JsonLdSection />
       </Suspense>
 
@@ -141,7 +86,48 @@ export default function HomePage() {
           <FlashSale />
         </LazySection>
 
-        <SectionManagerWrapper products={products} />
+        {visibleSections.map((section, idx) => {
+          const sectionProducts = filterProducts(products, section.filter);
+          const showPromoBanner = idx === 1;
+
+          return (
+            <div key={section.id}>
+              {showPromoBanner && (
+                <LazySection minHeight="200px">
+                  <PromoBanners />
+                </LazySection>
+              )}
+              <LazySection minHeight="400px">
+                <div className={`group relative ${!section.visible ? 'opacity-50' : ''}`}>
+                  {isAdmin && (
+                    <div className="absolute top-2 right-4 z-10 flex items-center">
+                      <InlineSectionControls
+                        section={section}
+                        onUpdate={updateSection}
+                        onDelete={deleteSection}
+                      />
+                    </div>
+                  )}
+                  <ProductSection
+                    title={section.title}
+                    products={sectionProducts}
+                    viewAllLink="/shop"
+                    scrollable={section.scrollable}
+                    maxProducts={section.productCount}
+                  />
+                </div>
+              </LazySection>
+            </div>
+          );
+        })}
+
+        {visibleSections.length < 2 && (
+          <LazySection minHeight="200px">
+            <PromoBanners />
+          </LazySection>
+        )}
+
+        {isAdmin && <AddSectionButton onAdd={addSection} />}
 
         <LazySection minHeight="300px">
           <WhyChooseUs />
