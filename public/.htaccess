@@ -20,6 +20,9 @@ RewriteRule ^sitemap\.xml$ /api/sitemap.php [L]
 # Product Feed — Facebook/TikTok/Google catalog
 RewriteRule ^product-feed\.xml$ /api/product-feed.php [L]
 
+# Google Merchant Center Feed
+RewriteRule ^google-feed\.xml$ /api/google-feed.php [L]
+
 # SPA fallback
 RewriteRule ^index\.html$ - [L]
 RewriteCond %{REQUEST_FILENAME} !-f
