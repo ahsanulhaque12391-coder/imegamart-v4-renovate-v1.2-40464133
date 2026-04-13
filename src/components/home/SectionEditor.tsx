@@ -23,9 +23,11 @@ function SectionHeaderEditor({ section, onUpdate, onDelete }: SectionHeaderEdito
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(section.title);
   const [filter, setFilter] = useState(section.filter);
+  const [productCount, setProductCount] = useState(section.productCount || (section.scrollable ? 20 : 12));
+  const [scrollable, setScrollable] = useState(section.scrollable);
 
   const save = () => {
-    onUpdate({ ...section, title, filter });
+    onUpdate({ ...section, title, filter, productCount, scrollable });
     setEditing(false);
     toast.success('সেকশন আপডেট হয়েছে');
   };
@@ -33,6 +35,8 @@ function SectionHeaderEditor({ section, onUpdate, onDelete }: SectionHeaderEdito
   const cancel = () => {
     setTitle(section.title);
     setFilter(section.filter);
+    setProductCount(section.productCount || (section.scrollable ? 20 : 12));
+    setScrollable(section.scrollable);
     setEditing(false);
   };
 
@@ -54,6 +58,21 @@ function SectionHeaderEditor({ section, onUpdate, onDelete }: SectionHeaderEdito
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
+        <div className="flex items-center gap-1">
+          <label className="text-[10px] text-muted-foreground whitespace-nowrap">পণ্য সংখ্যা:</label>
+          <input
+            type="number"
+            min={1}
+            max={100}
+            value={productCount}
+            onChange={e => setProductCount(Math.max(1, parseInt(e.target.value) || 1))}
+            className="w-14 px-1.5 py-1 text-xs border rounded-md text-center focus:outline-none focus:ring-1 focus:ring-primary"
+          />
+        </div>
+        <label className="flex items-center gap-1 text-[10px] text-muted-foreground cursor-pointer">
+          <input type="checkbox" checked={scrollable} onChange={e => setScrollable(e.target.checked)} className="rounded accent-primary w-3 h-3" />
+          স্ক্রল
+        </label>
         <button onClick={save} className="p-1 text-primary hover:bg-primary/10 rounded"><Check className="w-4 h-4" /></button>
         <button onClick={cancel} className="p-1 text-muted-foreground hover:bg-secondary rounded"><X className="w-4 h-4" /></button>
       </div>

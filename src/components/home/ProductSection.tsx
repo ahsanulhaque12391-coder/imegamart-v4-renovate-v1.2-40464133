@@ -14,9 +14,11 @@ interface ProductSectionProps {
   scrollable?: boolean;
   /** Max products to show in grid mode before "Load More" (default 12) */
   pageSize?: number;
+  /** Total max products to display (admin controlled) */
+  maxProducts?: number;
 }
 
-export default function ProductSection({ title, products, viewAllLink, scrollable, pageSize = 12 }: ProductSectionProps) {
+export default function ProductSection({ title, products, viewAllLink, scrollable, pageSize = 12, maxProducts }: ProductSectionProps) {
   const { paginationStyle } = useSiteSettings();
   const tracked = useRef(false);
   const listId = title.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
@@ -28,7 +30,10 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
     }
   }, [products.length, listId, title]);
 
-  if (products.length === 0) return null;
+  // Apply maxProducts limit
+  const limitedProducts = maxProducts ? products.slice(0, maxProducts) : products;
+
+  if (limitedProducts.length === 0) return null;
 
   return (
     <section className="py-10 md:py-16">
@@ -52,7 +57,7 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
 
         {scrollable ? (
           <div className="flex gap-4 md:gap-6 overflow-x-auto overflow-y-visible scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
-            {products.map((p, idx) => (
+            {limitedProducts.map((p, idx) => (
               <div key={p.id} className="shrink-0 w-[170px] md:w-[260px] snap-start overflow-visible">
                 <ProductCard product={p} compact listId={listId} listName={title} index={idx} />
               </div>
@@ -60,7 +65,7 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
           </div>
         ) : (
           <ProductGrid
-            products={products}
+            products={limitedProducts}
             pageSize={pageSize}
             listId={listId}
             listName={title}

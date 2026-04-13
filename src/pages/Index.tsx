@@ -105,6 +105,7 @@ export default function HomePage() {
                     products={sectionProducts}
                     viewAllLink="/shop"
                     scrollable={section.scrollable}
+                    maxProducts={section.productCount}
                   />
                 </div>
               </LazySection>
