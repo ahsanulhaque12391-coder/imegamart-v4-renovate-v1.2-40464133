@@ -30,7 +30,10 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
     }
   }, [products.length, listId, title]);
 
-  if (products.length === 0) return null;
+  // Apply maxProducts limit
+  const limitedProducts = maxProducts ? products.slice(0, maxProducts) : products;
+
+  if (limitedProducts.length === 0) return null;
 
   return (
     <section className="py-10 md:py-16">
