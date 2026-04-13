@@ -3,8 +3,8 @@ import { Phone, Mail, MapPin, ChevronRight } from 'lucide-react';
 import { useContactInfo } from '@/hooks/useSettings';
 import { useSiteSettings } from '@/lib/siteSettings';
 import { useI18n } from '@/lib/i18n';
-import bkashIcon from '@/assets/bkash.png';
-import nagadIcon from '@/assets/nagad.png';
+import bkashIcon from '@/assets/bkash.webp';
+import nagadIcon from '@/assets/nagad.webp';
 
 export default function Footer() {
   const { data: contactInfo } = useContactInfo();
@@ -25,7 +25,7 @@ export default function Footer() {
   const ci = contactInfo || { phone: '', email: '', address: '', whatsapp: '' };
 
   return (
-    <footer className="bg-foreground text-background/90 pb-20 md:pb-0">
+    <footer className="bg-foreground text-background/90 pb-20 md:pb-0 min-h-[320px] md:min-h-[400px]">
       <div className="container py-16 md:py-24">
         {/* Mobile logo */}
         <div className="mb-12 md:hidden">
@@ -127,10 +127,10 @@ export default function Footer() {
             <div className="flex items-center gap-2.5">
               <span className="text-[10px] md:text-xs font-medium px-3.5 py-2 rounded-full bg-background/5 text-background/40">💵 COD</span>
               <span className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-medium px-3.5 py-2 rounded-full bg-background/5 text-background/40">
-                <img src={bkashIcon} alt="bKash" className="w-4 h-4 object-contain" /> bKash
+                <img src={bkashIcon} alt="bKash" className="w-4 h-4 object-contain" loading="lazy" width="16" height="16" /> bKash
               </span>
               <span className="inline-flex items-center gap-1.5 text-[10px] md:text-xs font-medium px-3.5 py-2 rounded-full bg-background/5 text-background/40">
-                <img src={nagadIcon} alt="Nagad" className="w-4 h-4 object-contain" /> Nagad
+                <img src={nagadIcon} alt="Nagad" className="w-4 h-4 object-contain" loading="lazy" width="16" height="16" /> Nagad
               </span>
             </div>
           </div>
