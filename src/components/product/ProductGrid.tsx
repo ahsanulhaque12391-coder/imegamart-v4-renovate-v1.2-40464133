@@ -1,6 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { Loader2, ChevronDown, Package } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import ProductCard from '@/components/product/ProductCard';
 import type { Product } from '@/types';
 import { useI18n } from '@/lib/i18n';
@@ -94,31 +93,24 @@ export default function ProductGrid({
         ))}
       </div>
 
-      {/* Load More */}
+      {/* Load More Arrow */}
       {hasMore && (
-        <div ref={loadMoreRef} className="flex flex-col items-center gap-3 mt-8 md:mt-12">
-          <p className="text-xs text-muted-foreground/50">
-            {visibleProducts.length} / {products.length} টি পণ্য দেখানো হচ্ছে
+        <div ref={loadMoreRef} className="flex flex-col items-center gap-2 mt-8 md:mt-12">
+          <p className="text-xs text-muted-foreground/40">
+            {visibleProducts.length} / {products.length}
           </p>
-          <Button
-            variant="outline"
-            size="lg"
+          <button
             onClick={handleLoadMore}
             disabled={isLoading}
-            className="min-w-[200px] h-12 rounded-full text-sm font-medium gap-2 border-border/30 hover:border-primary/30 hover:bg-primary/5 transition-all duration-500"
+            className="group w-12 h-12 md:w-14 md:h-14 rounded-full border border-border/30 flex items-center justify-center hover:border-primary/40 hover:bg-primary/5 active:scale-95 transition-all duration-500 disabled:opacity-40"
+            aria-label="আরো পণ্য লোড করুন"
           >
             {isLoading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                লোড হচ্ছে...
-              </>
+              <Loader2 className="w-5 h-5 animate-spin text-primary" />
             ) : (
-              <>
-                <ChevronDown className="w-4 h-4" />
-                আরো দেখুন ({Math.min(remaining, pageSize)} টি)
-              </>
+              <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-y-0.5 transition-all duration-500" />
             )}
-          </Button>
+          </button>
         </div>
       )}
 
