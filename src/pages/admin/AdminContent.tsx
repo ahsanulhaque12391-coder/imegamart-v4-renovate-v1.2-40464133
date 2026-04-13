@@ -433,6 +433,7 @@ function SectionsManager() {
     setItems(prev => prev.map(s => s.id === id ? { ...s, [field]: value } : s));
   };
 
+  const handleSave = async () => {
     setSaving(true);
     const sorted = items.map((s, i) => ({ ...s, sortOrder: i + 1 }));
     await persistSiteSettings({ ...settings, homeSections: sorted });
