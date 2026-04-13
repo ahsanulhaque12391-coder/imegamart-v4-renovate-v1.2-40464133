@@ -17,6 +17,7 @@ interface ProductSectionProps {
 }
 
 export default function ProductSection({ title, products, viewAllLink, scrollable, pageSize = 12 }: ProductSectionProps) {
+  const { paginationStyle } = useSiteSettings();
   const tracked = useRef(false);
   const listId = title.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
 
@@ -63,6 +64,7 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
             pageSize={pageSize}
             listId={listId}
             listName={title}
+            paginationStyle={paginationStyle}
           />
         )}
       </div>
