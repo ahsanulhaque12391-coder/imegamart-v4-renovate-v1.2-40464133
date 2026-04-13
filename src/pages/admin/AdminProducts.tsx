@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2, Upload, CheckSquare, Square, Palette, Ruler, Tag, Package, Bug, ChevronDown, ChevronUp, ImagePlus } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, X, Video, Youtube, Film, Link, Play, Loader2, Upload, CheckSquare, Square, Palette, Ruler, Tag, Package, Bug, ChevronDown, ChevronUp, ImagePlus, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ImageUpload from '@/components/ui/image-upload';
 import { getProducts, createProduct, updateProduct, deleteProduct, getCategories, uploadImage, getApiDebugLog, clearApiDebugLog, onDebugLogChange } from '@/services/api';
@@ -425,7 +425,9 @@ export default function AdminProducts() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [csvUploading, setCsvUploading] = useState(false);
+  const [jsonImporting, setJsonImporting] = useState(false);
   const csvInputRef = useRef<HTMLInputElement>(null);
+  const jsonInputRef = useRef<HTMLInputElement>(null);
   const mp4InputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState({
@@ -664,6 +666,122 @@ export default function AdminProducts() {
     setCsvUploading(false);
     if (csvInputRef.current) csvInputRef.current.value = '';
   };
+  // ─── JSON Export (selected or all) ───
+  const handleExportProducts = () => {
+    const productsToExport = selectedIds.size > 0
+      ? productList.filter(p => selectedIds.has(p.id))
+      : productList;
+    
+    if (productsToExport.length === 0) {
+      toast.error('এক্সপোর্ট করার মতো কোনো প্রোডাক্ট নেই');
+      return;
+    }
+
+    const exportData = {
+      exportDate: new Date().toISOString(),
+      version: '1.0',
+      totalProducts: productsToExport.length,
+      products: productsToExport.map(p => ({
+        name: p.name,
+        slug: p.slug,
+        description: p.description,
+        shortDescription: p.shortDescription || '',
+        price: p.price,
+        originalPrice: p.originalPrice || null,
+        images: p.images || [],
+        media: p.media || [],
+        category: p.category,
+        categorySlug: p.categorySlug,
+        variants: p.variants || [],
+        attributes: p.attributes || [],
+        stock: p.stock,
+        sku: p.sku || '',
+        weight: p.weight || '',
+        brand: p.brand || '',
+        isFeatured: p.isFeatured,
+        isTrending: p.isTrending,
+        isBestSeller: p.isBestSeller,
+        isNewArrival: p.isNewArrival,
+        isFlashSale: p.isFlashSale,
+        flashSaleEndDate: p.flashSaleEndDate || null,
+        tags: p.tags || [],
+        specifications: p.specifications || [],
+        rating: p.rating,
+        reviewCount: p.reviewCount,
+      })),
+    };
+
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `products-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(`${productsToExport.length} টি প্রোডাক্ট এক্সপোর্ট হয়েছে`);
+  };
+
+  // ─── JSON Import ───
+  const handleJsonImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setJsonImporting(true);
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      const products = data.products || data;
+      if (!Array.isArray(products) || products.length === 0) {
+        toast.error('ভ্যালিড প্রোডাক্ট ডাটা পাওয়া যায়নি');
+        setJsonImporting(false);
+        return;
+      }
+
+      if (!confirm(`${products.length} টি প্রোডাক্ট ইম্পোর্ট করতে চান?`)) {
+        setJsonImporting(false);
+        if (jsonInputRef.current) jsonInputRef.current.value = '';
+        return;
+      }
+
+      let success = 0, failed = 0;
+      for (const p of products) {
+        try {
+          await createProduct({
+            name: p.name,
+            slug: p.slug || p.name.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '-'),
+            description: p.description || '',
+            shortDescription: p.shortDescription || '',
+            price: Number(p.price),
+            originalPrice: p.originalPrice ? Number(p.originalPrice) : null,
+            images: p.images || [],
+            media: p.media || [],
+            category: p.category || '',
+            categorySlug: p.categorySlug || '',
+            stock: Number(p.stock) || 0,
+            sku: p.sku || null,
+            weight: p.weight || null,
+            brand: p.brand || null,
+            isFeatured: p.isFeatured ? 1 : 0,
+            isTrending: p.isTrending ? 1 : 0,
+            isBestSeller: p.isBestSeller ? 1 : 0,
+            isNewArrival: p.isNewArrival ? 1 : 0,
+            isFlashSale: p.isFlashSale ? 1 : 0,
+            variants: p.variants?.length > 0 ? p.variants : null,
+            attributes: p.attributes?.filter((a: any) => a.name && a.value) || [],
+            specifications: p.specifications?.filter((s: any) => s.key && s.value) || [],
+          });
+          success++;
+        } catch {
+          failed++;
+        }
+      }
+      toast.success(`${success} টি প্রোডাক্ট ইম্পোর্ট হয়েছে${failed > 0 ? `, ${failed} টি ব্যর্থ` : ''}`);
+      loadData();
+    } catch (err: any) {
+      toast.error('JSON ফাইল পড়তে সমস্যা: ' + (err.message || ''));
+    }
+    setJsonImporting(false);
+    if (jsonInputRef.current) jsonInputRef.current.value = '';
+  };
 
   const addVideo = () => {
     const url = newVideoUrl.trim();
@@ -757,10 +875,17 @@ export default function AdminProducts() {
       <ApiDebugPanel />
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h2 className="!mb-0">Products ({productList.length})</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <input ref={csvInputRef} type="file" accept=".csv" onChange={handleCsvUpload} className="hidden" />
+          <input ref={jsonInputRef} type="file" accept=".json" onChange={handleJsonImport} className="hidden" />
+          <Button size="sm" variant="outline" onClick={() => jsonInputRef.current?.click()} disabled={jsonImporting} className="inline-flex items-center gap-1.5">
+            {jsonImporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} Import
+          </Button>
+          <Button size="sm" variant="outline" onClick={handleExportProducts} className="inline-flex items-center gap-1.5">
+            <Download className="w-3.5 h-3.5" /> Export{selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}
+          </Button>
           <Button size="sm" variant="outline" onClick={() => csvInputRef.current?.click()} disabled={csvUploading} className="inline-flex items-center gap-1.5">
-            {csvUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} CSV Import
+            {csvUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} CSV
           </Button>
           <Button size="sm" onClick={() => openForm(null)} className="inline-flex items-center gap-1.5">
             <Plus className="w-3.5 h-3.5 shrink-0" /> Add Product
@@ -769,8 +894,11 @@ export default function AdminProducts() {
       </div>
 
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 bg-primary/5 border border-primary/20 rounded-xl px-4 py-2.5">
+        <div className="flex items-center gap-3 bg-primary/5 border border-primary/20 rounded-xl px-4 py-2.5 flex-wrap">
           <span className="text-sm font-medium">{selectedIds.size} টি সিলেক্টেড</span>
+          <Button size="sm" variant="outline" onClick={handleExportProducts} className="h-8 gap-1.5">
+            <Download className="w-3.5 h-3.5" /> এক্সপোর্ট
+          </Button>
           <Button size="sm" variant="destructive" onClick={handleBulkDelete} disabled={bulkDeleting} className="h-8 gap-1.5">
             {bulkDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />} সব মুছুন
           </Button>
