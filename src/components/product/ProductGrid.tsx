@@ -74,42 +74,44 @@ export default function ProductGrid({
 
   return (
     <div>
-      {/* Responsive Grid */}
-      <div className={gridClassName || 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 lg:gap-7'}>
-        {visibleProducts.map((product, idx) => (
-          <div
-            key={product.id}
-            className="animate-in fade-in slide-in-from-bottom-3 duration-500"
-            style={{ animationDelay: idx >= visibleCount - pageSize ? `${(idx % pageSize) * 50}ms` : '0ms' }}
-          >
-            <ProductCard
-              product={product}
-              compact={compact}
-              listId={listId}
-              listName={listName}
-              index={idx}
-            />
-          </div>
-        ))}
-      </div>
-
-      {/* Load More Arrow */}
-      {hasMore && (
-        <div ref={loadMoreRef} className="flex justify-end mt-4 md:mt-6 pr-2">
-          <button
-            onClick={handleLoadMore}
-            disabled={isLoading}
-            className="group w-10 h-10 md:w-12 md:h-12 rounded-full bg-card shadow-[0_2px_10px_-2px_hsl(0_0%_0%/0.15)] flex items-center justify-center hover:shadow-[0_4px_16px_-2px_hsl(0_0%_0%/0.2)] active:scale-95 transition-all duration-300 disabled:opacity-40"
-            aria-label="আরো পণ্য লোড করুন"
-          >
-            {isLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin text-primary" />
-            ) : (
-              <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all duration-300" />
-            )}
-          </button>
+      {/* Responsive Grid with floating arrow */}
+      <div className="relative">
+        <div className={gridClassName || 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 lg:gap-7'}>
+          {visibleProducts.map((product, idx) => (
+            <div
+              key={product.id}
+              className="animate-in fade-in slide-in-from-bottom-3 duration-500"
+              style={{ animationDelay: idx >= visibleCount - pageSize ? `${(idx % pageSize) * 50}ms` : '0ms' }}
+            >
+              <ProductCard
+                product={product}
+                compact={compact}
+                listId={listId}
+                listName={listName}
+                index={idx}
+              />
+            </div>
+          ))}
         </div>
-      )}
+
+        {/* Floating arrow – overlaps grid edge on md+ , below grid on mobile */}
+        {hasMore && (
+          <div ref={loadMoreRef} className="flex justify-center mt-4 md:mt-0 md:absolute md:-right-5 lg:-right-6 md:bottom-1/3 md:z-10">
+            <button
+              onClick={handleLoadMore}
+              disabled={isLoading}
+              className="group w-10 h-10 md:w-11 md:h-11 rounded-full bg-card shadow-[0_2px_12px_-2px_hsl(0_0%_0%/0.18)] flex items-center justify-center hover:shadow-[0_4px_18px_-2px_hsl(0_0%_0%/0.25)] active:scale-95 transition-all duration-300 disabled:opacity-40 border border-border/10"
+              aria-label="আরো পণ্য লোড করুন"
+            >
+              {isLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin text-primary" />
+              ) : (
+                <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all duration-300" />
+              )}
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* All loaded indicator */}
       {!hasMore && products.length > pageSize && (
