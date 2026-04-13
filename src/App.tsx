@@ -17,7 +17,7 @@ import TrackingScripts from '@/components/TrackingScripts';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import LivePurchaseNotification from '@/components/conversion/LivePurchaseNotification';
 import { ADMIN_PATH } from '@/lib/adminPath';
-import { loadSiteSettingsFromApi, applyFavicon, useSiteSettingsStore } from '@/lib/siteSettings';
+import { useSiteSettingsStore } from '@/lib/siteSettings';
 
 // Public pages
 const HomePage = lazy(() => import('./pages/Index'));
@@ -88,27 +88,20 @@ function PageLoader() {
 
 function ScrollToTop() {
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [pathname]);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
   return null;
 }
 
-function AppInitializer() {
-  useEffect(() => {
-    loadSiteSettingsFromApi().then((s) => {
-      applyFavicon(s.faviconUrl);
-    });
-  }, []);
-  return null;
-}
+// Favicon is applied once in main.tsx — no duplicate call needed here
 
 function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col min-h-screen overflow-x-hidden">
       <TrackingScripts />
       <Header />
-      <div className="flex-1 pb-20 md:pb-0">
+      <main id="main-content" className="flex-1 pb-20 md:pb-0">
         <Suspense fallback={<PageLoader />}>{children}</Suspense>
-      </div>
+      </main>
       <Footer />
       <MobileBottomNav />
       <MobileMenuDrawer />
@@ -181,10 +174,9 @@ const App = () => (
           <CartProvider>
             <MobileMenuProvider>
               <TooltipProvider>
+              <BrowserRouter>
                 <Toaster />
                 <SonnerToaster />
-              <BrowserRouter>
-                <AppInitializer />
                 <ScrollToTop />
                 <Suspense fallback={<PageLoader />}>
                   <AppRoutes />
