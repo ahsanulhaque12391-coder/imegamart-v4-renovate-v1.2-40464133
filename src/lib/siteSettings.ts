@@ -169,32 +169,97 @@ export async function persistSiteSettings(settings: SiteSettings): Promise<void>
   await saveSetting('site_branding', settings);
 }
 
-export function applyFavicon(url?: string) {
-  const faviconUrl = normalizeAssetUrl(url || getSiteSettings().faviconUrl);
-  if (!faviconUrl) return;
-  const cleanUrl = faviconUrl.split('?')[0].split('#')[0].toLowerCase();
-  const type = cleanUrl.endsWith('.png')
+function getFaviconType(url: string) {
+  const cleanUrl = url.split('?')[0].split('#')[0].toLowerCase();
+  return cleanUrl.endsWith('.png')
     ? 'image/png'
     : cleanUrl.endsWith('.svg')
       ? 'image/svg+xml'
       : cleanUrl.endsWith('.jpg') || cleanUrl.endsWith('.jpeg')
         ? 'image/jpeg'
         : 'image/x-icon';
+}
 
+function replaceFaviconLinks(href: string, type: string) {
   document
     .querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]')
     .forEach((el) => el.remove());
 
   [
-    { rel: 'icon', sizes: undefined as string | undefined },
+    { rel: 'icon', sizes: '32x32' },
     { rel: 'shortcut icon', sizes: undefined as string | undefined },
     { rel: 'apple-touch-icon', sizes: '180x180' },
   ].forEach(({ rel, sizes }) => {
     const link = document.createElement('link');
     link.rel = rel;
-    link.href = faviconUrl;
+    link.href = href;
     link.type = type;
     if (sizes) link.sizes = sizes;
     document.head.appendChild(link);
   });
+}
+
+async function createSquareFavicon(url: string): Promise<{ href: string; type: string }> {
+  const fallback = { href: url, type: getFaviconType(url) };
+
+  if (typeof window === 'undefined') return fallback;
+
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.decoding = 'async';
+
+    if (/^https?:/i.test(url)) {
+      image.crossOrigin = 'anonymous';
+    }
+
+    image.onload = () => {
+      try {
+        const sourceWidth = image.naturalWidth || image.width || 192;
+        const sourceHeight = image.naturalHeight || image.height || 192;
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+
+        if (!context) {
+          resolve(fallback);
+          return;
+        }
+
+        const size = 192;
+        const padding = sourceWidth === sourceHeight ? 20 : 16;
+        const available = size - padding * 2;
+        const scale = Math.min(available / sourceWidth, available / sourceHeight);
+        const drawWidth = Math.max(1, Math.round(sourceWidth * scale));
+        const drawHeight = Math.max(1, Math.round(sourceHeight * scale));
+
+        canvas.width = size;
+        canvas.height = size;
+        context.clearRect(0, 0, size, size);
+        context.drawImage(image, (size - drawWidth) / 2, (size - drawHeight) / 2, drawWidth, drawHeight);
+
+        resolve({ href: canvas.toDataURL('image/png'), type: 'image/png' });
+      } catch {
+        resolve(fallback);
+      }
+    };
+
+    image.onerror = () => resolve(fallback);
+    image.src = url;
+  });
+}
+
+let latestFaviconUrl = '';
+
+export function applyFavicon(url?: string) {
+  const faviconUrl = normalizeAssetUrl(url || getSiteSettings().faviconUrl);
+  if (!faviconUrl || typeof document === 'undefined') return;
+
+  latestFaviconUrl = faviconUrl;
+  const fallback = { href: faviconUrl, type: getFaviconType(faviconUrl) };
+
+  void createSquareFavicon(faviconUrl)
+    .catch(() => fallback)
+    .then(({ href, type }) => {
+      if (latestFaviconUrl !== faviconUrl) return;
+      replaceFaviconLinks(href, type);
+    });
 }

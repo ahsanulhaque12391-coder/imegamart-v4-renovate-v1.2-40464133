@@ -3,6 +3,7 @@ import { Phone, Mail, MapPin, ChevronRight } from 'lucide-react';
 import { useContactInfo } from '@/hooks/useSettings';
 import { useSiteSettings } from '@/lib/siteSettings';
 import { useI18n } from '@/lib/i18n';
+import SiteLogo from '@/components/layout/SiteLogo';
 import bkashIcon from '@/assets/bkash.webp';
 import nagadIcon from '@/assets/nagad.webp';
 
@@ -30,16 +31,14 @@ export default function Footer() {
         {/* Mobile logo */}
         <div className="mb-12 md:hidden">
           <div className="flex items-center gap-3 mb-5">
-            {settings.logoUrl ? (
-              <img src={settings.logoUrl} alt={settings.siteName} className="h-10 max-w-[150px] object-contain brightness-0 invert" loading="lazy" style={{ minHeight: '40px' }} />
-            ) : (
-              <>
-                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0">
-                  <span className="text-primary-foreground font-heading font-extrabold text-xs">iM</span>
-                </div>
-                <span className="font-heading font-bold text-xl text-background">{settings.siteName}</span>
-              </>
-            )}
+            <SiteLogo
+              alt={settings.siteName}
+              wrapperClassName="h-10 max-w-[170px] justify-start"
+              imageClassName="max-h-10 object-left brightness-0 invert"
+              fallbackIconClassName="h-10 w-10 rounded-full bg-primary"
+              fallbackInitialsClassName="text-xs text-primary-foreground"
+              fallbackTextClassName="font-heading text-xl font-bold text-background"
+            />
           </div>
           <p className="text-xs text-background/30 leading-relaxed max-w-[260px]">{t('footer.tagline')}</p>
         </div>
@@ -48,16 +47,14 @@ export default function Footer() {
           {/* Desktop logo */}
           <div className="hidden md:block">
             <div className="flex items-center gap-3 mb-7">
-              {settings.logoUrl ? (
-                <img src={settings.logoUrl} alt={settings.siteName} className="h-11 max-w-[190px] object-contain brightness-0 invert" loading="lazy" />
-              ) : (
-                <>
-                  <div className="w-11 h-11 rounded-full bg-primary flex items-center justify-center shrink-0">
-                    <span className="text-primary-foreground font-heading font-extrabold text-sm">iM</span>
-                  </div>
-                  <span className="font-heading font-extrabold text-xl text-background">{settings.siteName}</span>
-                </>
-              )}
+              <SiteLogo
+                alt={settings.siteName}
+                wrapperClassName="h-11 max-w-[210px] justify-start"
+                imageClassName="max-h-11 object-left brightness-0 invert"
+                fallbackIconClassName="h-11 w-11 rounded-full bg-primary"
+                fallbackInitialsClassName="text-sm text-primary-foreground"
+                fallbackTextClassName="font-heading text-xl font-extrabold text-background"
+              />
             </div>
             <p className="text-sm text-background/35 leading-relaxed">{t('footer.tagline')}</p>
           </div>
