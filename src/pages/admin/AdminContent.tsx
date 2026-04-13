@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Save, Plus, Trash2, Star, X, Loader2, GripVertical, Eye, EyeOff, ArrowUp, ArrowDown, LayoutGrid, ScrollText, Hash } from 'lucide-react';
+import { Save, Plus, Trash2, Star, X, Loader2, GripVertical, Eye, EyeOff, LayoutGrid, ScrollText, Hash } from 'lucide-react';
 import ImageUpload from '@/components/ui/image-upload';
 import { getSettings, saveSetting, invalidateSettingsCache } from '@/services/api';
 import { toast } from 'sonner';
@@ -371,10 +371,42 @@ function SectionsManager() {
   const [items, setItems] = useState<HomeSectionConfig[]>(sections);
   const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
 
   useEffect(() => {
     setItems(settings.homeSections?.length ? settings.homeSections : defaultHomeSections);
   }, [settings.homeSections]);
+
+  const handleDragStart = (e: React.DragEvent, id: string) => {
+    setDragId(id);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', id);
+  };
+
+  const handleDragOver = (e: React.DragEvent, id: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (id !== dragOverId) setDragOverId(id);
+  };
+
+  const handleDrop = (e: React.DragEvent, targetId: string) => {
+    e.preventDefault();
+    if (!dragId || dragId === targetId) { setDragId(null); setDragOverId(null); return; }
+    setItems(prev => {
+      const next = [...prev];
+      const fromIdx = next.findIndex(s => s.id === dragId);
+      const toIdx = next.findIndex(s => s.id === targetId);
+      if (fromIdx < 0 || toIdx < 0) return prev;
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return next.map((s, i) => ({ ...s, sortOrder: i + 1 }));
+    });
+    setDragId(null);
+    setDragOverId(null);
+  };
+
+  const handleDragEnd = () => { setDragId(null); setDragOverId(null); };
 
   const addSection = () => {
     const newSection: HomeSectionConfig = {
@@ -401,19 +433,6 @@ function SectionsManager() {
     setItems(prev => prev.map(s => s.id === id ? { ...s, [field]: value } : s));
   };
 
-  const moveSection = (id: string, direction: 'up' | 'down') => {
-    setItems(prev => {
-      const idx = prev.findIndex(s => s.id === id);
-      if (idx < 0) return prev;
-      const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (swapIdx < 0 || swapIdx >= prev.length) return prev;
-      const next = [...prev];
-      [next[idx], next[swapIdx]] = [next[swapIdx], next[idx]];
-      return next.map((s, i) => ({ ...s, sortOrder: i + 1 }));
-    });
-  };
-
-  const handleSave = async () => {
     setSaving(true);
     const sorted = items.map((s, i) => ({ ...s, sortOrder: i + 1 }));
     await persistSiteSettings({ ...settings, homeSections: sorted });
@@ -457,26 +476,18 @@ function SectionsManager() {
           return (
             <div
               key={section.id}
-              className={`border rounded-xl transition-all ${!section.visible ? 'opacity-60 border-dashed' : ''} ${isExpanded ? 'ring-1 ring-primary/20 border-primary/30' : ''}`}
+              draggable
+              onDragStart={e => handleDragStart(e, section.id)}
+              onDragOver={e => handleDragOver(e, section.id)}
+              onDrop={e => handleDrop(e, section.id)}
+              onDragEnd={handleDragEnd}
+              className={`border rounded-xl transition-all ${!section.visible ? 'opacity-60 border-dashed' : ''} ${isExpanded ? 'ring-1 ring-primary/20 border-primary/30' : ''} ${dragId === section.id ? 'opacity-40 scale-[0.98]' : ''} ${dragOverId === section.id && dragId !== section.id ? 'border-primary border-2 bg-primary/5' : ''}`}
             >
               {/* Collapsed row */}
               <div className="flex items-center gap-2 p-3">
-                {/* Reorder buttons */}
-                <div className="flex flex-col gap-0.5 shrink-0">
-                  <button
-                    onClick={() => moveSection(section.id, 'up')}
-                    disabled={idx === 0}
-                    className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-20 disabled:cursor-not-allowed rounded transition-colors"
-                  >
-                    <ArrowUp className="w-3 h-3" />
-                  </button>
-                  <button
-                    onClick={() => moveSection(section.id, 'down')}
-                    disabled={idx === items.length - 1}
-                    className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-20 disabled:cursor-not-allowed rounded transition-colors"
-                  >
-                    <ArrowDown className="w-3 h-3" />
-                  </button>
+                {/* Drag handle */}
+                <div className="shrink-0 cursor-grab active:cursor-grabbing p-1 text-muted-foreground hover:text-foreground rounded transition-colors">
+                  <GripVertical className="w-4 h-4" />
                 </div>
 
                 {/* Order number */}
