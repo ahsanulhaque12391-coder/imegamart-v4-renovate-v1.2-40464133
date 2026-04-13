@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import ProductCard from '@/components/product/ProductCard';
+import ProductGrid from '@/components/product/ProductGrid';
 import { ChevronRight } from 'lucide-react';
 import type { Product } from '@/types';
 import { trackViewItemList } from '@/lib/pixelEvents';
@@ -10,9 +11,11 @@ interface ProductSectionProps {
   products: Product[];
   viewAllLink?: string;
   scrollable?: boolean;
+  /** Max products to show in grid mode before "Load More" (default 12) */
+  pageSize?: number;
 }
 
-export default function ProductSection({ title, products, viewAllLink, scrollable }: ProductSectionProps) {
+export default function ProductSection({ title, products, viewAllLink, scrollable, pageSize = 12 }: ProductSectionProps) {
   const tracked = useRef(false);
   const listId = title.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
 
@@ -54,11 +57,12 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-7">
-            {products.map((p, idx) => (
-              <ProductCard key={p.id} product={p} listId={listId} listName={title} index={idx} />
-            ))}
-          </div>
+          <ProductGrid
+            products={products}
+            pageSize={pageSize}
+            listId={listId}
+            listName={title}
+          />
         )}
       </div>
     </section>

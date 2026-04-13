@@ -1,11 +1,11 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Filter, X, ChevronRight, SlidersHorizontal, ChevronDown, Package } from 'lucide-react';
+import { Filter, X, ChevronRight, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import BackButton from '@/components/ui/back-button';
 import { useProducts } from '@/hooks/useProducts';
 import { useCategories } from '@/hooks/useCategories';
-import ProductCard from '@/components/product/ProductCard';
+import ProductGrid from '@/components/product/ProductGrid';
 import { Button } from '@/components/ui/button';
 import { dlViewItemList, toGA4Item } from '@/lib/pixelEvents';
 
@@ -143,22 +143,18 @@ export default function ShopPage() {
           </div>
         </div>
 
-        {/* Product grid */}
         <div className="container">
-          {filtered.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-7">
-              {filtered.map((p, idx) => <ProductCard key={p.id} product={p} listId={listId} listName={listName} index={idx} />)}
-            </div>
-          ) : (
-            <div className="text-center py-24">
-              <div className="w-20 h-20 rounded-full bg-secondary/30 flex items-center justify-center mx-auto mb-5">
-                <Package className="w-8 h-8 text-muted-foreground/30" />
-              </div>
-              <p className="text-lg font-heading font-bold mb-2">কোনো পণ্য পাওয়া যায়নি</p>
-              <p className="text-sm text-muted-foreground/60 mb-6">ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন</p>
+          <ProductGrid
+            products={filtered}
+            pageSize={12}
+            listId={listId}
+            listName={listName}
+            emptyTitle="কোনো পণ্য পাওয়া যায়নি"
+            emptyDescription="ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন"
+            emptyAction={
               <Button variant="outline" onClick={() => { setCat(''); setInStockOnly(false); setPriceRange([0, 10000]); }}>সব ফিল্টার মুছুন</Button>
-            </div>
-          )}
+            }
+          />
         </div>
 
         {/* Sort sheet */}
