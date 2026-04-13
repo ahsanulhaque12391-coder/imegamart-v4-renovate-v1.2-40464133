@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { getSettings, saveSetting } from '@/services/api';
+import type { PaginationStyle } from '@/components/product/ProductGrid';
 
 const SETTINGS_KEY = 'imegamart_site_settings';
 
@@ -39,6 +40,7 @@ export interface SiteSettings {
   googleSheetWebhookUrl: string;
   homeSections: HomeSectionConfig[];
   livePurchaseNotification: boolean;
+  paginationStyle: PaginationStyle;
 }
 
 const defaultHeroOverlay: HeroOverlaySettings = {
@@ -70,6 +72,7 @@ const defaults: SiteSettings = {
   googleSheetWebhookUrl: '',
   homeSections: defaultHomeSections,
   livePurchaseNotification: true,
+  paginationStyle: 'numbered',
 };
 
 function readFromStorage(): SiteSettings {
