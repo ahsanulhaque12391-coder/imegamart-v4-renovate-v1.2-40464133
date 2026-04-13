@@ -1,6 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { Loader2, ChevronDown, Package } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import ProductCard from '@/components/product/ProductCard';
 import type { Product } from '@/types';
 import { useI18n } from '@/lib/i18n';
