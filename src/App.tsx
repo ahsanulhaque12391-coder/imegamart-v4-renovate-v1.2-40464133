@@ -17,7 +17,7 @@ import TrackingScripts from '@/components/TrackingScripts';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import LivePurchaseNotification from '@/components/conversion/LivePurchaseNotification';
 import { ADMIN_PATH } from '@/lib/adminPath';
-import { loadSiteSettingsFromApi, applyFavicon, useSiteSettingsStore } from '@/lib/siteSettings';
+import { useSiteSettingsStore } from '@/lib/siteSettings';
 
 // Public pages
 const HomePage = lazy(() => import('./pages/Index'));
