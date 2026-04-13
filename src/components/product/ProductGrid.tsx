@@ -95,20 +95,17 @@ export default function ProductGrid({
 
       {/* Load More Arrow */}
       {hasMore && (
-        <div ref={loadMoreRef} className="flex flex-col items-center gap-2 mt-8 md:mt-12">
-          <p className="text-xs text-muted-foreground/40">
-            {visibleProducts.length} / {products.length}
-          </p>
+        <div ref={loadMoreRef} className="flex justify-end mt-4 md:mt-6 pr-2">
           <button
             onClick={handleLoadMore}
             disabled={isLoading}
-            className="group w-12 h-12 md:w-14 md:h-14 rounded-full border border-border/30 flex items-center justify-center hover:border-primary/40 hover:bg-primary/5 active:scale-95 transition-all duration-500 disabled:opacity-40"
+            className="group w-10 h-10 md:w-12 md:h-12 rounded-full bg-card shadow-[0_2px_10px_-2px_hsl(0_0%_0%/0.15)] flex items-center justify-center hover:shadow-[0_4px_16px_-2px_hsl(0_0%_0%/0.2)] active:scale-95 transition-all duration-300 disabled:opacity-40"
             aria-label="আরো পণ্য লোড করুন"
           >
             {isLoading ? (
-              <Loader2 className="w-5 h-5 animate-spin text-primary" />
+              <Loader2 className="w-4 h-4 animate-spin text-primary" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-y-0.5 transition-all duration-500" />
+              <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all duration-300" />
             )}
           </button>
         </div>
