@@ -128,6 +128,7 @@ function useAdminPath() {
 }
 
 function AppRoutes() {
+  useLoadSettings();
   const adminPath = useAdminPath();
 
   return (
