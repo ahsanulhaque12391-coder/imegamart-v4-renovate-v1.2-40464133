@@ -783,7 +783,7 @@ export default function AdminProducts() {
     if (jsonInputRef.current) jsonInputRef.current.value = '';
   };
 
-
+  const addVideo = () => {
     const url = newVideoUrl.trim();
     if (!url) return;
     const type = detectMediaType(url);
