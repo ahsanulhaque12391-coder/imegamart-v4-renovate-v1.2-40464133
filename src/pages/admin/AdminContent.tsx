@@ -371,47 +371,42 @@ function SectionsManager() {
   const [items, setItems] = useState<HomeSectionConfig[]>(sections);
   const [saving, setSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
 
   useEffect(() => {
     setItems(settings.homeSections?.length ? settings.homeSections : defaultHomeSections);
   }, [settings.homeSections]);
 
-  const addSection = () => {
-    const newSection: HomeSectionConfig = {
-      id: `section_${Date.now()}`,
-      title: '🆕 নতুন সেকশন',
-      icon: 'Package',
-      filter: 'all' as SectionFilterType,
-      visible: true,
-      scrollable: true,
-      sortOrder: items.length + 1,
-      productCount: 12,
-    };
-    setItems(prev => [...prev, newSection]);
-    setExpandedId(newSection.id);
+  const handleDragStart = (e: React.DragEvent, id: string) => {
+    setDragId(id);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', id);
   };
 
-  const removeSection = (id: string) => {
-    if (!confirm('এই সেকশন ডিলিট করতে চান?')) return;
-    setItems(prev => prev.filter(s => s.id !== id));
-    if (expandedId === id) setExpandedId(null);
+  const handleDragOver = (e: React.DragEvent, id: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (id !== dragOverId) setDragOverId(id);
   };
 
-  const updateSection = (id: string, field: string, value: any) => {
-    setItems(prev => prev.map(s => s.id === id ? { ...s, [field]: value } : s));
-  };
-
-  const moveSection = (id: string, direction: 'up' | 'down') => {
+  const handleDrop = (e: React.DragEvent, targetId: string) => {
+    e.preventDefault();
+    if (!dragId || dragId === targetId) { setDragId(null); setDragOverId(null); return; }
     setItems(prev => {
-      const idx = prev.findIndex(s => s.id === id);
-      if (idx < 0) return prev;
-      const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (swapIdx < 0 || swapIdx >= prev.length) return prev;
       const next = [...prev];
-      [next[idx], next[swapIdx]] = [next[swapIdx], next[idx]];
+      const fromIdx = next.findIndex(s => s.id === dragId);
+      const toIdx = next.findIndex(s => s.id === targetId);
+      if (fromIdx < 0 || toIdx < 0) return prev;
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
       return next.map((s, i) => ({ ...s, sortOrder: i + 1 }));
     });
+    setDragId(null);
+    setDragOverId(null);
   };
+
+  const handleDragEnd = () => { setDragId(null); setDragOverId(null); };
 
   const handleSave = async () => {
     setSaving(true);
