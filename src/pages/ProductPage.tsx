@@ -125,7 +125,7 @@ export default function ProductPage() {
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta property="og:url" content={productUrl} />
-        <meta property="og:type" content="og:product" />
+        <meta property="og:type" content="product" />
         <meta property="og:site_name" content="I Mega Mart" />
         <meta property="og:locale" content="bn_BD" />
         {/* Open Graph — Product (Facebook Dynamic Ads matching) */}
