@@ -156,11 +156,13 @@ export async function persistSiteSettings(settings: SiteSettings): Promise<void>
 export function applyFavicon(url?: string) {
   const faviconUrl = url || getSiteSettings().faviconUrl;
   if (!faviconUrl) return;
-  let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-  if (!link) {
-    link = document.createElement('link');
-    link.rel = 'icon';
-    document.head.appendChild(link);
-  }
+  // Remove all existing favicon links to avoid conflicts
+  document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="shortcut icon"]').forEach(el => el.remove());
+  const link = document.createElement('link');
+  link.rel = 'icon';
   link.href = faviconUrl;
+  if (faviconUrl.endsWith('.png')) link.type = 'image/png';
+  else if (faviconUrl.endsWith('.svg')) link.type = 'image/svg+xml';
+  else link.type = 'image/x-icon';
+  document.head.appendChild(link);
 }
