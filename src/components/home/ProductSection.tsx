@@ -57,7 +57,7 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
 
         {scrollable ? (
           <div className="flex gap-4 md:gap-6 overflow-x-auto overflow-y-visible scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
-            {products.map((p, idx) => (
+            {limitedProducts.map((p, idx) => (
               <div key={p.id} className="shrink-0 w-[170px] md:w-[260px] snap-start overflow-visible">
                 <ProductCard product={p} compact listId={listId} listName={title} index={idx} />
               </div>
@@ -65,7 +65,7 @@ export default function ProductSection({ title, products, viewAllLink, scrollabl
           </div>
         ) : (
           <ProductGrid
-            products={products}
+            products={limitedProducts}
             pageSize={pageSize}
             listId={listId}
             listName={title}
