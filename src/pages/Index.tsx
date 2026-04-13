@@ -65,7 +65,7 @@ export default function HomePage() {
       <WebsiteJsonLd name="I Mega Mart" url="https://imegamartbd.com" description="বাংলাদেশের বিশ্বস্ত অনলাইন শপ" />
       <OrganizationJsonLd />
 
-      <main id="main-content">
+      <div>
         <Suspense fallback={<HeroFallback />}>
           <HeroCarousel />
         </Suspense>
@@ -133,7 +133,7 @@ export default function HomePage() {
         <LazySection minHeight="200px">
           <Newsletter />
         </LazySection>
-      </main>
+      </div>
     </>
   );
 }
