@@ -476,26 +476,18 @@ function SectionsManager() {
           return (
             <div
               key={section.id}
-              className={`border rounded-xl transition-all ${!section.visible ? 'opacity-60 border-dashed' : ''} ${isExpanded ? 'ring-1 ring-primary/20 border-primary/30' : ''}`}
+              draggable
+              onDragStart={e => handleDragStart(e, section.id)}
+              onDragOver={e => handleDragOver(e, section.id)}
+              onDrop={e => handleDrop(e, section.id)}
+              onDragEnd={handleDragEnd}
+              className={`border rounded-xl transition-all ${!section.visible ? 'opacity-60 border-dashed' : ''} ${isExpanded ? 'ring-1 ring-primary/20 border-primary/30' : ''} ${dragId === section.id ? 'opacity-40 scale-[0.98]' : ''} ${dragOverId === section.id && dragId !== section.id ? 'border-primary border-2 bg-primary/5' : ''}`}
             >
               {/* Collapsed row */}
               <div className="flex items-center gap-2 p-3">
-                {/* Reorder buttons */}
-                <div className="flex flex-col gap-0.5 shrink-0">
-                  <button
-                    onClick={() => moveSection(section.id, 'up')}
-                    disabled={idx === 0}
-                    className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-20 disabled:cursor-not-allowed rounded transition-colors"
-                  >
-                    <ArrowUp className="w-3 h-3" />
-                  </button>
-                  <button
-                    onClick={() => moveSection(section.id, 'down')}
-                    disabled={idx === items.length - 1}
-                    className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-20 disabled:cursor-not-allowed rounded transition-colors"
-                  >
-                    <ArrowDown className="w-3 h-3" />
-                  </button>
+                {/* Drag handle */}
+                <div className="shrink-0 cursor-grab active:cursor-grabbing p-1 text-muted-foreground hover:text-foreground rounded transition-colors">
+                  <GripVertical className="w-4 h-4" />
                 </div>
 
                 {/* Order number */}
