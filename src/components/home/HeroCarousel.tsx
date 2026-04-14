@@ -15,8 +15,9 @@ export default function HeroCarousel() {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
 
+  // Preload first slide image (skip data URIs - they're already inline)
   useEffect(() => {
-    if (activeSlides.length > 0 && activeSlides[0].image) {
+    if (activeSlides.length > 0 && activeSlides[0].image && !activeSlides[0].image.startsWith('data:')) {
       const link = document.querySelector('link[data-hero-preload]');
       if (!link) {
         const preload = document.createElement('link');
