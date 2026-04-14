@@ -280,10 +280,8 @@ if (!$processed) {
     }
 }
 
-// Build public URL
-$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$host = $_SERVER['HTTP_HOST'];
-$url = "$scheme://$host/uploads/products/$filename";
+// Build relative URL (HTTPS-safe, avoids mixed content)
+$url = "/uploads/products/$filename";
 $finalSize = @filesize($destination) ?: 0;
 
 if (function_exists('serverLog')) {

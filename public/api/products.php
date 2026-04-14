@@ -247,20 +247,11 @@ if ($method === 'POST') {
         serverLog("Product created: " . ($data['name'] ?? 'unnamed'));
         jsonResponse(['success' => true, 'id' => $pdo->lastInsertId()], 201);
     } catch (PDOException $e) {
-        $errMsg = $e->getMessage();
-        serverLog("Product create failed: $errMsg | SQL: $sql | Params: " . json_encode($insertParams), 'ERROR');
-        // Return detailed error in response for debugging
-        jsonResponse([
-            'success' => false, 
-            'error' => 'Failed to create product: ' . $errMsg,
-            'debug' => [
-                'sql_state' => $e->getCode(),
-                'columns_attempted' => $insertCols,
-            ]
-        ], 500);
+        serverLog("Product create failed: " . $e->getMessage() . " | Params: " . json_encode($insertParams ?? []), 'ERROR');
+        jsonResponse(['success' => false, 'error' => 'Failed to create product. Please check required fields and try again.'], 500);
     } catch (Exception $e) {
         serverLog("Product create unexpected error: " . $e->getMessage(), 'ERROR');
-        jsonResponse(['success' => false, 'error' => 'Unexpected error: ' . $e->getMessage()], 500);
+        jsonResponse(['success' => false, 'error' => 'An unexpected error occurred. Please try again.'], 500);
     }
 }
 
@@ -335,3 +326,8 @@ if ($method === 'DELETE') {
     serverLog("Product(s) deleted: IDs=" . implode(',', $ids));
     jsonResponse(['success' => true, 'deleted' => count($ids)]);
 }
+
+// ─── Fallback: Method not allowed ───
+http_response_code(405);
+echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+exit;
