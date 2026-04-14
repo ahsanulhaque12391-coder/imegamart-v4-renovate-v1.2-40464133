@@ -2,11 +2,12 @@
 /**
  * Subscribers API
  * GET: Admin — list subscribers
- * POST: Public — subscribe email
+ * POST: Public — subscribe email (rate limited)
  * DELETE: Admin — remove subscriber
  */
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/middleware/auth.php';
+require_once __DIR__ . '/middleware/rate_limit.php';
 
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -29,8 +30,10 @@ if ($method === 'GET') {
     jsonResponse($stmt->fetchAll());
 }
 
-// ─── POST: Public — subscribe ───
+// ─── POST: Public — subscribe (RATE LIMITED) ───
 if ($method === 'POST') {
+    rateLimit('newsletter_subscribe', 5, 300);
+
     $data = getInput();
     $email = sanitize($data['email'] ?? '', 255);
     $name = sanitize($data['name'] ?? '', 200);
@@ -44,7 +47,7 @@ if ($method === 'POST') {
         $stmt->execute([$email]);
         serverLog("New subscriber: $email");
 
-        // Send welcome email (non-blocking — failure won't break signup)
+        // Send welcome email (non-blocking)
         try {
             require_once __DIR__ . '/utils/mailer.php';
             $displayName = $name ?: explode('@', $email)[0];
@@ -83,3 +86,8 @@ if ($method === 'PUT') {
     $pdo->prepare("UPDATE subscribers SET is_active = ? WHERE id = ?")->execute([$isActive, $id]);
     jsonResponse(['success' => true]);
 }
+
+// ─── Fallback ───
+http_response_code(405);
+echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+exit;

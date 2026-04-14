@@ -1,6 +1,6 @@
 <?php
 /**
- * Orders API — Performance Optimized
+ * Orders API — Security Hardened
  * POST (create): Public — customers place orders
  * GET/PUT/DELETE: Admin only — requires authentication
  */
@@ -12,6 +12,106 @@ require_once __DIR__ . '/utils/server_tracking.php';
 
 $pdo = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
+
+// Support _method override for hosts that block PUT/DELETE
+if ($method === 'POST') {
+    $rawInput = file_get_contents('php://input');
+    $_SERVER['_RAW_INPUT'] = $rawInput;
+    $peek = json_decode($rawInput, true);
+    if (!empty($peek['_method']) && in_array(strtoupper($peek['_method']), ['PUT', 'DELETE'])) {
+        $method = strtoupper($peek['_method']);
+    }
+}
+
+// ── Helper: Dhaka district check (server-side) ──
+function isDhakaDistrictServer(string $district): bool {
+    return $district === 'ঢাকা';
+}
+
+// ── Helper: Get delivery charges from settings ──
+function getDeliveryChargesServer(PDO $pdo): array {
+    try {
+        $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = 'delivery_charges'");
+        $stmt->execute();
+        $row = $stmt->fetch();
+        if ($row) {
+            $dc = json_decode($row['setting_value'], true);
+            if (is_array($dc)) {
+                return [
+                    'insideDhaka' => floatval($dc['insideDhaka'] ?? 60),
+                    'outsideDhaka' => floatval($dc['outsideDhaka'] ?? 120),
+                    'freeDeliveryMinAmount' => floatval($dc['freeDeliveryMinAmount'] ?? 0),
+                ];
+            }
+        }
+    } catch (Exception $e) {
+        serverLog('Failed to load delivery charges: ' . $e->getMessage(), 'WARNING');
+    }
+    return ['insideDhaka' => 60, 'outsideDhaka' => 120, 'freeDeliveryMinAmount' => 0];
+}
+
+// ── Helper: Calculate delivery charge server-side ──
+function calculateDeliveryCharge(PDO $pdo, string $district, float $subtotal): float {
+    $dc = getDeliveryChargesServer($pdo);
+    if ($dc['freeDeliveryMinAmount'] > 0 && $subtotal >= $dc['freeDeliveryMinAmount']) {
+        return 0;
+    }
+    return isDhakaDistrictServer($district) ? $dc['insideDhaka'] : $dc['outsideDhaka'];
+}
+
+// ── Helper: Validate coupon and return discount ──
+function validateCouponServer(PDO $pdo, ?string $couponCode, float $subtotal): array {
+    if (!$couponCode || trim($couponCode) === '') {
+        return ['valid' => false, 'discount' => 0];
+    }
+    $code = strtoupper(trim($couponCode));
+
+    try {
+        // Lock row to prevent race condition on used_count
+        $stmt = $pdo->prepare("SELECT id, code, type, value, min_order_amount, max_discount, usage_limit, used_count FROM coupons WHERE code = ? AND is_active = 1 AND valid_from <= NOW() AND valid_to >= NOW() FOR UPDATE");
+        $stmt->execute([$code]);
+        $coupon = $stmt->fetch();
+
+        if (!$coupon) return ['valid' => false, 'discount' => 0];
+
+        if ($coupon['usage_limit'] && $coupon['used_count'] >= $coupon['usage_limit']) {
+            return ['valid' => false, 'discount' => 0, 'error' => 'Coupon usage limit reached'];
+        }
+
+        $minOrder = floatval($coupon['min_order_amount'] ?? 0);
+        if ($minOrder > 0 && $subtotal < $minOrder) {
+            return ['valid' => false, 'discount' => 0, 'error' => 'Minimum order amount not met'];
+        }
+
+        $discount = 0;
+        if ($coupon['type'] === 'percentage') {
+            $discount = $subtotal * floatval($coupon['value']) / 100;
+            if ($coupon['max_discount']) {
+                $discount = min($discount, floatval($coupon['max_discount']));
+            }
+        } else {
+            $discount = min(floatval($coupon['value']), $subtotal);
+        }
+
+        return ['valid' => true, 'discount' => round($discount, 2), 'couponId' => $coupon['id']];
+    } catch (Exception $e) {
+        serverLog('Coupon validation error: ' . $e->getMessage(), 'ERROR');
+        return ['valid' => false, 'discount' => 0];
+    }
+}
+
+// ── Helper: Generate unique order ID ──
+function generateUniqueOrderId(PDO $pdo): string {
+    $maxAttempts = 5;
+    for ($i = 0; $i < $maxAttempts; $i++) {
+        $id = 'IM' . strtoupper(bin2hex(random_bytes(4))) . substr(time(), -4);
+        $check = $pdo->prepare("SELECT COUNT(*) FROM orders WHERE order_id = ?");
+        $check->execute([$id]);
+        if ((int)$check->fetchColumn() === 0) return $id;
+    }
+    // Fallback with full timestamp + random
+    return 'IM' . time() . bin2hex(random_bytes(3));
+}
 
 // ─── GET: List orders (Admin only) with pagination ───
 if ($method === 'GET') {
@@ -97,8 +197,6 @@ if ($method === 'POST') {
         logAndError('Invalid phone number format', 400);
     }
 
-    $orderId = $data['orderId'] ?? ('IM' . substr(time(), -8));
-    
     $items = $data['items'] ?? [];
     
     if (empty($items) && !empty($data['productName'])) {
@@ -118,7 +216,10 @@ if ($method === 'POST') {
     $pdo->beginTransaction();
     
     try {
-        // Validate stock AND enforce server-side pricing for all items
+        // ── SECURITY: Generate unique order ID server-side ──
+        $orderId = generateUniqueOrderId($pdo);
+
+        // ── SECURITY: Validate stock AND enforce server-side pricing ──
         $serverSubtotal = 0;
         foreach ($items as &$item) {
             $productId = intval($item['productId'] ?? 0);
@@ -147,34 +248,38 @@ if ($method === 'POST') {
         }
         unset($item);
         
-        // Recalculate total server-side to prevent price manipulation
-        $deliveryCharge = floatval($data['delivery'] ?? 0);
-        $discount = floatval($data['discount'] ?? 0);
-        if ($deliveryCharge < 0) $deliveryCharge = 0;
-        if ($discount < 0) $discount = 0;
-        if ($discount > $serverSubtotal) $discount = $serverSubtotal;
-        $serverTotal = $serverSubtotal + $deliveryCharge - $discount;
+        // ── SECURITY: Recalculate delivery charge server-side ──
+        $district = sanitize($data['district'], 100);
+        $serverDelivery = calculateDeliveryCharge($pdo, $district, $serverSubtotal);
+
+        // ── SECURITY: Validate coupon and calculate discount server-side ──
+        $couponCode = $data['couponCode'] ?? null;
+        $couponResult = validateCouponServer($pdo, $couponCode, $serverSubtotal);
+        $serverDiscount = $couponResult['discount'];
+
+        // Final server-calculated total
+        $serverTotal = max(0, $serverSubtotal + $serverDelivery - $serverDiscount);
 
         $stmt = $pdo->prepare("INSERT INTO orders (order_id, customer_name, customer_phone, district, address, subtotal, delivery, discount, total, payment, payment_phone, payment_txn_id, coupon_code, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')");
         $stmt->execute([
             $orderId,
             sanitize($data['customerName'], 200),
             $phone,
-            sanitize($data['district'], 100),
+            $district,
             sanitize($data['address'], 1000),
             $serverSubtotal,
-            $deliveryCharge,
-            $discount,
+            $serverDelivery,
+            $serverDiscount,
             $serverTotal,
             sanitize($data['payment'] ?? 'cod', 20),
             $data['paymentPhone'] ?? null,
             $data['paymentTxnId'] ?? null,
-            $data['couponCode'] ?? null,
+            $couponCode ? strtoupper(trim($couponCode)) : null,
         ]);
         $dbOrderId = $pdo->lastInsertId();
 
         $itemStmt = $pdo->prepare("INSERT INTO order_items (order_id, product_id, product_name, variant, quantity, price, total) VALUES (?, ?, ?, ?, ?, ?, ?)");
-        $stockStmt = $pdo->prepare("UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?");
+        $stockUpdateStmt = $pdo->prepare("UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?");
 
         foreach ($items as $item) {
             $qty = intval($item['quantity'] ?? 1);
@@ -191,46 +296,46 @@ if ($method === 'POST') {
                 $price * $qty,
             ]);
 
+            // ── SECURITY: Check stock deduction succeeded ──
             if ($productId) {
-                $stockStmt->execute([$qty, $productId, $qty]);
+                $stockUpdateStmt->execute([$qty, $productId, $qty]);
+                if ($stockUpdateStmt->rowCount() === 0) {
+                    throw new Exception("Stock update failed for product ID $productId — concurrent oversell prevented");
+                }
             }
         }
 
-        // Upsert customer by phone — only update non-auth fields, don't overwrite password_hash
+        // ── Increment coupon usage (only if validated) ──
+        if ($couponResult['valid'] && $couponCode) {
+            $pdo->prepare("UPDATE coupons SET used_count = used_count + 1 WHERE code = ? AND is_active = 1")->execute([strtoupper(trim($couponCode))]);
+            cacheInvalidate('coupon:');
+        }
+
+        // Upsert customer by phone — only update non-auth fields
         $custCheckStmt = $pdo->prepare("SELECT id, password_hash FROM customers WHERE phone = ?");
         $custCheckStmt->execute([$phone]);
         $existingCust = $custCheckStmt->fetch();
         
         if ($existingCust) {
-            // Update existing customer stats (don't touch auth fields)
             $pdo->prepare("UPDATE customers SET name = COALESCE(NULLIF(?, ''), name), district = COALESCE(NULLIF(?, ''), district), address = COALESCE(NULLIF(?, ''), address), total_orders = total_orders + 1, total_spent = total_spent + ? WHERE id = ?")->execute([
                 sanitize($data['customerName'], 200),
-                sanitize($data['district'], 100),
+                $district,
                 sanitize($data['address'], 1000),
                 $serverTotal,
                 $existingCust['id'],
             ]);
         } else {
-            // Insert new guest customer
             try {
                 $pdo->prepare("INSERT INTO customers (name, phone, district, address, total_orders, total_spent) VALUES (?, ?, ?, ?, 1, ?)")->execute([
                     sanitize($data['customerName'], 200),
                     $phone,
-                    sanitize($data['district'], 100),
+                    $district,
                     sanitize($data['address'], 1000),
                     $serverTotal,
                 ]);
             } catch (PDOException $e) {
-                // Ignore duplicate key — customer may have been created by signup concurrently
                 serverLog("Customer insert skipped (likely exists): " . $e->getMessage(), 'INFO');
             }
-        }
-
-        // Increment coupon usage count if coupon was used
-        $couponCode = $data['couponCode'] ?? null;
-        if ($couponCode) {
-            $pdo->prepare("UPDATE coupons SET used_count = used_count + 1 WHERE code = ? AND is_active = 1")->execute([strtoupper($couponCode)]);
-            cacheInvalidate('coupon:');
         }
 
         $pdo->commit();
@@ -238,9 +343,9 @@ if ($method === 'POST') {
         // Invalidate product cache (stock changed)
         cacheInvalidate('products:');
         
-        serverLog("Order created: $orderId, items: " . count($items));
+        serverLog("Order created: $orderId, items: " . count($items) . ", total: $serverTotal");
 
-        // ── Server-side Purchase tracking (fires even if browser closes) ──
+        // ── Server-side Purchase tracking ──
         $eventId = $data['eventId'] ?? generateServerEventId();
         try {
             fireServerPurchaseEvent([
@@ -256,12 +361,20 @@ if ($method === 'POST') {
             serverLog("Server tracking failed (non-critical): " . $trackErr->getMessage(), 'WARN');
         }
 
-        jsonResponse(['success' => true, 'orderId' => $orderId, 'id' => $dbOrderId, 'eventId' => $eventId], 201);
+        jsonResponse([
+            'success' => true,
+            'orderId' => $orderId,
+            'id' => $dbOrderId,
+            'eventId' => $eventId,
+            'total' => $serverTotal,
+            'delivery' => $serverDelivery,
+            'discount' => $serverDiscount,
+        ], 201);
 
     } catch (Exception $e) {
         $pdo->rollBack();
         serverLog("Order creation failed: " . $e->getMessage(), 'ERROR');
-        jsonResponse(['success' => false, 'error' => $e->getMessage()], 400);
+        jsonResponse(['success' => false, 'error' => 'অর্ডার তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।'], 400);
     }
 }
 
@@ -302,13 +415,11 @@ if ($method === 'DELETE') {
     
     $pdo->beginTransaction();
     try {
-        // Find the internal order ID
         $orderStmt = $pdo->prepare("SELECT id FROM orders WHERE order_id = ?");
         $orderStmt->execute([$orderId]);
         $order = $orderStmt->fetch();
         
         if ($order) {
-            // Restore stock for each item
             $itemsStmt = $pdo->prepare("SELECT product_id, quantity FROM order_items WHERE order_id = ?");
             $itemsStmt->execute([$order['id']]);
             $restoreStmt = $pdo->prepare("UPDATE products SET stock = stock + ? WHERE id = ?");
@@ -330,3 +441,8 @@ if ($method === 'DELETE') {
         jsonResponse(['success' => false, 'error' => 'Failed to delete order'], 500);
     }
 }
+
+// ─── Fallback: Method not allowed ───
+http_response_code(405);
+echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+exit;

@@ -108,31 +108,8 @@ export function isRateLimited(
 }
 
 // ── 4. Content Security Policy ──
-
-export function injectCSPMeta(): void {
-  if (typeof document === 'undefined') return;
-  if (document.querySelector('meta[http-equiv="Content-Security-Policy"]')) return;
-
-  const csp = [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://static.cloudflareinsights.com https://cdn.jsdelivr.net",
-    "script-src-elem 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://static.cloudflareinsights.com https://cdn.jsdelivr.net",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "img-src 'self' data: https: blob:",
-    "font-src 'self' https://fonts.gstatic.com data:",
-    "connect-src 'self' https: wss:",
-    "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://tokenized-sandbox.bka.sh https://tokenized.pay.bka.sh",
-    "media-src 'self' https: blob:",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self' https://tokenized.pay.bka.sh",
-  ].join('; ');
-
-  const meta = document.createElement('meta');
-  meta.httpEquiv = 'Content-Security-Policy';
-  meta.content = csp;
-  document.head.prepend(meta);
-}
+// NOTE: CSP is enforced via .htaccess HTTP headers in production.
+// Do NOT inject CSP meta tags — they conflict with server headers.
 
 // ── 5. Security Headers (.htaccess) ──
 

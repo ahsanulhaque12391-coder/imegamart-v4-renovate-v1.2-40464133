@@ -126,7 +126,10 @@ if ($action === 'signup') {
 
     if (!$name) logAndError('নাম আবশ্যক', 400);
     if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) logAndError('সঠিক ইমেইল দিন', 400);
-    if (strlen($password) < 6) logAndError('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে', 400);
+    if (strlen($password) < 8) logAndError('পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে', 400);
+    if (!preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+        logAndError('পাসওয়ার্ডে অক্ষর ও সংখ্যা উভয়ই থাকতে হবে', 400);
+    }
 
     rateLimit('customer_signup', 5, 300, $email);
 
@@ -277,7 +280,7 @@ if ($action === 'update_profile') {
 
     if (isset($data['name'])) { $fields[] = "name = ?"; $params[] = sanitize($data['name'], 200); }
     if (isset($data['phone'])) { $fields[] = "phone = ?"; $params[] = sanitize($data['phone'], 20); }
-    if (isset($data['address'])) { $fields[] = "address = ?"; $params[] = $data['address']; }
+    if (isset($data['address'])) { $fields[] = "address = ?"; $params[] = sanitize($data['address'], 1000); }
 
     if (empty($fields)) logAndError('আপডেট করার কিছু নেই', 400);
 

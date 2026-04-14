@@ -63,8 +63,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const existing = prev.find(i => matchItem(i, product.id, variant));
       if (existing) {
-        return prev.map(i => i === existing ? { ...i, quantity: existing.quantity + quantity } : i);
+        const newQty = existing.quantity + quantity;
+        // Enforce stock limit on add
+        if (newQty > availableStock) return prev;
+        return prev.map(i => i === existing ? { ...i, quantity: newQty } : i);
       }
+      if (quantity > availableStock) return prev;
       return [...prev, { product, quantity, selectedVariant: variant }];
     });
   }, []);
@@ -79,9 +83,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const updateQuantity = useCallback((productId: string, quantity: number, variant?: { size?: string; color?: string }) => {
     if (quantity <= 0) { removeFromCart(productId, variant); return; }
-    setItems(prev => prev.map(i => matchItem(i, productId, variant)
-      ? { ...i, quantity }
-      : i));
+    setItems(prev => prev.map(i => {
+      if (!matchItem(i, productId, variant)) return i;
+      // Enforce stock limit on update
+      const maxStock = getAvailableStock(i.product, variant);
+      return { ...i, quantity: Math.min(quantity, maxStock) };
+    }));
   }, [removeFromCart]);
 
   const clearCart = useCallback(() => { setItems([]); setAppliedCoupon(null); }, []);

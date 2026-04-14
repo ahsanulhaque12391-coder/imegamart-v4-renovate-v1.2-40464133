@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import { Toaster } from '@/components/ui/toaster';
 import { Toaster as SonnerToaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CartProvider } from '@/contexts/CartContext';
@@ -188,7 +187,6 @@ const App = () => (
             <MobileMenuProvider>
               <TooltipProvider>
               <BrowserRouter>
-                <Toaster />
                 <SonnerToaster />
                 <ScrollToTop />
                 <Suspense fallback={<PageLoader />}>

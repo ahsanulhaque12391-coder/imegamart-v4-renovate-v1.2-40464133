@@ -1,7 +1,7 @@
 import { adminLogin as apiLogin, adminLogout as apiLogout, verifyToken } from './api';
 
 const ADMIN_SESSION_KEY = 'imegamart_admin';
-const SESSION_DURATION = 8 * 60 * 60 * 1000;
+const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 hours — matches backend token expiry
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_DURATION = 15 * 60 * 1000;
 const ATTEMPTS_KEY = 'imegamart_admin_attempts';

@@ -153,9 +153,10 @@ export default function CheckoutPage() {
     const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
     trackAddPaymentInfo(orderTotal, payment, ecomItems);
 
-    const id = 'IM' + Date.now().toString().slice(-8);
+    // Client reference — server generates the final unique orderId
+    const clientRef = 'IM' + Date.now().toString().slice(-8);
     const orderData = {
-      orderId: id,
+      orderId: clientRef,
       customerName: sanitizedForm.name,
       customerPhone: sanitizedForm.phone,
       district: sanitizedForm.district,
@@ -181,7 +182,7 @@ export default function CheckoutPage() {
       setBkashLoading(true);
       setApiError('');
       try {
-        const result = await createBkashPayment(orderTotal, id);
+        const result = await createBkashPayment(orderTotal, clientRef);
         if (result.data?.bkashURL) {
           storePendingOrder({ ...orderData, couponCode: appliedCoupon?.code });
           window.location.href = result.data.bkashURL;
@@ -199,11 +200,26 @@ export default function CheckoutPage() {
     setLoading(true);
     setApiError('');
     try {
-      await createOrderApi(orderData);
+      const apiResult = await createOrderApi(orderData);
+      // Use server-generated orderId and server-calculated values
+      const confirmedOrderId = apiResult?.orderId || clientRef;
+      const confirmedTotal = apiResult?.total ?? orderTotal;
+      const confirmedDelivery = apiResult?.delivery ?? delivery;
+      const confirmedDiscount = apiResult?.discount ?? couponDiscount;
+
+      // Record fraud tracking BEFORE navigation to prevent lost tracking
+      recordOrder(form.phone, confirmedTotal);
+      trackPurchase(
+        confirmedOrderId, confirmedTotal,
+        items.map(i => ({ id: i.product.id, quantity: i.quantity, name: i.product.name, price: i.product.price, category: i.product.category })),
+        confirmedDelivery, appliedCoupon?.code,
+        { name: form.name, phone: form.phone, district: form.district },
+      );
+
       clearCart();
       navigate('/order-confirmed', {
         state: {
-          orderId: id,
+          orderId: confirmedOrderId,
           customerName: sanitizedForm.name,
           customerPhone: sanitizedForm.phone,
           district: sanitizedForm.district,
@@ -216,19 +232,12 @@ export default function CheckoutPage() {
             image: i.product.images[0],
           })),
           subtotal,
-          delivery,
-          discount: couponDiscount,
-          total: orderTotal,
+          delivery: confirmedDelivery,
+          discount: confirmedDiscount,
+          total: confirmedTotal,
           payment,
         },
       });
-      recordOrder(form.phone, orderTotal);
-      trackPurchase(
-        id, orderTotal,
-        items.map(i => ({ id: i.product.id, quantity: i.quantity, name: i.product.name, price: i.product.price, category: i.product.category })),
-        delivery, appliedCoupon?.code,
-        { name: form.name, phone: form.phone, district: form.district },
-      );
     } catch (err: any) {
       setApiError(err.message || 'অর্ডার তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
       trackCheckoutError('api', err.message || 'Order creation failed', orderTotal);
