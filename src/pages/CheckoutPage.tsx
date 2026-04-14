@@ -153,8 +153,8 @@ export default function CheckoutPage() {
     const ecomItems = items.map(i => toGA4Item({ id: i.product.id, name: i.product.name, price: i.product.price, category: i.product.category }, i.quantity));
     trackAddPaymentInfo(orderTotal, payment, ecomItems);
 
-    const id = 'IM' + Date.now().toString().slice(-8);
-    const orderData = {
+    // Order ID will be generated server-side for uniqueness
+    const clientRef = 'IM' + Date.now().toString().slice(-8);
       orderId: id,
       customerName: sanitizedForm.name,
       customerPhone: sanitizedForm.phone,
