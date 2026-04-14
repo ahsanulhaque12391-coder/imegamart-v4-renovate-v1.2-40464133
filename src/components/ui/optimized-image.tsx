@@ -16,8 +16,13 @@ interface OptimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 
 
 const FALLBACK_IMAGE_SRC = '/placeholder.svg';
 
+/** Check if src is a base64 data URI */
+function isDataUri(src: string): boolean {
+  return src.startsWith('data:');
+}
+
 function buildSrcSet(src: string, widths: number[]): string | undefined {
-  if (!src || !src.includes('unsplash.com')) return undefined;
+  if (!src || isDataUri(src) || !src.includes('unsplash.com')) return undefined;
   const base = src.replace(/[?&]w=\d+/g, '');
   const separator = base.includes('?') ? '&' : '?';
   return widths
@@ -37,7 +42,7 @@ function buildSizes(widths: number[]): string {
 
 function optimizedSrc(src: string, width?: number): string {
   if (!src) return FALLBACK_IMAGE_SRC;
-  if (!src.includes('unsplash.com')) return src;
+  if (isDataUri(src) || !src.includes('unsplash.com')) return src;
   const url = src.replace(/[?&]w=\d+/g, '');
   const sep = url.includes('?') ? '&' : '?';
   const w = width || 800;
@@ -91,8 +96,12 @@ const OptimizedImage = forwardRef<HTMLDivElement, OptimizedImageProps>(({
 
   if (error) {
     return (
-      <div ref={ref} className={cn('bg-secondary flex items-center justify-center text-muted-foreground text-xs', aspectRatio, className)}>
-        ছবি লোড হয়নি
+      <div ref={ref} className={cn('relative overflow-hidden bg-secondary flex items-center justify-center', aspectRatio, className)}>
+        <img
+          src={FALLBACK_IMAGE_SRC}
+          alt={alt}
+          className="w-full h-full object-contain opacity-60"
+        />
       </div>
     );
   }
