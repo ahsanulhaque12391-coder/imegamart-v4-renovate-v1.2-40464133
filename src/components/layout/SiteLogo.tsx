@@ -11,6 +11,7 @@ interface SiteLogoProps {
   loading?: 'eager' | 'lazy';
   fetchPriority?: 'high' | 'low' | 'auto';
   mode?: 'contain' | 'squareCropTop';
+  style?: React.CSSProperties;
 }
 
 function joinClasses(...classes: Array<string | undefined | false>) {
@@ -33,6 +34,7 @@ export default function SiteLogo({
   loading = 'lazy',
   fetchPriority,
   mode = 'contain',
+  style,
 }: SiteLogoProps) {
   const settings = useSiteSettings();
 
