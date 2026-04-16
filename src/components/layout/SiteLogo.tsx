@@ -10,6 +10,7 @@ interface SiteLogoProps {
   textLabel?: string;
   loading?: 'eager' | 'lazy';
   fetchPriority?: 'high' | 'low' | 'auto';
+  mode?: 'contain' | 'squareCropTop';
 }
 
 function joinClasses(...classes: Array<string | undefined | false>) {
@@ -31,10 +32,28 @@ export default function SiteLogo({
   textLabel,
   loading = 'lazy',
   fetchPriority,
+  mode = 'contain',
 }: SiteLogoProps) {
   const settings = useSiteSettings();
 
   if (settings.logoUrl) {
+    if (mode === 'squareCropTop') {
+      return (
+        <span className={joinClasses('flex shrink-0 items-center', wrapperClassName)}>
+          <span className="relative block aspect-square h-full overflow-hidden">
+            <img
+              src={settings.logoUrl}
+              alt={alt ?? settings.siteName}
+              className={joinClasses('absolute inset-0 h-full w-full object-cover object-top', imageClassName)}
+              loading={loading}
+              fetchPriority={fetchPriority}
+            />
+          </span>
+          {textLabel ? <span className={fallbackTextClassName}>{textLabel}</span> : null}
+        </span>
+      );
+    }
+
     return (
       <span className={joinClasses('flex shrink-0 items-center', wrapperClassName)}>
         <img
@@ -44,6 +63,7 @@ export default function SiteLogo({
           loading={loading}
           fetchPriority={fetchPriority}
         />
+        {textLabel ? <span className={fallbackTextClassName}>{textLabel}</span> : null}
       </span>
     );
   }
