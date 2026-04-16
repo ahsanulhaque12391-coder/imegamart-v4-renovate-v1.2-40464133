@@ -54,6 +54,10 @@ export default function Header() {
   }, []);
   const logoHeight = mobileView ? logoCfg.heightMobile : logoCfg.heightDesktop;
   const logoMaxWidth = mobileView ? logoCfg.maxWidthMobile : logoCfg.maxWidthDesktop;
+  const headerMinHeight = Math.max(mobileView ? 64 : 76, logoHeight + logoCfg.paddingY * 2);
+  const logoContainerMaxWidth = mobileView
+    ? `min(${logoMaxWidth}px, calc(100vw - 9.5rem))`
+    : `${logoMaxWidth}px`;
 
   return (
     <header
@@ -65,8 +69,8 @@ export default function Header() {
       role="banner"
     >
       <div
-        className="container relative flex items-center justify-between h-16 md:h-[76px]"
-        style={{ paddingTop: logoCfg.paddingY, paddingBottom: logoCfg.paddingY }}
+        className="container relative flex min-h-16 items-center justify-between md:min-h-[76px]"
+        style={{ minHeight: headerMinHeight, paddingTop: logoCfg.paddingY, paddingBottom: logoCfg.paddingY }}
       >
         {/* Left actions — mobile */}
         <div className="flex items-center gap-0.5 order-1 z-10 md:hidden">
@@ -90,21 +94,21 @@ export default function Header() {
         {/* Logo */}
         <Link
           to="/"
-          className="absolute left-1/2 order-2 flex min-w-0 -translate-x-1/2 items-center gap-2.5 shrink-0 md:relative md:left-auto md:translate-x-0"
-          style={{ height: logoHeight, maxWidth: mobileView ? `calc(100vw - 9.5rem)` : `${logoMaxWidth + 40}px` }}
+          className="absolute left-1/2 order-2 flex h-full min-w-0 -translate-x-1/2 items-center gap-2.5 shrink-0 md:relative md:left-auto md:translate-x-0"
+          style={{ height: logoHeight, maxWidth: logoContainerMaxWidth }}
           aria-label={`${settings.siteName} ${t('nav.home')}`}
         >
           <SiteLogo
             alt={settings.siteName}
             mode="contain"
-            wrapperClassName="h-full w-auto justify-center md:justify-start"
-            imageClassName="h-full w-auto"
+            wrapperClassName="h-full w-full justify-center md:justify-start"
+            imageClassName="h-full w-auto max-w-full"
             loading="eager"
             fetchPriority="high"
             fallbackIconClassName="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 shadow-sm md:h-11 md:w-11"
             fallbackInitialsClassName="text-base text-primary-foreground"
             fallbackTextClassName="font-heading bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-lg font-extrabold text-transparent sm:text-xl md:text-2xl"
-            style={{ height: '100%', maxWidth: logoMaxWidth }}
+            style={{ height: '100%', width: '100%', maxWidth: logoMaxWidth }}
           />
         </Link>
 

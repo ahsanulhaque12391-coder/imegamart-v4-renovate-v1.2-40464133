@@ -41,7 +41,7 @@ export default function SiteLogo({
   if (settings.logoUrl) {
     if (mode === 'squareCropTop') {
       return (
-        <span className={joinClasses('flex shrink-0 items-center', wrapperClassName)} style={style}>
+        <span className={joinClasses('flex min-w-0 shrink-0 items-center', wrapperClassName)} style={style}>
           <span className="relative block aspect-square h-full overflow-hidden">
             <img
               src={settings.logoUrl}
@@ -57,11 +57,11 @@ export default function SiteLogo({
     }
 
     return (
-      <span className={joinClasses('flex shrink-0 items-center', wrapperClassName)} style={style}>
+      <span className={joinClasses('flex min-w-0 shrink-0 items-center', wrapperClassName)} style={style}>
         <img
           src={settings.logoUrl}
           alt={alt ?? settings.siteName}
-          className={joinClasses('block h-auto w-auto max-h-full max-w-full object-contain', imageClassName)}
+          className={joinClasses('block max-h-full max-w-full shrink-0 object-contain object-left', imageClassName)}
           loading={loading}
           fetchPriority={fetchPriority}
         />
