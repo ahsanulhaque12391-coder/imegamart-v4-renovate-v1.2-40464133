@@ -36,11 +36,11 @@ export default function SiteLogo({
 
   if (settings.logoUrl) {
     return (
-      <span className={joinClasses('flex shrink-0 items-center overflow-visible', wrapperClassName)}>
+      <span className={joinClasses('flex shrink-0 items-center', wrapperClassName)}>
         <img
           src={settings.logoUrl}
           alt={alt ?? settings.siteName}
-          className={joinClasses('block h-full w-auto max-w-full object-contain object-center', imageClassName)}
+          className={joinClasses('block h-auto w-auto max-h-full max-w-full object-contain', imageClassName)}
           loading={loading}
           fetchPriority={fetchPriority}
         />
