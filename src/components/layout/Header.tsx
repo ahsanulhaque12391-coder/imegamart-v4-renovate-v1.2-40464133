@@ -46,7 +46,7 @@ export default function Header() {
       }`}
       role="banner"
     >
-      <div className="container relative flex h-14 items-center justify-between md:h-16">
+      <div className="container flex h-14 items-center gap-2 md:h-16 md:justify-between">
         {/* Left actions — mobile */}
         <div className="flex items-center gap-0.5 order-1 z-10 md:hidden">
           <button
@@ -69,7 +69,7 @@ export default function Header() {
         {/* Logo */}
         <Link
           to="/"
-          className="absolute left-1/2 order-2 flex -translate-x-1/2 items-center gap-2.5 shrink-0 md:relative md:left-auto md:translate-x-0"
+          className="order-2 flex min-w-0 flex-1 items-center justify-center gap-2.5 shrink-0 md:flex-none md:justify-start"
           aria-label={`${settings.siteName} ${t('nav.home')}`}
         >
           <SiteLogo
