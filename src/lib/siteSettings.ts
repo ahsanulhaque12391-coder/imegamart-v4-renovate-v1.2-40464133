@@ -56,12 +56,21 @@ export interface SiteSettings {
   homeSections: HomeSectionConfig[];
   livePurchaseNotification: boolean;
   paginationStyle: PaginationStyle;
+  headerLogo: HeaderLogoSettings;
 }
 
 const defaultHeroOverlay: HeroOverlaySettings = {
   enabled: true,
   blurLevel: 'sm',
   bgOpacity: 20,
+};
+
+const defaultHeaderLogo: HeaderLogoSettings = {
+  heightMobile: 44,
+  heightDesktop: 48,
+  paddingY: 0,
+  maxWidthMobile: 180,
+  maxWidthDesktop: 220,
 };
 
 export const defaultHomeSections: HomeSectionConfig[] = [
