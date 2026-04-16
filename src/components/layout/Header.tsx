@@ -91,20 +91,20 @@ export default function Header() {
         <Link
           to="/"
           className="absolute left-1/2 order-2 flex min-w-0 -translate-x-1/2 items-center gap-2.5 shrink-0 md:relative md:left-auto md:translate-x-0"
-          style={{ maxWidth: mobileView ? `calc(100vw - 9.5rem)` : `${logoMaxWidth + 40}px` }}
+          style={{ height: logoHeight, maxWidth: mobileView ? `calc(100vw - 9.5rem)` : `${logoMaxWidth + 40}px` }}
           aria-label={`${settings.siteName} ${t('nav.home')}`}
         >
           <SiteLogo
             alt={settings.siteName}
             mode="contain"
-            wrapperClassName="w-auto justify-center md:justify-start"
-            imageClassName="h-full w-auto max-h-full"
+            wrapperClassName="h-full w-auto justify-center md:justify-start"
+            imageClassName="h-full w-auto"
             loading="eager"
             fetchPriority="high"
             fallbackIconClassName="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 shadow-sm md:h-11 md:w-11"
             fallbackInitialsClassName="text-base text-primary-foreground"
             fallbackTextClassName="font-heading bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-lg font-extrabold text-transparent sm:text-xl md:text-2xl"
-            style={{ height: logoHeight, maxWidth: logoMaxWidth }}
+            style={{ height: '100%', maxWidth: logoMaxWidth }}
           />
         </Link>
 
