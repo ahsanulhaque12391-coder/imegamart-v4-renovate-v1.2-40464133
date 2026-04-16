@@ -180,23 +180,22 @@ function getFaviconType(url: string) {
         : 'image/x-icon';
 }
 
+/**
+ * Replace ONLY the dynamic favicon link (data: or admin-uploaded), keeping
+ * static /favicon.ico and apple-touch-icon entries from index.html intact so
+ * browsers and crawlers always have a working fallback.
+ */
 function replaceFaviconLinks(href: string, type: string) {
   document
-    .querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]')
+    .querySelectorAll<HTMLLinkElement>('link[data-dynamic-favicon="true"]')
     .forEach((el) => el.remove());
 
-  [
-    { rel: 'icon', sizes: '32x32' },
-    { rel: 'shortcut icon', sizes: undefined as string | undefined },
-    { rel: 'apple-touch-icon', sizes: '180x180' },
-  ].forEach(({ rel, sizes }) => {
-    const link = document.createElement('link');
-    link.rel = rel;
-    link.href = href;
-    link.type = type;
-    if (sizes) link.sizes = sizes;
-    document.head.appendChild(link);
-  });
+  const link = document.createElement('link');
+  link.rel = 'icon';
+  link.href = href;
+  link.type = type;
+  link.setAttribute('data-dynamic-favicon', 'true');
+  document.head.appendChild(link);
 }
 
 async function createSquareFavicon(url: string): Promise<{ href: string; type: string }> {
