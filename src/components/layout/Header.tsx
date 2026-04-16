@@ -43,6 +43,18 @@ export default function Header() {
     if (q) { navigate(`/shop?search=${encodeURIComponent(q)}`); setSearchQuery(''); setSearchOpen(false); }
   };
 
+  const logoCfg = settings.headerLogo;
+  const isMobile = typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false;
+  const [mobileView, setMobileView] = useState(isMobile);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const handler = (e: MediaQueryListEvent) => setMobileView(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+  const logoHeight = mobileView ? logoCfg.heightMobile : logoCfg.heightDesktop;
+  const logoMaxWidth = mobileView ? logoCfg.maxWidthMobile : logoCfg.maxWidthDesktop;
+
   return (
     <header
       className={`sticky top-0 z-50 transition-all duration-700 ease-out ${
@@ -52,7 +64,10 @@ export default function Header() {
       }`}
       role="banner"
     >
-      <div className="container relative flex items-center justify-between h-16 md:h-[76px]">
+      <div
+        className="container relative flex items-center justify-between h-16 md:h-[76px]"
+        style={{ paddingTop: logoCfg.paddingY, paddingBottom: logoCfg.paddingY }}
+      >
         {/* Left actions — mobile */}
         <div className="flex items-center gap-0.5 order-1 z-10 md:hidden">
           <button
@@ -75,19 +90,21 @@ export default function Header() {
         {/* Logo */}
         <Link
           to="/"
-          className="absolute left-1/2 order-2 flex min-w-0 max-w-[calc(100vw-9.5rem)] -translate-x-1/2 items-center gap-2.5 shrink-0 md:relative md:left-auto md:max-w-[260px] md:translate-x-0"
+          className="absolute left-1/2 order-2 flex min-w-0 -translate-x-1/2 items-center gap-2.5 shrink-0 md:relative md:left-auto md:translate-x-0"
+          style={{ maxWidth: mobileView ? `calc(100vw - 9.5rem)` : `${logoMaxWidth + 40}px` }}
           aria-label={`${settings.siteName} ${t('nav.home')}`}
         >
           <SiteLogo
             alt={settings.siteName}
             mode="contain"
-            wrapperClassName="h-11 w-auto max-w-[180px] justify-center md:h-12 md:max-w-[220px] md:justify-start"
+            wrapperClassName="w-auto justify-center md:justify-start"
             imageClassName="h-full w-auto max-h-full"
             loading="eager"
             fetchPriority="high"
             fallbackIconClassName="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 shadow-sm md:h-11 md:w-11"
             fallbackInitialsClassName="text-base text-primary-foreground"
             fallbackTextClassName="font-heading bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-lg font-extrabold text-transparent sm:text-xl md:text-2xl"
+            style={{ height: logoHeight, maxWidth: logoMaxWidth }}
           />
         </Link>
 

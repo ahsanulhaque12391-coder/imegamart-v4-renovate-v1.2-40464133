@@ -10,6 +10,19 @@ export interface PaymentSettings {
   nagadChargeFlat: number;
 }
 
+export interface HeaderLogoSettings {
+  /** Logo height in pixels on mobile (default 44) */
+  heightMobile: number;
+  /** Logo height in pixels on desktop (default 48) */
+  heightDesktop: number;
+  /** Vertical padding inside header in pixels (default 0) */
+  paddingY: number;
+  /** Max width in pixels on mobile (default 180) */
+  maxWidthMobile: number;
+  /** Max width in pixels on desktop (default 220) */
+  maxWidthDesktop: number;
+}
+
 export interface HeroOverlaySettings {
   enabled: boolean;
   blurLevel: 'none' | 'sm' | 'md' | 'lg' | 'xl';
@@ -43,12 +56,21 @@ export interface SiteSettings {
   homeSections: HomeSectionConfig[];
   livePurchaseNotification: boolean;
   paginationStyle: PaginationStyle;
+  headerLogo: HeaderLogoSettings;
 }
 
 const defaultHeroOverlay: HeroOverlaySettings = {
   enabled: true,
   blurLevel: 'sm',
   bgOpacity: 20,
+};
+
+const defaultHeaderLogo: HeaderLogoSettings = {
+  heightMobile: 44,
+  heightDesktop: 48,
+  paddingY: 0,
+  maxWidthMobile: 180,
+  maxWidthDesktop: 220,
 };
 
 export const defaultHomeSections: HomeSectionConfig[] = [
@@ -75,6 +97,7 @@ const defaults: SiteSettings = {
   homeSections: defaultHomeSections,
   livePurchaseNotification: true,
   paginationStyle: 'numbered',
+  headerLogo: defaultHeaderLogo,
 };
 
 function normalizeAssetUrl(url: unknown): string {
@@ -101,6 +124,7 @@ function normalizeSettings(raw?: Partial<SiteSettings>): SiteSettings {
     faviconUrl: normalizeAssetUrl(raw?.faviconUrl),
     payment: { ...defaults.payment, ...(raw?.payment || {}) },
     heroOverlay: { ...defaultHeroOverlay, ...(raw?.heroOverlay || {}) },
+    headerLogo: { ...defaultHeaderLogo, ...((raw?.headerLogo as Partial<HeaderLogoSettings>) || {}) },
     homeSections: raw?.homeSections?.length ? raw.homeSections : defaultHomeSections,
   };
 }
