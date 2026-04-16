@@ -10,6 +10,19 @@ export interface PaymentSettings {
   nagadChargeFlat: number;
 }
 
+export interface HeaderLogoSettings {
+  /** Logo height in pixels on mobile (default 44) */
+  heightMobile: number;
+  /** Logo height in pixels on desktop (default 48) */
+  heightDesktop: number;
+  /** Vertical padding inside header in pixels (default 0) */
+  paddingY: number;
+  /** Max width in pixels on mobile (default 180) */
+  maxWidthMobile: number;
+  /** Max width in pixels on desktop (default 220) */
+  maxWidthDesktop: number;
+}
+
 export interface HeroOverlaySettings {
   enabled: boolean;
   blurLevel: 'none' | 'sm' | 'md' | 'lg' | 'xl';
