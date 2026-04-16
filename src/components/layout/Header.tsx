@@ -80,8 +80,9 @@ export default function Header() {
         >
           <SiteLogo
             alt={settings.siteName}
-            wrapperClassName="h-[50px] w-[min(220px,calc(100vw-9.5rem))] justify-center md:w-[220px] md:justify-start"
-            imageClassName="max-h-[50px] object-center md:object-left"
+            mode="squareCropTop"
+            wrapperClassName="h-[50px] w-[50px] justify-center md:h-[52px] md:w-[52px] md:justify-start"
+            imageClassName="h-full w-full"
             loading="eager"
             fetchPriority="high"
             fallbackIconClassName="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 shadow-sm md:h-11 md:w-11"
