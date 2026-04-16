@@ -364,7 +364,49 @@ export default function AdminSettings() {
             />
           </div>
 
-          {/* WhatsApp */}
+          {/* Header Logo Sizing */}
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Image className="w-4 h-4 text-primary" />
+              <h3 className="text-sm font-heading font-bold">Header Logo Size & Padding</h3>
+            </div>
+            <p className="text-xs text-muted-foreground">হেডারে লোগোর height, padding ও max-width নিয়ন্ত্রণ করুন। পরিবর্তন সাথে সাথে দেখা যাবে।</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-medium mb-1 block">Mobile Height: {branding.headerLogo.heightMobile}px</label>
+                <input type="range" min={24} max={80} value={branding.headerLogo.heightMobile}
+                  onChange={e => setBranding({ ...branding, headerLogo: { ...branding.headerLogo, heightMobile: Number(e.target.value) } })}
+                  className="w-full" />
+              </div>
+              <div>
+                <label className="text-xs font-medium mb-1 block">Desktop Height: {branding.headerLogo.heightDesktop}px</label>
+                <input type="range" min={24} max={96} value={branding.headerLogo.heightDesktop}
+                  onChange={e => setBranding({ ...branding, headerLogo: { ...branding.headerLogo, heightDesktop: Number(e.target.value) } })}
+                  className="w-full" />
+              </div>
+              <div>
+                <label className="text-xs font-medium mb-1 block">Mobile Max Width: {branding.headerLogo.maxWidthMobile}px</label>
+                <input type="range" min={80} max={320} value={branding.headerLogo.maxWidthMobile}
+                  onChange={e => setBranding({ ...branding, headerLogo: { ...branding.headerLogo, maxWidthMobile: Number(e.target.value) } })}
+                  className="w-full" />
+              </div>
+              <div>
+                <label className="text-xs font-medium mb-1 block">Desktop Max Width: {branding.headerLogo.maxWidthDesktop}px</label>
+                <input type="range" min={80} max={400} value={branding.headerLogo.maxWidthDesktop}
+                  onChange={e => setBranding({ ...branding, headerLogo: { ...branding.headerLogo, maxWidthDesktop: Number(e.target.value) } })}
+                  className="w-full" />
+              </div>
+              <div className="col-span-2">
+                <label className="text-xs font-medium mb-1 block">Vertical Padding: {branding.headerLogo.paddingY}px</label>
+                <input type="range" min={0} max={24} value={branding.headerLogo.paddingY}
+                  onChange={e => setBranding({ ...branding, headerLogo: { ...branding.headerLogo, paddingY: Number(e.target.value) } })}
+                  className="w-full" />
+              </div>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => setBranding({ ...branding, headerLogo: { heightMobile: 44, heightDesktop: 48, paddingY: 0, maxWidthMobile: 180, maxWidthDesktop: 220 } })}>
+              <RefreshCw className="w-3 h-3 mr-1" /> Reset to defaults
+            </Button>
+          </div>
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <div className="flex items-center gap-2">
               <MessageCircle className="w-5 h-5 text-success" />
