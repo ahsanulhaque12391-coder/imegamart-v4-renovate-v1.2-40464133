@@ -37,41 +37,16 @@ export default function Header() {
 
   useEffect(() => { closeMenu(); setSearchOpen(false); }, [location, closeMenu]);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    if (q) { navigate(`/shop?search=${encodeURIComponent(q)}`); setSearchQuery(''); setSearchOpen(false); }
-  };
-
-  const logoCfg = settings.headerLogo;
-  const isMobile = typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false;
-  const [mobileView, setMobileView] = useState(isMobile);
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
-    const handler = (e: MediaQueryListEvent) => setMobileView(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-  const logoHeight = mobileView ? logoCfg.heightMobile : logoCfg.heightDesktop;
-  const logoMaxWidth = mobileView ? logoCfg.maxWidthMobile : logoCfg.maxWidthDesktop;
-  const headerMinHeight = Math.max(mobileView ? 64 : 76, logoHeight + logoCfg.paddingY * 2);
-  const logoContainerMaxWidth = mobileView
-    ? `min(${logoMaxWidth}px, calc(100vw - 9.5rem))`
-    : `${logoMaxWidth}px`;
-
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-700 ease-out ${
+      className={`sticky top-0 z-50 border-b transition-all duration-500 ${
         scrolled
-          ? 'bg-background/70 backdrop-blur-2xl backdrop-saturate-[1.8] shadow-[0_1px_0_0_hsl(var(--border)/0.15),0_4px_20px_-4px_hsl(0_0%_0%/0.06)]'
-          : 'bg-background/95'
+          ? 'bg-background/80 backdrop-blur-md border-border/40 shadow-sm'
+          : 'bg-background/95 backdrop-blur-md border-border/20'
       }`}
       role="banner"
     >
-      <div
-        className="container relative flex min-h-16 items-center justify-between md:min-h-[76px]"
-        style={{ minHeight: headerMinHeight, paddingTop: logoCfg.paddingY, paddingBottom: logoCfg.paddingY }}
-      >
+      <div className="container relative flex h-14 items-center justify-between md:h-16">
         {/* Left actions — mobile */}
         <div className="flex items-center gap-0.5 order-1 z-10 md:hidden">
           <button
@@ -94,21 +69,14 @@ export default function Header() {
         {/* Logo */}
         <Link
           to="/"
-          className="absolute left-1/2 order-2 flex h-full min-w-0 -translate-x-1/2 items-center gap-2.5 shrink-0 md:relative md:left-auto md:translate-x-0"
-          style={{ height: logoHeight, maxWidth: logoContainerMaxWidth }}
+          className="absolute left-1/2 order-2 flex -translate-x-1/2 items-center gap-2.5 shrink-0 md:relative md:left-auto md:translate-x-0"
           aria-label={`${settings.siteName} ${t('nav.home')}`}
         >
           <SiteLogo
             alt={settings.siteName}
-            mode="contain"
-            wrapperClassName="h-full w-full justify-center md:justify-start"
-            imageClassName="h-full w-auto max-w-full"
+            className="h-8 max-w-[140px] object-contain"
             loading="eager"
             fetchPriority="high"
-            fallbackIconClassName="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 shadow-sm md:h-11 md:w-11"
-            fallbackInitialsClassName="text-base text-primary-foreground"
-            fallbackTextClassName="font-heading bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-lg font-extrabold text-transparent sm:text-xl md:text-2xl"
-            style={{ height: '100%', width: '100%', maxWidth: logoMaxWidth }}
           />
         </Link>
 

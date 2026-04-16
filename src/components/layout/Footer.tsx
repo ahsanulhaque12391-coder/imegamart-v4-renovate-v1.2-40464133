@@ -33,11 +33,7 @@ export default function Footer() {
           <div className="flex items-center gap-3 mb-5">
             <SiteLogo
               alt={settings.siteName}
-              wrapperClassName="h-10 max-w-[170px] justify-start"
-              imageClassName="max-h-10 object-left brightness-0 invert"
-              fallbackIconClassName="h-10 w-10 rounded-full bg-primary"
-              fallbackInitialsClassName="text-xs text-primary-foreground"
-              fallbackTextClassName="font-heading text-xl font-bold text-background"
+              className="h-10 max-w-[170px] object-contain object-left brightness-0 invert"
             />
           </div>
           <p className="text-xs text-background/30 leading-relaxed max-w-[260px]">{t('footer.tagline')}</p>
@@ -49,11 +45,7 @@ export default function Footer() {
             <div className="flex items-center gap-3 mb-7">
               <SiteLogo
                 alt={settings.siteName}
-                wrapperClassName="h-11 max-w-[210px] justify-start"
-                imageClassName="max-h-11 object-left brightness-0 invert"
-                fallbackIconClassName="h-11 w-11 rounded-full bg-primary"
-                fallbackInitialsClassName="text-sm text-primary-foreground"
-                fallbackTextClassName="font-heading text-xl font-extrabold text-background"
+                className="h-11 max-w-[210px] object-contain object-left brightness-0 invert"
               />
             </div>
             <p className="text-sm text-background/35 leading-relaxed">{t('footer.tagline')}</p>
