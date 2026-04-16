@@ -97,6 +97,7 @@ const defaults: SiteSettings = {
   homeSections: defaultHomeSections,
   livePurchaseNotification: true,
   paginationStyle: 'numbered',
+  headerLogo: defaultHeaderLogo,
 };
 
 function normalizeAssetUrl(url: unknown): string {
@@ -123,6 +124,7 @@ function normalizeSettings(raw?: Partial<SiteSettings>): SiteSettings {
     faviconUrl: normalizeAssetUrl(raw?.faviconUrl),
     payment: { ...defaults.payment, ...(raw?.payment || {}) },
     heroOverlay: { ...defaultHeroOverlay, ...(raw?.heroOverlay || {}) },
+    headerLogo: { ...defaultHeaderLogo, ...((raw?.headerLogo as Partial<HeaderLogoSettings>) || {}) },
     homeSections: raw?.homeSections?.length ? raw.homeSections : defaultHomeSections,
   };
 }
