@@ -75,14 +75,14 @@ export default function Header() {
         {/* Logo */}
         <Link
           to="/"
-          className="absolute left-1/2 order-2 flex min-w-0 max-w-[calc(100vw-9.5rem)] -translate-x-1/2 items-center gap-2.5 shrink-0 md:relative md:left-auto md:max-w-[240px] md:translate-x-0"
+          className="absolute left-1/2 order-2 flex min-w-0 max-w-[calc(100vw-9.5rem)] -translate-x-1/2 items-center gap-2.5 shrink-0 md:relative md:left-auto md:max-w-[260px] md:translate-x-0"
           aria-label={`${settings.siteName} ${t('nav.home')}`}
         >
           <SiteLogo
             alt={settings.siteName}
-            mode="squareCropTop"
-            wrapperClassName="h-[50px] w-[50px] justify-center md:h-[52px] md:w-[52px] md:justify-start"
-            imageClassName="h-full w-full"
+            mode="contain"
+            wrapperClassName="h-11 w-auto max-w-[180px] justify-center md:h-12 md:max-w-[220px] md:justify-start"
+            imageClassName="h-full w-auto max-h-full"
             loading="eager"
             fetchPriority="high"
             fallbackIconClassName="h-10 w-10 rounded-2xl bg-gradient-to-br from-primary to-primary/80 shadow-sm md:h-11 md:w-11"
