@@ -101,7 +101,7 @@ export default function Header() {
         >
           <SiteLogo
             alt={settings.siteName}
-            className="h-12 md:h-14 max-w-[220px] md:max-w-[260px] object-contain"
+            className="h-auto w-auto max-h-12 md:max-h-14 max-w-[220px] md:max-w-[260px] object-contain"
             loading="eager"
             fetchPriority="high"
           />
