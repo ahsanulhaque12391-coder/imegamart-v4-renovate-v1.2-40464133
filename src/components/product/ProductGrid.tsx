@@ -18,6 +18,10 @@ export type PaginationStyle = 'arrow' | 'numbered' | 'rounded' | 'minimal' | 'do
 interface ProductGridProps {
   products: Product[];
   pageSize?: number;
+  /** Initial visible count for cumulative modes (loadmore/arrow). Defaults to pageSize. */
+  initialCount?: number;
+  /** Increment per "Load More" click for cumulative modes. Defaults to pageSize. */
+  loadMoreCount?: number;
   listId?: string;
   listName?: string;
   compact?: boolean;
@@ -27,11 +31,32 @@ interface ProductGridProps {
   gridClassName?: string;
   /** Choose pagination style */
   paginationStyle?: PaginationStyle;
+  /** Hide all pagination UI (single static grid). */
+  disablePagination?: boolean;
+}
+
+/** Map column counts → tailwind grid-cols class. Static map ensures Tailwind picks up classes. */
+const COL_CLASS: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
+  4: 'grid-cols-4',
+  5: 'grid-cols-5',
+  6: 'grid-cols-6',
+};
+
+export function buildGridClass(mobile = 2, tablet = 3, desktop = 4): string {
+  const m = COL_CLASS[mobile] || 'grid-cols-2';
+  const t = COL_CLASS[tablet] || 'grid-cols-3';
+  const d = COL_CLASS[desktop] || 'grid-cols-4';
+  return `grid ${m} md:${t} lg:${d} gap-3 sm:gap-4 md:gap-6 lg:gap-7`;
 }
 
 export default function ProductGrid({
   products,
   pageSize = 12,
+  initialCount,
+  loadMoreCount,
   listId = 'product_grid',
   listName = 'Product Grid',
   compact,
@@ -40,11 +65,15 @@ export default function ProductGrid({
   emptyAction,
   gridClassName,
   paginationStyle = 'numbered',
+  disablePagination = false,
 }: ProductGridProps) {
+  const startCount = initialCount ?? pageSize;
+  const stepCount = loadMoreCount ?? pageSize;
+
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   // For 'arrow' and 'loadmore' styles, we use cumulative loading
-  const [visibleCount, setVisibleCount] = useState(pageSize);
+  const [visibleCount, setVisibleCount] = useState(startCount);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const { t } = useI18n();
@@ -65,8 +94,8 @@ export default function ProductGrid({
   // Reset on product list change
   useEffect(() => {
     setCurrentPage(1);
-    setVisibleCount(pageSize);
-  }, [products.length, pageSize]);
+    setVisibleCount(startCount);
+  }, [products.length, startCount]);
 
   const goToPage = useCallback((page: number) => {
     setIsLoading(true);
