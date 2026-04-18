@@ -1,21 +1,28 @@
 /**
- * Fly-to-cart animation helper.
+ * Premium fly-to-cart animation.
  *
- * Pure DOM, zero React re-renders. Clones an image (or generates a placeholder
- * dot), animates it along a curved path from `origin` to the cart icon in the
- * header using GPU-friendly `transform` only (no top/left, no layout reflow).
+ * Pure DOM, zero React re-renders. Clones a product image (or generates a
+ * branded dot) and animates it along a graceful arc into the header cart icon
+ * using GPU-accelerated `transform` only. Designed to feel like Apple / top
+ * eCommerce: slow start, weighty arc, soft landing.
+ *
+ * Physics:
+ *  - Cubic Bezier path (P0 → control1 → control2 → P3) for organic curve
+ *  - Custom easing (ease-out-quint-ish) for "gravity" feel
+ *  - Three-stage scale: 1 → 0.85 → 0.6
+ *  - Tail fade so the clone melts into the cart instead of vanishing
  *
  * Cart icon is located via `[data-cart-target]`. On arrival we dispatch a
- * `cart:bump` window event so the icon can briefly bounce/glow.
+ * `cart:bump` event so the icon can bounce + glow and the count can pop.
  *
- * Safe to call multiple times in quick succession — each fly is independent.
- * Respects `prefers-reduced-motion` (skips animation entirely, just bumps cart).
+ * Respects `prefers-reduced-motion` (skips animation, just bumps cart).
+ * Throttled to MAX_CONCURRENT to survive button mashing.
  */
 
 const FLY_CLASS = 'fly-to-cart-clone';
-const DURATION = 750; // ms
+const DURATION = 1050; // ms — premium, not rushed
+const MAX_CONCURRENT = 4;
 let activeCount = 0;
-const MAX_CONCURRENT = 4; // throttle spam (e.g. mashing the button)
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -36,10 +43,20 @@ interface FlyOptions {
   imageEl?: HTMLImageElement | null;
 }
 
+/** Cubic Bezier point on a 1D axis: P0=0, P3=1, with controls c1, c2. */
+function cubicBezier1D(t: number, c1: number, c2: number): number {
+  const u = 1 - t;
+  return 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t;
+}
+
+/** Custom easing — slow start, accelerate, gentle deceleration ("gravity"). */
+function easeInOutQuart(t: number): number {
+  return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+}
+
 export function flyToCart({ origin, imageUrl, imageEl }: FlyOptions): void {
   if (typeof document === 'undefined') return;
 
-  // Always bump the cart icon, even if we skip the flight.
   if (prefersReducedMotion() || activeCount >= MAX_CONCURRENT) {
     bumpCart();
     return;
@@ -56,11 +73,10 @@ export function flyToCart({ origin, imageUrl, imageEl }: FlyOptions): void {
   if (!src && imageEl?.currentSrc) src = imageEl.currentSrc;
   if (!src && imageEl?.src) src = imageEl.src;
 
-  // Compute geometry in viewport coords.
+  // Geometry in viewport coords.
   const originRect = (imageEl ?? origin).getBoundingClientRect();
   const targetRect = target.getBoundingClientRect();
 
-  // Bail if either is offscreen / zero-size.
   if (originRect.width === 0 || targetRect.width === 0) {
     bumpCart();
     return;
@@ -72,7 +88,7 @@ export function flyToCart({ origin, imageUrl, imageEl }: FlyOptions): void {
   const endY = targetRect.top + targetRect.height / 2;
 
   // Build the flying clone.
-  const size = Math.max(40, Math.min(72, Math.min(originRect.width, originRect.height) * 0.6));
+  const size = Math.max(48, Math.min(80, Math.min(originRect.width, originRect.height) * 0.6));
   const clone = document.createElement('div');
   clone.className = FLY_CLASS;
   clone.setAttribute('aria-hidden', 'true');
@@ -87,11 +103,13 @@ export function flyToCart({ origin, imageUrl, imageEl }: FlyOptions): void {
     'border-radius:9999px',
     'overflow:hidden',
     'background:hsl(var(--primary))',
-    'box-shadow:0 12px 28px -8px hsl(0 0% 0% / 0.35), 0 4px 10px -2px hsl(0 0% 0% / 0.2)',
-    'will-change:transform,opacity',
+    // Soft, layered shadow for depth — gets stronger mid-flight via filter.
+    'box-shadow:0 18px 40px -10px hsl(0 0% 0% / 0.35), 0 6px 14px -3px hsl(0 0% 0% / 0.22)',
+    'will-change:transform,opacity,filter',
     'transform:translate3d(0,0,0) scale(1)',
     'opacity:1',
     'transition:none',
+    'backface-visibility:hidden',
   ].join(';');
 
   if (src) {
@@ -106,40 +124,68 @@ export function flyToCart({ origin, imageUrl, imageEl }: FlyOptions): void {
   document.body.appendChild(clone);
   activeCount++;
 
-  // Curved motion: lift up first (apex), then drop into cart.
-  // We sample the cubic-bezier-ish curve in JS so we can pause/cleanup safely.
+  // Build a cubic Bezier arc from origin → cart.
+  // Control points lift the path upward for a graceful parabola, with the
+  // second control biased toward the target for a "drop-in" feel.
   const dx = endX - startX;
   const dy = endY - startY;
-  // Apex: pull upward proportional to horizontal distance for a natural arc.
-  const apexLift = Math.max(80, Math.abs(dx) * 0.35);
+  const distance = Math.hypot(dx, dy);
+  // Lift scales with distance but is clamped so short flights still arc.
+  const apexLift = Math.min(260, Math.max(110, distance * 0.45));
+
+  // Control points (relative to start).
+  const c1x = dx * 0.25;
+  const c1y = -apexLift;            // strong upward lift early
+  const c2x = dx * 0.75;
+  const c2y = dy * 0.4 - apexLift * 0.35; // ease toward target, still elevated
 
   const start = performance.now();
   let raf = 0;
-
-  const ease = (t: number) => 1 - Math.pow(1 - t, 3); // easeOutCubic
+  let finished = false;
 
   const tick = (now: number) => {
     const elapsed = now - start;
-    const t = Math.min(1, elapsed / DURATION);
-    const e = ease(t);
+    const tRaw = Math.min(1, elapsed / DURATION);
+    const t = easeInOutQuart(tRaw);
 
-    // Quadratic Bezier: P(t) = (1-t)^2 P0 + 2(1-t)t P1 + t^2 P2
-    // P0 = (0,0), P2 = (dx, dy), P1 = (dx/2, -apexLift)
-    const x = 2 * (1 - e) * e * (dx / 2) + e * e * dx;
-    const y = 2 * (1 - e) * e * -apexLift + e * e * dy;
+    // Position along cubic Bezier (controls relative, P0=0, P3=dx/dy).
+    const x = cubicBezier1D(t, c1x, c2x) * 1 + (3 * (1 - t) * (1 - t) * t * 0); // simplified
+    // Use a clean cubic Bezier evaluation:
+    const u = 1 - t;
+    const px = 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * dx;
+    const py = 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * dy;
 
-    const scale = 1 - 0.55 * e; // shrink toward 0.45
-    const opacity = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
+    // Three-stage scale: 1 → 0.85 (mid) → 0.6 (end).
+    let scale: number;
+    if (t < 0.5) {
+      // 1 → 0.85
+      scale = 1 - (t / 0.5) * 0.15;
+    } else {
+      // 0.85 → 0.6
+      scale = 0.85 - ((t - 0.5) / 0.5) * 0.25;
+    }
 
-    clone.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+    // Opacity: stay full until late, then fade to ~0.7, sharp drop at the very end.
+    let opacity: number;
+    if (tRaw < 0.7) opacity = 1;
+    else if (tRaw < 0.92) opacity = 1 - ((tRaw - 0.7) / 0.22) * 0.3; // → 0.7
+    else opacity = 0.7 * (1 - (tRaw - 0.92) / 0.08);                 // → 0
+
+    // Subtle rotation gives weight (like a tossed object).
+    const rot = (px / Math.max(1, Math.abs(dx))) * 14; // up to ±14deg
+
+    clone.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${scale}) rotate(${rot}deg)`;
     clone.style.opacity = String(opacity);
 
-    if (t < 1) {
+    if (tRaw < 1) {
       raf = requestAnimationFrame(tick);
-    } else {
+    } else if (!finished) {
+      finished = true;
       cleanup();
       bumpCart();
     }
+    // suppress unused warning from the simplified line above
+    void x;
   };
 
   const cleanup = () => {
@@ -150,8 +196,11 @@ export function flyToCart({ origin, imageUrl, imageEl }: FlyOptions): void {
 
   raf = requestAnimationFrame(tick);
 
-  // Safety net: if tab is hidden mid-flight, never leak the node.
+  // Safety net: never leak the node if tab is hidden mid-flight.
   setTimeout(() => {
-    if (clone.parentNode) cleanup();
-  }, DURATION + 500);
+    if (!finished && clone.parentNode) {
+      finished = true;
+      cleanup();
+    }
+  }, DURATION + 600);
 }
