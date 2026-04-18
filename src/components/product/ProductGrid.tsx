@@ -35,21 +35,28 @@ interface ProductGridProps {
   disablePagination?: boolean;
 }
 
-/** Map column counts → tailwind grid-cols class. Static map ensures Tailwind picks up classes. */
-const COL_CLASS: Record<number, string> = {
+/** Tailwind JIT requires literal classnames. Static maps below ensure all variants ship. */
+const MOBILE_COLS: Record<number, string> = {
   1: 'grid-cols-1',
   2: 'grid-cols-2',
-  3: 'grid-cols-3',
-  4: 'grid-cols-4',
-  5: 'grid-cols-5',
-  6: 'grid-cols-6',
+};
+const TABLET_COLS: Record<number, string> = {
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-3',
+  4: 'md:grid-cols-4',
+};
+const DESKTOP_COLS: Record<number, string> = {
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+  5: 'lg:grid-cols-5',
+  6: 'lg:grid-cols-6',
 };
 
 export function buildGridClass(mobile = 2, tablet = 3, desktop = 4): string {
-  const m = COL_CLASS[mobile] || 'grid-cols-2';
-  const t = COL_CLASS[tablet] || 'grid-cols-3';
-  const d = COL_CLASS[desktop] || 'grid-cols-4';
-  return `grid ${m} md:${t} lg:${d} gap-3 sm:gap-4 md:gap-6 lg:gap-7`;
+  const m = MOBILE_COLS[mobile] || 'grid-cols-2';
+  const t = TABLET_COLS[tablet] || 'md:grid-cols-3';
+  const d = DESKTOP_COLS[desktop] || 'lg:grid-cols-4';
+  return `grid ${m} ${t} ${d} gap-3 sm:gap-4 md:gap-6 lg:gap-7`;
 }
 
 export default function ProductGrid({
