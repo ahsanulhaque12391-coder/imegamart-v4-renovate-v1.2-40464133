@@ -82,7 +82,7 @@ export function OrganizationJsonLd() {
     '@type': 'Organization',
     name: 'I Mega Mart',
     url: 'https://immbd.com',
-    logo: 'https://immbd.com/og-image.jpg',
+    logo: 'https://immbd.com/logo.png',
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: '+880-1700-000000',
