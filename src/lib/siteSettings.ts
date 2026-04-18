@@ -68,6 +68,7 @@ export interface SiteSettings {
   categoryImages: Record<string, string>;
   payment: PaymentSettings;
   whatsappUrl: string;
+  whatsappEnabled: boolean;
   heroOverlay: HeroOverlaySettings;
   googleSheetWebhookUrl: string;
   homeSections: HomeSectionConfig[];
@@ -109,6 +110,7 @@ const defaults: SiteSettings = {
     nagadChargeFlat: 11.49,
   },
   whatsappUrl: 'https://wa.me/8801700000000',
+  whatsappEnabled: true,
   heroOverlay: defaultHeroOverlay,
   googleSheetWebhookUrl: '',
   homeSections: defaultHomeSections,

@@ -412,6 +412,18 @@ export default function AdminSettings() {
               <MessageCircle className="w-5 h-5 text-success" />
               <h3 className="text-sm font-heading font-bold">WhatsApp Live Button</h3>
             </div>
+            <label className="flex items-center justify-between gap-2 cursor-pointer">
+              <span className="text-sm font-medium">Floating WhatsApp button দেখান</span>
+              <div className="relative inline-flex items-center">
+                <input
+                  type="checkbox"
+                  checked={branding.whatsappEnabled !== false}
+                  onChange={e => setBranding({ ...branding, whatsappEnabled: e.target.checked })}
+                  className="sr-only peer"
+                />
+                <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
+              </div>
+            </label>
             <div>
               <label htmlFor="whatsapp-url" className="text-sm font-medium mb-1 block">WhatsApp URL</label>
               <input
@@ -420,6 +432,7 @@ export default function AdminSettings() {
                 onChange={e => setBranding({ ...branding, whatsappUrl: e.target.value })}
                 className="w-full px-3 py-2 text-sm border rounded-lg font-mono bg-background"
                 placeholder="https://wa.me/8801XXXXXXXXX"
+                disabled={branding.whatsappEnabled === false}
               />
             </div>
           </div>
