@@ -1,9 +1,10 @@
 import { useState, useMemo, memo, forwardRef, lazy, Suspense, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product } from '@/types';
-import { Star, ShoppingCart, Zap } from 'lucide-react';
+import { Star, ShoppingCart, Zap, Eye } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 const BuyNowCheckout = lazy(() => import('@/components/checkout/BuyNowCheckout'));
+const QuickViewModal = lazy(() => import('@/components/product/QuickViewModal'));
 import OptimizedImage from '@/components/ui/optimized-image';
 import { dlSelectItem, toGA4Item } from '@/lib/pixelEvents';
 import { useI18n } from '@/lib/i18n';
