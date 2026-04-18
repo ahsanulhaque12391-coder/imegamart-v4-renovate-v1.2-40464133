@@ -60,7 +60,7 @@ export default function MobileMenuDrawer() {
           <div className="flex items-center gap-2">
               <SiteLogo
                 alt="Menu"
-                className="h-10 max-w-[150px] object-contain object-left"
+                className="h-20 max-w-[300px] object-contain object-left"
               />
           </div>
           <button type="button" onClick={handleClose} className="p-2 rounded-full hover:bg-secondary transition-colors" aria-label="মেনু বন্ধ করুন"><X className="w-5 h-5" /></button>

@@ -33,7 +33,7 @@ export default function Footer() {
           <div className="flex items-center gap-3 mb-5">
             <SiteLogo
               alt={settings.siteName}
-              className="h-10 max-w-[170px] object-contain object-left brightness-0 invert"
+              className="h-20 max-w-[340px] object-contain object-left brightness-0 invert"
             />
           </div>
           <p className="text-xs text-background/30 leading-relaxed max-w-[260px]">{t('footer.tagline')}</p>
@@ -45,7 +45,7 @@ export default function Footer() {
             <div className="flex items-center gap-3 mb-7">
               <SiteLogo
                 alt={settings.siteName}
-                className="h-11 max-w-[210px] object-contain object-left brightness-0 invert"
+                className="h-24 max-w-[420px] object-contain object-left brightness-0 invert"
               />
             </div>
             <p className="text-sm text-background/35 leading-relaxed">{t('footer.tagline')}</p>
