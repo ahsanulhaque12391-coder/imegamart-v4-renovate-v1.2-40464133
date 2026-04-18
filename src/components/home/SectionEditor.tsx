@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pencil, Plus, Trash2, Eye, EyeOff, Check, X, Settings2, GripVertical } from 'lucide-react';
+import { Pencil, Plus, Trash2, Eye, EyeOff, Check, X, Settings2, GripVertical, Copy } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { isAdminLoggedIn } from '@/lib/adminAuth';
@@ -33,9 +33,10 @@ interface SectionHeaderEditorProps {
   section: HomeSectionConfig;
   onUpdate: (updated: HomeSectionConfig) => void;
   onDelete: (id: string) => void;
+  onDuplicate?: (id: string) => void;
 }
 
-function SectionHeaderEditor({ section, onUpdate, onDelete }: SectionHeaderEditorProps) {
+function SectionHeaderEditor({ section, onUpdate, onDelete, onDuplicate }: SectionHeaderEditorProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<HomeSectionConfig>({ ...section });
   const { data: categories = [] } = useCategories();
@@ -162,6 +163,15 @@ function SectionHeaderEditor({ section, onUpdate, onDelete }: SectionHeaderEdito
       >
         {section.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
       </button>
+      {onDuplicate && (
+        <button
+          onClick={() => onDuplicate(section.id)}
+          className="p-1 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded"
+          title="ডুপ্লিকেট"
+        >
+          <Copy className="w-3.5 h-3.5" />
+        </button>
+      )}
       <button onClick={() => onDelete(section.id)} className="p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded" title="ডিলিট">
         <Trash2 className="w-3.5 h-3.5" />
       </button>
@@ -183,6 +193,22 @@ export function useSectionManager() {
     const newSections = sections.filter(s => s.id !== id);
     await persistSiteSettings({ ...settings, homeSections: newSections });
     toast.success('সেকশন ডিলিট হয়েছে');
+  };
+
+  const duplicateSection = async (id: string) => {
+    const source = sections.find(s => s.id === id);
+    if (!source) return;
+    const clone: HomeSectionConfig = {
+      ...source,
+      id: 'section_' + Date.now(),
+      title: `${source.title} (কপি)`,
+      sortOrder: (source.sortOrder ?? sections.length) + 0.5,
+    };
+    const idx = sections.findIndex(s => s.id === id);
+    const next = [...sections.slice(0, idx + 1), clone, ...sections.slice(idx + 1)]
+      .map((s, i) => ({ ...s, sortOrder: i + 1 }));
+    await persistSiteSettings({ ...settings, homeSections: next });
+    toast.success('সেকশন ডুপ্লিকেট হয়েছে');
   };
 
   const addSection = async () => {
@@ -220,11 +246,11 @@ export function useSectionManager() {
     await persistSiteSettings({ ...settings, homeSections: newSections });
   };
 
-  return { sections, isAdmin, updateSection, deleteSection, addSection, reorderSections };
+  return { sections, isAdmin, updateSection, deleteSection, addSection, reorderSections, duplicateSection };
 }
 
-export function InlineSectionControls({ section, onUpdate, onDelete }: SectionHeaderEditorProps) {
-  return <SectionHeaderEditor section={section} onUpdate={onUpdate} onDelete={onDelete} />;
+export function InlineSectionControls({ section, onUpdate, onDelete, onDuplicate }: SectionHeaderEditorProps) {
+  return <SectionHeaderEditor section={section} onUpdate={onUpdate} onDelete={onDelete} onDuplicate={onDuplicate} />;
 }
 
 /**
