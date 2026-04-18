@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, ShoppingCart, Menu, X, Globe, User, Truck } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
@@ -15,6 +15,23 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const { itemCount } = useCart();
+  const cartLinkRef = useRef<HTMLAnchorElement>(null);
+
+  // Listen for fly-to-cart bump events and briefly highlight the cart icon.
+  useEffect(() => {
+    const handler = () => {
+      const el = cartLinkRef.current;
+      if (!el) return;
+      el.classList.remove('cart-bump');
+      // Force reflow so the animation restarts on rapid consecutive triggers.
+      void el.offsetWidth;
+      el.classList.add('cart-bump');
+      const t = window.setTimeout(() => el.classList.remove('cart-bump'), 700);
+      return () => window.clearTimeout(t);
+    };
+    window.addEventListener('cart:bump', handler);
+    return () => window.removeEventListener('cart:bump', handler);
+  }, []);
   const location = useLocation();
   const navigate = useNavigate();
   const settings = useSiteSettings();
@@ -162,6 +179,8 @@ export default function Header() {
             )}
           </Link>
           <Link
+            ref={cartLinkRef}
+            data-cart-target
             to="/cart"
             className="relative p-2.5 rounded-full hover:bg-secondary/50 transition-all duration-500"
             aria-label={`${t('nav.cart')}${itemCount > 0 ? ` (${itemCount})` : ''}`}

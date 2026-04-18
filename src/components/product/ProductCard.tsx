@@ -7,6 +7,7 @@ const BuyNowCheckout = lazy(() => import('@/components/checkout/BuyNowCheckout')
 const QuickViewModal = lazy(() => import('@/components/product/QuickViewModal'));
 import OptimizedImage from '@/components/ui/optimized-image';
 import { dlSelectItem, toGA4Item } from '@/lib/pixelEvents';
+import { flyToCart } from '@/lib/flyToCart';
 import { useI18n } from '@/lib/i18n';
 
 interface ProductCardProps {
@@ -164,7 +165,14 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
             <div className="flex gap-2 md:opacity-0 md:translate-y-3 md:group-hover:opacity-100 md:group-hover:translate-y-0 transition-all duration-500 ease-out">
               <button
                 disabled={outOfStock}
-                onClick={(e) => { e.preventDefault(); addToCart(product); }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  addToCart(product);
+                  flyToCart({
+                    origin: e.currentTarget,
+                    imageUrl: product.images[0],
+                  });
+                }}
                 aria-label={`${product.name} ${t('product.addToCart')}`}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 md:h-11 text-[11px] md:text-xs font-medium border border-border/40 rounded-full hover:bg-secondary/50 hover:border-primary/15 active:scale-[0.97] transition-all duration-500 disabled:opacity-30 focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none"
               >
