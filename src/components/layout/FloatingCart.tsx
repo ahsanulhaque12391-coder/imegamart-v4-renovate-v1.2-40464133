@@ -55,7 +55,7 @@ export default function FloatingCart() {
 
   return (
     <div
-      className={`fixed left-1/2 -translate-x-1/2 z-40 px-3 w-full max-w-[300px] md:max-w-md pointer-events-none
+      className={`hidden md:block fixed left-1/2 -translate-x-1/2 z-40 px-3 w-full max-w-[300px] md:max-w-md pointer-events-none
         bottom-[78px] md:bottom-6
         transition-all duration-500 ease-out
         ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
