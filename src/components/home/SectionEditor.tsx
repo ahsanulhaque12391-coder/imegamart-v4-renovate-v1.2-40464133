@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Pencil, Plus, Trash2, Eye, EyeOff, Check, X, Settings2 } from 'lucide-react';
+import { Pencil, Plus, Trash2, Eye, EyeOff, Check, X, Settings2, GripVertical } from 'lucide-react';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { isAdminLoggedIn } from '@/lib/adminAuth';
 import {
   useSiteSettings,
