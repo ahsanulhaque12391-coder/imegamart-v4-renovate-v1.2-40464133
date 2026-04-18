@@ -87,8 +87,13 @@ export default function HomePage() {
         </LazySection>
 
         {visibleSections.map((section, idx) => {
-          const sectionProducts = filterProducts(products, section.filter);
+          const baseProducts = section.categorySlug
+            ? products.filter(p => p.categorySlug === section.categorySlug)
+            : filterProducts(products, section.filter);
           const showPromoBanner = idx === 1;
+          const showAllLink = section.categorySlug
+            ? `/shop?cat=${encodeURIComponent(section.categorySlug)}`
+            : '/shop';
 
           return (
             <div key={section.id}>
@@ -110,10 +115,17 @@ export default function HomePage() {
                   )}
                   <ProductSection
                     title={section.title}
-                    products={sectionProducts}
-                    viewAllLink="/shop"
+                    products={baseProducts}
+                    viewAllLink={showAllLink}
                     scrollable={section.scrollable}
+                    hideShowAll={section.showAllButton === false}
                     maxProducts={section.productCount}
+                    initialCount={section.initialCount}
+                    loadMoreCount={section.loadMoreCount}
+                    colsMobile={section.colsMobile}
+                    colsTablet={section.colsTablet}
+                    colsDesktop={section.colsDesktop}
+                    paginationMode={section.paginationMode}
                   />
                 </div>
               </LazySection>
