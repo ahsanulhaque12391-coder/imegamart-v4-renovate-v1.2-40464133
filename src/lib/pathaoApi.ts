@@ -21,22 +21,80 @@ interface PathaoToken {
   expiresAt: number;
 }
 
+/**
+ * Read token from sessionStorage with expiry validation.
+ * Also migrates any legacy token previously stored in localStorage,
+ * then removes the localStorage copy so the OAuth token is no longer
+ * persisted across browser sessions.
+ */
 function getStoredToken(): PathaoToken | null {
   try {
-    const data = localStorage.getItem(TOKEN_KEY);
-    if (!data) return null;
-    return JSON.parse(data);
+    let raw: string | null = null;
+    if (typeof sessionStorage !== 'undefined') {
+      raw = sessionStorage.getItem(TOKEN_KEY);
+    }
+
+    // Legacy migration: previous versions stored the token in localStorage.
+    // Move it into sessionStorage once, then purge from localStorage.
+    if (!raw && typeof localStorage !== 'undefined') {
+      const legacy = localStorage.getItem(TOKEN_KEY);
+      if (legacy) {
+        try {
+          if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.setItem(TOKEN_KEY, legacy);
+          }
+          raw = legacy;
+        } catch {
+          /* sessionStorage write failed — still try to use legacy value */
+          raw = legacy;
+        }
+        try { localStorage.removeItem(TOKEN_KEY); } catch { /* noop */ }
+      }
+    }
+
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as PathaoToken;
+
+    // Defense-in-depth: validate shape and expiry on every read.
+    if (
+      !parsed ||
+      typeof parsed.accessToken !== 'string' ||
+      typeof parsed.expiresAt !== 'number' ||
+      Number.isNaN(parsed.expiresAt)
+    ) {
+      clearToken();
+      return null;
+    }
+
+    // If already past expiry, drop it so callers fall through to refresh/issue.
+    if (Date.now() >= parsed.expiresAt) {
+      // Keep refreshToken-bearing tokens around so the refresh flow can use them.
+      if (!parsed.refreshToken) {
+        clearToken();
+        return null;
+      }
+    }
+
+    return parsed;
   } catch {
     return null;
   }
 }
 
 function storeToken(token: PathaoToken) {
-  localStorage.setItem(TOKEN_KEY, JSON.stringify(token));
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem(TOKEN_KEY, JSON.stringify(token));
+    }
+  } catch {
+    /* storage quota or disabled — token simply won't persist */
+  }
 }
 
 function clearToken() {
-  localStorage.removeItem(TOKEN_KEY);
+  try { if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(TOKEN_KEY); } catch { /* noop */ }
+  // Also clear any lingering legacy copy.
+  try { if (typeof localStorage !== 'undefined') localStorage.removeItem(TOKEN_KEY); } catch { /* noop */ }
 }
 
 function getBaseUrl(): string {
