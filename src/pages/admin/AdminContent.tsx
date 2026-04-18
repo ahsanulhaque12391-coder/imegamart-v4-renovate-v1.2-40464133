@@ -227,10 +227,36 @@ function HeroManager() {
 
   const handleSave = async () => {
     setSaving(true);
-    try { 
-      await saveSetting('hero_slides', JSON.stringify(slides));
+    // Auto-migrate any legacy base64 (data:) hero images to file storage before saving.
+    // This permanently removes large base64 blobs from settings, slashing payload size
+    // and improving Lighthouse perf. Falls back silently to base64 if upload fails.
+    let migrated = slides;
+    try {
+      const next = await Promise.all(
+        slides.map(async (s) => {
+          if (typeof s.image === 'string' && s.image.startsWith('data:')) {
+            try {
+              const blob = await (await fetch(s.image)).blob();
+              const file = new File([blob], `hero-${s.id}.webp`, { type: blob.type || 'image/webp' });
+              const uploaded = await uploadImage(file);
+              return { ...s, image: uploaded.url };
+            } catch (err) {
+              import.meta.env.DEV && console.warn('[Hero] base64 migration failed, keeping inline:', err);
+              return s;
+            }
+          }
+          return s;
+        })
+      );
+      migrated = next;
+      setSlides(next);
+    } catch (e) {
+      import.meta.env.DEV && console.warn('[Hero] migration loop error:', e);
+    }
+    try {
+      await saveSetting('hero_slides', JSON.stringify(migrated));
     } catch (e) { import.meta.env.DEV && console.error('[Content] API save error:', e); }
-    localStorage.setItem('imegamart_hero_slides', JSON.stringify(slides));
+    localStorage.setItem('imegamart_hero_slides', JSON.stringify(migrated));
     invalidateSettingsCache();
     queryClient.invalidateQueries({ queryKey: ['heroSlides'] });
     queryClient.invalidateQueries({ queryKey: ['settings'] });
