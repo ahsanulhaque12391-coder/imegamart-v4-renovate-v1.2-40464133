@@ -80,9 +80,9 @@ export default function FloatingCart() {
               className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-primary-foreground/90 bg-background"
               style={{ zIndex: previewItems.length - idx }}
             >
-              {item.product.image ? (
+              {item.product.images?.[0] ? (
                 <img
-                  src={item.product.image}
+                  src={item.product.images[0]}
                   alt=""
                   className="w-full h-full object-cover"
                   loading="lazy"
