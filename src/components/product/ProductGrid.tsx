@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import { useState, useCallback, useRef, useEffect, useMemo, forwardRef } from 'react';
 import { Loader2, ChevronRight, ChevronLeft, Package, MoreHorizontal } from 'lucide-react';
 import ProductCard from '@/components/product/ProductCard';
 import type { Product } from '@/types';
@@ -59,7 +59,7 @@ export function buildGridClass(mobile = 2, tablet = 3, desktop = 4): string {
   return `grid ${m} ${t} ${d} gap-3 sm:gap-4 md:gap-6 lg:gap-7`;
 }
 
-export default function ProductGrid({
+function ProductGridImpl({
   products,
   pageSize = 12,
   initialCount,
@@ -73,7 +73,7 @@ export default function ProductGrid({
   gridClassName,
   paginationStyle = 'numbered',
   disablePagination = false,
-}: ProductGridProps) {
+}: ProductGridProps, ref: React.Ref<HTMLDivElement>) {
   const startCount = initialCount ?? pageSize;
   const stepCount = loadMoreCount ?? pageSize;
 
