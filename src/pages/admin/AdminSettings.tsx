@@ -285,7 +285,7 @@ export default function AdminSettings() {
                 value={branding.logoUrl}
                 onUpload={({ url }) => setBranding({ ...branding, logoUrl: url })}
                 onClear={() => setBranding({ ...branding, logoUrl: '' })}
-                optimizeOptions={{ maxWidth: 400, maxSizeMB: 0.1 }}
+                optimizeOptions={{ maxWidth: 640, maxHeight: 160, maxSizeMB: 0.12, quality: 0.95, fitMode: 'contain' }}
                 label="লোগো আপলোড / পরিবর্তন করুন"
                 compact
               />
@@ -343,7 +343,7 @@ export default function AdminSettings() {
               value={branding.logoUrl}
               onUpload={({ url }) => setBranding({ ...branding, logoUrl: url })}
               onClear={() => setBranding({ ...branding, logoUrl: '' })}
-              optimizeOptions={{ maxWidth: 400, maxSizeMB: 0.1 }}
+              optimizeOptions={{ maxWidth: 640, maxHeight: 160, maxSizeMB: 0.12, quality: 0.95, fitMode: 'contain' }}
               label="লোগো আপলোড করুন"
             />
           </div>
@@ -358,7 +358,7 @@ export default function AdminSettings() {
               value={branding.faviconUrl}
               onUpload={({ url }) => setBranding({ ...branding, faviconUrl: url })}
               onClear={() => setBranding({ ...branding, faviconUrl: '' })}
-              optimizeOptions={{ maxWidth: 64, maxSizeMB: 0.05 }}
+              optimizeOptions={{ maxWidth: 64, maxHeight: 64, maxSizeMB: 0.05, quality: 1, fitMode: 'contain', useWebP: false }}
               label="ফেভিকন আপলোড করুন"
               compact
             />

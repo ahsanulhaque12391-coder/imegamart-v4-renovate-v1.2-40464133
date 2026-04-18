@@ -19,15 +19,20 @@ export default function SiteLogo({
   fetchPriority = 'high',
 }: SiteLogoProps) {
   const settings = useSiteSettings();
+  const imageClassName = className
+    ? `block h-auto w-auto object-contain ${className}`
+    : 'block h-auto w-auto max-h-10 max-w-[140px] object-contain';
 
   if (settings.logoUrl) {
     return (
       <img
         src={settings.logoUrl}
         alt={alt ?? settings.siteName}
-        className={className ?? 'h-auto w-auto max-h-10 max-w-[140px] object-contain'}
+        className={imageClassName}
         loading={loading}
         fetchPriority={fetchPriority}
+        decoding="async"
+        style={{ width: 'auto', height: 'auto', maxWidth: '100%' }}
       />
     );
   }
