@@ -31,16 +31,33 @@ export interface HeroOverlaySettings {
 
 export type SectionFilterType = 'featured' | 'trending' | 'bestSeller' | 'newArrival' | 'flashSale' | 'all';
 
+/** Pagination behaviour for a single home section's grid */
+export type SectionPaginationMode = 'loadmore' | 'numbered' | 'none';
+
 export interface HomeSectionConfig {
   id: string;
   title: string;
   icon: string; // lucide icon name
   filter: SectionFilterType;
+  /** Optional category slug filter — overrides `filter` when set */
+  categorySlug?: string;
   visible: boolean;
   scrollable: boolean;
   sortOrder: number;
-  /** How many products to show (default 12 for grid, 20 for scrollable) */
+  /** Total cap on how many products this section may render (default unlimited / scroll: 20) */
   productCount?: number;
+  /** Initial visible count for grid mode (default = colsDesktop, e.g. 6) */
+  initialCount?: number;
+  /** How many additional products to load each time "Load More" is clicked (default 4) */
+  loadMoreCount?: number;
+  /** Grid mode pagination behaviour (default 'loadmore') */
+  paginationMode?: SectionPaginationMode;
+  /** Columns at each breakpoint (defaults: 2 / 3 / 6) */
+  colsMobile?: 1 | 2;
+  colsTablet?: 2 | 3 | 4;
+  colsDesktop?: 3 | 4 | 5 | 6;
+  /** Show the "Show All" link in the section header (default true) */
+  showAllButton?: boolean;
 }
 
 export interface SiteSettings {
