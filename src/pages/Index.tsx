@@ -20,7 +20,6 @@ import {
 import type { Product } from '@/types';
 import type { SectionFilterType } from '@/lib/siteSettings';
 import { useShareImage } from '@/lib/shareImage';
-import { Helmet } from 'react-helmet-async';
 
 // Lazy-load ALL visual home components
 const HeroCarousel = lazy(() => import('@/components/home/HeroCarousel'));
@@ -57,6 +56,7 @@ function filterProducts(products: Product[], filter: SectionFilterType): Product
 
 export default function HomePage() {
   const { data: products = [] } = useProducts();
+  const shareImage = useShareImage();
   const { sections, isAdmin, updateSection, deleteSection, addSection, reorderSections, duplicateSection } = useSectionManager();
 
   const visibleSections = sections
@@ -142,12 +142,12 @@ export default function HomePage() {
         <meta property="og:url" content="https://imegamartbd.com" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="I Mega Mart" />
-        <meta property="og:image" content="https://imegamartbd.com/logo.png" />
+        <meta property="og:image" content={shareImage} />
         <meta property="og:image:alt" content="I Mega Mart অনলাইন শপ" />
         <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="I Mega Mart — বাংলাদেশের সেরা অনলাইন শপ" />
         <meta name="twitter:description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন।" />
-        <meta name="twitter:image" content="https://imegamartbd.com/logo.png" />
+        <meta name="twitter:image" content={shareImage} />
       </Helmet>
       <Suspense fallback={null}>
         <JsonLdSection />
