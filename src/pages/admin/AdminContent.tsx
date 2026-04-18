@@ -203,7 +203,45 @@ function PromoBannerManager() {
 function HeroManager() {
   const [slides, setSlides] = useState<HeroSlide[]>(defaultHeroSlides);
   const [saving, setSaving] = useState(false);
+  const [migrating, setMigrating] = useState(false);
   const queryClient = useQueryClient();
+
+  // Detect any legacy base64 (data:) hero images that bloat settings payload.
+  const base64Count = slides.filter((s) => typeof s.image === 'string' && s.image.startsWith('data:')).length;
+
+  /** Upload all base64 hero images to file storage and persist the cleaned slides. */
+  const migrateBase64 = async (input: HeroSlide[]): Promise<HeroSlide[]> => {
+    const next = await Promise.all(
+      input.map(async (s) => {
+        if (typeof s.image !== 'string' || !s.image.startsWith('data:')) return s;
+        try {
+          const blob = await (await fetch(s.image)).blob();
+          const file = new File([blob], `hero-${s.id}.webp`, { type: blob.type || 'image/webp' });
+          const uploaded = await uploadImage(file);
+          return { ...s, image: uploaded.url };
+        } catch (err) {
+          import.meta.env.DEV && console.warn('[Hero] migration failed for slide', s.id, err);
+          return s;
+        }
+      })
+    );
+    const migratedCount = next.filter((s, i) => s.image !== input[i].image).length;
+    if (migratedCount > 0) {
+      try { await saveSetting('hero_slides', JSON.stringify(next)); } catch (e) { import.meta.env.DEV && console.error('[Hero] save after migration failed:', e); }
+      localStorage.setItem('imegamart_hero_slides', JSON.stringify(next));
+      invalidateSettingsCache();
+      queryClient.invalidateQueries({ queryKey: ['heroSlides'] });
+      queryClient.invalidateQueries({ queryKey: ['settings'] });
+      setSlides(next);
+      toast.success(`${migratedCount}টি হিরো ছবি file storage এ migrate হয়েছে`);
+    }
+    return next;
+  };
+
+  const handleManualMigrate = async () => {
+    setMigrating(true);
+    try { await migrateBase64(slides); } finally { setMigrating(false); }
+  };
 
   useEffect(() => {
     (async () => {
@@ -211,10 +249,16 @@ function HeroManager() {
         const s = await loadSettings();
         if (s.hero_slides) {
           const parsed = typeof s.hero_slides === 'string' ? JSON.parse(s.hero_slides) : s.hero_slides;
-          if (Array.isArray(parsed) && parsed.length) setSlides(parsed);
+          if (Array.isArray(parsed) && parsed.length) {
+            setSlides(parsed);
+            // Auto-migrate base64 → file storage in the background on first load
+            const hasBase64 = parsed.some((s: HeroSlide) => typeof s.image === 'string' && s.image.startsWith('data:'));
+            if (hasBase64) void migrateBase64(parsed);
+          }
         }
       } catch (e) { import.meta.env.DEV && console.error('[Content] API save error:', e); }
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const addSlide = () => {
@@ -274,6 +318,17 @@ function HeroManager() {
         <p className="text-sm text-muted-foreground">Manage hero carousel slides on the homepage.</p>
         <Button size="sm" onClick={addSlide}><Plus className="w-3.5 h-3.5 mr-1" /> Add Slide</Button>
       </div>
+      {base64Count > 0 && (
+        <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3">
+          <div className="flex-1 text-xs text-foreground/80">
+            <strong>{base64Count}টি হিরো ছবি</strong> এখনো base64 হিসেবে database এ আছে। এগুলো file storage এ migrate করলে settings payload অনেক ছোট হবে এবং Lighthouse score বাড়বে।
+          </div>
+          <Button size="sm" variant="outline" onClick={handleManualMigrate} disabled={migrating}>
+            {migrating ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : null}
+            এখনই Migrate করুন
+          </Button>
+        </div>
+      )}
       {slides.map((slide, i) => (
         <div key={slide.id} className="border rounded-lg p-3 space-y-2">
           <div className="flex items-center justify-between">
