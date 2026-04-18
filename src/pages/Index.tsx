@@ -55,7 +55,7 @@ function filterProducts(products: Product[], filter: SectionFilterType): Product
 
 export default function HomePage() {
   const { data: products = [] } = useProducts();
-  const { sections, isAdmin, updateSection, deleteSection, addSection, reorderSections } = useSectionManager();
+  const { sections, isAdmin, updateSection, deleteSection, addSection, reorderSections, duplicateSection } = useSectionManager();
 
   const visibleSections = sections
     .filter(s => s.visible || isAdmin)
@@ -105,6 +105,7 @@ export default function HomePage() {
                   section={section}
                   onUpdate={updateSection}
                   onDelete={deleteSection}
+                  onDuplicate={duplicateSection}
                 />
               </div>
             )}
