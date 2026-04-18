@@ -16,17 +16,27 @@ export default function Header() {
   const [searchQuery, setSearchQuery] = useState('');
   const { itemCount } = useCart();
   const cartLinkRef = useRef<HTMLAnchorElement>(null);
+  const cartCountRef = useRef<HTMLSpanElement>(null);
 
-  // Listen for fly-to-cart bump events and briefly highlight the cart icon.
+  // Listen for fly-to-cart bump events: bounce icon + pop the count badge.
   useEffect(() => {
     const handler = () => {
       const el = cartLinkRef.current;
-      if (!el) return;
-      el.classList.remove('cart-bump');
-      // Force reflow so the animation restarts on rapid consecutive triggers.
-      void el.offsetWidth;
-      el.classList.add('cart-bump');
-      const t = window.setTimeout(() => el.classList.remove('cart-bump'), 700);
+      const badge = cartCountRef.current;
+      if (el) {
+        el.classList.remove('cart-bump');
+        void el.offsetWidth; // restart animation on rapid triggers
+        el.classList.add('cart-bump');
+      }
+      if (badge) {
+        badge.classList.remove('cart-count-pop');
+        void badge.offsetWidth;
+        badge.classList.add('cart-count-pop');
+      }
+      const t = window.setTimeout(() => {
+        el?.classList.remove('cart-bump');
+        badge?.classList.remove('cart-count-pop');
+      }, 850);
       return () => window.clearTimeout(t);
     };
     window.addEventListener('cart:bump', handler);
@@ -187,7 +197,7 @@ export default function Header() {
           >
             <ShoppingCart className="w-5 h-5" />
             {itemCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-primary text-primary-foreground text-[9px] font-bold rounded-full flex items-center justify-center animate-bounce-in ring-2 ring-background" aria-hidden="true">
+              <span ref={cartCountRef} className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-primary text-primary-foreground text-[9px] font-bold rounded-full flex items-center justify-center animate-bounce-in ring-2 ring-background" aria-hidden="true">
                 {itemCount}
               </span>
             )}
