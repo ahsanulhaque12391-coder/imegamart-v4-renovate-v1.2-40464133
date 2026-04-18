@@ -162,6 +162,8 @@ export default function Header() {
             )}
           </Link>
           <Link
+            ref={cartLinkRef}
+            data-cart-target
             to="/cart"
             className="relative p-2.5 rounded-full hover:bg-secondary/50 transition-all duration-500"
             aria-label={`${t('nav.cart')}${itemCount > 0 ? ` (${itemCount})` : ''}`}
