@@ -19,6 +19,8 @@ import {
 } from '@dnd-kit/sortable';
 import type { Product } from '@/types';
 import type { SectionFilterType } from '@/lib/siteSettings';
+import { useShareImage } from '@/lib/shareImage';
+import { Helmet } from 'react-helmet-async';
 
 // Lazy-load ALL visual home components
 const HeroCarousel = lazy(() => import('@/components/home/HeroCarousel'));
