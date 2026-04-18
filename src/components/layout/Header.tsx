@@ -73,7 +73,7 @@ export default function Header() {
       }`}
       role="banner"
     >
-      <div className="container flex h-14 items-center gap-2 md:h-16 md:justify-between">
+      <div className="container flex min-h-[64px] items-center gap-2 py-1.5 md:min-h-[72px] md:py-2 md:justify-between">
         {/* Left actions — mobile */}
         <div className="flex items-center gap-0.5 order-1 z-10 md:hidden">
           <button
