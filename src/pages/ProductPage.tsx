@@ -9,6 +9,7 @@ import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import BuyNowCheckout from '@/components/checkout/BuyNowCheckout';
 import { trackViewContent, trackAddToCart } from '@/lib/pixelEvents';
+import { flyToCart } from '@/lib/flyToCart';
 import { ProductJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import ProductMediaGallery from '@/components/product/ProductMediaGallery';
 import ScarcityTimer from '@/components/conversion/ScarcityTimer';
@@ -88,9 +89,18 @@ export default function ProductPage() {
   const attributes = product.attributes ?? [];
   const hasAttributes = attributes.length > 0;
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (e?: React.MouseEvent<HTMLButtonElement>) => {
     addToCart(product, quantity, { size: selectedSize, color: selectedColor });
     trackAddToCart({ id: product.id, name: product.name, price: displayPrice, category: product.category }, quantity, variantLabel);
+    if (e?.currentTarget) {
+      // Fly from the main product gallery image if we can find it, else from the button.
+      const galleryImg = document.querySelector<HTMLImageElement>('[data-product-gallery] img');
+      flyToCart({
+        origin: galleryImg ?? e.currentTarget,
+        imageEl: galleryImg,
+        imageUrl: product.images?.[0],
+      });
+    }
   };
 
   const handleBuyNow = () => {
