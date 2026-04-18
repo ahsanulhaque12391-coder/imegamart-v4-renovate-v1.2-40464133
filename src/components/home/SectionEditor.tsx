@@ -208,11 +208,51 @@ export function useSectionManager() {
     toast.success('নতুন সেকশন যোগ হয়েছে');
   };
 
-  return { sections, isAdmin, updateSection, deleteSection, addSection };
+  /** Persist a brand-new ordered list (used by drag-and-drop) */
+  const reorderSections = async (orderedIds: string[]) => {
+    const map = new Map(sections.map(s => [s.id, s]));
+    const newSections = orderedIds
+      .map((id, idx) => {
+        const s = map.get(id);
+        return s ? { ...s, sortOrder: idx + 1 } : null;
+      })
+      .filter((s): s is HomeSectionConfig => s !== null);
+    await persistSiteSettings({ ...settings, homeSections: newSections });
+  };
+
+  return { sections, isAdmin, updateSection, deleteSection, addSection, reorderSections };
 }
 
 export function InlineSectionControls({ section, onUpdate, onDelete }: SectionHeaderEditorProps) {
   return <SectionHeaderEditor section={section} onUpdate={onUpdate} onDelete={onDelete} />;
+}
+
+/**
+ * Sortable wrapper for a homepage section. Renders a hover-revealed drag handle on the left
+ * and applies dnd-kit transforms. Only meant to be used inside a DndContext + SortableContext.
+ */
+export function SortableSection({ id, children }: { id: string; children: React.ReactNode }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 30 : undefined,
+    opacity: isDragging ? 0.85 : 1,
+  };
+  return (
+    <div ref={setNodeRef} style={style} className={`relative ${isDragging ? 'cursor-grabbing' : ''}`}>
+      <button
+        type="button"
+        {...attributes}
+        {...listeners}
+        aria-label="Drag to reorder section"
+        className="absolute left-2 top-6 z-20 p-2 rounded-full bg-card/80 backdrop-blur-md border border-border/40 shadow-sm text-muted-foreground hover:text-primary hover:border-primary/40 opacity-0 hover:opacity-100 group-hover/sortable:opacity-100 transition-all duration-300 cursor-grab active:cursor-grabbing touch-none"
+      >
+        <GripVertical className="w-4 h-4" />
+      </button>
+      {children}
+    </div>
+  );
 }
 
 export function AddSectionButton({ onAdd }: { onAdd: () => void }) {
