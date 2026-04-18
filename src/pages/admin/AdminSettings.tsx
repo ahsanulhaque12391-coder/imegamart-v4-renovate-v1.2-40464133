@@ -699,8 +699,8 @@ export default function AdminSettings() {
             {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />} Save Tracking Settings
           </Button>
 
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-xs text-blue-800">
+          <div className="bg-primary/5 border border-primary/20 rounded-lg p-3">
+            <p className="text-xs text-foreground/80">
               <strong>Note:</strong> After saving, reload the storefront for tracking scripts to activate. Server-side events (CAPI) require access tokens to be configured.
             </p>
           </div>
@@ -930,9 +930,9 @@ export default function AdminSettings() {
             </div>
           </div>
 
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-            <p className="text-xs text-amber-800 flex items-start gap-1.5">
-              <Shield className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+          <div className="bg-warning/10 border border-warning/30 rounded-lg p-3">
+            <p className="text-xs text-foreground/80 flex items-start gap-1.5">
+              <Shield className="w-3.5 h-3.5 shrink-0 mt-0.5 text-warning" />
               <span><strong>নোট:</strong> Sync করলে Sheet এর পুরানো ডাটা replace হবে নতুন ডাটা দিয়ে। প্রতিবার সব অর্ডার fresh sync হয়।</span>
             </p>
           </div>

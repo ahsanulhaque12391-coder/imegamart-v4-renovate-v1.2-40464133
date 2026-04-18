@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, forwardRef } from 'react';
 import { useSiteSettings } from '@/lib/siteSettings';
 import { Link } from 'react-router-dom';
 import ProductCard from '@/components/product/ProductCard';
@@ -28,7 +28,7 @@ interface ProductSectionProps {
   paginationMode?: 'loadmore' | 'numbered' | 'none';
 }
 
-export default function ProductSection({
+const ProductSection = forwardRef<HTMLElement, ProductSectionProps>(function ProductSection({
   title,
   products,
   viewAllLink,
@@ -41,7 +41,7 @@ export default function ProductSection({
   colsTablet = 3,
   colsDesktop = 6,
   paginationMode = 'loadmore',
-}: ProductSectionProps) {
+}, _ref) {
   const { paginationStyle: globalStyle } = useSiteSettings();
   const tracked = useRef(false);
   const listId = title.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
@@ -126,4 +126,6 @@ export default function ProductSection({
       </div>
     </section>
   );
-}
+});
+
+export default ProductSection;
