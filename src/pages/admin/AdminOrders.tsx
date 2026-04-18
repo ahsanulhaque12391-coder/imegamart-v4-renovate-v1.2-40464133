@@ -120,7 +120,7 @@ export default function AdminOrders() {
               return { ...prev, [phone]: json };
             });
           }
-        } catch (e) { console.error('[Orders] Fraud check failed for phone:', e); }
+        } catch (e) { import.meta.env.DEV && console.error('[Orders] Fraud check failed for phone:', e); }
       });
     } catch (err: any) {
       toast.error('Orders load failed: ' + err.message);

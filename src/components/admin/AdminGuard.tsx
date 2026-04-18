@@ -20,7 +20,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
         return;
       }
       if (Date.now() > session.expiresAt) {
-        console.warn('[AdminGuard] Session expired, auto-logging out');
+        if (import.meta.env.DEV) console.warn('[AdminGuard] Session expired, auto-logging out');
         adminLogout();
         setExpired(true);
       }

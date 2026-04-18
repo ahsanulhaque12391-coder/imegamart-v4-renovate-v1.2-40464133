@@ -85,7 +85,7 @@ export default function AdminThemes() {
         if (parsed.fontHeading) setCustomFontHeading(parsed.fontHeading);
         if (parsed.fontBody) setCustomFontBody(parsed.fontBody);
       }
-    } catch (e) { console.error('[Theme] Error:', e); }
+    } catch (e) { import.meta.env.DEV && console.error('[Theme] Error:', e); }
   }, []);
 
   const handlePreview = useCallback((themeId: string) => {
@@ -129,7 +129,7 @@ export default function AdminThemes() {
       // Save to backend
       try {
         await saveSetting('active_theme', { themeId, custom: customData });
-      } catch (e) { console.error('[Theme] Error:', e); }
+      } catch (e) { import.meta.env.DEV && console.error('[Theme] Error:', e); }
 
       toast({ title: '✅ থিম প্রয়োগ হয়েছে', description: `${theme.nameBn} থিম সফলভাবে প্রয়োগ হয়েছে।` });
     } catch (err: any) {

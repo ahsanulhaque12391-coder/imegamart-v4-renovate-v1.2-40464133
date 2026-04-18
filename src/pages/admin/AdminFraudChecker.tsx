@@ -42,7 +42,7 @@ export default function AdminFraudChecker() {
       const results = await checkAllCourierFraud(searchPhone);
       setCourierResults(results);
     } catch (err) {
-      console.error('Courier fraud check error:', err);
+      if (import.meta.env.DEV) console.error('Courier fraud check error:', err);
     } finally {
       setCourierLoading(false);
     }
