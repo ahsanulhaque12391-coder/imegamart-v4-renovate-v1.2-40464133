@@ -18,6 +18,10 @@ export type PaginationStyle = 'arrow' | 'numbered' | 'rounded' | 'minimal' | 'do
 interface ProductGridProps {
   products: Product[];
   pageSize?: number;
+  /** Initial visible count for cumulative modes (loadmore/arrow). Defaults to pageSize. */
+  initialCount?: number;
+  /** Increment per "Load More" click for cumulative modes. Defaults to pageSize. */
+  loadMoreCount?: number;
   listId?: string;
   listName?: string;
   compact?: boolean;
@@ -27,11 +31,39 @@ interface ProductGridProps {
   gridClassName?: string;
   /** Choose pagination style */
   paginationStyle?: PaginationStyle;
+  /** Hide all pagination UI (single static grid). */
+  disablePagination?: boolean;
+}
+
+/** Tailwind JIT requires literal classnames. Static maps below ensure all variants ship. */
+const MOBILE_COLS: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+};
+const TABLET_COLS: Record<number, string> = {
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-3',
+  4: 'md:grid-cols-4',
+};
+const DESKTOP_COLS: Record<number, string> = {
+  3: 'lg:grid-cols-3',
+  4: 'lg:grid-cols-4',
+  5: 'lg:grid-cols-5',
+  6: 'lg:grid-cols-6',
+};
+
+export function buildGridClass(mobile = 2, tablet = 3, desktop = 4): string {
+  const m = MOBILE_COLS[mobile] || 'grid-cols-2';
+  const t = TABLET_COLS[tablet] || 'md:grid-cols-3';
+  const d = DESKTOP_COLS[desktop] || 'lg:grid-cols-4';
+  return `grid ${m} ${t} ${d} gap-3 sm:gap-4 md:gap-6 lg:gap-7`;
 }
 
 export default function ProductGrid({
   products,
   pageSize = 12,
+  initialCount,
+  loadMoreCount,
   listId = 'product_grid',
   listName = 'Product Grid',
   compact,
@@ -40,11 +72,15 @@ export default function ProductGrid({
   emptyAction,
   gridClassName,
   paginationStyle = 'numbered',
+  disablePagination = false,
 }: ProductGridProps) {
+  const startCount = initialCount ?? pageSize;
+  const stepCount = loadMoreCount ?? pageSize;
+
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   // For 'arrow' and 'loadmore' styles, we use cumulative loading
-  const [visibleCount, setVisibleCount] = useState(pageSize);
+  const [visibleCount, setVisibleCount] = useState(startCount);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const { t } = useI18n();
@@ -65,8 +101,8 @@ export default function ProductGrid({
   // Reset on product list change
   useEffect(() => {
     setCurrentPage(1);
-    setVisibleCount(pageSize);
-  }, [products.length, pageSize]);
+    setVisibleCount(startCount);
+  }, [products.length, startCount]);
 
   const goToPage = useCallback((page: number) => {
     setIsLoading(true);
@@ -80,10 +116,10 @@ export default function ProductGrid({
   const handleLoadMore = useCallback(() => {
     setIsLoading(true);
     setTimeout(() => {
-      setVisibleCount(prev => Math.min(prev + pageSize, products.length));
+      setVisibleCount(prev => Math.min(prev + stepCount, products.length));
       setIsLoading(false);
     }, 400);
-  }, [pageSize, products.length]);
+  }, [stepCount, products.length]);
 
   // Generate page numbers with ellipsis
   const pageNumbers = useMemo(() => {
@@ -267,7 +303,7 @@ export default function ProductGrid({
           className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 active:scale-[0.98] disabled:opacity-50 transition-all duration-200 flex items-center gap-2"
         >
           {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-          আরো দেখুন ({products.length - visibleCount} টি বাকি)
+          আরো দেখুন (+{Math.min(stepCount, products.length - visibleCount)})
         </button>
       </div>
     ) : null;
@@ -291,7 +327,7 @@ export default function ProductGrid({
     ) : null;
 
   const renderPagination = () => {
-    if (!showPagination) return null;
+    if (!showPagination || disablePagination) return null;
     switch (paginationStyle) {
       case 'numbered': return renderNumbered();
       case 'rounded': return renderRounded();
@@ -301,6 +337,20 @@ export default function ProductGrid({
       case 'arrow': return renderArrow();
       default: return renderNumbered();
     }
+  };
+
+  // Skeleton placeholders for the "load more" pending state
+  const renderSkeletons = () => {
+    if (!isLoading || isPageBased) return null;
+    const remaining = Math.min(stepCount, products.length - visibleCount);
+    if (remaining <= 0) return null;
+    return Array.from({ length: remaining }).map((_, i) => (
+      <div key={`sk-${i}`} className="animate-pulse">
+        <div className="aspect-[4/5] rounded-2xl bg-muted/60" />
+        <div className="h-3 w-3/4 rounded-full bg-muted/60 mt-3" />
+        <div className="h-3 w-1/2 rounded-full bg-muted/40 mt-2" />
+      </div>
+    ));
   };
 
   return (
@@ -322,17 +372,18 @@ export default function ProductGrid({
               />
             </div>
           ))}
+          {renderSkeletons()}
         </div>
 
         {/* Arrow style renders inside relative container */}
-        {paginationStyle === 'arrow' && renderArrow()}
+        {paginationStyle === 'arrow' && !disablePagination && renderArrow()}
       </div>
 
       {/* Other pagination styles render below grid */}
       {paginationStyle !== 'arrow' && renderPagination()}
 
       {/* All loaded indicator */}
-      {!hasMore && products.length > pageSize && (
+      {!hasMore && !disablePagination && products.length > pageSize && (
         <p className="text-center text-xs text-muted-foreground/40 mt-8 md:mt-10">
           সব পণ্য দেখানো হয়েছে ({products.length} টি)
         </p>
