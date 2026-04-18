@@ -64,8 +64,17 @@ export default function QuickViewModal({
     }
   };
 
-  const handleAdd = () => {
+  const handleAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
     addToCart(product, qty);
+    // Fly from the modal's currently-displayed image (more recognisable than the button).
+    const galleryImg = e.currentTarget
+      .closest('[role="dialog"]')
+      ?.querySelector<HTMLImageElement>('img[data-quickview-active="true"]');
+    flyToCart({
+      origin: galleryImg ?? e.currentTarget,
+      imageEl: galleryImg,
+      imageUrl: images[activeImg],
+    });
     onClose();
   };
 
