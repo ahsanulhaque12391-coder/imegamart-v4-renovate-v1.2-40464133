@@ -60,22 +60,22 @@ export default function LivePurchaseNotification({ productNames = [], interval =
   if (!enabled || !notification || !visible) return null;
 
   return (
-    <div className="fixed bottom-24 md:bottom-6 left-4 z-[45] animate-in slide-in-from-left-full duration-500 max-w-[320px]">
-      <div className="bg-card border border-border/40 rounded-2xl p-3.5 shadow-[0_8px_30px_-8px_hsl(0_0%_0%/0.15)] flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-          <ShoppingBag className="w-5 h-5 text-primary" />
+    <div className="fixed bottom-24 md:bottom-6 left-3 md:left-4 z-[45] animate-in slide-in-from-left-full duration-500 max-w-[230px] md:max-w-[320px]">
+      <div className="bg-card border border-border/40 rounded-xl md:rounded-2xl p-2 md:p-3.5 shadow-[0_8px_30px_-8px_hsl(0_0%_0%/0.15)] flex items-start gap-2 md:gap-3">
+        <div className="w-7 h-7 md:w-10 md:h-10 rounded-lg md:rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+          <ShoppingBag className="w-3.5 h-3.5 md:w-5 md:h-5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[12px] font-semibold text-foreground leading-snug">
+          <p className="text-[10px] md:text-[12px] font-semibold text-foreground leading-snug truncate">
             {notification.name} ({notification.district})
           </p>
-          <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+          <p className="text-[9px] md:text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
             "{notification.product}" কিনেছেন
           </p>
-          <p className="text-[10px] text-muted-foreground/50 mt-1">{notification.time}</p>
+          <p className="text-[8px] md:text-[10px] text-muted-foreground/50 mt-0.5 md:mt-1">{notification.time}</p>
         </div>
-        <button onClick={() => setVisible(false)} className="p-1 rounded-full hover:bg-secondary/50 transition-colors shrink-0">
-          <X className="w-3.5 h-3.5 text-muted-foreground/40" />
+        <button onClick={() => setVisible(false)} className="p-0.5 md:p-1 rounded-full hover:bg-secondary/50 transition-colors shrink-0">
+          <X className="w-3 h-3 md:w-3.5 md:h-3.5 text-muted-foreground/40" />
         </button>
       </div>
     </div>
