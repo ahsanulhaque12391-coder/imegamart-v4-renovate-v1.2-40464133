@@ -103,9 +103,9 @@ export default function ProductSection({
         </div>
 
         {scrollable ? (
-          <div className="flex gap-4 md:gap-6 overflow-x-auto overflow-y-visible scrollbar-hide pb-2 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
+          <div className="flex gap-4 md:gap-7 overflow-x-auto overflow-y-visible scrollbar-hide pb-3 snap-x snap-mandatory -mx-4 px-4 md:mx-0 md:px-0">
             {limitedProducts.map((p, idx) => (
-              <div key={p.id} className="shrink-0 w-[170px] md:w-[260px] snap-start overflow-visible">
+              <div key={p.id} className="shrink-0 w-[170px] md:w-[260px] snap-start overflow-visible product-reveal" style={{ animationDelay: `${Math.min(idx, 8) * 50}ms` }}>
                 <ProductCard product={p} compact listId={listId} listName={title} index={idx} />
               </div>
             ))}
