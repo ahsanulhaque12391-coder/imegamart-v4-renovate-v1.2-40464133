@@ -35,6 +35,7 @@ function getAllImages(product: Product): string[] {
 const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function ProductCard({ product, compact, listId, listName, index }, ref) {
   const { addToCart } = useCart();
   const [buyNowOpen, setBuyNowOpen] = useState(false);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [activeImg, setActiveImg] = useState(0);
   const { t } = useI18n();
   const discount = product.originalPrice
