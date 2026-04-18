@@ -125,7 +125,7 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
           <button
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuickViewOpen(true); }}
             aria-label={`${product.name} — দ্রুত দেখুন`}
-            className="absolute top-3 right-3 z-[5] w-9 h-9 rounded-full bg-card/90 backdrop-blur-md border border-border/40 shadow-sm flex items-center justify-center text-foreground hover:bg-primary hover:text-primary-foreground hover:border-transparent hover:scale-110 active:scale-95 transition-all duration-300 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
+            className="absolute top-3 right-3 z-[5] w-9 h-9 rounded-full bg-card/90 backdrop-blur-md border border-border/40 shadow-sm hidden md:flex items-center justify-center text-foreground hover:bg-primary hover:text-primary-foreground hover:border-transparent hover:scale-110 active:scale-95 transition-all duration-300 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
           >
             <Eye className="w-4 h-4" />
           </button>
