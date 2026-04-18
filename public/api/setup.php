@@ -21,11 +21,27 @@ $providedKey = $_GET['key'] ?? '';
 $requiredKey = defined('SETUP_KEY') ? SETUP_KEY : '';
 $forceReset = ($_GET['reset'] ?? '') === 'true';
 
+// SECURITY: SETUP_KEY MUST be configured in config.local.php — no empty-key bypass allowed.
+if (!$requiredKey || strlen($requiredKey) < 8) {
+    jsonResponse([
+        'success' => false,
+        'error' => 'Setup is disabled: SETUP_KEY is not configured (must be ≥8 chars in config.local.php).'
+    ], 503);
+}
+
 if ($installed) {
-    if (!$requiredKey || $providedKey !== $requiredKey) {
+    if (!hash_equals($requiredKey, $providedKey)) {
         jsonResponse([
             'success' => false,
             'error' => 'System already installed. Provide ?key=YOUR_SETUP_KEY to re-run setup.'
+        ], 403);
+    }
+} else {
+    // Fresh install also requires the setup key — prevents drive-by initialization.
+    if (!hash_equals($requiredKey, $providedKey)) {
+        jsonResponse([
+            'success' => false,
+            'error' => 'Setup key required. Provide ?key=YOUR_SETUP_KEY to initialize.'
         ], 403);
     }
 }
