@@ -1,9 +1,10 @@
 import { useState, useMemo, memo, forwardRef, lazy, Suspense, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product } from '@/types';
-import { Star, ShoppingCart, Zap } from 'lucide-react';
+import { Star, ShoppingCart, Zap, Eye } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 const BuyNowCheckout = lazy(() => import('@/components/checkout/BuyNowCheckout'));
+const QuickViewModal = lazy(() => import('@/components/product/QuickViewModal'));
 import OptimizedImage from '@/components/ui/optimized-image';
 import { dlSelectItem, toGA4Item } from '@/lib/pixelEvents';
 import { useI18n } from '@/lib/i18n';
@@ -34,6 +35,7 @@ function getAllImages(product: Product): string[] {
 const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function ProductCard({ product, compact, listId, listName, index }, ref) {
   const { addToCart } = useCart();
   const [buyNowOpen, setBuyNowOpen] = useState(false);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
   const [activeImg, setActiveImg] = useState(0);
   const { t } = useI18n();
   const discount = product.originalPrice
@@ -118,6 +120,17 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
           )}
         </Link>
 
+        {/* Quick View button — top-right of image, always visible on mobile, fades in on desktop hover */}
+        {!outOfStock && (
+          <button
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuickViewOpen(true); }}
+            aria-label={`${product.name} — দ্রুত দেখুন`}
+            className="absolute top-3 right-3 z-[5] w-9 h-9 rounded-full bg-card/90 backdrop-blur-md border border-border/40 shadow-sm flex items-center justify-center text-foreground hover:bg-primary hover:text-primary-foreground hover:border-transparent hover:scale-110 active:scale-95 transition-all duration-300 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
+          >
+            <Eye className="w-4 h-4" />
+          </button>
+        )}
+
         {/* Content */}
         <div className={`flex flex-col flex-1 ${compact ? 'p-3.5 md:p-5' : 'p-4 md:p-6'}`}>
           <Link to={`/product/${product.slug}`} onClick={handleSelectItem}>
@@ -174,6 +187,19 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
       {buyNowOpen && (
         <Suspense fallback={null}>
           <BuyNowCheckout open={buyNowOpen} onClose={() => setBuyNowOpen(false)} product={product} layout="quick" />
+        </Suspense>
+      )}
+      {quickViewOpen && (
+        <Suspense fallback={null}>
+          <QuickViewModal
+            product={product}
+            open={quickViewOpen}
+            onClose={() => setQuickViewOpen(false)}
+            onBuyNow={() => setBuyNowOpen(true)}
+            listId={listId}
+            listName={listName}
+            index={index}
+          />
         </Suspense>
       )}
     </>
