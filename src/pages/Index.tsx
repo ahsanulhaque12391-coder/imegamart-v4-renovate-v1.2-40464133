@@ -2,7 +2,21 @@ import { lazy, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useProducts } from '@/hooks/useProducts';
 import LazySection from '@/components/ui/lazy-section';
-import { useSectionManager, InlineSectionControls, AddSectionButton } from '@/components/home/SectionEditor';
+import { useSectionManager, InlineSectionControls, AddSectionButton, SortableSection } from '@/components/home/SectionEditor';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 import type { Product } from '@/types';
 import type { SectionFilterType } from '@/lib/siteSettings';
 
