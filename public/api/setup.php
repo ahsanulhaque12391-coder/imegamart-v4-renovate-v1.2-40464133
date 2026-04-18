@@ -47,7 +47,7 @@ if ($installed) {
 }
 
 // ─── Force Reset: Drop ALL tables and start fresh ───
-if ($forceReset && $providedKey === $requiredKey) {
+if ($forceReset && hash_equals($requiredKey, $providedKey)) {
     $dropOrder = [
         'payment_transactions', 'courier_orders', 'order_items', 'orders',
         'admin_password_resets', 'admin_user_roles', 'admin_users',
