@@ -48,7 +48,7 @@ export default function ContactPage() {
         <meta property="og:title" content="যোগাযোগ | I Mega Mart" />
         <meta property="og:description" content="I Mega Mart এ যোগাযোগ করুন। ফোন, ইমেইল, WhatsApp এ আমাদের সাথে কথা বলুন।" />
         <meta property="og:url" content="https://immbd.com/contact" />
-        <meta property="og:image" content="https://immbd.com/og-image.jpg" />
+        <meta property="og:image" content="https://immbd.com/logo.png" />
         <meta name="twitter:card" content="summary" />
       </Helmet>
       <main className="container section-padding">

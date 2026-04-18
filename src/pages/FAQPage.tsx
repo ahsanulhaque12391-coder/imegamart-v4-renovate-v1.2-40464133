@@ -24,7 +24,7 @@ export default function FAQPage() {
         <meta property="og:title" content="FAQ | I Mega Mart" />
         <meta property="og:description" content="সচরাচর জিজ্ঞাসা — অর্ডার, ডেলিভারি, রিটার্ন" />
         <meta property="og:url" content="https://immbd.com/faq" />
-        <meta property="og:image" content="https://immbd.com/og-image.jpg" />
+        <meta property="og:image" content="https://immbd.com/logo.png" />
         <meta name="twitter:card" content="summary" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org", "@type": "FAQPage",

@@ -140,14 +140,12 @@ export default function HomePage() {
         <meta property="og:url" content="https://imegamartbd.com" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="I Mega Mart" />
-        <meta property="og:image" content="https://imegamartbd.com/og-image.jpg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" content="https://imegamartbd.com/logo.png" />
         <meta property="og:image:alt" content="I Mega Mart অনলাইন শপ" />
-        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:card" content="summary" />
         <meta name="twitter:title" content="I Mega Mart — বাংলাদেশের সেরা অনলাইন শপ" />
         <meta name="twitter:description" content="বাংলাদেশের বিশ্বস্ত অনলাইন শপ। সেরা দামে পণ্য কিনুন।" />
-        <meta name="twitter:image" content="https://imegamartbd.com/og-image.jpg" />
+        <meta name="twitter:image" content="https://imegamartbd.com/logo.png" />
       </Helmet>
       <Suspense fallback={null}>
         <JsonLdSection />
