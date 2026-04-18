@@ -2,7 +2,21 @@ import { lazy, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useProducts } from '@/hooks/useProducts';
 import LazySection from '@/components/ui/lazy-section';
-import { useSectionManager, InlineSectionControls, AddSectionButton } from '@/components/home/SectionEditor';
+import { useSectionManager, InlineSectionControls, AddSectionButton, SortableSection } from '@/components/home/SectionEditor';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 import type { Product } from '@/types';
 import type { SectionFilterType } from '@/lib/siteSettings';
 
@@ -41,11 +55,78 @@ function filterProducts(products: Product[], filter: SectionFilterType): Product
 
 export default function HomePage() {
   const { data: products = [] } = useProducts();
-  const { sections, isAdmin, updateSection, deleteSection, addSection } = useSectionManager();
+  const { sections, isAdmin, updateSection, deleteSection, addSection, reorderSections } = useSectionManager();
 
   const visibleSections = sections
     .filter(s => s.visible || isAdmin)
     .sort((a, b) => a.sortOrder - b.sortOrder);
+
+  // dnd-kit sensors — pointer requires a small move so clicks on inner buttons still work
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const ids = visibleSections.map(s => s.id);
+    const oldIndex = ids.indexOf(String(active.id));
+    const newIndex = ids.indexOf(String(over.id));
+    if (oldIndex < 0 || newIndex < 0) return;
+    const reordered = [...ids];
+    const [moved] = reordered.splice(oldIndex, 1);
+    reordered.splice(newIndex, 0, moved);
+    // Merge with hidden sections (they keep their relative order at the end)
+    const hidden = sections.filter(s => !visibleSections.find(v => v.id === s.id)).map(s => s.id);
+    void reorderSections([...reordered, ...hidden]);
+  };
+
+  const renderSectionBody = (section: typeof visibleSections[number], idx: number) => {
+    const baseProducts = section.categorySlug
+      ? products.filter(p => p.categorySlug === section.categorySlug)
+      : filterProducts(products, section.filter);
+    const showPromoBanner = idx === 1;
+    const showAllLink = section.categorySlug
+      ? `/shop?cat=${encodeURIComponent(section.categorySlug)}`
+      : '/shop';
+    return (
+      <>
+        {showPromoBanner && (
+          <LazySection minHeight="200px">
+            <PromoBanners />
+          </LazySection>
+        )}
+        <LazySection minHeight="400px">
+          <div className={`group/sortable relative ${!section.visible ? 'opacity-50' : ''}`}>
+            {isAdmin && (
+              <div className="absolute top-2 right-4 z-10 flex items-center">
+                <InlineSectionControls
+                  section={section}
+                  onUpdate={updateSection}
+                  onDelete={deleteSection}
+                />
+              </div>
+            )}
+            <ProductSection
+              title={section.title}
+              products={baseProducts}
+              viewAllLink={showAllLink}
+              scrollable={section.scrollable}
+              hideShowAll={section.showAllButton === false}
+              maxProducts={section.productCount}
+              initialCount={section.initialCount}
+              loadMoreCount={section.loadMoreCount}
+              colsMobile={section.colsMobile}
+              colsTablet={section.colsTablet}
+              colsDesktop={section.colsDesktop}
+              paginationMode={section.paginationMode}
+            />
+          </div>
+        </LazySection>
+      </>
+    );
+  };
 
   return (
     <>
@@ -86,52 +167,21 @@ export default function HomePage() {
           <FlashSale />
         </LazySection>
 
-        {visibleSections.map((section, idx) => {
-          const baseProducts = section.categorySlug
-            ? products.filter(p => p.categorySlug === section.categorySlug)
-            : filterProducts(products, section.filter);
-          const showPromoBanner = idx === 1;
-          const showAllLink = section.categorySlug
-            ? `/shop?cat=${encodeURIComponent(section.categorySlug)}`
-            : '/shop';
-
-          return (
-            <div key={section.id}>
-              {showPromoBanner && (
-                <LazySection minHeight="200px">
-                  <PromoBanners />
-                </LazySection>
-              )}
-              <LazySection minHeight="400px">
-                <div className={`group relative ${!section.visible ? 'opacity-50' : ''}`}>
-                  {isAdmin && (
-                    <div className="absolute top-2 right-4 z-10 flex items-center">
-                      <InlineSectionControls
-                        section={section}
-                        onUpdate={updateSection}
-                        onDelete={deleteSection}
-                      />
-                    </div>
-                  )}
-                  <ProductSection
-                    title={section.title}
-                    products={baseProducts}
-                    viewAllLink={showAllLink}
-                    scrollable={section.scrollable}
-                    hideShowAll={section.showAllButton === false}
-                    maxProducts={section.productCount}
-                    initialCount={section.initialCount}
-                    loadMoreCount={section.loadMoreCount}
-                    colsMobile={section.colsMobile}
-                    colsTablet={section.colsTablet}
-                    colsDesktop={section.colsDesktop}
-                    paginationMode={section.paginationMode}
-                  />
-                </div>
-              </LazySection>
-            </div>
-          );
-        })}
+        {isAdmin ? (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={visibleSections.map(s => s.id)} strategy={verticalListSortingStrategy}>
+              {visibleSections.map((section, idx) => (
+                <SortableSection key={section.id} id={section.id}>
+                  {renderSectionBody(section, idx)}
+                </SortableSection>
+              ))}
+            </SortableContext>
+          </DndContext>
+        ) : (
+          visibleSections.map((section, idx) => (
+            <div key={section.id}>{renderSectionBody(section, idx)}</div>
+          ))
+        )}
 
         {visibleSections.length < 2 && (
           <LazySection minHeight="200px">
