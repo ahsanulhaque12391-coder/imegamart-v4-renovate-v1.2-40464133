@@ -1,8 +1,10 @@
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
+import { useShareImage } from '@/lib/shareImage';
 
 export default function ShippingPolicy() {
+  const shareImage = useShareImage();
   return (
     <>
       <Helmet>
@@ -12,7 +14,7 @@ export default function ShippingPolicy() {
         <meta property="og:title" content="শিপিং পলিসি | I Mega Mart" />
         <meta property="og:url" content="https://immbd.com/shipping-policy" />
         <meta property="og:description" content="I Mega Mart এর শিপিং পলিসি। ডেলিভারি সময়, চার্জ ও প্রক্রিয়া জানুন।" />
-        <meta property="og:image" content="https://immbd.com/logo.png" />
+        <meta property="og:image" content={shareImage} />
         <meta name="twitter:card" content="summary" />
       </Helmet>
       <main className="container py-6 md:py-10 max-w-3xl">

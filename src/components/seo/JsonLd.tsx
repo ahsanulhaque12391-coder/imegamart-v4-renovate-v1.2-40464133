@@ -77,12 +77,27 @@ export function ProductJsonLd({ name, description, image, price, currency = 'BDT
 }
 
 export function OrganizationJsonLd() {
+  // Read logoUrl from localStorage at render time so this stays a side-effect free schema component
+  let logo = 'https://imegamartbd.com/logo.png';
+  try {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem('imegamart_site_settings') : null;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.logoUrl) {
+        const u = String(parsed.logoUrl).trim();
+        if (u.startsWith('http')) logo = u;
+        else if (u.startsWith('/')) logo = `https://imegamartbd.com${u}`;
+        else if (u && !u.startsWith('data:') && !u.startsWith('blob:')) logo = `https://imegamartbd.com/${u}`;
+      }
+    }
+  } catch {}
+
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'I Mega Mart',
-    url: 'https://immbd.com',
-    logo: 'https://immbd.com/logo.png',
+    url: 'https://imegamartbd.com',
+    logo,
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: '+880-1700-000000',

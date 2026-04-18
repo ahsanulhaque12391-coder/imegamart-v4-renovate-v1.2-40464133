@@ -17,16 +17,30 @@ $isCategory = $isShop && !empty($_GET['cat']);
 $pdo = getDB();
 $siteUrl = defined('SITE_DOMAIN') && SITE_DOMAIN !== '*' ? rtrim(SITE_DOMAIN, '/') : 'https://imegamartbd.com';
 
-// Fetch site settings
+// Fetch site settings (supports both legacy flat keys and new site_branding JSON blob)
 $siteName = 'I Mega Mart';
 $siteDesc = 'বাংলাদেশের বিশ্বস্ত অনলাইন শপ';
 $siteLogo = $siteUrl . '/logo.png';
 try {
-    $stmt = $pdo->query("SELECT `key`, `value` FROM settings WHERE `key` IN ('siteName','siteDescription','logoUrl')");
+    $stmt = $pdo->query("SELECT `key`, `value` FROM settings WHERE `key` IN ('siteName','siteDescription','logoUrl','site_branding')");
     while ($row = $stmt->fetch()) {
         if ($row['key'] === 'siteName' && $row['value']) $siteName = $row['value'];
         if ($row['key'] === 'siteDescription' && $row['value']) $siteDesc = $row['value'];
         if ($row['key'] === 'logoUrl' && $row['value']) $siteLogo = resolveUrl($row['value'], $siteUrl);
+        if ($row['key'] === 'site_branding' && $row['value']) {
+            $branding = json_decode($row['value'], true);
+            if (is_array($branding)) {
+                if (!empty($branding['siteName'])) $siteName = $branding['siteName'];
+                if (!empty($branding['siteTagline']) && $siteDesc === 'বাংলাদেশের বিশ্বস্ত অনলাইন শপ') $siteDesc = $branding['siteTagline'];
+                if (!empty($branding['logoUrl'])) {
+                    $logo = trim($branding['logoUrl']);
+                    // Skip data:/blob: URIs (cannot be shared across origins)
+                    if ($logo && strpos($logo, 'data:') !== 0 && strpos($logo, 'blob:') !== 0) {
+                        $siteLogo = resolveUrl($logo, $siteUrl);
+                    }
+                }
+            }
+        }
     }
 } catch (Exception $e) {}
 

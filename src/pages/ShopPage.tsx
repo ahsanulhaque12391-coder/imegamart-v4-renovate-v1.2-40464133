@@ -9,6 +9,7 @@ import { useCategories } from '@/hooks/useCategories';
 import ProductGrid from '@/components/product/ProductGrid';
 import { Button } from '@/components/ui/button';
 import { dlViewItemList, toGA4Item } from '@/lib/pixelEvents';
+import { useShareImage } from '@/lib/shareImage';
 
 type SortOption = 'default' | 'price_asc' | 'price_desc' | 'newest' | 'popular';
 
@@ -22,6 +23,7 @@ const sortLabels: Record<SortOption, string> = {
 
 export default function ShopPage() {
   const { paginationStyle } = useSiteSettings();
+  const shareImage = useShareImage();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCat = searchParams.get('cat') || '';
   const searchQuery = searchParams.get('search') || '';
@@ -80,7 +82,7 @@ export default function ShopPage() {
         <meta property="og:title" content={catName ? `${catName} | I Mega Mart` : 'সব পণ্য | I Mega Mart'} />
         <meta property="og:description" content={catName ? `${catName} ক্যাটাগরির সেরা পণ্য` : 'সব পণ্য দেখুন'} />
         <meta property="og:url" content={`https://immbd.com/shop${selectedCat ? `?cat=${selectedCat}` : ''}`} />
-        <meta property="og:image" content="https://immbd.com/logo.png" />
+        <meta property="og:image" content={shareImage} />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary" />
       </Helmet>
