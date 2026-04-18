@@ -20,7 +20,7 @@ $siteUrl = defined('SITE_DOMAIN') && SITE_DOMAIN !== '*' ? rtrim(SITE_DOMAIN, '/
 // Fetch site settings
 $siteName = 'I Mega Mart';
 $siteDesc = 'বাংলাদেশের বিশ্বস্ত অনলাইন শপ';
-$siteLogo = $siteUrl . '/og-image.jpg';
+$siteLogo = $siteUrl . '/logo.png';
 try {
     $stmt = $pdo->query("SELECT `key`, `value` FROM settings WHERE `key` IN ('siteName','siteDescription','logoUrl')");
     while ($row = $stmt->fetch()) {
