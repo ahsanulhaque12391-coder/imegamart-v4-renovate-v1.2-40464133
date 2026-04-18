@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
@@ -88,7 +88,15 @@ function PageLoader() {
 
 function ScrollToTop() {
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
+  const prevPath = useRef(pathname);
+  useEffect(() => {
+    // Only scroll when the actual route path changes (not on search/hash updates,
+    // and not on layout-induced re-renders during scroll).
+    if (prevPath.current !== pathname) {
+      prevPath.current = pathname;
+      window.scrollTo(0, 0);
+    }
+  }, [pathname]);
   return null;
 }
 
