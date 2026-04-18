@@ -413,10 +413,6 @@ foreach ($indexQueries as $index) {
     }
 }
 
-// ─── Seed Default Admin ───
-try {
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM admin_users");
-    $stmt->execute();
 // ─── Seed Default Admin (random one-time password, shown once in response) ───
 $generatedAdminPassword = null;
 try {
