@@ -367,8 +367,15 @@ function ProductGridImpl({
     ));
   };
 
+  // Merge external ref with internal gridRef
+  const setRefs = (node: HTMLDivElement | null) => {
+    (gridRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+  };
+
   return (
-    <div ref={gridRef}>
+    <div ref={setRefs}>
       <div className="relative">
         <div className={gridClassName || 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 lg:gap-7'}>
           {visibleProducts.map((product, idx) => (
@@ -407,3 +414,7 @@ function ProductGridImpl({
     </div>
   );
 }
+
+const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(ProductGridImpl);
+ProductGrid.displayName = 'ProductGrid';
+export default ProductGrid;
