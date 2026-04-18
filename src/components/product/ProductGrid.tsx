@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import { useState, useCallback, useRef, useEffect, useMemo, forwardRef } from 'react';
 import { Loader2, ChevronRight, ChevronLeft, Package, MoreHorizontal } from 'lucide-react';
 import ProductCard from '@/components/product/ProductCard';
 import type { Product } from '@/types';
@@ -59,7 +59,7 @@ export function buildGridClass(mobile = 2, tablet = 3, desktop = 4): string {
   return `grid ${m} ${t} ${d} gap-3 sm:gap-4 md:gap-6 lg:gap-7`;
 }
 
-export default function ProductGrid({
+function ProductGridImpl({
   products,
   pageSize = 12,
   initialCount,
@@ -73,7 +73,7 @@ export default function ProductGrid({
   gridClassName,
   paginationStyle = 'numbered',
   disablePagination = false,
-}: ProductGridProps) {
+}: ProductGridProps, ref: React.Ref<HTMLDivElement>) {
   const startCount = initialCount ?? pageSize;
   const stepCount = loadMoreCount ?? pageSize;
 
@@ -367,8 +367,15 @@ export default function ProductGrid({
     ));
   };
 
+  // Merge external ref with internal gridRef
+  const setRefs = (node: HTMLDivElement | null) => {
+    (gridRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
+    if (typeof ref === 'function') ref(node);
+    else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+  };
+
   return (
-    <div ref={gridRef}>
+    <div ref={setRefs}>
       <div className="relative">
         <div className={gridClassName || 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6 lg:gap-7'}>
           {visibleProducts.map((product, idx) => (
@@ -407,3 +414,7 @@ export default function ProductGrid({
     </div>
   );
 }
+
+const ProductGrid = forwardRef<HTMLDivElement, ProductGridProps>(ProductGridImpl);
+ProductGrid.displayName = 'ProductGrid';
+export default ProductGrid;
