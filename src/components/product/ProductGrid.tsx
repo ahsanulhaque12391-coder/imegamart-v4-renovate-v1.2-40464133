@@ -109,10 +109,10 @@ export default function ProductGrid({
   const handleLoadMore = useCallback(() => {
     setIsLoading(true);
     setTimeout(() => {
-      setVisibleCount(prev => Math.min(prev + pageSize, products.length));
+      setVisibleCount(prev => Math.min(prev + stepCount, products.length));
       setIsLoading(false);
     }, 400);
-  }, [pageSize, products.length]);
+  }, [stepCount, products.length]);
 
   // Generate page numbers with ellipsis
   const pageNumbers = useMemo(() => {
@@ -296,7 +296,7 @@ export default function ProductGrid({
           className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 active:scale-[0.98] disabled:opacity-50 transition-all duration-200 flex items-center gap-2"
         >
           {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-          আরো দেখুন ({products.length - visibleCount} টি বাকি)
+          আরো দেখুন (+{Math.min(stepCount, products.length - visibleCount)})
         </button>
       </div>
     ) : null;
@@ -320,7 +320,7 @@ export default function ProductGrid({
     ) : null;
 
   const renderPagination = () => {
-    if (!showPagination) return null;
+    if (!showPagination || disablePagination) return null;
     switch (paginationStyle) {
       case 'numbered': return renderNumbered();
       case 'rounded': return renderRounded();
@@ -330,6 +330,20 @@ export default function ProductGrid({
       case 'arrow': return renderArrow();
       default: return renderNumbered();
     }
+  };
+
+  // Skeleton placeholders for the "load more" pending state
+  const renderSkeletons = () => {
+    if (!isLoading || isPageBased) return null;
+    const remaining = Math.min(stepCount, products.length - visibleCount);
+    if (remaining <= 0) return null;
+    return Array.from({ length: remaining }).map((_, i) => (
+      <div key={`sk-${i}`} className="animate-pulse">
+        <div className="aspect-[4/5] rounded-2xl bg-muted/60" />
+        <div className="h-3 w-3/4 rounded-full bg-muted/60 mt-3" />
+        <div className="h-3 w-1/2 rounded-full bg-muted/40 mt-2" />
+      </div>
+    ));
   };
 
   return (
@@ -351,17 +365,18 @@ export default function ProductGrid({
               />
             </div>
           ))}
+          {renderSkeletons()}
         </div>
 
         {/* Arrow style renders inside relative container */}
-        {paginationStyle === 'arrow' && renderArrow()}
+        {paginationStyle === 'arrow' && !disablePagination && renderArrow()}
       </div>
 
       {/* Other pagination styles render below grid */}
       {paginationStyle !== 'arrow' && renderPagination()}
 
       {/* All loaded indicator */}
-      {!hasMore && products.length > pageSize && (
+      {!hasMore && !disablePagination && products.length > pageSize && (
         <p className="text-center text-xs text-muted-foreground/40 mt-8 md:mt-10">
           সব পণ্য দেখানো হয়েছে ({products.length} টি)
         </p>
