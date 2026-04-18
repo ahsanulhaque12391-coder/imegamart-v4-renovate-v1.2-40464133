@@ -62,7 +62,7 @@ export default function HeroCarousel() {
   if (activeSlides.length === 0) {
     return (
       <section className="relative w-full overflow-hidden" aria-label="প্রমোশনাল ব্যানার">
-        <div className="relative aspect-[4/3] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[2.8/1] bg-gradient-to-br from-secondary via-background to-secondary/50">
+        <div className="relative aspect-[16/10] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[2.8/1] bg-gradient-to-br from-secondary via-background to-secondary/50">
           <div className="absolute inset-0 bg-gradient-to-r from-foreground/50 via-foreground/15 to-transparent" />
           <div className="absolute inset-0 flex items-center">
             <div className="container">
@@ -95,7 +95,7 @@ export default function HeroCarousel() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative aspect-[4/3] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[2.8/1]">
+      <div className="relative aspect-[16/10] sm:aspect-[2/1] md:aspect-[5/2] lg:aspect-[2.8/1]">
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
