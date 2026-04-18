@@ -45,7 +45,7 @@ export default function Footer() {
             <div className="flex items-center gap-3 mb-7">
               <SiteLogo
                 alt={settings.siteName}
-                className="h-22 max-w-[420px] object-contain object-left brightness-0 invert"
+                className="h-24 max-w-[420px] object-contain object-left brightness-0 invert"
               />
             </div>
             <p className="text-sm text-background/35 leading-relaxed">{t('footer.tagline')}</p>
