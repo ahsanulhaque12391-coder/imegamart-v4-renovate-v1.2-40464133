@@ -25,7 +25,7 @@ async function paymentApi(body: Record<string, any>) {
     try {
       return JSON.parse(text);
     } catch {
-      console.error('Payment API non-JSON response:', text.substring(0, 300));
+      if (import.meta.env.DEV) console.error('Payment API non-JSON response:', text.substring(0, 300));
       return { success: false, error: 'সার্ভার থেকে ভুল রেসপন্স এসেছে। সার্ভার লগ চেক করুন।' };
     }
   } catch (err: any) {

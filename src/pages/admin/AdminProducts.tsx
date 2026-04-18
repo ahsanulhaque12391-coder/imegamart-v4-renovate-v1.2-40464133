@@ -65,7 +65,7 @@ async function serverUploadImage(blob: Blob, fileName: string): Promise<string> 
     const uploaded = await uploadImage(new File([blob], fileName, { type: blob.type || 'image/webp' }));
     return uploaded.url;
   } catch (err) {
-    console.warn('[serverUploadImage] Failed:', err);
+    if (import.meta.env.DEV) console.warn('[serverUploadImage] Failed:', err);
     throw err;
   }
 }
@@ -449,7 +449,7 @@ export default function AdminProducts() {
       setProductList(prods.map(mapApiProduct));
       setCategoryList(cats.map(c => ({ id: c.id, name: c.name, slug: c.slug })));
     } catch (err) {
-      console.error('Failed to load products:', err);
+      if (import.meta.env.DEV) console.error('Failed to load products:', err);
       setProductList([]);
       setCategoryList([]);
     }
@@ -553,7 +553,7 @@ export default function AdminProducts() {
       setShowForm(false);
       loadData();
     } catch (err: any) {
-      console.error('Product save error:', err);
+      if (import.meta.env.DEV) console.error('Product save error:', err);
       const msg = err.message || 'সেভ করতে সমস্যা হয়েছে';
       toast.error(msg, { duration: 8000 });
     }
