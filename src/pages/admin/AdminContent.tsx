@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Save, Plus, Trash2, Star, X, Loader2, GripVertical, Eye, EyeOff, LayoutGrid, ScrollText, Hash } from 'lucide-react';
 import ImageUpload from '@/components/ui/image-upload';
-import { getSettings, saveSetting, invalidateSettingsCache } from '@/services/api';
+import { getSettings, saveSetting, invalidateSettingsCache, uploadImage } from '@/services/api';
 import { toast } from 'sonner';
 import type { Review, HeroSlide, PromoBanner } from '@/types';
 import { defaultPromoBanners, mergePromoBanners } from '@/lib/promoBanners';
@@ -271,7 +271,20 @@ function HeroManager() {
           <ImageUpload
             compact
             value={slide.image}
-            onUpload={({ url }) => updateSlide(i, 'image', url)}
+            onUpload={async ({ url, blob, fileName }) => {
+              // Try server upload first (returns a real file URL — much smaller payload).
+              // If it fails (server down, permission issues), fall back to the optimized
+              // base64 data URL so the existing behavior is preserved.
+              try {
+                const uploaded = await uploadImage(
+                  new File([blob], fileName, { type: blob.type || 'image/webp' })
+                );
+                updateSlide(i, 'image', uploaded.url);
+              } catch (err) {
+                import.meta.env.DEV && console.warn('[Hero] server upload failed, using base64 fallback:', err);
+                updateSlide(i, 'image', url);
+              }
+            }}
             optimizeOptions={{ maxWidth: 1920, maxSizeMB: 2, quality: 0.95 }}
             label="হিরো ছবি আপলোড"
           />
