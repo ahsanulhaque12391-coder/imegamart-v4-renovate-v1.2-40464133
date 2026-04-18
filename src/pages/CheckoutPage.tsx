@@ -29,7 +29,8 @@ const schema = z.object({
   address: z.string().trim().min(1, 'ঠিকানা লিখুন').max(500),
 });
 
-const inputClass = 'w-full px-4 py-3 text-sm border border-border/40 rounded-xl bg-secondary/20 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all duration-200 placeholder:text-muted-foreground/50';
+// text-base (16px) on mobile prevents iOS auto-zoom on focus; sm: drops to 14px on tablet+
+const inputClass = 'w-full px-4 py-3 text-base sm:text-sm border border-border/40 rounded-xl bg-secondary/20 focus:bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all duration-200 placeholder:text-muted-foreground/50 min-h-[44px]';
 
 export default function CheckoutPage() {
   const { items, subtotal, couponDiscount, getDeliveryCharge, total, clearCart, itemCount, appliedCoupon } = useCart();
