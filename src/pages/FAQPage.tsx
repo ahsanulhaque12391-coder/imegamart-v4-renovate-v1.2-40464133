@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ChevronRight, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
+import { useShareImage } from '@/lib/shareImage';
 
 const faqs = [
   { q: 'কিভাবে অর্ডার করবো?', a: 'পণ্য নির্বাচন করে "কার্টে যোগ করুন" বা "এখনই কিনুন" বাটনে ক্লিক করুন। এরপর আপনার তথ্য দিয়ে অর্ডার কনফার্ম করুন।' },
@@ -14,6 +15,7 @@ const faqs = [
 
 export default function FAQPage() {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const shareImage = useShareImage();
 
   return (
     <>
@@ -24,7 +26,7 @@ export default function FAQPage() {
         <meta property="og:title" content="FAQ | I Mega Mart" />
         <meta property="og:description" content="সচরাচর জিজ্ঞাসা — অর্ডার, ডেলিভারি, রিটার্ন" />
         <meta property="og:url" content="https://immbd.com/faq" />
-        <meta property="og:image" content="https://immbd.com/logo.png" />
+        <meta property="og:image" content={shareImage} />
         <meta name="twitter:card" content="summary" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org", "@type": "FAQPage",

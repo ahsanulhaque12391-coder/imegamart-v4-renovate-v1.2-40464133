@@ -5,6 +5,7 @@ import { useContactInfo } from '@/hooks/useSettings';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { z } from 'zod';
+import { useShareImage } from '@/lib/shareImage';
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, 'নাম দিন').max(100),
@@ -15,6 +16,7 @@ const contactSchema = z.object({
 
 export default function ContactPage() {
   const { data: contactInfo } = useContactInfo();
+  const shareImage = useShareImage();
   const ci = contactInfo || { phone: '', email: '', address: '', whatsapp: '' };
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -48,7 +50,7 @@ export default function ContactPage() {
         <meta property="og:title" content="যোগাযোগ | I Mega Mart" />
         <meta property="og:description" content="I Mega Mart এ যোগাযোগ করুন। ফোন, ইমেইল, WhatsApp এ আমাদের সাথে কথা বলুন।" />
         <meta property="og:url" content="https://immbd.com/contact" />
-        <meta property="og:image" content="https://immbd.com/logo.png" />
+        <meta property="og:image" content={shareImage} />
         <meta name="twitter:card" content="summary" />
       </Helmet>
       <main className="container section-padding">
