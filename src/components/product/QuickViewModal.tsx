@@ -12,6 +12,7 @@ import OptimizedImage from '@/components/ui/optimized-image';
 import { useCart } from '@/contexts/CartContext';
 import { useI18n } from '@/lib/i18n';
 import { dlSelectItem, toGA4Item } from '@/lib/pixelEvents';
+import { flyToCart } from '@/lib/flyToCart';
 import type { Product } from '@/types';
 
 interface QuickViewModalProps {
@@ -260,7 +261,7 @@ export default function QuickViewModal({
                   variant="outline"
                   size="lg"
                   disabled={outOfStock}
-                  onClick={handleAdd}
+                  onClick={(e) => handleAdd(e)}
                   className="flex-1 rounded-full"
                 >
                   <ShoppingCart className="w-4 h-4 mr-2" />
