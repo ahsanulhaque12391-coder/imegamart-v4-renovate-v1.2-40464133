@@ -10,6 +10,7 @@ import { CustomerAuthProvider } from '@/contexts/CustomerAuthContext';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import MobileBottomNav from '@/components/layout/MobileBottomNav';
+import FloatingCart from '@/components/layout/FloatingCart';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import MobileMenuDrawer from '@/components/layout/MobileMenuDrawer';
 import TrackingScripts from '@/components/TrackingScripts';
@@ -116,6 +117,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
       <Footer />
       <MobileBottomNav />
       <MobileMenuDrawer />
+      <FloatingCart />
       <WhatsAppButton />
       <LivePurchaseNotification />
     </div>
