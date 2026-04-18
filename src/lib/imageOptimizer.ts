@@ -15,6 +15,8 @@ export interface OptimizeOptions {
   useWebP?: boolean;
   /** Quality 0-1 (default: 0.8) */
   quality?: number;
+  /** How the image should fit when resizing */
+  fitMode?: 'cover' | 'contain';
 }
 
 const DEFAULT_OPTIONS: Required<OptimizeOptions> = {
@@ -25,6 +27,7 @@ const DEFAULT_OPTIONS: Required<OptimizeOptions> = {
   maxSizeMB: 1.0,
   useWebP: true,
   quality: 0.92,
+  fitMode: 'cover',
 };
 
 /**
@@ -56,18 +59,8 @@ async function convertToWebP(file: File | Blob, quality: number, targetW?: numbe
       canvas.height = finalH;
       const ctx = canvas.getContext('2d');
       if (!ctx) { resolve(file); return; }
-      // Center-crop to target dimensions
-      const srcRatio = img.naturalWidth / img.naturalHeight;
-      const dstRatio = finalW / finalH;
-      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
-      if (srcRatio > dstRatio) {
-        sw = Math.round(img.naturalHeight * dstRatio);
-        sx = Math.round((img.naturalWidth - sw) / 2);
-      } else if (srcRatio < dstRatio) {
-        sh = Math.round(img.naturalWidth / dstRatio);
-        sy = Math.round((img.naturalHeight - sh) / 2);
-      }
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, finalW, finalH);
+      ctx.clearRect(0, 0, finalW, finalH);
+      ctx.drawImage(img, 0, 0, finalW, finalH);
       canvas.toBlob(
         (blob) => {
           URL.revokeObjectURL(url);
@@ -83,6 +76,10 @@ async function convertToWebP(file: File | Blob, quality: number, targetW?: numbe
     };
     img.src = url;
   });
+}
+
+function getCanvasOutputType(inputType: string): 'image/png' | 'image/jpeg' {
+  return inputType === 'image/png' || inputType === 'image/webp' ? 'image/png' : 'image/jpeg';
 }
 
 /**
@@ -112,11 +109,41 @@ async function cropAndResize(file: File | Blob, targetW: number, targetH: number
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
       canvas.toBlob(
         (blob) => { URL.revokeObjectURL(url); resolve(blob || file); },
-        'image/jpeg',
+        getCanvasOutputType(file.type),
         quality
       );
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Failed to crop image')); };
+    img.src = url;
+  });
+}
+
+async function resizeToFit(file: File | Blob, maxWidth: number, maxHeight: number | undefined, quality: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const limitW = maxWidth || img.naturalWidth;
+      const limitH = maxHeight || img.naturalHeight;
+      const scale = Math.min(limitW / img.naturalWidth, limitH / img.naturalHeight, 1);
+      const finalW = Math.max(1, Math.round(img.naturalWidth * scale));
+      const finalH = Math.max(1, Math.round(img.naturalHeight * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = finalW;
+      canvas.height = finalH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) { resolve(file); return; }
+
+      ctx.clearRect(0, 0, finalW, finalH);
+      ctx.drawImage(img, 0, 0, finalW, finalH);
+      canvas.toBlob(
+        (blob) => { URL.revokeObjectURL(url); resolve(blob || file); },
+        getCanvasOutputType(file.type),
+        quality
+      );
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Failed to resize image')); };
     img.src = url;
   });
 }
@@ -132,29 +159,34 @@ export async function optimizeImage(
   const opts = { ...DEFAULT_OPTIONS, ...options };
   const originalSize = file.size;
 
-  // Step 1: Center-crop to target aspect ratio + resize
+  // Step 1: Normalize dimensions without distorting aspect ratio.
   let processedFile: File | Blob = file;
-  if (opts.targetRatioW && opts.targetRatioH) {
+  if (opts.fitMode === 'cover' && opts.targetRatioW && opts.targetRatioH && opts.maxWidth && opts.maxHeight) {
     processedFile = await cropAndResize(file, opts.maxWidth, opts.maxHeight, opts.quality);
+  } else if (opts.maxWidth || opts.maxHeight) {
+    processedFile = await resizeToFit(file, opts.maxWidth, opts.maxHeight, opts.quality);
   }
 
   // Step 2: Compress with browser-image-compression
-  const compressed = await imageCompression(file, {
+  const compressionInput = new File([processedFile], file.name, {
+    type: processedFile.type || file.type || getCanvasOutputType(file.type),
+  });
+  const compressed = await imageCompression(compressionInput, {
     maxSizeMB: opts.maxSizeMB,
-    maxWidthOrHeight: opts.maxWidth,
+    maxWidthOrHeight: Math.max(opts.maxWidth || 0, opts.maxHeight || 0) || undefined,
     useWebWorker: true,
     initialQuality: opts.quality,
   });
 
-  // Step 3: Convert to WebP if supported and requested (with target dimensions)
+  // Step 3: Convert to WebP if supported and requested.
   let finalBlob: Blob = compressed;
-  let ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  let ext = compressed.type.includes('png') ? 'png' : file.name.split('.').pop()?.toLowerCase() || 'jpg';
 
-  if (opts.useWebP && supportsWebP() && !file.type.includes('webp')) {
-    finalBlob = await convertToWebP(processedFile, opts.quality, opts.maxWidth, opts.maxHeight);
+  if (opts.useWebP && supportsWebP() && !compressed.type.includes('webp')) {
+    finalBlob = await convertToWebP(compressed, opts.quality);
     ext = 'webp';
-  } else if (opts.targetRatioW && opts.targetRatioH) {
-    finalBlob = processedFile;
+  } else if (compressed.type.includes('png')) {
+    ext = 'png';
   }
 
   const baseName = file.name.replace(/\.[^/.]+$/, '');
