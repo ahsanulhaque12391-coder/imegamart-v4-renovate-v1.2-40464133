@@ -2,6 +2,7 @@ import { useSiteSettings } from '@/lib/siteSettings';
 
 export default function WhatsAppButton() {
   const settings = useSiteSettings();
+  if (settings.whatsappEnabled === false) return null;
   const url = settings.whatsappUrl || 'https://wa.me/8801700000000';
 
   return (
