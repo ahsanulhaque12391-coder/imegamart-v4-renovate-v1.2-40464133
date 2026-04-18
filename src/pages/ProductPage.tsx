@@ -185,7 +185,9 @@ export default function ProductPage() {
               <ArrowLeft className="w-4 h-4" />
             </button>
             {discount > 0 && <span className="absolute top-4 right-4 z-20 bg-primary text-primary-foreground text-[11px] font-bold px-3.5 py-1.5 rounded-full shadow">-{discount}%</span>}
-            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager variantImages={variantImages} />
+            <div data-product-gallery>
+              <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager variantImages={variantImages} />
+            </div>
           </div>
           <div className="px-5 pt-5 space-y-4">
             <Link to={`/shop?cat=${product.categorySlug}`} className="text-[10px] text-primary/70 font-semibold uppercase tracking-[0.2em] hover:underline">{product.category}</Link>
@@ -318,7 +320,9 @@ export default function ProductPage() {
           </nav>
 
           <div className="grid md:grid-cols-2 gap-12 lg:gap-16">
-            <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager variantImages={variantImages} />
+            <div data-product-gallery>
+              <ProductMediaGallery images={product.images} media={product.media} productName={product.name} eager variantImages={variantImages} />
+            </div>
             <div>
               <Link to={`/shop?cat=${product.categorySlug}`} className="text-[10px] text-primary/60 font-medium uppercase tracking-[0.2em] hover:underline">{product.category}</Link>
               <h1 className="text-2xl lg:text-3xl font-heading font-bold mt-2 mb-3 tracking-tight">{product.name}</h1>
@@ -416,7 +420,7 @@ export default function ProductPage() {
               </div>
 
               <div className="flex gap-3.5 mb-6">
-                <Button className="flex-1 h-13 text-sm gap-2" size="lg" onClick={handleAddToCart} disabled={outOfStock}>
+                <Button className="flex-1 h-13 text-sm gap-2" size="lg" onClick={(e) => handleAddToCart(e)} disabled={outOfStock}>
                   <ShoppingCart className="w-4 h-4" /> {t('product.addToCart')}
                 </Button>
                 <Button variant="outline" className="flex-1 h-13 text-sm border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground gap-2" size="lg" onClick={handleBuyNow} disabled={outOfStock}>
@@ -528,7 +532,7 @@ export default function ProductPage() {
 
         {/* Sticky CTA Mobile */}
         <div className="fixed left-0 right-0 bottom-[calc(66px+env(safe-area-inset-bottom))] bg-background/80 backdrop-blur-2xl backdrop-saturate-[1.8] border-t border-border/10 p-3.5 flex gap-2.5 md:hidden z-50">
-          <Button className="flex-1 h-12 gap-2" onClick={handleAddToCart} disabled={outOfStock}>
+          <Button className="flex-1 h-12 gap-2" onClick={(e) => handleAddToCart(e)} disabled={outOfStock}>
             <ShoppingCart className="w-4 h-4" /> {t('product.addToCartShort')}
           </Button>
           <Button variant="outline" className="flex-1 h-12 border-primary/30 text-primary gap-2" onClick={handleBuyNow} disabled={outOfStock}>
