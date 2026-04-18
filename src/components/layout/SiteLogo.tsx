@@ -25,7 +25,7 @@ export default function SiteLogo({
       <img
         src={settings.logoUrl}
         alt={alt ?? settings.siteName}
-        className={className ?? 'h-8 max-w-[140px] object-contain'}
+        className={className ?? 'h-auto w-auto max-h-10 max-w-[140px] object-contain'}
         loading={loading}
         fetchPriority={fetchPriority}
       />
