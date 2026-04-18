@@ -417,11 +417,29 @@ foreach ($indexQueries as $index) {
 try {
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM admin_users");
     $stmt->execute();
+// ─── Seed Default Admin (random one-time password, shown once in response) ───
+$generatedAdminPassword = null;
+try {
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM admin_users");
+    $stmt->execute();
     if ($stmt->fetchColumn() == 0) {
-        $hash = password_hash('admin123', PASSWORD_BCRYPT, ['cost' => 12]);
+        // Generate a strong 16-char random password (alphanumeric, URL-safe)
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+        $generatedAdminPassword = '';
+        $alphaLen = strlen($alphabet);
+        for ($i = 0; $i < 16; $i++) {
+            $generatedAdminPassword .= $alphabet[random_int(0, $alphaLen - 1)];
+        }
+        $hash = password_hash($generatedAdminPassword, PASSWORD_BCRYPT, ['cost' => 12]);
         $pdo->prepare("INSERT INTO admin_users (email, password_hash, name) VALUES (?, ?, ?)")
             ->execute(['ahsanulhaque12391@gmail.com', $hash, 'Admin']);
-        $results[] = ['seed' => 'admin_user', 'status' => 'created'];
+        $results[] = [
+            'seed' => 'admin_user',
+            'status' => 'created',
+            'email' => 'ahsanulhaque12391@gmail.com',
+            'password' => $generatedAdminPassword,
+            'notice' => 'SAVE THIS PASSWORD NOW — it will not be shown again. Change it immediately after first login.'
+        ];
     }
 } catch (PDOException $e) {
     $results[] = ['seed' => 'admin_user', 'status' => 'error', 'error' => $e->getMessage()];
