@@ -213,4 +213,77 @@
   .btn-glow:hover::before {
     opacity: 1;
   }
+
+  /* ─── Premium product grid utilities ─── */
+
+  /* Daraz-style shimmer for skeleton placeholders */
+  @keyframes shimmer-sweep {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background: hsl(var(--muted) / 0.55);
+  }
+  .skeleton-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.45) 50%,
+      transparent 100%
+    );
+    animation: shimmer-sweep 1.6s infinite;
+  }
+
+  /* Premium "Load More" pill — soft elevation + sweep on hover */
+  .btn-loadmore {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: hsl(var(--card));
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--border) / 0.6);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-loadmore::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.85) 100%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    z-index: -1;
+  }
+  .btn-loadmore:hover {
+    color: hsl(var(--primary-foreground));
+    border-color: transparent;
+    box-shadow: var(--shadow-lg), 0 0 0 4px hsl(var(--primary) / 0.08);
+    transform: translateY(-1px);
+  }
+  .btn-loadmore:hover::before {
+    opacity: 1;
+  }
+  .btn-loadmore:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Section header gradient underline */
+  .section-accent-bar {
+    background: linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.4) 70%, transparent 100%);
+  }
+
+  /* Smooth product reveal */
+  @keyframes product-reveal {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .product-reveal {
+    animation: product-reveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }

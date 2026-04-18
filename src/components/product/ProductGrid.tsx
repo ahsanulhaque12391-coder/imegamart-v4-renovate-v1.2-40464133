@@ -296,14 +296,27 @@ export default function ProductGrid({
 
   const renderLoadMore = () =>
     hasMore ? (
-      <div className="flex justify-center mt-8">
+      <div className="flex justify-center mt-10 md:mt-14">
         <button
           onClick={handleLoadMore}
           disabled={isLoading}
-          className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 active:scale-[0.98] disabled:opacity-50 transition-all duration-200 flex items-center gap-2"
+          className="btn-loadmore group/lm px-8 py-3 rounded-full text-sm font-semibold inline-flex items-center gap-2.5 disabled:opacity-60 disabled:cursor-wait"
+          aria-label="আরো পণ্য লোড করুন"
         >
-          {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-          আরো দেখুন (+{Math.min(stepCount, products.length - visibleCount)})
+          {isLoading ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>লোড হচ্ছে…</span>
+            </>
+          ) : (
+            <>
+              <span>আরো দেখুন</span>
+              <span className="inline-flex items-center justify-center min-w-[28px] h-6 px-2 rounded-full bg-foreground/8 group-hover/lm:bg-primary-foreground/20 text-[11px] font-bold transition-colors duration-300">
+                +{Math.min(stepCount, products.length - visibleCount)}
+              </span>
+              <ChevronRight className="w-4 h-4 transition-transform duration-300 group-hover/lm:translate-x-0.5" />
+            </>
+          )}
         </button>
       </div>
     ) : null;
@@ -339,16 +352,17 @@ export default function ProductGrid({
     }
   };
 
-  // Skeleton placeholders for the "load more" pending state
+  // Skeleton placeholders for the "load more" pending state — shimmer style
   const renderSkeletons = () => {
     if (!isLoading || isPageBased) return null;
     const remaining = Math.min(stepCount, products.length - visibleCount);
     if (remaining <= 0) return null;
     return Array.from({ length: remaining }).map((_, i) => (
-      <div key={`sk-${i}`} className="animate-pulse">
-        <div className="aspect-[4/5] rounded-2xl bg-muted/60" />
-        <div className="h-3 w-3/4 rounded-full bg-muted/60 mt-3" />
-        <div className="h-3 w-1/2 rounded-full bg-muted/40 mt-2" />
+      <div key={`sk-${i}`} className="flex flex-col gap-3">
+        <div className="aspect-[4/5] rounded-3xl skeleton-shimmer" />
+        <div className="h-3 w-3/4 rounded-full skeleton-shimmer" />
+        <div className="h-3 w-1/2 rounded-full skeleton-shimmer" />
+        <div className="h-9 w-full rounded-full skeleton-shimmer mt-1" />
       </div>
     ));
   };
@@ -360,8 +374,8 @@ export default function ProductGrid({
           {visibleProducts.map((product, idx) => (
             <div
               key={product.id}
-              className="animate-in fade-in slide-in-from-bottom-3 duration-500"
-              style={{ animationDelay: `${(idx % pageSize) * 50}ms` }}
+              className="product-reveal"
+              style={{ animationDelay: `${(idx % Math.max(stepCount, 1)) * 60}ms` }}
             >
               <ProductCard
                 product={product}
@@ -384,8 +398,10 @@ export default function ProductGrid({
 
       {/* All loaded indicator */}
       {!hasMore && !disablePagination && products.length > pageSize && (
-        <p className="text-center text-xs text-muted-foreground/40 mt-8 md:mt-10">
-          সব পণ্য দেখানো হয়েছে ({products.length} টি)
+        <p className="text-center text-[11px] uppercase tracking-[0.18em] text-muted-foreground/50 mt-10 md:mt-14">
+          <span className="inline-block w-8 h-px bg-border align-middle mr-3" />
+          সব পণ্য দেখানো হয়েছে · {products.length} টি
+          <span className="inline-block w-8 h-px bg-border align-middle ml-3" />
         </p>
       )}
     </div>
