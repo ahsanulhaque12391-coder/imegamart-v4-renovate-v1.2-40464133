@@ -29,25 +29,21 @@ export default function Footer() {
     <footer className="bg-foreground text-background/90 pb-20 md:pb-0 min-h-[320px] md:min-h-[400px]" style={{ contentVisibility: 'auto', containIntrinsicSize: '0 400px' }}>
       <div className="container py-16 md:py-24">
         {/* Mobile logo */}
-        <div className="mb-12 md:hidden">
-          <div className="flex items-center gap-3 mb-5">
-            <SiteLogo
-              alt={settings.siteName}
-              className="h-12 max-w-[200px] object-contain object-left brightness-0 invert"
-            />
-          </div>
+        <div className="mb-10 md:hidden">
+          <SiteLogo
+            alt={settings.siteName}
+            className="h-8 max-w-[140px] object-contain object-left brightness-0 invert mb-4"
+          />
           <p className="text-xs text-background/30 leading-relaxed max-w-[260px]">{t('footer.tagline')}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-4 md:gap-16">
           {/* Desktop logo */}
           <div className="hidden md:block">
-            <div className="flex items-center gap-3 mb-7">
-              <SiteLogo
-                alt={settings.siteName}
-                className="h-14 max-w-[240px] object-contain object-left brightness-0 invert"
-              />
-            </div>
+            <SiteLogo
+              alt={settings.siteName}
+              className="h-10 max-w-[180px] object-contain object-left brightness-0 invert mb-5"
+            />
             <p className="text-sm text-background/35 leading-relaxed">{t('footer.tagline')}</p>
           </div>
 
