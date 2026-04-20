@@ -126,6 +126,11 @@ const defaults: SiteSettings = {
   livePurchaseNotification: true,
   paginationStyle: 'numbered',
   headerLogo: defaultHeaderLogo,
+  socialLinks: [
+    { platform: 'facebook', url: '', enabled: false },
+    { platform: 'instagram', url: '', enabled: false },
+    { platform: 'youtube', url: '', enabled: false },
+  ],
 };
 
 function normalizeAssetUrl(url: unknown): string {
