@@ -177,7 +177,7 @@ export default function ProductPage() {
         { name: product.name, url: productUrl },
       ]} />
 
-      <main className="pb-36 md:pb-8">
+      <main className="pb-8">
         {/* ═══ Mobile Layout ═══ */}
         <div className="md:hidden">
           <div className="relative">
