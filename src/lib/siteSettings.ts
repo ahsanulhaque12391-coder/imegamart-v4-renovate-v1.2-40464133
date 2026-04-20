@@ -60,6 +60,14 @@ export interface HomeSectionConfig {
   showAllButton?: boolean;
 }
 
+export type SocialPlatform = 'facebook' | 'instagram' | 'youtube';
+
+export interface SocialLink {
+  platform: SocialPlatform;
+  url: string;
+  enabled: boolean;
+}
+
 export interface SiteSettings {
   siteName: string;
   siteTagline: string;
@@ -75,6 +83,7 @@ export interface SiteSettings {
   livePurchaseNotification: boolean;
   paginationStyle: PaginationStyle;
   headerLogo: HeaderLogoSettings;
+  socialLinks: SocialLink[];
 }
 
 const defaultHeroOverlay: HeroOverlaySettings = {
@@ -117,6 +126,11 @@ const defaults: SiteSettings = {
   livePurchaseNotification: true,
   paginationStyle: 'numbered',
   headerLogo: defaultHeaderLogo,
+  socialLinks: [
+    { platform: 'facebook', url: '', enabled: false },
+    { platform: 'instagram', url: '', enabled: false },
+    { platform: 'youtube', url: '', enabled: false },
+  ],
 };
 
 function normalizeAssetUrl(url: unknown): string {
@@ -145,6 +159,7 @@ function normalizeSettings(raw?: Partial<SiteSettings>): SiteSettings {
     heroOverlay: { ...defaultHeroOverlay, ...(raw?.heroOverlay || {}) },
     headerLogo: { ...defaultHeaderLogo, ...((raw?.headerLogo as Partial<HeaderLogoSettings>) || {}) },
     homeSections: raw?.homeSections?.length ? raw.homeSections : defaultHomeSections,
+    socialLinks: Array.isArray(raw?.socialLinks) ? raw!.socialLinks! : defaults.socialLinks,
   };
 }
 

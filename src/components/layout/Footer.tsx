@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, ChevronRight } from 'lucide-react';
+import { Phone, Mail, MapPin, ChevronRight, Facebook, Instagram, Youtube } from 'lucide-react';
 import { useContactInfo } from '@/hooks/useSettings';
 import { useSiteSettings } from '@/lib/siteSettings';
 import { useI18n } from '@/lib/i18n';
@@ -25,6 +25,10 @@ export default function Footer() {
 
   const ci = contactInfo || { phone: '', email: '', address: '', whatsapp: '' };
 
+  const socialIcons = { facebook: Facebook, instagram: Instagram, youtube: Youtube } as const;
+  const socialLabels = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube' } as const;
+  const visibleSocials = (settings.socialLinks || []).filter(s => s.enabled && s.url.trim());
+
   return (
     <footer className="bg-foreground text-background/90 pb-20 md:pb-0 min-h-[320px] md:min-h-[400px]" style={{ contentVisibility: 'auto', containIntrinsicSize: '0 400px' }}>
       <div className="container py-16 md:py-24">
@@ -34,7 +38,26 @@ export default function Footer() {
             alt={settings.siteName}
             className="h-auto w-auto max-h-9 max-w-[160px] object-contain object-left brightness-0 invert mb-4"
           />
-          <p className="text-xs text-background/30 leading-relaxed max-w-[260px]">{t('footer.tagline')}</p>
+          <p className="text-xs text-background/30 leading-relaxed max-w-[260px] mb-4">{t('footer.tagline')}</p>
+          {visibleSocials.length > 0 && (
+            <div className="flex items-center gap-2.5">
+              {visibleSocials.map(s => {
+                const Icon = socialIcons[s.platform];
+                return (
+                  <a
+                    key={s.platform}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={socialLabels[s.platform]}
+                    className="w-9 h-9 rounded-full bg-background/6 flex items-center justify-center text-background/50 hover:bg-background/15 hover:text-background transition-colors"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 md:grid-cols-4 md:gap-16">
@@ -44,7 +67,26 @@ export default function Footer() {
               alt={settings.siteName}
               className="h-auto w-auto max-h-10 max-w-[200px] object-contain object-left brightness-0 invert mb-5"
             />
-            <p className="text-sm text-background/35 leading-relaxed">{t('footer.tagline')}</p>
+            <p className="text-sm text-background/35 leading-relaxed mb-5">{t('footer.tagline')}</p>
+            {visibleSocials.length > 0 && (
+              <div className="flex items-center gap-2.5">
+                {visibleSocials.map(s => {
+                  const Icon = socialIcons[s.platform];
+                  return (
+                    <a
+                      key={s.platform}
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={socialLabels[s.platform]}
+                      className="w-9 h-9 rounded-full bg-background/6 flex items-center justify-center text-background/50 hover:bg-background/15 hover:text-background transition-colors"
+                    >
+                      <Icon className="w-4 h-4" />
+                    </a>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Quick Links */}
