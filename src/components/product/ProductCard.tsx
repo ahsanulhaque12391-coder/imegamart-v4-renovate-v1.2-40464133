@@ -161,8 +161,8 @@ const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(function Produc
               )}
             </div>
 
-            {/* Action buttons */}
-            <div className="flex gap-2 md:opacity-0 md:translate-y-3 md:group-hover:opacity-100 md:group-hover:translate-y-0 transition-all duration-500 ease-out">
+            {/* Action buttons — always visible under price */}
+            <div className="flex gap-2 transition-all duration-500 ease-out">
               <button
                 disabled={outOfStock}
                 onClick={(e) => {
