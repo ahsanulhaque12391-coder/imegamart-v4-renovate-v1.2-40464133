@@ -60,6 +60,14 @@ export interface HomeSectionConfig {
   showAllButton?: boolean;
 }
 
+export type SocialPlatform = 'facebook' | 'instagram' | 'youtube';
+
+export interface SocialLink {
+  platform: SocialPlatform;
+  url: string;
+  enabled: boolean;
+}
+
 export interface SiteSettings {
   siteName: string;
   siteTagline: string;
@@ -75,6 +83,7 @@ export interface SiteSettings {
   livePurchaseNotification: boolean;
   paginationStyle: PaginationStyle;
   headerLogo: HeaderLogoSettings;
+  socialLinks: SocialLink[];
 }
 
 const defaultHeroOverlay: HeroOverlaySettings = {
