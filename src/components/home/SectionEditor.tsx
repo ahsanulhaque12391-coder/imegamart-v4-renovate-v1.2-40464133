@@ -152,13 +152,13 @@ function SectionHeaderEditor({ section, onUpdate, onDelete, onDuplicate }: Secti
   }
 
   return (
-    <div className="inline-flex items-center gap-1.5 ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
-      <button onClick={() => setEditing(true)} className="p-1 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded" title="সেটিংস">
+    <div className="inline-flex items-center gap-1 ml-2 px-1.5 py-1 rounded-full bg-card/95 backdrop-blur-md border border-border/40 shadow-sm">
+      <button onClick={() => setEditing(true)} className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full" title="সেটিংস">
         <Settings2 className="w-3.5 h-3.5" />
       </button>
       <button
         onClick={() => onUpdate({ ...section, visible: !section.visible })}
-        className="p-1 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded"
+        className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full"
         title={section.visible ? 'লুকান' : 'দেখান'}
       >
         {section.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -166,13 +166,13 @@ function SectionHeaderEditor({ section, onUpdate, onDelete, onDuplicate }: Secti
       {onDuplicate && (
         <button
           onClick={() => onDuplicate(section.id)}
-          className="p-1 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded"
+          className="p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full"
           title="ডুপ্লিকেট"
         >
           <Copy className="w-3.5 h-3.5" />
         </button>
       )}
-      <button onClick={() => onDelete(section.id)} className="p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded" title="ডিলিট">
+      <button onClick={() => onDelete(section.id)} className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full" title="ডিলিট">
         <Trash2 className="w-3.5 h-3.5" />
       </button>
     </div>

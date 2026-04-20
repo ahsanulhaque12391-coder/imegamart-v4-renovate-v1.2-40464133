@@ -102,7 +102,7 @@ export default function HomePage() {
         <LazySection minHeight="400px">
           <div className={`group/sortable relative ${!section.visible ? 'opacity-50' : ''}`}>
             {isAdmin && (
-              <div className="absolute top-2 right-4 z-10 flex items-center">
+              <div className="container pt-6 -mb-6 flex items-center justify-end">
                 <InlineSectionControls
                   section={section}
                   onUpdate={updateSection}
