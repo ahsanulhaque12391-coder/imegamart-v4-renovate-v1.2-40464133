@@ -437,6 +437,92 @@ export default function AdminSettings() {
             </div>
           </div>
 
+          {/* Social Media Links */}
+          <div className="bg-background border rounded-lg p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Share2 className="w-5 h-5 text-primary" />
+              <h3 className="text-sm font-heading font-bold">Social Media Links (Footer)</h3>
+            </div>
+            <p className="text-xs text-muted-foreground">প্রতিটি প্ল্যাটফর্মের জন্য URL দিন। On থাকলে footer-এ আইকন দেখাবে। Delete দিয়ে সম্পূর্ণ মুছে ফেলুন।</p>
+            <div className="space-y-2">
+              {(branding.socialLinks || []).map((s, idx) => {
+                const Icon = s.platform === 'facebook' ? Facebook : s.platform === 'instagram' ? Instagram : Youtube;
+                const label = s.platform.charAt(0).toUpperCase() + s.platform.slice(1);
+                const placeholder = s.platform === 'facebook'
+                  ? 'https://facebook.com/yourpage'
+                  : s.platform === 'instagram'
+                    ? 'https://instagram.com/yourhandle'
+                    : 'https://youtube.com/@yourchannel';
+                return (
+                  <div key={`${s.platform}-${idx}`} className="flex items-center gap-2 p-2 border rounded-lg bg-secondary/20">
+                    <div className="w-9 h-9 rounded-full bg-background flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-medium mb-1">{label}</div>
+                      <input
+                        value={s.url}
+                        onChange={e => {
+                          const next = [...(branding.socialLinks || [])];
+                          next[idx] = { ...next[idx], url: e.target.value };
+                          setBranding({ ...branding, socialLinks: next });
+                        }}
+                        className="w-full px-2 py-1 text-xs border rounded font-mono bg-background"
+                        placeholder={placeholder}
+                      />
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer shrink-0" title={s.enabled ? 'Enabled' : 'Disabled'}>
+                      <input
+                        type="checkbox"
+                        checked={s.enabled}
+                        onChange={e => {
+                          const next = [...(branding.socialLinks || [])];
+                          next[idx] = { ...next[idx], enabled: e.target.checked };
+                          setBranding({ ...branding, socialLinks: next });
+                        }}
+                        className="sr-only peer"
+                      />
+                      <div className="w-9 h-5 bg-secondary rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-background after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
+                    </label>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-destructive hover:text-destructive shrink-0"
+                      onClick={() => {
+                        const next = (branding.socialLinks || []).filter((_, i) => i !== idx);
+                        setBranding({ ...branding, socialLinks: next });
+                      }}
+                      title="Delete"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {(['facebook', 'instagram', 'youtube'] as const).map(platform => {
+                const exists = (branding.socialLinks || []).some(s => s.platform === platform);
+                if (exists) return null;
+                const Icon = platform === 'facebook' ? Facebook : platform === 'instagram' ? Instagram : Youtube;
+                return (
+                  <Button
+                    key={platform}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      const next = [...(branding.socialLinks || []), { platform, url: '', enabled: true }];
+                      setBranding({ ...branding, socialLinks: next });
+                    }}
+                  >
+                    <Icon className="w-3 h-3 mr-1" />
+                    Add {platform.charAt(0).toUpperCase() + platform.slice(1)}
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Hero Banner Overlay */}
           <div className="bg-background border rounded-lg p-4 space-y-3">
             <div className="flex items-center gap-2">
