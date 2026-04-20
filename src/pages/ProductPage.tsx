@@ -540,15 +540,6 @@ export default function ProductPage() {
           </div>
         )}
 
-        {/* Sticky CTA Mobile */}
-        <div className="fixed left-0 right-0 bottom-[calc(66px+env(safe-area-inset-bottom))] bg-background/80 backdrop-blur-2xl backdrop-saturate-[1.8] border-t border-border/10 p-3.5 flex gap-2.5 md:hidden z-50">
-          <Button className="flex-1 h-12 gap-2 text-xs" onClick={(e) => handleAddToCart(e)} disabled={outOfStock}>
-            <ShoppingCart className="w-4 h-4" /> {t('product.addToCart')}
-          </Button>
-          <Button variant="outline" className="flex-1 h-12 border-primary/30 text-primary gap-2 text-xs" onClick={handleBuyNow} disabled={outOfStock}>
-            <Zap className="w-4 h-4" /> {t('product.buyNow')}
-          </Button>
-        </div>
       </main>
 
       <BuyNowCheckout open={checkoutOpen} onClose={() => setCheckoutOpen(false)} product={product} quantity={quantity} selectedVariant={{ size: selectedSize, color: selectedColor }} />
