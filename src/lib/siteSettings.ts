@@ -159,6 +159,7 @@ function normalizeSettings(raw?: Partial<SiteSettings>): SiteSettings {
     heroOverlay: { ...defaultHeroOverlay, ...(raw?.heroOverlay || {}) },
     headerLogo: { ...defaultHeaderLogo, ...((raw?.headerLogo as Partial<HeaderLogoSettings>) || {}) },
     homeSections: raw?.homeSections?.length ? raw.homeSections : defaultHomeSections,
+    socialLinks: Array.isArray(raw?.socialLinks) ? raw!.socialLinks! : defaults.socialLinks,
   };
 }
 
