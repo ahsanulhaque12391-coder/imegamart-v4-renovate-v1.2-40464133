@@ -32,7 +32,7 @@ export default function Footer() {
         <div className="mb-10 md:hidden">
           <SiteLogo
             alt={settings.siteName}
-            className="h-8 max-w-[140px] object-contain object-left brightness-0 invert mb-4"
+            className="h-auto w-auto max-h-9 max-w-[160px] object-contain object-left brightness-0 invert mb-4"
           />
           <p className="text-xs text-background/30 leading-relaxed max-w-[260px]">{t('footer.tagline')}</p>
         </div>
@@ -42,7 +42,7 @@ export default function Footer() {
           <div className="hidden md:block">
             <SiteLogo
               alt={settings.siteName}
-              className="h-10 max-w-[180px] object-contain object-left brightness-0 invert mb-5"
+              className="h-auto w-auto max-h-10 max-w-[200px] object-contain object-left brightness-0 invert mb-5"
             />
             <p className="text-sm text-background/35 leading-relaxed">{t('footer.tagline')}</p>
           </div>
