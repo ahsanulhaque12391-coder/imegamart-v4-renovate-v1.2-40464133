@@ -281,6 +281,16 @@ export default function ProductPage() {
               </div>
             </div>
 
+            {/* Inline action buttons — directly under product info */}
+            <div className="flex gap-2.5 pt-1">
+              <Button className="flex-1 h-12 text-sm gap-2" onClick={(e) => handleAddToCart(e)} disabled={outOfStock}>
+                <ShoppingCart className="w-4 h-4" /> {t('product.addToCart')}
+              </Button>
+              <Button variant="outline" className="flex-1 h-12 text-sm border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground gap-2" onClick={handleBuyNow} disabled={outOfStock}>
+                <Zap className="w-4 h-4" /> {t('product.buyNow')}
+              </Button>
+            </div>
+
             <div className="grid grid-cols-3 gap-3 py-3">
               {[
                 { icon: Truck, label: t('product.fastDelivery'), sub: 'ঢাকায় ২৪ ঘণ্টা' },
