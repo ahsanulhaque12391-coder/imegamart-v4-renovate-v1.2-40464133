@@ -185,34 +185,47 @@ export function useSectionManager() {
   const sections = settings.homeSections?.length ? settings.homeSections : defaultHomeSections;
   const isAdmin = isAdminLoggedIn();
 
+  /** Always read the freshest store snapshot so quick sequential edits don't clobber each other. */
+  const persistWithSections = async (newSections: HomeSectionConfig[]) => {
+    const latest = getSiteSettings();
+    await persistSiteSettings({ ...latest, homeSections: newSections });
+  };
+
   const updateSection = async (updated: HomeSectionConfig) => {
-    const newSections = sections.map(s => s.id === updated.id ? updated : s);
-    await persistSiteSettings({ ...settings, homeSections: newSections });
+    const latest = getSiteSettings();
+    const base = latest.homeSections?.length ? latest.homeSections : sections;
+    const newSections = base.map(s => s.id === updated.id ? updated : s);
+    await persistWithSections(newSections);
   };
 
   const deleteSection = async (id: string) => {
-    const newSections = sections.filter(s => s.id !== id);
-    await persistSiteSettings({ ...settings, homeSections: newSections });
+    const latest = getSiteSettings();
+    const base = latest.homeSections?.length ? latest.homeSections : sections;
+    await persistWithSections(base.filter(s => s.id !== id));
     toast.success('সেকশন ডিলিট হয়েছে');
   };
 
   const duplicateSection = async (id: string) => {
-    const source = sections.find(s => s.id === id);
+    const latest = getSiteSettings();
+    const base = latest.homeSections?.length ? latest.homeSections : sections;
+    const source = base.find(s => s.id === id);
     if (!source) return;
     const clone: HomeSectionConfig = {
       ...source,
       id: 'section_' + Date.now(),
       title: `${source.title} (কপি)`,
-      sortOrder: (source.sortOrder ?? sections.length) + 0.5,
+      sortOrder: (source.sortOrder ?? base.length) + 0.5,
     };
-    const idx = sections.findIndex(s => s.id === id);
-    const next = [...sections.slice(0, idx + 1), clone, ...sections.slice(idx + 1)]
+    const idx = base.findIndex(s => s.id === id);
+    const next = [...base.slice(0, idx + 1), clone, ...base.slice(idx + 1)]
       .map((s, i) => ({ ...s, sortOrder: i + 1 }));
-    await persistSiteSettings({ ...settings, homeSections: next });
+    await persistWithSections(next);
     toast.success('সেকশন ডুপ্লিকেট হয়েছে');
   };
 
   const addSection = async () => {
+    const latest = getSiteSettings();
+    const base = latest.homeSections?.length ? latest.homeSections : sections;
     const newId = 'section_' + Date.now();
     const newSection: HomeSectionConfig = {
       id: newId,
@@ -221,7 +234,7 @@ export function useSectionManager() {
       filter: 'all',
       visible: true,
       scrollable: false,
-      sortOrder: sections.length + 1,
+      sortOrder: base.length + 1,
       colsMobile: 2,
       colsTablet: 3,
       colsDesktop: 6,
@@ -231,20 +244,22 @@ export function useSectionManager() {
       paginationMode: 'loadmore',
       showAllButton: true,
     };
-    await persistSiteSettings({ ...settings, homeSections: [...sections, newSection] });
+    await persistWithSections([...base, newSection]);
     toast.success('নতুন সেকশন যোগ হয়েছে');
   };
 
   /** Persist a brand-new ordered list (used by drag-and-drop) */
   const reorderSections = async (orderedIds: string[]) => {
-    const map = new Map(sections.map(s => [s.id, s]));
+    const latest = getSiteSettings();
+    const base = latest.homeSections?.length ? latest.homeSections : sections;
+    const map = new Map(base.map(s => [s.id, s]));
     const newSections = orderedIds
       .map((id, idx) => {
         const s = map.get(id);
         return s ? { ...s, sortOrder: idx + 1 } : null;
       })
       .filter((s): s is HomeSectionConfig => s !== null);
-    await persistSiteSettings({ ...settings, homeSections: newSections });
+    await persistWithSections(newSections);
   };
 
   return { sections, isAdmin, updateSection, deleteSection, addSection, reorderSections, duplicateSection };
