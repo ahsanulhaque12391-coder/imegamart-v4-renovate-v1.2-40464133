@@ -64,15 +64,33 @@ export default function AdminSettings() {
     setSaving(false);
   };
 
+  /**
+   * Merge the branding tab's current form state with the LATEST store state
+   * (which may include newer edits done from the home page section editor,
+   * theme engine, etc.) so saving Branding never clobbers homeSections /
+   * paginationStyle / headerLogo / heroOverlay etc.
+   */
+  const mergedBrandingForSave = (): SiteSettings => {
+    const latest = getSiteSettings();
+    return {
+      ...latest,
+      ...branding,
+      homeSections: latest.homeSections,
+      paginationStyle: latest.paginationStyle,
+    };
+  };
+
   const handleSaveBranding = async () => {
     setSaving(true);
     try {
-      await persistSiteSettings(branding);
-      applyFavicon(branding.faviconUrl);
+      const merged = mergedBrandingForSave();
+      await persistSiteSettings(merged);
+      applyFavicon(merged.faviconUrl);
       toast({ title: 'Branding settings saved', description: 'Changes saved to server.' });
     } catch (err: any) {
-      saveSiteSettings(branding);
-      applyFavicon(branding.faviconUrl);
+      const merged = mergedBrandingForSave();
+      saveSiteSettings(merged);
+      applyFavicon(merged.faviconUrl);
       toast({ title: 'Saved locally only', description: err.message, variant: 'destructive' });
     }
     setSaving(false);
@@ -81,10 +99,12 @@ export default function AdminSettings() {
   const handleSavePayment = async () => {
     setSaving(true);
     try {
-      await persistSiteSettings(branding);
+      const merged = mergedBrandingForSave();
+      await persistSiteSettings(merged);
       toast({ title: 'Payment settings saved', description: 'Changes will apply to new orders immediately.' });
     } catch (err: any) {
-      saveSiteSettings(branding);
+      const merged = mergedBrandingForSave();
+      saveSiteSettings(merged);
       toast({ title: 'Saved locally only', description: err.message, variant: 'destructive' });
     }
     setSaving(false);
