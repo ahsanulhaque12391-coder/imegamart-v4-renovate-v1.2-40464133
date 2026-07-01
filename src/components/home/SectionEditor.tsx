@@ -5,6 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { isAdminLoggedIn } from '@/lib/adminAuth';
 import {
   useSiteSettings,
+  getSiteSettings,
   persistSiteSettings,
   type HomeSectionConfig,
   type SectionFilterType,
